@@ -27,3 +27,4 @@
 /spec/security/          @j01strick-web
 /tests/security/         @j01strick-web
 /proto/zk_witness.proto  @j01strick-web
+/spec/standards/         @j01strick-web

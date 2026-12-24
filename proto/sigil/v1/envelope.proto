@@ -80,6 +80,8 @@ message EnvelopeHeader {
   // SHA-256 digest of the immediately preceding EnvelopeHeader + payload (monotonic_seq - 1).
   Sha256Digest prev_envelope_digest = 7;
   OfflineBufferState offline_state = 8;
+  // Optional W3C Trace Context correlation header (00-<32hex>-<16hex>-<2hex>); omit on blinded guild/ZK traffic.
+  string w3c_traceparent = 9;
 }
 
 // Top-level signed wire envelope linking edge runtimes, notaries, simulators, and SDK adapters.

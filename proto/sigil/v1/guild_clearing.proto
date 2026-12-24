@@ -50,6 +50,21 @@ enum As9102QualificationStatus {
   AS9102_QUALIFICATION_STATUS_SUSPENDED_OR_EXPIRED = 3;
 }
 
+// SAE AS9102 Rev C Form 1 Field 14 First Article Inspection scope (STD-08).
+enum As9102FaiType {
+  AS9102_FAI_TYPE_UNSPECIFIED = 0;
+  AS9102_FAI_TYPE_FULL_FAI = 1;
+  AS9102_FAI_TYPE_PARTIAL_DELTA_FAI = 2;
+}
+
+// SAE AS9102 Rev C Form 1 Field 15–18 part hierarchy classification (STD-08).
+enum As9102PartType {
+  AS9102_PART_TYPE_UNSPECIFIED = 0;
+  AS9102_PART_TYPE_DETAIL_PART = 1;
+  AS9102_PART_TYPE_SUB_ASSEMBLY = 2;
+  AS9102_PART_TYPE_FULL_ASSEMBLY = 3;
+}
+
 // K-Anonymity (K >= 5) privacy cohort wrapper ensuring rivals cannot deduce an individual shop's order book.
 message KAnonymityCohortEnvelope {
   // Unique federated guild ring identifier (e.g., "urn:sigil:guild:great-lakes-aero-ring-01").
@@ -81,6 +96,12 @@ message As9102DualQualificationRecord {
   uint64 qualification_expiry_unix_ms = 8;
   // Detached OEM / buyer AS9100D quality authority signature authorizing multi-shop dual qualification.
   CryptographicSignature quality_authority_signature = 9;
+  // Maximum allowed continuous production lapse in days before mandatory delta/full re-FAI (<= 730 days per AS9102 Rev C).
+  uint32 max_production_lapse_days = 10;
+  As9102FaiType fai_type = 11;
+  As9102PartType part_type = 12;
+  // AS9102 Rev C Form 1 Field 19/20 preparer/reviewer signature (signer MUST differ from quality_authority_signature).
+  CryptographicSignature independent_reviewer_signature = 13;
 }
 
 // Sealed-bid K-anonymous federated guild clearing message (SPEC-09.1 — closes GAP-SP3 & binds ONC-V3-07).

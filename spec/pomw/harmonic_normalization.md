@@ -2,7 +2,7 @@
 
 # Dimensionless `f/f0` Harmonic Normalization Specification (`SPEC-02.2`)
 
-* **Specification Status:** Normative (`v0.1.0-beta.1` — `P1-SPINE`)
+* **Specification Status:** Normative (`v0.3.1` — IEC 61000-4-7 & IEEE 519-2022 Dual-Mode Verified)
 * **Wire Bindings:** `sigil.v1.NormalizedHarmonicBin`, `sigil.v1.ThreePhaseElectricalFrame` (`proto/sigil/v1/pomw_archetypes.proto`)
 * **Conformance Vectors:** `tests/conformance/pomw_fft_50hz_60hz_vectors.json`
 
@@ -25,7 +25,9 @@ The key words `MUST`, `MUST NOT`, `REQUIRED`, `SHALL`, `SHALL NOT`, `SHOULD`, `S
 
 ### 2.2 Coherent 10-Cycle Observation Window (IEC 61000-4-7 Alignment)
 
-1. In alignment with IEC 61000-4-7 harmonic measurement conventions, the canonical PoMW spectral window `MUST` span **`N_cycles = 10` fundamental mains cycles**:
+1. `ThreePhaseElectricalFrame.harmonic_window_standard` supports two grid-invariant rectangular (unweighted — NO Hann/Hamming amplitude windowing per IEC 61000-4-7 Clause 4.4.1) measurement modes:
+   * **`HARMONIC_WINDOW_STANDARD_IEC_61000_4_7_200MS_10_12_CYCLE` (IEC 61000-4-7 / IEEE 519-2022 Standard Power Analyzer Mode):** Fixed nominal `200.0 ms` observation window (`Delta_f = 5.0 Hz`) spanning **`N_cycles = 10` fundamental periods on 50 Hz systems** (`47.5 Hz <= f0 <= 52.5 Hz`, `Delta_r = 0.10`) and **`N_cycles = 12` fundamental periods on 60 Hz systems** (`57.0 Hz <= f0 <= 63.0 Hz`, `Delta_r = 1/12 = 0.0833`). Integer harmonic orders (`r = 1.0, 2.0, 3.0, 5.0, 7.0, ..., 50.0`) map identically under both 10-cycle 50 Hz and 12-cycle 60 Hz windows.
+   * **`HARMONIC_WINDOW_STANDARD_PLL_10_CYCLE_SYNCHRONOUS` (10-Cycle PLL Sideband Mode):** Spans **`N_cycles = 10` fundamental mains cycles** on both grids for uniform sub-harmonic sideband bin spacing:
    * At nominal `f0 = 50.0 Hz`: `T_window = 10 / 50.0 = 0.200 s` (`200.0 ms`), giving frequency bin spacing `Delta_f = 5.0 Hz` and dimensionless order spacing **`Delta_r = 0.10`**.
    * At nominal `f0 = 60.0 Hz`: `T_window = 10 / 60.0 = 0.16666667 s` (`166.67 ms`), giving frequency bin spacing `Delta_f = 6.0 Hz` and identical dimensionless order spacing **`Delta_r = 0.10`**.
 2. **Mode 1 — PLL Cycle-Synchronous Sampling (Recommended):** When the ADC or sub-meter DSP locks its sample rate `f_s = M * f0` with `M >= 128` samples per fundamental cycle (`N = 10 * M >= 1280` samples; Nyquist limit `r_max = M / 2 >= 64.0`), discrete Fourier transform (DFT) bin `m` (`1 <= m <= 250`) maps directly to dimensionless harmonic order:

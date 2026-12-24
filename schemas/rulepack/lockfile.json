@@ -1,7 +1,7 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Reference Rulepack Cryptographic Lockfile (SPEC-10.2 \u2014 Born-Clean Synthetic)",
   "lockfile_format_version": 1,
-  "spec_version": "0.2.0",
+  "spec_version": "0.3.1",
   "evidence_graph_context_sha256": "65bb8e0eb36c6c23146ab1a264d3195fa7e85ea6b3c43f98c4f71ad0e20c9810",
   "zero_hardcoded_jurisdiction_branching": true,
   "trusted_publishers": [
@@ -32,8 +32,8 @@
         "patch": 0
       },
       "domain_category": "RULEPACK_DOMAIN_CATEGORY_QUALITY_FIRST_ARTICLE_FAIR",
-      "manifest_sha256": "3b5472c96f9a55abdfd347c360a70dd3ccb7ad0618731b80b4f8bc2ffa24b6ac",
-      "bundle_merkle_root": "f78f1e2224742f50a450b9c600e5fc60b32c08a55889ccfac1c6dbb77ca05951",
+      "manifest_sha256": "44992be964a65102bba086401171d7a99e1eb20a733e632ee1f5895c97f69b51",
+      "bundle_merkle_root": "7c01522761413573501e1afa6875f8a06c600f0bfd83bb5097600a3feeef7138",
       "evidence_graph_context_sha256": "65bb8e0eb36c6c23146ab1a264d3195fa7e85ea6b3c43f98c4f71ad0e20c9810",
       "modules": [
         {
@@ -44,7 +44,7 @@
         {
           "module_relative_path": "sigil-pack.yaml",
           "size_bytes": 1661,
-          "module_sha256": "3b5472c96f9a55abdfd347c360a70dd3ccb7ad0618731b80b4f8bc2ffa24b6ac"
+          "module_sha256": "44992be964a65102bba086401171d7a99e1eb20a733e632ee1f5895c97f69b51"
         }
       ],
       "effectivity_window": {

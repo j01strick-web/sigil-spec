@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://sigilprotocol.org/schemas/v1/common.schema.json",
-  "$comment": "SPDX-License-Identifier: Apache-2.0 | Layer 0 Shared Primitives (SPEC-01.1 \u2014 Hardened v0.1.0-rc.2)",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Layer 0 Shared Primitives (SPEC-01.1 \u2014 Standards-Verified v0.3.1)",
   "title": "Sigil Spec v1 Common Primitives",
   "type": "object",
   "$defs": {
@@ -175,6 +175,146 @@
       "minimum": 0,
       "maximum": 9007199254740991,
       "description": "Non-negative integer bounded by IEEE-754 MAX_SAFE_INTEGER (2^53 - 1) for lossless JSON parsing."
+    },
+    "UuidV7": {
+      "type": "string",
+      "description": "IETF RFC 9562 Section 5.7 time-ordered UUIDv7 (48-bit Unix ms + ver 7 + variant 10xx). Prohibit on blinded payloads.",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "UuidV4": {
+      "type": "string",
+      "description": "IETF RFC 9562 Section 5.4 random timestamp-free UUIDv4 safe for privacy-blinded identifiers.",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "W3cTraceparent": {
+      "type": "string",
+      "description": "W3C Trace Context Level 1 traceparent header: version(00)-trace_id(32hex!=0)-parent_id(16hex!=0)-flags(2hex).",
+      "pattern": "^00-(?!0{32})[0-9a-f]{32}-(?!0{16})[0-9a-f]{16}-[0-9a-f]{2}$"
+    },
+    "PublicKeyMaterial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scheme"
+      ],
+      "properties": {
+        "scheme": {
+          "$ref": "#/$defs/SignatureScheme"
+        },
+        "p256_qx_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "p256_qy_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "ed25519_pk_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "rsa_spki_der_hex": {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{2}){270,800}$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "scheme": {
+                "const": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "p256_qx_hex",
+              "p256_qy_hex"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "ed25519_pk_hex"
+                  ]
+                },
+                {
+                  "required": [
+                    "rsa_spki_der_hex"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scheme": {
+                "const": "SIGNATURE_SCHEME_ED25519"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "ed25519_pk_hex"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "p256_qx_hex"
+                  ]
+                },
+                {
+                  "required": [
+                    "p256_qy_hex"
+                  ]
+                },
+                {
+                  "required": [
+                    "rsa_spki_der_hex"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scheme": {
+                "const": "SIGNATURE_SCHEME_TPM2_RSAPSS"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "rsa_spki_der_hex"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "p256_qx_hex"
+                  ]
+                },
+                {
+                  "required": [
+                    "p256_qy_hex"
+                  ]
+                },
+                {
+                  "required": [
+                    "ed25519_pk_hex"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
     }
   }
 }

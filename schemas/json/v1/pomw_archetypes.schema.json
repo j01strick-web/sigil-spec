@@ -165,6 +165,18 @@
               }
             }
           }
+        },
+        "harmonic_window_standard": {
+          "type": "string",
+          "enum": [
+            "HARMONIC_WINDOW_STANDARD_IEC_61000_4_7_200MS_10_12_CYCLE",
+            "HARMONIC_WINDOW_STANDARD_PLL_10_CYCLE_SYNCHRONOUS"
+          ]
+        },
+        "nonfundamental_distortion_power_va": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 60000000.0
         }
       }
     },
@@ -301,6 +313,33 @@
         "protective_gas_flow_m3_per_s": {
           "type": "number",
           "minimum": 0.0
+        },
+        "ams2750h_furnace_class": {
+          "type": "string",
+          "enum": [
+            "AMS2750_FURNACE_CLASS_1",
+            "AMS2750_FURNACE_CLASS_2",
+            "AMS2750_FURNACE_CLASS_3",
+            "AMS2750_FURNACE_CLASS_4",
+            "AMS2750_FURNACE_CLASS_5",
+            "AMS2750_FURNACE_CLASS_6"
+          ]
+        },
+        "ams2750h_instrument_type": {
+          "type": "string",
+          "enum": [
+            "AMS2750_INSTRUMENT_TYPE_A",
+            "AMS2750_INSTRUMENT_TYPE_B",
+            "AMS2750_INSTRUMENT_TYPE_C",
+            "AMS2750_INSTRUMENT_TYPE_D",
+            "AMS2750_INSTRUMENT_TYPE_E"
+          ]
+        },
+        "tus_expiry_unix_ms": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SafeUint64"
+        },
+        "sat_expiry_unix_ms": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SafeUint64"
         }
       }
     },

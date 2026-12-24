@@ -108,6 +108,8 @@ message DelegatedDeviceKeyGrant {
   DelegatedKeyStatus status = 7;
   // Signature by the facility's Owner Master Key authorizing this edge device key.
   CryptographicSignature owner_authorization_signature = 8;
+  // Explicit public key material matching device_public_key_fingerprint for EIP-7951 / TPM 2.0 verification.
+  PublicKeyMaterial device_public_key = 9;
 }
 
 // Signed revocation directive unilaterally terminating a delegated device key from revocation_effective_unix_ms.
@@ -139,4 +141,6 @@ message OwnerKeySovereigntyEnvelope {
   repeated DelegatedDeviceKeyGrant delegated_device_grants = 10;
   repeated OwnerKeyRevocationDirective active_revocations = 11;
   CryptographicSignature owner_envelope_signature = 12;
+  // Explicit owner master public key material matching owner_master_key_fingerprint.
+  PublicKeyMaterial owner_master_public_key = 13;
 }

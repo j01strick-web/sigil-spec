@@ -137,6 +137,9 @@
           },
           "gage_resolution_ratio_satisfied": {
             "type": "boolean"
+          },
+          "qif_characteristic_qpid_commitment": {
+            "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
           }
         }
       }
@@ -146,6 +149,14 @@
     },
     "inspector_or_cmm_signature": {
       "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+    },
+    "source_data_format": {
+      "type": "string",
+      "enum": [
+        "METROLOGY_DATA_FORMAT_ISO23952_QIF_3_0",
+        "METROLOGY_DATA_FORMAT_ISO22093_DMIS",
+        "METROLOGY_DATA_FORMAT_VENDOR_TABULAR_CSV"
+      ]
     }
   },
   "allOf": [

@@ -2,7 +2,7 @@
 
 # Cryptographic Canonicalization, Domain Separation & Anti-Malleability Specification
 
-* **Specification Status:** Normative (`v0.3.0` — Security Hardening)
+* **Specification Status:** Normative (`v0.3.1` — EIP-7951, ISO/IEC 11889 TPM 2.0, W3C WebAuthn & RFC 8785 JCS Verified)
 * **Applies To:** `proto/sigil/v1/*.proto`, `schemas/json/v1/*.schema.json`, `abi/*.abi.json`, `gen/*`
 * **Adversarial Conformance Vectors:** `tests/security/adversarial_vectors.json`
 
@@ -64,3 +64,16 @@ Every cryptographic hash and signing preimage in `sigil.v1` `MUST` prepend its f
 1. **Non-Finite Float Rejection:** Every `float` (`f32`) and `double` (`f64`) field across all `sigil.v1` messages `MUST` be finite (`isfinite(x) == true`). `NaN`, `+Infinity`, and `-Infinity` `MUST` be rejected prior to Protobuf serialization or digest calculation.
 2. **Negative-Zero Normalization:** `-0.0` (`-0.0 == 0.0` with sign bit `1`) `MUST` be canonicalized to `+0.0` (`0x0000000000000000`) before Protobuf binary serialization so semantically identical zero measurements always yield identical SHA-256 digests.
 3. **JSON 53-Bit Safe Integer Ceiling:** In JSON Schema serializations, integer counters and Unix millisecond timestamps `MUST` remain within `[0, 9007199254740991]` (`2^53 - 1`, covering UTC timestamps through year `287,396 AD`) so standard RFC 8259 JSON parsers cannot silently corrupt least-significant bits.
+
+## 5. Public-Key Fingerprint Derivation, Hardware Quotes & JSON Canonicalization (`STD-01`–`STD-04`)
+
+1. **Deterministic Public-Key Fingerprints & EIP-7951 (`0x0100`) Verification (`STD-01`):**
+   * `SIGNATURE_SCHEME_ECDSA_P256_EIP7951`: `SHA-256("SIGIL:V1:PK_FP_P256\x00" || 0x04 || p256_qx_be_32 || p256_qy_be_32)`. Verifiers `MUST` confirm `(qx, qy)` is not the point at infinity, `0 < qx < p`, `0 < qy < p`, and `qy^2 == qx^3 - 3*qx + b (mod p)` prior to calling EVM `0x0100` (`msg_hash_32 || r_32 || s_32 || qx_32 || qy_32`, 160 bytes).
+   * `SIGNATURE_SCHEME_ED25519`: `SHA-256("SIGIL:V1:PK_FP_ED25519\x00" || ed25519_pk_32)`.
+   * `SIGNATURE_SCHEME_TPM2_RSAPSS`: `SHA-256("SIGIL:V1:PK_FP_RSAPSS\x00" || rsa_spki_der)`.
+2. **ISO/IEC 11889 TPM 2.0 `TPM2_Quote` / `TPMS_ATTEST` Verification (`STD-02`):**
+   * Restricted TPM 2.0 Attestation Keys sign marshaled `TPMS_ATTEST` bytes (`tpms_attest_quote_bytes`). Verifiers `MUST` check `magic == 0xff544347` (`TPM_GENERATED_VALUE`), `type == 0x8018` (`TPM_ST_ATTEST_QUOTE`), `extraData == SHA-256("SIGIL:V1:TPM_QUOTE_NONCE\x00" || tree_merkle_root)`, `clockInfo.safe == 0x01`, `attested.quote.pcrDigest == pcr_composite_digest`, and verify `tpm_quote_signature` over `SHA-256(tpms_attest_quote_bytes)`.
+3. **W3C WebAuthn / FIDO2 CTAP2 Assertion Verification (`STD-03`):**
+   * Hardware FIDO2 authenticators sign `authenticator_data_bytes || SHA-256(client_data_json_bytes)`. Verifiers `MUST` verify `len(authenticator_data_bytes) >= 37`, check flags byte `authenticator_data_bytes[32]` has both User Presence (`UP = 0x01`) and User Verification (`UV = 0x04`) bits asserted, check monotonic `signCount` (`authenticator_data_bytes[33..37]`), and verify `clientDataJSON.challenge` equals base64url-unpadded `SHA-256("SIGIL:V1:FIDO2_MCP_HITL\x00" || mcp_draft_proposal_sha256 || shift_session_binding_digest)`.
+4. **JSON & JSON-LD Canonicalization (`STD-04`):**
+   * All JSON documents hashed or signed outside binary Protobuf (`key_sovereignty.json`, `lockfile.json`, and W3C VC Data Integrity `ecdsa-jcs-2019` / `eddsa-jcs-2022` proofs) `MUST` be canonicalized per **IETF RFC 8785 (JSON Canonicalization Scheme — JCS)** prior to SHA-256 hashing. RDF/JSON-LD dataset comparisons across independent graph serializers `SHOULD` apply **W3C RDF Dataset Canonicalization 1.0 (RDFC-1.0)** or RFC 8785 JCS over the `@protected` JSON-LD 1.1 document tree.

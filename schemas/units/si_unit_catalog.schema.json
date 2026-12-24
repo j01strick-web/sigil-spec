@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://sigilprotocol.org/schemas/units/si_unit_catalog.schema.json",
-  "$comment": "SPDX-License-Identifier: Apache-2.0 | Canonical BIPM SI / ISO 80000 & Lossless Display Conversion Catalog Schema (GAP-A \u2014 v0.3.0)",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Canonical BIPM SI, ISO/IEC 80000, UCUM & UNECE Rec 20 Catalog Schema (STD-06 \u2014 v0.3.1)",
   "title": "Sigil Spec v1 Canonical SI & Lossless Display Conversion Catalog",
   "type": "object",
   "additionalProperties": false,
@@ -16,14 +16,15 @@
       "type": "string"
     },
     "schema_version": {
-      "const": "0.3.0"
+      "type": "string",
+      "pattern": "^0\\.(?:[1-9][0-9]*|[0-9]+\\.[0-9]+)(?:-[0-9A-Za-z.-]+)?$"
     },
     "normative_wire_rule": {
       "const": "WIRE_VALUES_STRICTLY_COHERENT_SI_ONLY"
     },
     "quantities": {
       "type": "array",
-      "minItems": 14,
+      "minItems": 23,
       "maxItems": 64,
       "uniqueItems": true,
       "items": {
@@ -33,7 +34,9 @@
           "quantity_id",
           "iso_80000_part",
           "coherent_si_unit",
-          "display_conversions"
+          "display_conversions",
+          "coherent_ucum_code",
+          "coherent_unece_rec20_code"
         ],
         "properties": {
           "quantity_id": {
@@ -63,7 +66,9 @@
                 "pre_scale_offset",
                 "scale_to_si_numerator",
                 "scale_to_si_denominator",
-                "scale_to_si_float64"
+                "scale_to_si_float64",
+                "ucum_code",
+                "unece_rec20_code"
               ],
               "properties": {
                 "unit_code": {
@@ -92,9 +97,27 @@
                 "scale_to_si_float64": {
                   "type": "number",
                   "exclusiveMinimum": 0.0
+                },
+                "ucum_code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 24
+                },
+                "unece_rec20_code": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9]{2,3}$"
                 }
               }
             }
+          },
+          "coherent_ucum_code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          },
+          "coherent_unece_rec20_code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]{2,3}$"
           }
         }
       }

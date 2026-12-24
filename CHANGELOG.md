@@ -4,7 +4,19 @@
 
 All notable normative and editorial changes to `sigil-spec` are documented in this file. This project adheres to [Semantic Versioning 2.0.0](VERSIONING.md).
 
-## [0.3.0] - 2026-12-24 (Whole-of-Sigil Ecosystem Gap Closure — Closes `Gaps A–F`)
+## [0.3.1] - 2026-12-24 (Standards & Cryptographic Compliance Patch — Closes `STD-01` through `STD-10`)
+
+### Added & Hardened
+- **`STD-01` EIP-7951 (`0x0100`), NIST FIPS 186-5 & RFC 8032 Public Key Material (`proto/sigil/v1/common.proto`, `commitment.proto`, `key_recovery_transfer.proto`):** Added `PublicKeyMaterial` (`p256_qx_be_32`, `p256_qy_be_32`, `ed25519_pk_32`, `rsa_spki_der`), on-curve `secp256r1` validation, domain-separated fingerprint derivation rules, and real 160-byte `P256VERIFY` cryptographic test vectors.
+- **`STD-02` ISO/IEC 11889 TPM 2.0 `TPMS_ATTEST` Quote Binding (`proto/sigil/v1/vault_golden_image.proto`):** Added `tpms_attest_quote_bytes` (`magic = 0xff544347`, `type = 0x8018`, `extraData` tree-root nonce, `clockInfo.safe = 1`, `pcrDigest`) and binary unmarshaling + AK signature verification.
+- **`STD-03` W3C WebAuthn / FIDO2 CTAP2 AAL3 Assertion Binding (`proto/sigil/v1/verifiable_credentials_infra.proto`):** Added raw `authenticator_data_bytes` (`>= 37` bytes, `UP = 0x01`, `UV = 0x04`), `client_data_json_bytes`, and `fido2_sign_count` verified over `authenticatorData || SHA-256(clientDataJSON)`.
+- **`STD-04` IETF RFC 8785 (JCS) & W3C RDFC-1.0 Canonicalization (`spec/security/cryptographic_canonicalization.md`, `gen/python/`):** Standardized deterministic RFC 8785 JSON canonicalization and added `jcs_canonicalize_str` helpers + SHA-256 conformance vectors.
+- **`STD-05` IEC 61000-4-7 200 ms (10/12-Cycle) Rectangular Window & IEEE 1459 Power (`proto/sigil/v1/pomw_archetypes.proto`, `spec/pomw/harmonic_normalization.md`):** Added `HarmonicWindowStandard` supporting 200 ms IEC 61000-4-7 (`10` cycles @ 50 Hz / `12` cycles @ 60 Hz) alongside 10-cycle PLL mode, plus `nonfundamental_distortion_power_va`.
+- **`STD-06` Complete 23-Quantity ISO/IEC 80000, BIPM SI, UCUM & UNECE Rec 20 Unit Catalog (`schemas/units/si_unit_catalog.json`):** Expanded catalog from 14 to all 23 coherent SI wire quantities with exact UCUM and UNECE Rec 20 (OPC UA `EUInformation`) codes.
+- **`STD-07` W3C VC Data Model v2.0 (15 May 2025 Recommendation) & EU ESPR DPP (`schemas/credentials/w3c_vc_v2_credential.schema.json`, `sigil_vc_v2_dpp.jsonld`):** Removed deprecated 2018 v1 namespace, enforced `@context[0] == "https://www.w3.org/ns/credentials/v2"`, RFC 3339 `validFrom`/`validUntil`, `relatedResource` `digestSRI`, `eddsa-jcs-2022` `DataIntegrityProof`, `DppGranularityLevel`, and ISO/IEC 15459 / IEC 61406 persistent product URIs.
+- **`STD-08` ISO 23952:2020 (QIF 3.0), SAE AS9102 Rev C & SAE AMS2750H-2024 (`dimensional_inspection.proto`, `guild_clearing.proto`, `pomw_archetypes.proto`):** Added QIF 3.0 `QPId` commitments, `MetrologyDataFormat`, AS9102 Rev C `fai_type`, `part_type`, `<= 730`-day lapse cap, distinct reviewer/approver signatures, and AMS2750H furnace class (1–6), instrument type (A–E), and SAT/TUS expiry fields.
+- **`STD-09` & `STD-10` IETF RFC 9562 UUIDv7/UUIDv4, W3C Trace Context, SemVer Harmonization & 28-Standard Matrix (`common.schema.json`, `spec/standards/standards_traceability_matrix.json`):** Blocked timestamp-leaking UUIDv7 on blinded ZK/Guild IDs, harmonized SemVer patterns across all JSON/YAML schemas, added Gate 14 verification, and expanded adversarial blocks to 54/54 (`ADV-45`..`ADV-54`).
+
 
 ### Added
 - **`Gap A` — Canonical Machine-State Taxonomy, Lossless SI Unit Dictionary & MTConnect/OPC UA/ROS 2 Bridges (`proto/sigil/v1/telemetry_bridge.proto`, `schemas/json/v1/telemetry_bridge.schema.json`, `schemas/units/si_unit_catalog.json`):**

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Magnetic Clamp-On Tri-Axial MEMS Vibration & Surface Temperature Sensor Profile (GAP-C — Mode A & Mode B)
 hcl_profile_id: "hcl:sensor:mems-triaxial-vibration-temp-ip67:v1"
-schema_version: "0.3.0"
+schema_version: "0.3.1"
 lifecycle_state: "PROVISIONAL"
 sensor_modality: "TRIAXIAL_MEMS_VIBRATION_AND_TEMP"
 compatible_deployment_modes:

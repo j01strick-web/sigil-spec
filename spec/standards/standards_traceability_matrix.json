@@ -1,0 +1,315 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Machine-Verified External Standards Traceability Registry (STD-10 \u2014 v0.3.1)",
+  "spec_version": "0.3.1",
+  "standards": [
+    {
+      "standard_id": "ISO/IEC 80000 & BIPM SI (9th Ed.)",
+      "organization": "ISO / BIPM",
+      "title": "Quantities, Coherent SI Units & Exact Conversion Factors",
+      "domain": "PoMW Physics & Units",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/pomw_archetypes.proto",
+        "schemas/units/si_unit_catalog.json"
+      ],
+      "verification_gate": "Gate 13"
+    },
+    {
+      "standard_id": "UCUM & UNECE Rec 20",
+      "organization": "Regenstrief / UNECE",
+      "title": "Unified Code for Units of Measure & Codes for Units in International Trade",
+      "domain": "Units & OPC UA Bridges",
+      "enforcing_artifacts": [
+        "schemas/units/si_unit_catalog.json",
+        "schemas/units/si_unit_catalog.schema.json"
+      ],
+      "verification_gate": "Gate 14"
+    },
+    {
+      "standard_id": "IEC 61000-4-7 & IEEE Std 519-2022",
+      "organization": "IEC / IEEE",
+      "title": "Harmonics and Interharmonics 200 ms (10/12-Cycle) Rectangular Measurement Window",
+      "domain": "PoMW Physics",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/pomw_archetypes.proto",
+        "spec/pomw/harmonic_normalization.md"
+      ],
+      "verification_gate": "Gate 14"
+    },
+    {
+      "standard_id": "IEEE Std 1459",
+      "organization": "IEEE",
+      "title": "Definitions for the Measurement of Electric Power Quantities Under Non-Sinusoidal Conditions",
+      "domain": "PoMW Physics",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/pomw_archetypes.proto",
+        "schemas/json/v1/pomw_archetypes.schema.json"
+      ],
+      "verification_gate": "Gate 8"
+    },
+    {
+      "standard_id": "ANSI/ISA-95 (IEC 62264)",
+      "organization": "ISA / IEC",
+      "title": "Enterprise-Control System Integration Equipment Hierarchy",
+      "domain": "Contract Spine",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/common.proto",
+        "schemas/json/v1/common.schema.json"
+      ],
+      "verification_gate": "Gate 5"
+    },
+    {
+      "standard_id": "ISO 23247:2021",
+      "organization": "ISO",
+      "title": "Digital Twin Framework for Manufacturing Observable Elements",
+      "domain": "Contract Spine",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/common.proto",
+        "proto/sigil/v1/telemetry_bridge.proto"
+      ],
+      "verification_gate": "Gate 13"
+    },
+    {
+      "standard_id": "ANSI/MTC1.4 MTConnect v2.x",
+      "organization": "MTConnect Institute",
+      "title": "Manufacturing Equipment Semantic Data Stream Dictionary",
+      "domain": "Telemetry Bridge",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/telemetry_bridge.proto",
+        "schemas/json/v1/telemetry_bridge.schema.json"
+      ],
+      "verification_gate": "Gate 13"
+    },
+    {
+      "standard_id": "IEC 62541 & OPC 40501-1",
+      "organization": "IEC / OPC Foundation",
+      "title": "OPC Unified Architecture & Companion Specification for Machine Tools",
+      "domain": "Telemetry Bridge",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/telemetry_bridge.proto",
+        "schemas/units/si_unit_catalog.json"
+      ],
+      "verification_gate": "Gate 13"
+    },
+    {
+      "standard_id": "OIML R 46 & IEC 62053-21/22",
+      "organization": "OIML / IEC",
+      "title": "Active Electrical Energy Meters Legal-Metrology & Accuracy Classes",
+      "domain": "Metrology & HCL",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/metrology.proto",
+        "hcl/schema/meter.json"
+      ],
+      "verification_gate": "Gate 8"
+    },
+    {
+      "standard_id": "EU MID 2014/32/EU (MI-003)",
+      "organization": "European Union",
+      "title": "Measuring Instruments Directive Pattern-Approved Utility Meters",
+      "domain": "Metrology",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/metrology.proto",
+        "schemas/json/v1/metrology.schema.json"
+      ],
+      "verification_gate": "Gate 8"
+    },
+    {
+      "standard_id": "Measurement Canada E&G Act & NMI M 6",
+      "organization": "ISED Canada / AU NMI",
+      "title": "Statutory Revenue Electricity Metering Pattern Approval & Sealing",
+      "domain": "Metrology",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/metrology.proto",
+        "HCL_POLICY.md"
+      ],
+      "verification_gate": "Gate 8"
+    },
+    {
+      "standard_id": "ANSI C12.1 & ANSI C12.20",
+      "organization": "ANSI / NEMA",
+      "title": "American National Standard Code for Electricity Metering (0.2 / 0.5 Class)",
+      "domain": "Metrology & HCL",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/metrology.proto",
+        "hcl/schema/meter.json"
+      ],
+      "verification_gate": "Gate 8"
+    },
+    {
+      "standard_id": "ASME B89.7.3.1 & ISO 14253-1",
+      "organization": "ASME / ISO",
+      "title": "Decision Rules for Considering Measurement Uncertainty U95 Guardbanding",
+      "domain": "Dimensional Metrology",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/metrology.proto",
+        "proto/sigil/v1/dimensional_inspection.proto"
+      ],
+      "verification_gate": "Gate 13"
+    },
+    {
+      "standard_id": "ISO 23952:2020 (ANSI/QIF 3.0)",
+      "organization": "ISO / DMSC",
+      "title": "Quality Information Framework Persistent Characteristic QPId & CMM Results",
+      "domain": "Dimensional Metrology",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/dimensional_inspection.proto",
+        "schemas/json/v1/dimensional_inspection.schema.json"
+      ],
+      "verification_gate": "Gate 14"
+    },
+    {
+      "standard_id": "SAE AS9102 Rev C (2023)",
+      "organization": "SAE International",
+      "title": "Aerospace First Article Inspection Requirement Forms 1-3 & Dual-Qualification",
+      "domain": "Quality & Guilds",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/guild_clearing.proto",
+        "proto/sigil/v1/dimensional_inspection.proto"
+      ],
+      "verification_gate": "Gate 14"
+    },
+    {
+      "standard_id": "SAE AMS2750H (2024)",
+      "organization": "SAE International",
+      "title": "Pyrometry Furnace Classes 1-6, Instrument Types A-E, SAT & TUS",
+      "domain": "Thermal PoMW & OSP",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/pomw_archetypes.proto",
+        "proto/sigil/v1/genealogy_dag.proto"
+      ],
+      "verification_gate": "Gate 14"
+    },
+    {
+      "standard_id": "EN 10204 (3.1 / 3.2)",
+      "organization": "CEN",
+      "title": "Metallic Products Inspection Documents & Mill Test Reports",
+      "domain": "Genealogy DAG",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/genealogy_dag.proto",
+        "schemas/json/v1/genealogy_dag.schema.json"
+      ],
+      "verification_gate": "Gate 9"
+    },
+    {
+      "standard_id": "IETF RFC 8915 & IEEE 1588v2",
+      "organization": "IETF / IEEE",
+      "title": "Network Time Security (NTS) for NTP & Precision Time Protocol (PTP)",
+      "domain": "Metrology & Time",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/epoch_time.proto",
+        "schemas/json/v1/epoch_time.schema.json"
+      ],
+      "verification_gate": "Gate 8"
+    },
+    {
+      "standard_id": "EIP-7951 & NIST FIPS 186-5",
+      "organization": "Ethereum / NIST",
+      "title": "secp256r1 (P-256) Precompile Verification at 0x0100 & Digital Signature Standard",
+      "domain": "Crypto & Solidity ABI",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/common.proto",
+        "abi/ISigilCommitmentAnchorV1.abi.json",
+        "spec/security/cryptographic_canonicalization.md"
+      ],
+      "verification_gate": "Gate 14"
+    },
+    {
+      "standard_id": "IETF RFC 8032",
+      "organization": "IETF",
+      "title": "Edwards-Curve Digital Signature Algorithm (EdDSA / Ed25519)",
+      "domain": "Crypto & Rulepacks",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/common.proto",
+        "proto/sigil/v1/pack_signature.proto"
+      ],
+      "verification_gate": "Gate 14"
+    },
+    {
+      "standard_id": "IETF RFC 6962",
+      "organization": "IETF",
+      "title": "Certificate Transparency Domain-Separated Binary Merkle Hash Trees",
+      "domain": "Crypto, Vault & Rulepacks",
+      "enforcing_artifacts": [
+        "spec/security/cryptographic_canonicalization.md",
+        "proto/sigil/v1/commitment.proto"
+      ],
+      "verification_gate": "Gate 10"
+    },
+    {
+      "standard_id": "IETF RFC 8785 (JCS)",
+      "organization": "IETF",
+      "title": "JSON Canonicalization Scheme for Deterministic Cryptographic Hashing",
+      "domain": "Crypto & Verifiable Credentials",
+      "enforcing_artifacts": [
+        "spec/security/cryptographic_canonicalization.md",
+        "tests/conformance/spec_v031_standards_crypto_vectors.json"
+      ],
+      "verification_gate": "Gate 14"
+    },
+    {
+      "standard_id": "IETF RFC 9562 & W3C Trace Context",
+      "organization": "IETF / W3C",
+      "title": "UUIDv7 / UUIDv4 Identifiers & Distributed Traceparent Correlation",
+      "domain": "Contract Spine & Privacy",
+      "enforcing_artifacts": [
+        "schemas/json/v1/common.schema.json",
+        "proto/sigil/v1/envelope.proto"
+      ],
+      "verification_gate": "Gate 14"
+    },
+    {
+      "standard_id": "ISO/IEC 11889:2015 (TPM 2.0)",
+      "organization": "ISO / TCG",
+      "title": "Trusted Platform Module 2.0 EK/AK Roots & TPMS_ATTEST (0xff544347) Quotes",
+      "domain": "HCL & Mode-B Vault",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/vault_golden_image.proto",
+        "hcl/schema/gateway.json"
+      ],
+      "verification_gate": "Gate 14"
+    },
+    {
+      "standard_id": "GSMA SGP.32 v1.2",
+      "organization": "GSMA",
+      "title": "eSIM IoT Remote Provisioning Architecture (eIM / IPA)",
+      "domain": "Global HCL & OTA",
+      "enforcing_artifacts": [
+        "hcl/schema/gateway.json",
+        "hcl/regions.yaml"
+      ],
+      "verification_gate": "Gate 9"
+    },
+    {
+      "standard_id": "W3C WebAuthn L2/L3 & NIST SP 800-63B",
+      "organization": "W3C / FIDO / NIST",
+      "title": "FIDO2 Hardware User Presence & User Verification AAL3 HITL Commit Assertions",
+      "domain": "MCP Sandbox & Vault",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/verifiable_credentials_infra.proto",
+        "tests/conformance/spec_v031_standards_crypto_vectors.json"
+      ],
+      "verification_gate": "Gate 14"
+    },
+    {
+      "standard_id": "W3C VC Data Model v2.0 & EU ESPR",
+      "organization": "W3C / European Union",
+      "title": "Verifiable Credentials v2.0 (May 2025 Rec) & Ecodesign Digital Product Passports (2024/1781)",
+      "domain": "Credentials & Rulepacks",
+      "enforcing_artifacts": [
+        "schemas/credentials/w3c_vc_v2_credential.schema.json",
+        "schemas/credentials/sigil_vc_v2_dpp.jsonld"
+      ],
+      "verification_gate": "Gate 14"
+    },
+    {
+      "standard_id": "ISO 13849-1, ISO 10218:2025 & ISO 25785-1",
+      "organization": "ISO / IEC",
+      "title": "Safety of Machinery Demarcation, Collaborative Robot SSM & Bipedal Humanoid Pose Collapse",
+      "domain": "Edge Safety & HCL",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/edge_reflex_safety.proto",
+        "HCL_POLICY.md"
+      ],
+      "verification_gate": "Gate 13"
+    }
+  ]
+}

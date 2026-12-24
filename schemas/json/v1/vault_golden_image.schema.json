@@ -231,6 +231,11 @@
               }
             }
           ]
+        },
+        "tpms_attest_quote_hex": {
+          "type": "string",
+          "description": "Hex-encoded ISO/IEC 11889 TPMS_ATTEST structure beginning with magic ff544347 and type 8018 (TPM_ST_ATTEST_QUOTE).",
+          "pattern": "^ff5443478018(?:[0-9a-f]{2}){43,512}$"
         }
       }
     }

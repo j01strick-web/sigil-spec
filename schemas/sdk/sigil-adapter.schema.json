@@ -29,7 +29,7 @@
     },
     "spec_compat_version": {
       "type": "string",
-      "pattern": "^0\\.3\\.[0-9]+$"
+      "pattern": "^0\\.(?:[1-9][0-9]*|[0-9]+\\.[0-9]+)(?:-[0-9A-Za-z.-]+)?$"
     },
     "title": {
       "type": "string",

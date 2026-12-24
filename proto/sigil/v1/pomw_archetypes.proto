@@ -34,6 +34,36 @@ enum DisplayUnitSystem {
   DISPLAY_UNIT_SYSTEM_DUAL_SI_AND_IMPERIAL = 3;
 }
 
+// Spectral measurement windowing standard governing NormalizedHarmonicBin extraction (STD-05).
+enum HarmonicWindowStandard {
+  HARMONIC_WINDOW_STANDARD_UNSPECIFIED = 0;
+  // IEC 61000-4-7 / IEEE 519-2022 rectangular unweighted 200 ms window (N=10 cycles @ 50 Hz, N=12 cycles @ 60 Hz, df=5 Hz).
+  HARMONIC_WINDOW_STANDARD_IEC_61000_4_7_200MS_10_12_CYCLE = 1;
+  // PLL cycle-synchronous 10-cycle window (200 ms @ 50 Hz, 166.67 ms @ 60 Hz, dr=0.10).
+  HARMONIC_WINDOW_STANDARD_PLL_10_CYCLE_SYNCHRONOUS = 2;
+}
+
+// SAE AMS2750H (July 2024) thermal processing equipment furnace temperature uniformity class (STD-08).
+enum Ams2750FurnaceClass {
+  AMS2750_FURNACE_CLASS_UNSPECIFIED = 0;
+  AMS2750_FURNACE_CLASS_1 = 1;
+  AMS2750_FURNACE_CLASS_2 = 2;
+  AMS2750_FURNACE_CLASS_3 = 3;
+  AMS2750_FURNACE_CLASS_4 = 4;
+  AMS2750_FURNACE_CLASS_5 = 5;
+  AMS2750_FURNACE_CLASS_6 = 6;
+}
+
+// SAE AMS2750H (July 2024) pyrometric instrumentation & sensor configuration type (STD-08).
+enum Ams2750InstrumentType {
+  AMS2750_INSTRUMENT_TYPE_UNSPECIFIED = 0;
+  AMS2750_INSTRUMENT_TYPE_A = 1;
+  AMS2750_INSTRUMENT_TYPE_B = 2;
+  AMS2750_INSTRUMENT_TYPE_C = 3;
+  AMS2750_INSTRUMENT_TYPE_D = 4;
+  AMS2750_INSTRUMENT_TYPE_E = 5;
+}
+
 // Grid-invariant spectral component normalized to fundamental grid frequency f0 (SPEC-02.2).
 message NormalizedHarmonicBin {
   // Dimensionless harmonic order ratio r = f / f0 (e.g., 1.0, 5.0, 7.0, 11.0, 13.0, or sideband 2.4).
@@ -68,6 +98,9 @@ message ThreePhaseElectricalFrame {
   double window_energy_j = 11;
   // Dimensionless f/f0 harmonic spectrum yielding identical bins on 50 Hz and 60 Hz grids.
   repeated NormalizedHarmonicBin normalized_harmonic_bins = 12;
+  HarmonicWindowStandard harmonic_window_standard = 13;
+  // IEEE Std 1459 non-fundamental distortion power D in volt-amperes (VA).
+  double nonfundamental_distortion_power_va = 14;
 }
 
 // Tri-axial mechanical vibration and chassis thermal baseline in coherent SI units.
@@ -120,6 +153,12 @@ message ThermalBatchMetrics {
   double soak_elapsed_s = 6;
   // Inert or quench gas volumetric flow rate in cubic metres per second (m^3/s).
   double protective_gas_flow_m3_per_s = 7;
+  Ams2750FurnaceClass ams2750h_furnace_class = 8;
+  Ams2750InstrumentType ams2750h_instrument_type = 9;
+  // UTC expiration of the active SAE AMS2750H Temperature Uniformity Survey (TUS) in Unix epoch ms.
+  uint64 tus_expiry_unix_ms = 10;
+  // UTC expiration of the active SAE AMS2750H System Accuracy Test (SAT) in Unix epoch ms.
+  uint64 sat_expiry_unix_ms = 11;
 }
 
 // Archetype 3: Arc / Deposition equipment (heavy welders, plasma/laser tables, cladding, metal LPBF).

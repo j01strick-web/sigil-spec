@@ -48,6 +48,8 @@ message GuardianRecoveryApproval {
   uint64 signed_at_unix_ms = 3;
   // Guardian signature over domain-separated (`SIGIL:V1:GUARDIAN_RECOVERY\x00` || recovery_id || old_owner || new_owner || new_seq).
   CryptographicSignature guardian_signature = 4;
+  // Explicit guardian public key material matching guardian_public_key_fingerprint.
+  PublicKeyMaterial guardian_public_key = 5;
 }
 
 // Workflow 1: Self-sovereign M-of-N Owner Master Key recovery with mandatory contestation timelock (zero cloud escrow).

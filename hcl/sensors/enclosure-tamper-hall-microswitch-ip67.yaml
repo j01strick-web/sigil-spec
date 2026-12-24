@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Dual-Channel Cabinet Chassis Intrusion & Tamper Detection Sensor Profile (GAP-C — Mode A & Mode B)
 hcl_profile_id: "hcl:sensor:enclosure-tamper-hall-microswitch-ip67:v1"
-schema_version: "0.3.0"
+schema_version: "0.3.1"
 lifecycle_state: "PROVISIONAL"
 sensor_modality: "CHASSIS_AND_GUARD_DOOR_TAMPER"
 compatible_deployment_modes:

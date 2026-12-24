@@ -117,6 +117,9 @@
               },
               "guardian_signature": {
                 "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+              },
+              "guardian_public_key": {
+                "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/PublicKeyMaterial"
               }
             }
           }

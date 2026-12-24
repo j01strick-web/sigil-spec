@@ -2,7 +2,7 @@
 # Born-Clean Synthetic Reference Declarative Rulepack Manifest (sigil-pack.yaml — SPEC-10.1)
 pack_id: "pack:intl-first-article-inspection-baseline:v1"
 pack_semver: "1.0.0"
-spec_compat_version: "0.2.0"
+spec_compat_version: "0.3.1"
 title: "Vendor-Neutral First Article Inspection Evidence-Graph Completeness Contract"
 spdx_license: "Apache-2.0"
 publisher_urn: "urn:sigil:publisher:sigil-protocol-reference"

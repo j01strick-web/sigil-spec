@@ -1,11 +1,11 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic Universal Evidence-Graph & Statutory Effectivity Window Vectors (SPEC-10.1 & SPEC-10.2)",
-  "spec_version": "0.2.0",
+  "spec_version": "0.3.1",
   "evidence_graph_bundle": {
     "@context": "https://sigilprotocol.org/schemas/rulepack/evidence_graph.jsonld",
     "type": "EvidenceGraphBundle",
     "bundle_id": "urn:sigil:evidence:plant-alpha-01:fair-lot-0001",
-    "schema_version": "0.2.0",
+    "schema_version": "0.3.1",
     "facility_urn": "urn:sigil:synthetic:facility:plant-alpha-01",
     "evaluation_context": {
       "reference_unix_ms": 1798156800000,

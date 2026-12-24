@@ -2,7 +2,7 @@
 # Reference ~200-Line ERP-Agnostic Clip-On Shadow Mode Adapter Manifest (GAP-E — sigil-sdk)
 adapter_id: "adapter:jobboss-proshop-readonly-shadow:v1"
 adapter_semver: "1.0.0"
-spec_compat_version: "0.3.0"
+spec_compat_version: "0.3.1"
 title: "Read-Only Legacy Shop ERP Traveler & Heat-Lot Clip-On Shadow Adapter"
 spdx_license: "Apache-2.0"
 publisher_urn: "urn:sigil:publisher:sigil-protocol-reference"

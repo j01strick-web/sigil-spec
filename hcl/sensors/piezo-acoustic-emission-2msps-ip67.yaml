@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # High-Frequency 2 MSPS Piezoelectric Acoustic Emission Spindle & Tool-Fracture Sensor (GAP-C — Mode B)
 hcl_profile_id: "hcl:sensor:piezo-acoustic-emission-2msps-ip67:v1"
-schema_version: "0.3.0"
+schema_version: "0.3.1"
 lifecycle_state: "PROVISIONAL"
 sensor_modality: "HIGH_FREQ_ACOUSTIC_EMISSION_PIEZO"
 compatible_deployment_modes:

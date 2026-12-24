@@ -30,7 +30,7 @@
     },
     "schema_version": {
       "type": "string",
-      "pattern": "^0\\.1\\.0-rc\\.[1-9][0-9]*$"
+      "pattern": "^0\\.(?:[1-9][0-9]*|[0-9]+\\.[0-9]+)(?:-[0-9A-Za-z.-]+)?$"
     },
     "lifecycle_state": {
       "type": "string",
@@ -410,7 +410,7 @@
       "properties": {
         "conformance_suite_tag": {
           "type": "string",
-          "pattern": "^v0\\.1\\.0-rc\\.[1-9][0-9]*$"
+          "pattern": "^v0\\.(?:[1-9][0-9]*|[0-9]+\\.[0-9]+)(?:-[0-9A-Za-z.-]+)?$"
         },
         "synthetic_replay_pass": {
           "const": true

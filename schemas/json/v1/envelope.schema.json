@@ -110,6 +110,9 @@
               }
             }
           ]
+        },
+        "w3c_traceparent": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/W3cTraceparent"
         }
       }
     },

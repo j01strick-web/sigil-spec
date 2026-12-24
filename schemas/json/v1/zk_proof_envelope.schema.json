@@ -29,7 +29,8 @@
     },
     "proof_id": {
       "type": "string",
-      "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+      "description": "Opaque or UUIDv4 proof identifier; RFC 9562 timestamp-bearing UUIDv7 is prohibited on blinded ZK proofs.",
+      "pattern": "^(?![0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-)[A-Za-z0-9._:-]{8,128}$"
     },
     "proof_system": {
       "$ref": "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json#/$defs/ZkProofSystem"

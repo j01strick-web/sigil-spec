@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Mode B Inline Vault & Dual-Homed IPC Airlock Profile: < 5 ms Reflex + Discrete TPM 2.0 + GSMA SGP.32 eSIM (SPEC-05.2)
 hcl_profile_id: "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
-schema_version: "0.1.0-rc.2"
+schema_version: "0.3.1"
 lifecycle_state: "PROVISIONAL"
 deployment_mode: "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT"
 manufacturer: "Generic Fanless DIN-Rail IPC OEM (Reference Mode B)"

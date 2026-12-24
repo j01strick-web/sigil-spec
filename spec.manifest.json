@@ -1,6 +1,6 @@
 {
   "name": "@sigil-protocol/sigil-spec",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "license": "Apache-2.0",
   "protobuf_package": "sigil.v1",
   "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -33,6 +33,7 @@
       "hcl/schema/meter.json",
       "hcl/schema/regions.json",
       "hcl/schema/sensor.json",
+      "schemas/credentials/w3c_vc_v2_credential.schema.json",
       "schemas/json/v1/commitment.schema.json",
       "schemas/json/v1/common.schema.json",
       "schemas/json/v1/dimensional_inspection.schema.json",
@@ -56,6 +57,7 @@
       "schemas/rulepack/sigil-pack.schema.json",
       "schemas/sdk/sigil-adapter.schema.json",
       "schemas/sim/fault_spoof_scenario.schema.json",
+      "schemas/standards/standards_traceability_matrix.schema.json",
       "schemas/units/si_unit_catalog.schema.json",
       "schemas/zk/pomw_witness_v1.json"
     ],
@@ -125,7 +127,8 @@
     ],
     "zk_schema_linter": "scripts/zk_schema_lint.py",
     "unit_catalog": "schemas/units/si_unit_catalog.json",
-    "verifiable_credentials_jsonld": "schemas/credentials/sigil_vc_v2_dpp.jsonld"
+    "verifiable_credentials_jsonld": "schemas/credentials/sigil_vc_v2_dpp.jsonld",
+    "standards_traceability_matrix": "spec/standards/standards_traceability_matrix.json"
   },
-  "phase_gate": "Whole-of-Sigil Ecosystem Layer 0 Closure (All 9 Phase 1 WPs + Ecosystem Gaps A-F Closed)"
+  "phase_gate": "Standards & Cryptographic Compliance Verified (STD-01..STD-10 Closed \u2014 28 Traced Standards)"
 }

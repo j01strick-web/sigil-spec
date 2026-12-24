@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Adversarial Red-Team & Security Regression Vectors (Gate 10 \u2014 v0.1.0-rc.2)",
-  "spec_version": "0.3.0",
+  "spec_version": "0.3.1",
   "schema_rejection_cases": [
     {
       "id": "ADV-01-odd-129-hex-signature",
@@ -2679,6 +2679,658 @@
             "signer_key_fingerprint": "7272727272727272727272727272727272727272727272727272727272727272",
             "signature_hex": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a1111111111111111111111111111111111111111111111111111111111111111"
           }
+        }
+      }
+    },
+    {
+      "id": "ADV-45-pubkey-p256-missing-qy-coordinate",
+      "schema": "schemas/json/v1/key_sovereignty.schema.json",
+      "description": "Rejects EIP-7951 PublicKeyMaterial omitting affine Y coordinate p256_qy_hex",
+      "payload": {
+        "$comment": "SPDX-License-Identifier: Apache-2.0 | Reference Owner-Key Sovereignty Envelope (SPEC-04.2 \u2014 Born-Clean Synthetic)",
+        "schema_version": {
+          "major": 0,
+          "minor": 1,
+          "patch": 0,
+          "prerelease": "rc.2"
+        },
+        "facility_urn": "urn:sigil:synthetic:facility:plant-alpha-01",
+        "custody_model": "OWNER_KEY_CUSTODY_MODEL_THRESHOLD_M_OF_N",
+        "threshold_m": 2,
+        "total_guardians_n": 3,
+        "master_signature_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "owner_master_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+        "policy_sequence": 3,
+        "external_vendor_key_escrow_prohibited": true,
+        "delegated_device_grants": [
+          {
+            "grant_id": "grant-bay01-gateway-active-001",
+            "target_device": {
+              "asset_urn": "urn:sigil:synthetic:facility:plant-alpha-01:bay-01:gw-01",
+              "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_CENTER",
+              "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+              "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+              "hardware_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+              "hcl_profile_id": "hcl:gateway:mode-a-cellular-sidecar-sgp32:v1"
+            },
+            "device_signature_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+            "device_public_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "valid_from_unix_ms": 1798156800000,
+            "valid_until_unix_ms": 1829692800000,
+            "status": "DELEGATED_KEY_STATUS_ACTIVE",
+            "owner_authorization_signature": {
+              "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+              "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+              "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+            }
+          },
+          {
+            "grant_id": "grant-bay02-vault-revoked-002",
+            "target_device": {
+              "asset_urn": "urn:sigil:synthetic:facility:plant-alpha-01:bay-02:vault-01",
+              "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+              "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+              "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+              "hardware_key_fingerprint": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+              "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
+            },
+            "device_signature_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+            "device_public_key_fingerprint": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+            "valid_from_unix_ms": 1790000000000,
+            "valid_until_unix_ms": 1821536000000,
+            "status": "DELEGATED_KEY_STATUS_REVOKED_BY_OWNER",
+            "owner_authorization_signature": {
+              "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+              "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+              "signature_hex": "22222222222222222222222222222222222222222222222222222222222222222a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a"
+            }
+          }
+        ],
+        "active_revocations": [
+          {
+            "revocation_id": "rev-bay02-tamper-001",
+            "facility_owner_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+            "revoked_device_key_fingerprint": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+            "reason": "KEY_REVOCATION_REASON_CHASSIS_TAMPER_ZEROIZED",
+            "revocation_time": {
+              "observed_unix_ms": 1798156800000,
+              "monotonic_uptime_ms": 86400000,
+              "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+              "last_authenticated_sync_unix_ms": 1798156795000,
+              "holdover_elapsed_ms": 5000,
+              "oscillator_drift_ppm": 2.0,
+              "time_uncertainty_ms": 4,
+              "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+              "configured_max_uncertainty_ms": 250,
+              "replayed_during_offline_catchup": false,
+              "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE"
+            },
+            "policy_sequence": 3,
+            "owner_revocation_signature": {
+              "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+              "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+              "signature_hex": "23232323232323232323232323232323232323232323232323232323232323233b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b"
+            }
+          }
+        ],
+        "owner_envelope_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+          "signature_hex": "24242424242424242424242424242424242424242424242424242424242424244c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c"
+        },
+        "owner_master_public_key": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "p256_qx_hex": "3b794fa10e7cb4cc8b127fa81d094853080fac82935cedeb82138262ad134f2a"
+        }
+      }
+    },
+    {
+      "id": "ADV-46-pubkey-ed25519-smuggling-p256-coordinates",
+      "schema": "schemas/json/v1/key_sovereignty.schema.json",
+      "description": "Rejects ED25519 PublicKeyMaterial smuggling secp256r1 coordinates (cross-curve confusion)",
+      "payload": {
+        "$comment": "SPDX-License-Identifier: Apache-2.0 | Reference Owner-Key Sovereignty Envelope (SPEC-04.2 \u2014 Born-Clean Synthetic)",
+        "schema_version": {
+          "major": 0,
+          "minor": 1,
+          "patch": 0,
+          "prerelease": "rc.2"
+        },
+        "facility_urn": "urn:sigil:synthetic:facility:plant-alpha-01",
+        "custody_model": "OWNER_KEY_CUSTODY_MODEL_THRESHOLD_M_OF_N",
+        "threshold_m": 2,
+        "total_guardians_n": 3,
+        "master_signature_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "owner_master_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+        "policy_sequence": 3,
+        "external_vendor_key_escrow_prohibited": true,
+        "delegated_device_grants": [
+          {
+            "grant_id": "grant-bay01-gateway-active-001",
+            "target_device": {
+              "asset_urn": "urn:sigil:synthetic:facility:plant-alpha-01:bay-01:gw-01",
+              "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_CENTER",
+              "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+              "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+              "hardware_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+              "hcl_profile_id": "hcl:gateway:mode-a-cellular-sidecar-sgp32:v1"
+            },
+            "device_signature_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+            "device_public_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "valid_from_unix_ms": 1798156800000,
+            "valid_until_unix_ms": 1829692800000,
+            "status": "DELEGATED_KEY_STATUS_ACTIVE",
+            "owner_authorization_signature": {
+              "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+              "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+              "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+            }
+          },
+          {
+            "grant_id": "grant-bay02-vault-revoked-002",
+            "target_device": {
+              "asset_urn": "urn:sigil:synthetic:facility:plant-alpha-01:bay-02:vault-01",
+              "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+              "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+              "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+              "hardware_key_fingerprint": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+              "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
+            },
+            "device_signature_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+            "device_public_key_fingerprint": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+            "valid_from_unix_ms": 1790000000000,
+            "valid_until_unix_ms": 1821536000000,
+            "status": "DELEGATED_KEY_STATUS_REVOKED_BY_OWNER",
+            "owner_authorization_signature": {
+              "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+              "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+              "signature_hex": "22222222222222222222222222222222222222222222222222222222222222222a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a"
+            }
+          }
+        ],
+        "active_revocations": [
+          {
+            "revocation_id": "rev-bay02-tamper-001",
+            "facility_owner_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+            "revoked_device_key_fingerprint": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+            "reason": "KEY_REVOCATION_REASON_CHASSIS_TAMPER_ZEROIZED",
+            "revocation_time": {
+              "observed_unix_ms": 1798156800000,
+              "monotonic_uptime_ms": 86400000,
+              "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+              "last_authenticated_sync_unix_ms": 1798156795000,
+              "holdover_elapsed_ms": 5000,
+              "oscillator_drift_ppm": 2.0,
+              "time_uncertainty_ms": 4,
+              "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+              "configured_max_uncertainty_ms": 250,
+              "replayed_during_offline_catchup": false,
+              "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE"
+            },
+            "policy_sequence": 3,
+            "owner_revocation_signature": {
+              "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+              "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+              "signature_hex": "23232323232323232323232323232323232323232323232323232323232323233b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b"
+            }
+          }
+        ],
+        "owner_envelope_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+          "signature_hex": "24242424242424242424242424242424242424242424242424242424242424244c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c"
+        },
+        "owner_master_public_key": {
+          "scheme": "SIGNATURE_SCHEME_ED25519",
+          "ed25519_pk_hex": "6ae90b244b49c74ecdfcdfc29296dbfbacfbe119353bc69c9b88bca841be6e22",
+          "p256_qx_hex": "3b794fa10e7cb4cc8b127fa81d094853080fac82935cedeb82138262ad134f2a"
+        }
+      }
+    },
+    {
+      "id": "ADV-47-tpm2-quote-missing-0xff544347-magic-header",
+      "schema": "schemas/json/v1/vault_golden_image.schema.json",
+      "description": "Rejects forged TPM 2.0 quote lacking ISO/IEC 11889 TPMS_ATTEST magic header 0xff5443478018",
+      "payload": {
+        "schema_version": {
+          "major": 0,
+          "minor": 2,
+          "patch": 0
+        },
+        "snapshot_id": "vault-snap-fanuc-31ib5-0001",
+        "vault_ipc_asset": {
+          "asset_urn": "urn:sigil:synthetic:bay-01:vault-ipc-fanuc-01",
+          "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+          "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+          "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+          "hardware_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+          "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
+        },
+        "controller_family": "CONTROLLER_VENDOR_FAMILY_FANUC_FOCAS",
+        "controller_model_and_firmware": "FANUC Series 31i-MODEL B5 (Sys G432-12.0)",
+        "access_posture": "VAULT_BACKUP_ACCESS_POSTURE_STRICT_READ_ONLY_PULL",
+        "captured_time": {
+          "observed_unix_ms": 1798156800000,
+          "monotonic_uptime_ms": 86400000,
+          "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+          "last_authenticated_sync_unix_ms": 1798156795000,
+          "holdover_elapsed_ms": 5000,
+          "oscillator_drift_ppm": 2.0,
+          "time_uncertainty_ms": 4,
+          "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+          "configured_max_uncertainty_ms": 250,
+          "replayed_during_offline_catchup": false,
+          "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+          "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+        },
+        "tree_entries": [
+          {
+            "relative_artifact_path": "fanuc/31i-b5/cnc_param.prm",
+            "artifact_category": "CONTROLLER_ARTIFACT_CATEGORY_SERVO_KINEMATIC_PARAMS",
+            "size_bytes": 65536,
+            "artifact_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "parameter_register_count": 4200
+          },
+          {
+            "relative_artifact_path": "fanuc/31i-b5/dcs_safety_crc.bin",
+            "artifact_category": "CONTROLLER_ARTIFACT_CATEGORY_SAFETY_INTERLOCK_CHECKSUMS",
+            "size_bytes": 512,
+            "artifact_sha256": "a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2",
+            "parameter_register_count": 32
+          },
+          {
+            "relative_artifact_path": "fanuc/31i-b5/pitch_backlash.dat",
+            "artifact_category": "CONTROLLER_ARTIFACT_CATEGORY_PITCH_BACKLASH_VOLUMETRIC_COMP",
+            "size_bytes": 16384,
+            "artifact_sha256": "a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3",
+            "parameter_register_count": 1024
+          },
+          {
+            "relative_artifact_path": "fanuc/31i-b5/pmc_ladder.lad",
+            "artifact_category": "CONTROLLER_ARTIFACT_CATEGORY_PMC_PLC_LADDER_LOGIC",
+            "size_bytes": 131072,
+            "artifact_sha256": "a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4",
+            "parameter_register_count": 8500
+          }
+        ],
+        "total_snapshot_bytes": 213504,
+        "tree_merkle_root": "bbd43360f6ea39f3313f0b3d4bf23ede5b34933f008c206dfdca8cd3ce084e69",
+        "prev_golden_image_root": "0000000000000000000000000000000000000000000000000000000000000000",
+        "retention": {
+          "retention_class": "VAULT_RETENTION_CLASS_REGULATED_WORM_7Y",
+          "worm_immutable_lock": true,
+          "retain_until_unix_ms": 2019081600000,
+          "encryption_scheme": "VAULT_ENCRYPTION_SCHEME_AES_256_GCM_TPM2_PCR_SEALED",
+          "zero_part_program_gcode_included": true
+        },
+        "tpm_binding": {
+          "tpm_ek_fingerprint": "8080808080808080808080808080808080808080808080808080808080808080",
+          "tpm_ak_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+          "pcr_bank_hash_algorithm": "HASH_ALGORITHM_SHA256",
+          "pcr_composite_digest": "8282828282828282828282828282828282828282828282828282828282828282",
+          "tpm_clock_safe": true,
+          "tpm_quote_signature": {
+            "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+            "signer_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+            "signature_hex": "25252525252525252525252525252525252525252525252525252525252525251a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a"
+          },
+          "tpms_attest_quote_hex": "deadbeef0000111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+        }
+      }
+    },
+    {
+      "id": "ADV-48-webauthn-truncated-authenticator-data-under-37-bytes",
+      "schema": "schemas/json/v1/verifiable_credentials_infra.schema.json",
+      "description": "Rejects truncated 16-byte WebAuthn authenticatorData (< 37-byte W3C minimum)",
+      "payload": {
+        "schema_version": {
+          "major": 0,
+          "minor": 3,
+          "patch": 1
+        },
+        "fido2_approval": {
+          "schema_version": {
+            "major": 0,
+            "minor": 3,
+            "patch": 0
+          },
+          "assertion_id": "fido2-hitl-mcp-traveler-0001",
+          "action_kind": "MCP_DRAFT_ACTION_KIND_RELEASE_PRODUCTION_TRAVELER",
+          "mcp_draft_proposal_sha256": "e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2",
+          "fido2_authenticator_key_fingerprint": "e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3",
+          "webauthn_authenticator_data_sha256": "e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4",
+          "shift_session_binding_digest": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+          "approved_at_unix_ms": 1798156800000,
+          "shift_bound_expires_unix_ms": 1798185600000,
+          "autonomous_unapproved_write_prohibited": true,
+          "fido2_hardware_signature": {
+            "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+            "signer_key_fingerprint": "e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3",
+            "signature_hex": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b1212121212121212121212121212121212121212121212121212121212121212"
+          },
+          "authenticator_data_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "ADV-49-w3c-vc-v2-using-legacy-2018-v1-context-first",
+      "schema": "schemas/credentials/w3c_vc_v2_credential.schema.json",
+      "description": "Rejects W3C VC v2.0 credential placing legacy 2018 v1 context at @context[0] instead of https://www.w3.org/ns/credentials/v2",
+      "payload": {
+        "@context": [
+          "https://www.w3.org/2018/credentials/v1",
+          "https://sigilprotocol.org/schemas/credentials/sigil_vc_v2_dpp.jsonld"
+        ],
+        "id": "urn:sigil:vc:espr-dpp-2027-item-0001",
+        "type": [
+          "VerifiableCredential",
+          "DigitalProductPassportCredential"
+        ],
+        "issuer": "urn:sigil:synthetic:facility:plant-alpha-01",
+        "validFrom": "2026-12-24T00:00:00Z",
+        "validUntil": "2036-12-24T00:00:00Z",
+        "credentialSubject": {
+          "id": "urn:sigil:lot:titanium-bracket-sn-0042",
+          "disclosure_tier": "DPP_DISCLOSURE_TIER_REGULATOR_OR_CUSTOMS_AUDITOR",
+          "granularity_level": "DPP_GRANULARITY_LEVEL_ITEM",
+          "persistent_product_id_uri": "https://id.sigilprotocol.org/01/09506000134352/21/SN0042",
+          "subject_blinded_commitment": "4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a",
+          "genealogy_root_digest": "4040404040404040404040404040404040404040404040404040404040404040",
+          "zk_pomw_proof_digest": "9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a",
+          "embedded_carbon_kg_co2e": 14.82,
+          "recycled_content_ratio": 0.42,
+          "espr_populated_field_count": 74,
+          "zero_raw_cad_or_pii_exposed": true
+        },
+        "relatedResource": [
+          {
+            "id": "urn:sigil:evidence:plant-alpha-01:fair-lot-0001",
+            "mediaType": "application/ld+json",
+            "digestSRI": "sha384-5l9J2ts3qQo8D9LhXZaiBUhIgZ6me00AqgrieP29TIdl0R0eQu/GsrMwfC0IRCA9"
+          }
+        ],
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "created": "2026-12-24T00:00:05Z",
+          "verificationMethod": "urn:sigil:synthetic:facility:plant-alpha-01#key-ed25519-1",
+          "proofPurpose": "assertionMethod",
+          "proofValue": "z5ND6vQwBvxPueBAUaDUKEpuJLC3hQkK5H5K1YUuCYWRQUQQBdZPiFJVmm4qF4QXek6v24ZPcCZz3qhMcmPDFYCyR"
+        }
+      }
+    },
+    {
+      "id": "ADV-50-w3c-vc-v2-missing-verifiable-credential-base-type",
+      "schema": "schemas/credentials/w3c_vc_v2_credential.schema.json",
+      "description": "Rejects W3C VC v2.0 omitting mandatory base `VerifiableCredential` type entry",
+      "payload": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://sigilprotocol.org/schemas/credentials/sigil_vc_v2_dpp.jsonld"
+        ],
+        "id": "urn:sigil:vc:espr-dpp-2027-item-0001",
+        "type": [
+          "DigitalProductPassportCredential",
+          "ScanToVerifyTrustBadge"
+        ],
+        "issuer": "urn:sigil:synthetic:facility:plant-alpha-01",
+        "validFrom": "2026-12-24T00:00:00Z",
+        "validUntil": "2036-12-24T00:00:00Z",
+        "credentialSubject": {
+          "id": "urn:sigil:lot:titanium-bracket-sn-0042",
+          "disclosure_tier": "DPP_DISCLOSURE_TIER_REGULATOR_OR_CUSTOMS_AUDITOR",
+          "granularity_level": "DPP_GRANULARITY_LEVEL_ITEM",
+          "persistent_product_id_uri": "https://id.sigilprotocol.org/01/09506000134352/21/SN0042",
+          "subject_blinded_commitment": "4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a",
+          "genealogy_root_digest": "4040404040404040404040404040404040404040404040404040404040404040",
+          "zk_pomw_proof_digest": "9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a",
+          "embedded_carbon_kg_co2e": 14.82,
+          "recycled_content_ratio": 0.42,
+          "espr_populated_field_count": 74,
+          "zero_raw_cad_or_pii_exposed": true
+        },
+        "relatedResource": [
+          {
+            "id": "urn:sigil:evidence:plant-alpha-01:fair-lot-0001",
+            "mediaType": "application/ld+json",
+            "digestSRI": "sha384-5l9J2ts3qQo8D9LhXZaiBUhIgZ6me00AqgrieP29TIdl0R0eQu/GsrMwfC0IRCA9"
+          }
+        ],
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "created": "2026-12-24T00:00:05Z",
+          "verificationMethod": "urn:sigil:synthetic:facility:plant-alpha-01#key-ed25519-1",
+          "proofPurpose": "assertionMethod",
+          "proofValue": "z5ND6vQwBvxPueBAUaDUKEpuJLC3hQkK5H5K1YUuCYWRQUQQBdZPiFJVmm4qF4QXek6v24ZPcCZz3qhMcmPDFYCyR"
+        }
+      }
+    },
+    {
+      "id": "ADV-51-as9102-production-lapse-exceeding-730-day-2year-limit",
+      "schema": "schemas/json/v1/guild_clearing.schema.json",
+      "description": "Rejects AS9102 Rev C dual-qualification allowing a 1,095-day (3-year > 24-month) lapse without re-FAI",
+      "payload": {
+        "schema_version": {
+          "major": 0,
+          "minor": 2,
+          "patch": 5
+        },
+        "bid_id": "guild-bid-tier-a-aero-0001",
+        "bid_direction": "GUILD_BID_DIRECTION_OFFLOAD_WORK_REQUEST",
+        "trust_tier": "GUILD_TRUST_TIER_TIER_A_AEROSPACE_AS9102_AUDITED",
+        "k_anonymity_cohort": {
+          "guild_ring_urn": "urn:sigil:guild:great-lakes-aero-ring-01",
+          "anonymity_set_size_k": 7,
+          "cohort_members_merkle_root": "6161616161616161616161616161616161616161616161616161616161616161",
+          "coarse_region_geohash_prefix": "dpz8",
+          "blinded_cohort_membership_proof": "6262626262626262626262626262626262626262626262626262626262626262"
+        },
+        "required_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "work_capacity_j": 180000000.0,
+        "standard_alloy_designation": "UNS A97075",
+        "required_tolerance_band_m": 1.2e-05,
+        "window_earliest_start_unix_ms": 1798200000000,
+        "window_latest_completion_unix_ms": 1798804800000,
+        "sealed_price_commitment": "6363636363636363636363636363636363636363636363636363636363636363",
+        "historical_capacity_nullifier_fe": "18a31306d052bacdc28513fda3ff251a1de9a5a2b8cb7f381ac36d286e8a1189",
+        "as9102_dual_qualification": {
+          "blinded_part_revision_commitment": "6464646464646464646464646464646464646464646464646464646464646464",
+          "fair_forms_1_2_3_bundle_digest": "6565656565656565656565656565656565656565656565656565656565656565",
+          "dual_qualified_facilities_root": "6666666666666666666666666666666666666666666666666666666666666666",
+          "qualification_status": "AS9102_QUALIFICATION_STATUS_ACTIVE_DUAL_QUALIFIED",
+          "max_allowed_dimensional_u95_m": 3e-06,
+          "approved_special_process_scope_digest": "6767676767676767676767676767676767676767676767676767676767676767",
+          "qualified_at_unix_ms": 1780000000000,
+          "qualification_expiry_unix_ms": 1840000000000,
+          "quality_authority_signature": {
+            "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+            "signer_key_fingerprint": "6868686868686868686868686868686868686868686868686868686868686868",
+            "signature_hex": "28282828282828282828282828282828282828282828282828282828282828281d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d"
+          },
+          "max_production_lapse_days": 1095
+        },
+        "submitted_time": {
+          "observed_unix_ms": 1798156800000,
+          "monotonic_uptime_ms": 86400000,
+          "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+          "last_authenticated_sync_unix_ms": 1798156795000,
+          "holdover_elapsed_ms": 5000,
+          "oscillator_drift_ppm": 2.0,
+          "time_uncertainty_ms": 4,
+          "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+          "configured_max_uncertainty_ms": 250,
+          "replayed_during_offline_catchup": false,
+          "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+          "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+        },
+        "bidder_ephemeral_signature": {
+          "scheme": "SIGNATURE_SCHEME_ED25519",
+          "signer_key_fingerprint": "6969696969696969696969696969696969696969696969696969696969696969",
+          "signature_hex": "33333333333333333333333333333333333333333333333333333333333333330303030303030303030303030303030303030303030303030303030303030300"
+        }
+      }
+    },
+    {
+      "id": "ADV-52-rfc9562-uuidv7-timestamp-leak-on-blinded-zk-proof-id",
+      "schema": "schemas/json/v1/zk_proof_envelope.schema.json",
+      "description": "Rejects RFC 9562 UUIDv7 on blinded ZkPomwProofEnvelope.proof_id because bits 0..47 leak exact millisecond timestamp",
+      "payload": {
+        "schema_version": {
+          "major": 0,
+          "minor": 2,
+          "patch": 5
+        },
+        "proof_id": "019400a0-0000-7000-8000-000000000001",
+        "proof_system": "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
+        "scalar_field": "ZK_SCALAR_FIELD_BN254_FR",
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "epoch_commitment_id": "9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a",
+        "nullifier_hash_fe": "2ea38c21d6bc6b16efc2625dc1261bb980c798d1abf2a86ed6278a92f60fe7a3",
+        "nullifier_scope": "ZK_NULLIFIER_SCOPE_MILESTONE_OR_FACTORING_SETTLEMENT",
+        "structured_public_inputs": {
+          "blinded_epoch_root_fe": "1635dc5e785feb676cede9a2b7c41ced30eb0920251e93d1a11edd45784dc3a4",
+          "nullifier_hash_fe": "2ea38c21d6bc6b16efc2625dc1261bb980c798d1abf2a86ed6278a92f60fe7a3",
+          "circuit_vk_hash_fe": "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
+          "policy_or_alloy_commitment_fe": "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
+          "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+          "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ"
+        },
+        "solidity_public_inputs": [
+          "1635dc5e785feb676cede9a2b7c41ced30eb0920251e93d1a11edd45784dc3a4",
+          "2ea38c21d6bc6b16efc2625dc1261bb980c798d1abf2a86ed6278a92f60fe7a3",
+          "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
+          "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
+          "0000000000000000000000000000000000000000000000000000000000000001",
+          "0000000000000000000000000000000000000000000000000000000000000002"
+        ],
+        "verification_key_sha256": "abababababababababababababababababababababababababababababababab",
+        "proof_bytes_hex": "c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4",
+        "target_chain_id": 1,
+        "generated_time": {
+          "observed_unix_ms": 1798156800000,
+          "monotonic_uptime_ms": 86400000,
+          "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+          "last_authenticated_sync_unix_ms": 1798156795000,
+          "holdover_elapsed_ms": 5000,
+          "oscillator_drift_ppm": 2.0,
+          "time_uncertainty_ms": 4,
+          "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+          "configured_max_uncertainty_ms": 250,
+          "replayed_during_offline_catchup": false,
+          "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+          "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+        },
+        "zero_gcode_and_cycle_time_leakage_verified": true,
+        "prover_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+          "signature_hex": "27272727272727272727272727272727272727272727272727272727272727271c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c"
+        }
+      }
+    },
+    {
+      "id": "ADV-53-rfc9562-uuidv7-timestamp-leak-on-blinded-guild-bid-id",
+      "schema": "schemas/json/v1/guild_clearing.schema.json",
+      "description": "Rejects RFC 9562 UUIDv7 on sealed GuildClearingBidEnvelope.bid_id to block timestamp correlation",
+      "payload": {
+        "schema_version": {
+          "major": 0,
+          "minor": 2,
+          "patch": 5
+        },
+        "bid_id": "019400a0-1234-7abc-8def-000000000099",
+        "bid_direction": "GUILD_BID_DIRECTION_OFFLOAD_WORK_REQUEST",
+        "trust_tier": "GUILD_TRUST_TIER_TIER_A_AEROSPACE_AS9102_AUDITED",
+        "k_anonymity_cohort": {
+          "guild_ring_urn": "urn:sigil:guild:great-lakes-aero-ring-01",
+          "anonymity_set_size_k": 7,
+          "cohort_members_merkle_root": "6161616161616161616161616161616161616161616161616161616161616161",
+          "coarse_region_geohash_prefix": "dpz8",
+          "blinded_cohort_membership_proof": "6262626262626262626262626262626262626262626262626262626262626262"
+        },
+        "required_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "work_capacity_j": 180000000.0,
+        "standard_alloy_designation": "UNS A97075",
+        "required_tolerance_band_m": 1.2e-05,
+        "window_earliest_start_unix_ms": 1798200000000,
+        "window_latest_completion_unix_ms": 1798804800000,
+        "sealed_price_commitment": "6363636363636363636363636363636363636363636363636363636363636363",
+        "historical_capacity_nullifier_fe": "18a31306d052bacdc28513fda3ff251a1de9a5a2b8cb7f381ac36d286e8a1189",
+        "as9102_dual_qualification": {
+          "blinded_part_revision_commitment": "6464646464646464646464646464646464646464646464646464646464646464",
+          "fair_forms_1_2_3_bundle_digest": "6565656565656565656565656565656565656565656565656565656565656565",
+          "dual_qualified_facilities_root": "6666666666666666666666666666666666666666666666666666666666666666",
+          "qualification_status": "AS9102_QUALIFICATION_STATUS_ACTIVE_DUAL_QUALIFIED",
+          "max_allowed_dimensional_u95_m": 3e-06,
+          "approved_special_process_scope_digest": "6767676767676767676767676767676767676767676767676767676767676767",
+          "qualified_at_unix_ms": 1780000000000,
+          "qualification_expiry_unix_ms": 1840000000000,
+          "quality_authority_signature": {
+            "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+            "signer_key_fingerprint": "6868686868686868686868686868686868686868686868686868686868686868",
+            "signature_hex": "28282828282828282828282828282828282828282828282828282828282828281d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d"
+          }
+        },
+        "submitted_time": {
+          "observed_unix_ms": 1798156800000,
+          "monotonic_uptime_ms": 86400000,
+          "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+          "last_authenticated_sync_unix_ms": 1798156795000,
+          "holdover_elapsed_ms": 5000,
+          "oscillator_drift_ppm": 2.0,
+          "time_uncertainty_ms": 4,
+          "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+          "configured_max_uncertainty_ms": 250,
+          "replayed_during_offline_catchup": false,
+          "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+          "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+        },
+        "bidder_ephemeral_signature": {
+          "scheme": "SIGNATURE_SCHEME_ED25519",
+          "signer_key_fingerprint": "6969696969696969696969696969696969696969696969696969696969696969",
+          "signature_hex": "33333333333333333333333333333333333333333333333333333333333333330303030303030303030303030303030303030303030303030303030303030300"
+        }
+      }
+    },
+    {
+      "id": "ADV-54-w3c-traceparent-all-zero-invalid-trace-id",
+      "schema": "schemas/json/v1/envelope.schema.json",
+      "description": "Rejects W3C Trace Context traceparent header with forbidden all-zero 32-hex trace-id",
+      "payload": {
+        "header": {
+          "schema_version": {
+            "major": 0,
+            "minor": 1,
+            "patch": 0,
+            "prerelease": "rc.2"
+          },
+          "envelope_id": "019400a0-0000-7000-8000-000000000001",
+          "monotonic_seq": 42,
+          "observed_unix_ms": 1798156800000,
+          "time_uncertainty_ms": 4,
+          "source_asset": {
+            "asset_urn": "urn:sigil:synthetic:bay-01:cnc-mill-01",
+            "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+            "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+            "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+            "hardware_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "hcl_profile_id": "hcl:meter:synthetic-3ph-600v:v1"
+          },
+          "prev_envelope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "offline_state": {
+            "replayed_from_offline_buffer": false,
+            "boot_generation": 1,
+            "buffered_duration_ms": 0
+          },
+          "w3c_traceparent": "00-00000000000000000000000000000000-00f067aa0ba902b7-01"
+        },
+        "payload_kind": "ENVELOPE_PAYLOAD_KIND_POMW_TELEMETRY_FRAME",
+        "payload_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "hardware_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
         }
       }
     }

@@ -29,7 +29,8 @@
       "pattern": "^urn:sigil:evidence:[a-z0-9:._-]{4,128}$"
     },
     "schema_version": {
-      "const": "0.2.0"
+      "type": "string",
+      "pattern": "^0\\.(?:[1-9][0-9]*|[0-9]+\\.[0-9]+)(?:-[0-9A-Za-z.-]+)?$"
     },
     "facility_urn": {
       "type": "string",

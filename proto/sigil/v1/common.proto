@@ -102,3 +102,20 @@ message CryptographicSignature {
   // Raw signature bytes (64 bytes for P-256 r||s or Ed25519; variable for RSA-PSS).
   bytes signature_bytes = 3;
 }
+
+// Explicit verification key material enabling stateless EIP-7951 (0x0100), RFC 8032, and TPM 2.0 verification (STD-01).
+// Fingerprint derivation rules:
+//   - ECDSA_P256_EIP7951: SHA-256("SIGIL:V1:PK_FP_P256\x00" || 0x04 || p256_qx_be_32 || p256_qy_be_32)
+//   - ED25519:            SHA-256("SIGIL:V1:PK_FP_ED25519\x00" || ed25519_pk_32)
+//   - TPM2_RSAPSS:        SHA-256("SIGIL:V1:PK_FP_RSAPSS\x00" || rsa_spki_der)
+message PublicKeyMaterial {
+  SignatureScheme scheme = 1;
+  // Affine X coordinate (32 bytes big-endian, 0 < qx < p) on secp256r1 for EIP-7951 P256VERIFY.
+  bytes p256_qx_be_32 = 2;
+  // Affine Y coordinate (32 bytes big-endian, 0 < qy < p) satisfying y^2 == x^3 - 3x + b (mod p).
+  bytes p256_qy_be_32 = 3;
+  // Raw 32-byte RFC 8032 compressed Edwards25519 public key point.
+  bytes ed25519_pk_32 = 4;
+  // RFC 5280 SubjectPublicKeyInfo (SPKI) DER encoding for ISO/IEC 11889 TPM 2.0 RSA-2048/3072/4096 keys.
+  bytes rsa_spki_der = 5;
+}

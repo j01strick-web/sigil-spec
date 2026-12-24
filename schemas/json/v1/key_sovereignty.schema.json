@@ -109,6 +109,9 @@
           },
           "owner_authorization_signature": {
             "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+          },
+          "device_public_key": {
+            "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/PublicKeyMaterial"
           }
         }
       },
@@ -166,6 +169,9 @@
     },
     "owner_envelope_signature": {
       "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+    },
+    "owner_master_public_key": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/PublicKeyMaterial"
     }
   },
   "allOf": [

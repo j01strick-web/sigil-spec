@@ -28,7 +28,8 @@
     },
     "bid_id": {
       "type": "string",
-      "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+      "description": "Opaque or UUIDv4 bid identifier; RFC 9562 timestamp-bearing UUIDv7 is prohibited to prevent timing correlation.",
+      "pattern": "^(?![0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-)[A-Za-z0-9._:-]{8,128}$"
     },
     "bid_direction": {
       "type": "string",
@@ -158,6 +159,29 @@
           "maximum": 9007199254740991
         },
         "quality_authority_signature": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+        },
+        "max_production_lapse_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 730
+        },
+        "fai_type": {
+          "type": "string",
+          "enum": [
+            "AS9102_FAI_TYPE_FULL_FAI",
+            "AS9102_FAI_TYPE_PARTIAL_DELTA_FAI"
+          ]
+        },
+        "part_type": {
+          "type": "string",
+          "enum": [
+            "AS9102_PART_TYPE_DETAIL_PART",
+            "AS9102_PART_TYPE_SUB_ASSEMBLY",
+            "AS9102_PART_TYPE_FULL_ASSEMBLY"
+          ]
+        },
+        "independent_reviewer_signature": {
           "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
         }
       }

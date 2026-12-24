@@ -32,6 +32,17 @@ enum InspectionEquipmentSource {
   INSPECTION_EQUIPMENT_SOURCE_CALIBRATED_DIGITAL_HAND_GAGE = 4;
 }
 
+// Native metrology standard format parsed into DimensionalInspectionSummary (STD-08).
+enum MetrologyDataFormat {
+  METROLOGY_DATA_FORMAT_UNSPECIFIED = 0;
+  // ISO 23952:2020 (ANSI/QIF 3.0 & DMSC MBC 1.0) Quality Information Framework XML results.
+  METROLOGY_DATA_FORMAT_ISO23952_QIF_3_0 = 1;
+  // ISO 22093 Dimensional Measuring Interface Standard (DMIS / PC-DMIS) output.
+  METROLOGY_DATA_FORMAT_ISO22093_DMIS = 2;
+  // Vendor-tabular CMM export (e.g., Zeiss CALYPSO CSV/TXT).
+  METROLOGY_DATA_FORMAT_VENDOR_TABULAR_CSV = 3;
+}
+
 // Deterministic ASME B89.7.3.1 / ISO 14253-1 guardband evaluation disposition.
 enum InspectionLotDisposition {
   INSPECTION_LOT_DISPOSITION_UNSPECIFIED = 0;
@@ -56,6 +67,8 @@ message BlindedCharacteristicSummary {
   double remaining_guardband_margin_m = 4;
   // Confirms the measuring instrument satisfies the 10:1 (or 4:1 guardbanded) resolution rule.
   bool gage_resolution_ratio_satisfied = 5;
+  // Optional salted SHA-256 commitment over ISO 23952:2020 (QIF 3.0) persistent characteristic UUID (QPId).
+  Sha256Digest qif_characteristic_qpid_commitment = 6;
 }
 
 // Normalized dimensional inspection summary frame (payload_kind = 13 — Sigil Proof & AS9102 FAIR).
@@ -82,4 +95,5 @@ message DimensionalInspectionSummary {
   // Normative IP firewall invariant: MUST be true; raw nominal CAD XYZ coordinates are omitted.
   bool zero_raw_cad_coordinates_exposed = 16;
   CryptographicSignature inspector_or_cmm_signature = 17;
+  MetrologyDataFormat source_data_format = 18;
 }

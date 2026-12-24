@@ -1,0 +1,151 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Real Cryptographic & Standards Conformance Test Suite (STD-01..STD-10 \u2014 v0.3.1)",
+  "spec_version": "0.3.1",
+  "eip7951_p256verify_vector": {
+    "precompile_address": "0x0000000000000000000000000000000000000100",
+    "public_key": {
+      "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+      "p256_qx_hex": "3b794fa10e7cb4cc8b127fa81d094853080fac82935cedeb82138262ad134f2a",
+      "p256_qy_hex": "5ca7d1d1d7600096fd3bc9514218ff98b10effbe5af711d504440b0529e533ad"
+    },
+    "expected_key_fingerprint": "795e28a13856c3fd4b194ff2072a610e780a939c4cf75ca0fe8ec5a87fc832e2",
+    "message_utf8": "SIGIL:V1:ENVELOPE_SIG\u0000synthetic-eip7951-p256verify-vector-v0.3.1",
+    "msg_hash_hex": "3f3be52a46e74cafca6bc71e688266634cbe2aca88360b12926c134f457c8e87",
+    "signature_r_hex": "9f215b69175219fd838c84fa21f4a549508d48ae01d304c7d277855171a45b25",
+    "signature_s_hex": "3b4349713d2447cf4fb230571d39bcdb0bb3051286464b72e661e991954bf1f3",
+    "signature_64_hex": "9f215b69175219fd838c84fa21f4a549508d48ae01d304c7d277855171a45b253b4349713d2447cf4fb230571d39bcdb0bb3051286464b72e661e991954bf1f3",
+    "precompile_input_160_bytes_hex": "3f3be52a46e74cafca6bc71e688266634cbe2aca88360b12926c134f457c8e879f215b69175219fd838c84fa21f4a549508d48ae01d304c7d277855171a45b253b4349713d2447cf4fb230571d39bcdb0bb3051286464b72e661e991954bf1f33b794fa10e7cb4cc8b127fa81d094853080fac82935cedeb82138262ad134f2a5ca7d1d1d7600096fd3bc9514218ff98b10effbe5af711d504440b0529e533ad"
+  },
+  "rfc8032_ed25519_vector": {
+    "public_key": {
+      "scheme": "SIGNATURE_SCHEME_ED25519",
+      "ed25519_pk_hex": "6ae90b244b49c74ecdfcdfc29296dbfbacfbe119353bc69c9b88bca841be6e22"
+    },
+    "expected_key_fingerprint": "1feed50421765d417082b42ab97896d0838bed6774e018c8b24425d69a79d3b1",
+    "message_hex": "534947494c3a56313a52554c455041434b5f5349470073796e7468657469632d726663383033322d656432353531392d766563746f722d76302e332e31",
+    "signature_64_hex": "40d7ec3e32d763c22ed9d88c0d6c05b07974a15c9b019132270e15e723ef032b63c55376229ba69f6a9a2747c6a5824373c085d8c7b169652156aa51f7297709"
+  },
+  "iso11889_tpm2_quote_vector": {
+    "tree_merkle_root_hex": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "pcr_composite_digest_hex": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "expected_extra_data_nonce_hex": "113cccc6acdcb2dd5c2815360be4f9ba508ad78c4c208fc877dc8d60a54b6e44",
+    "ak_public_key": {
+      "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+      "p256_qx_hex": "3b794fa10e7cb4cc8b127fa81d094853080fac82935cedeb82138262ad134f2a",
+      "p256_qy_hex": "5ca7d1d1d7600096fd3bc9514218ff98b10effbe5af711d504440b0529e533ad"
+    },
+    "ak_key_fingerprint": "795e28a13856c3fd4b194ff2072a610e780a939c4cf75ca0fe8ec5a87fc832e2",
+    "tpms_attest_quote_hex": "ff54434780180022000bdbc0cb6e8cd445ed9c988f71902d070e24ab04dee13eb66dbf4a6f29f5d55eb20020113cccc6acdcb2dd5c2815360be4f9ba508ad78c4c208fc877dc8d60a54b6e440000000005265c000000000c0000000401000200280000015900000001000b03ff00000020b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "tpm_quote_signature_hex": "0e2f0ac7af187c1e516a16152ced108e6c5e3c1887c8e6dde1f8aad357bed7b30220f26b7607696478cb0cdc0e2e59ace1bbdc11db10de02fadb6fd74e6922a6"
+  },
+  "w3c_webauthn_fido2_hitl_vector": {
+    "rp_id": "mrp.sigilprotocol.org",
+    "mcp_draft_proposal_sha256": "e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2",
+    "shift_session_binding_digest": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+    "fido2_public_key": {
+      "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+      "p256_qx_hex": "184e42f4c266cfc3d13c489c4fdc9a1d30d1ef1e599942d093255d2764583dd8",
+      "p256_qy_hex": "a2441222ed5a2a77b1c971ced01f9da106ba04d46439c9ab494a96ca97e7b6c9"
+    },
+    "fido2_authenticator_key_fingerprint": "47cbcafc028109307832bdae9d5ed2b309d893fbe245784b88a18da04fd80d57",
+    "authenticator_data_hex": "9a565e963a3f90155be0619522784241e7a26695e179562767129739af408305050000002a",
+    "client_data_json_utf8": "{\"type\":\"webauthn.get\",\"challenge\":\"H4LKXpJsOGRvTy7l3xgaOy7FTtCD2oa2LhV_jRJy_NA\",\"origin\":\"https://mrp.sigilprotocol.org\",\"crossOrigin\":false}",
+    "fido2_sign_count": 42,
+    "fido2_signature_hex": "e759b2e93fb8c2e8f5e250951acf0f8f8047e95282a3169d1b556f846a5e62c05f4db8bdf74ba984572b3a45e128b946609905a5a36a664e7f9fcc5a404609ce"
+  },
+  "rfc8785_jcs_vector": {
+    "unnormalized_input": {
+      "z_metric": -0.0,
+      "a_array": [
+        1.0,
+        2.5,
+        false,
+        null
+      ],
+      "facility": "urn:sigil:synthetic:facility:plant-alpha-01",
+      "integer_exact": 42.0
+    },
+    "expected_jcs_utf8": "{\"a_array\":[1,2.5,false,null],\"facility\":\"urn:sigil:synthetic:facility:plant-alpha-01\",\"integer_exact\":42,\"z_metric\":0}",
+    "expected_jcs_sha256": "5424cfa1d3164c43db11fe58da50ab2a300713c502617ac2abf4eaeaad96f476"
+  },
+  "w3c_vc_v2_espr_dpp_credential": {
+    "@context": [
+      "https://www.w3.org/ns/credentials/v2",
+      "https://sigilprotocol.org/schemas/credentials/sigil_vc_v2_dpp.jsonld"
+    ],
+    "id": "urn:sigil:vc:espr-dpp-2027-item-0001",
+    "type": [
+      "VerifiableCredential",
+      "DigitalProductPassportCredential"
+    ],
+    "issuer": "urn:sigil:synthetic:facility:plant-alpha-01",
+    "validFrom": "2026-12-24T00:00:00Z",
+    "validUntil": "2036-12-24T00:00:00Z",
+    "credentialSubject": {
+      "id": "urn:sigil:lot:titanium-bracket-sn-0042",
+      "disclosure_tier": "DPP_DISCLOSURE_TIER_REGULATOR_OR_CUSTOMS_AUDITOR",
+      "granularity_level": "DPP_GRANULARITY_LEVEL_ITEM",
+      "persistent_product_id_uri": "https://id.sigilprotocol.org/01/09506000134352/21/SN0042",
+      "subject_blinded_commitment": "4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a",
+      "genealogy_root_digest": "4040404040404040404040404040404040404040404040404040404040404040",
+      "zk_pomw_proof_digest": "9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a",
+      "embedded_carbon_kg_co2e": 14.82,
+      "recycled_content_ratio": 0.42,
+      "espr_populated_field_count": 74,
+      "zero_raw_cad_or_pii_exposed": true
+    },
+    "relatedResource": [
+      {
+        "id": "urn:sigil:evidence:plant-alpha-01:fair-lot-0001",
+        "mediaType": "application/ld+json",
+        "digestSRI": "sha384-5l9J2ts3qQo8D9LhXZaiBUhIgZ6me00AqgrieP29TIdl0R0eQu/GsrMwfC0IRCA9"
+      }
+    ],
+    "proof": {
+      "type": "DataIntegrityProof",
+      "cryptosuite": "eddsa-jcs-2022",
+      "created": "2026-12-24T00:00:05Z",
+      "verificationMethod": "urn:sigil:synthetic:facility:plant-alpha-01#key-ed25519-1",
+      "proofPurpose": "assertionMethod",
+      "proofValue": "z5ND6vQwBvxPueBAUaDUKEpuJLC3hQkK5H5K1YUuCYWRQUQQBdZPiFJVmm4qF4QXek6v24ZPcCZz3qhMcmPDFYCyR"
+    }
+  },
+  "iec_61000_4_7_200ms_window_vector": {
+    "window_duration_s": 0.2,
+    "grid_50hz_cycles": 10,
+    "grid_60hz_cycles": 12,
+    "samples_per_window": 1536,
+    "integer_harmonic_recipe": [
+      {
+        "r": 1.0,
+        "amp_ratio": 1.0,
+        "phase_rad": 0.0
+      },
+      {
+        "r": 5.0,
+        "amp_ratio": 0.215,
+        "phase_rad": -1.12
+      },
+      {
+        "r": 7.0,
+        "amp_ratio": 0.138,
+        "phase_rad": 0.85
+      },
+      {
+        "r": 11.0,
+        "amp_ratio": 0.074,
+        "phase_rad": -0.63
+      },
+      {
+        "r": 13.0,
+        "amp_ratio": 0.052,
+        "phase_rad": 1.24
+      }
+    ]
+  },
+  "rfc9562_uuid_and_trace_examples": {
+    "valid_uuid_v7": "019400a0-0000-7000-8000-000000000001",
+    "valid_uuid_v4": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+    "valid_w3c_traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+  }
+}
