@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+# Replace team handles with active GitHub teams prior to enabling branch protection.
+
+*                  @sigil-protocol/spec-maintainers
+/LICENSE           @sigil-protocol/stewards
+/NOTICE            @sigil-protocol/stewards
+/TRADEMARK.md      @sigil-protocol/stewards
+/GOVERNANCE.md     @sigil-protocol/stewards
+/HCL_POLICY.md     @sigil-protocol/stewards
+/units/            @sigil-protocol/spec-maintainers
+/pomw/             @sigil-protocol/spec-maintainers
+/metrology/        @sigil-protocol/spec-maintainers
+/hcl/              @sigil-protocol/hcl-reviewers
