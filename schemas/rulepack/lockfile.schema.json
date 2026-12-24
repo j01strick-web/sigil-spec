@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/v1/rulepack_lockfile.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Deterministic Rulepack Lockfile Schema (SPEC-10.2 \u2014 v0.2.0)",
+  "title": "Sigil Spec v1 Rulepack Lockfile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$comment",
+    "lockfile_format_version",
+    "spec_version",
+    "evidence_graph_context_sha256",
+    "zero_hardcoded_jurisdiction_branching",
+    "trusted_publishers",
+    "pinned_rulepacks"
+  ],
+  "properties": {
+    "$comment": {
+      "type": "string"
+    },
+    "lockfile_format_version": {
+      "const": 1
+    },
+    "spec_version": {
+      "const": "0.2.0"
+    },
+    "evidence_graph_context_sha256": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "zero_hardcoded_jurisdiction_branching": {
+      "const": true
+    },
+    "trusted_publishers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "publisher_urn",
+          "role",
+          "allowed_scheme",
+          "public_key_fingerprint"
+        ],
+        "properties": {
+          "publisher_urn": {
+            "type": "string",
+            "pattern": "^urn:sigil:publisher:[a-z0-9:._-]{3,128}$"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "RULEPACK_SIGNING_KEY_ROLE_FIRST_PARTY_STEWARD",
+              "RULEPACK_SIGNING_KEY_ROLE_CERTIFIED_PARTNER_PUBLISHER",
+              "RULEPACK_SIGNING_KEY_ROLE_ENTERPRISE_SELF_SIGNED"
+            ]
+          },
+          "allowed_scheme": {
+            "type": "string",
+            "enum": [
+              "SIGNATURE_SCHEME_ED25519",
+              "SIGNATURE_SCHEME_ECDSA_P256_EIP7951"
+            ]
+          },
+          "public_key_fingerprint": {
+            "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+          }
+        }
+      }
+    },
+    "pinned_rulepacks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "https://sigilprotocol.org/schemas/v1/pack_signature.schema.json#/$defs/RulepackSignatureEnvelope"
+      }
+    }
+  }
+}

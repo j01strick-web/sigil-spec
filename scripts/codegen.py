@@ -204,7 +204,7 @@ def generate_rust(version: str, protos: list[dict[str, Any]]) -> dict[str, str]:
             lines.append("}")
             lines.append("")
 
-    lines.append('\n/// Domain-separation prefixes preventing RFC 6962 Merkle second-preimage & cross-context replay.\npub const DOMAIN_MERKLE_LEAF: &[u8] = b"SIGIL:V1:MERKLE_LEAF\\x00";\npub const DOMAIN_MERKLE_CHAFF: &[u8] = b"SIGIL:V1:MERKLE_CHAFF\\x00";\npub const DOMAIN_MERKLE_NODE: &[u8] = b"SIGIL:V1:MERKLE_NODE\\x01";\npub const DOMAIN_ENVELOPE_SIG: &[u8] = b"SIGIL:V1:ENVELOPE_SIG\\x00";\npub const DOMAIN_GENEALOGY_NODE: &[u8] = b"SIGIL:V1:GENEALOGY_NODE\\x00";\npub const DOMAIN_EPOCH_COMMITMENT_SIG: &[u8] = b"SIGIL:V1:EPOCH_COMMITMENT_SIG\\x00";\npub const DOMAIN_OWNER_SOVEREIGNTY_SIG: &[u8] = b"SIGIL:V1:OWNER_SOVEREIGNTY_SIG\\x00";\n\n/// NIST P-256 curve order n and half-order floor(n / 2) in big-endian bytes (EIP-7951 low-S check).\npub const P256_ORDER_BE: [u8; 32] = [\n    0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00,\n    0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,\n    0xbc, 0xe6, 0xfa, 0xad, 0xa7, 0x17, 0x9e, 0x84,\n    0xf3, 0xb9, 0xca, 0xc2, 0xfc, 0x63, 0x25, 0x51,\n];\npub const P256_HALF_ORDER_BE: [u8; 32] = [\n    0x7f, 0xff, 0xff, 0xff, 0x80, 0x00, 0x00, 0x00,\n    0x7f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,\n    0xde, 0x73, 0x7d, 0x56, 0xd3, 0x8b, 0xcf, 0x42,\n    0x79, 0xdc, 0xe5, 0x61, 0x7e, 0x31, 0x92, 0xa8,\n];\n\n/// Rejects NaN / +-Infinity and normalizes -0.0 to +0.0 before deterministic hashing.\n#[inline]\npub fn canonicalize_f64(val: f64) -> Result<f64, &\'static str> {\n    if !val.is_finite() {\n        return Err("non-finite IEEE-754 float prohibited in sigil.v1");\n    }\n    if val == 0.0 {\n        Ok(0.0)\n    } else {\n        Ok(val)\n    }\n}\n\n/// Validates 64-byte P-256 signature (r || s) satisfies 1 <= r < n and 1 <= s <= floor(n / 2).\n#[inline]\npub fn is_canonical_p256_low_s(sig_64: &[u8]) -> bool {\n    if sig_64.len() != 64 {\n        return false;\n    }\n    let (r, s) = sig_64.split_at(32);\n    let zero = [0u8; 32];\n    r > zero.as_slice()\n        && r < P256_ORDER_BE.as_slice()\n        && s > zero.as_slice()\n        && s <= P256_HALF_ORDER_BE.as_slice()\n}\n')
+    lines.append('\n/// Domain-separation prefixes preventing RFC 6962 Merkle second-preimage & cross-context replay.\npub const DOMAIN_MERKLE_LEAF: &[u8] = b"SIGIL:V1:MERKLE_LEAF\\x00";\npub const DOMAIN_MERKLE_CHAFF: &[u8] = b"SIGIL:V1:MERKLE_CHAFF\\x00";\npub const DOMAIN_MERKLE_NODE: &[u8] = b"SIGIL:V1:MERKLE_NODE\\x01";\npub const DOMAIN_ENVELOPE_SIG: &[u8] = b"SIGIL:V1:ENVELOPE_SIG\\x00";\npub const DOMAIN_GENEALOGY_NODE: &[u8] = b"SIGIL:V1:GENEALOGY_NODE\\x00";\npub const DOMAIN_EPOCH_COMMITMENT_SIG: &[u8] = b"SIGIL:V1:EPOCH_COMMITMENT_SIG\\x00";\npub const DOMAIN_OWNER_SOVEREIGNTY_SIG: &[u8] = b"SIGIL:V1:OWNER_SOVEREIGNTY_SIG\\x00";\npub const DOMAIN_VAULT_LEAF: &[u8] = b"SIGIL:V1:VAULT_LEAF\\x00";\npub const DOMAIN_VAULT_NODE: &[u8] = b"SIGIL:V1:VAULT_NODE\\x01";\npub const DOMAIN_PARAM_DRIFT_SIG: &[u8] = b"SIGIL:V1:PARAM_DRIFT_SIG\\x00";\npub const DOMAIN_RULEPACK_LEAF: &[u8] = b"SIGIL:V1:RULEPACK_LEAF\\x00";\npub const DOMAIN_RULEPACK_NODE: &[u8] = b"SIGIL:V1:RULEPACK_NODE\\x01";\npub const DOMAIN_RULEPACK_SIG: &[u8] = b"SIGIL:V1:RULEPACK_SIG\\x00";\n\n/// NIST P-256 curve order n and half-order floor(n / 2) in big-endian bytes (EIP-7951 low-S check).\npub const P256_ORDER_BE: [u8; 32] = [\n    0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00,\n    0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,\n    0xbc, 0xe6, 0xfa, 0xad, 0xa7, 0x17, 0x9e, 0x84,\n    0xf3, 0xb9, 0xca, 0xc2, 0xfc, 0x63, 0x25, 0x51,\n];\npub const P256_HALF_ORDER_BE: [u8; 32] = [\n    0x7f, 0xff, 0xff, 0xff, 0x80, 0x00, 0x00, 0x00,\n    0x7f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,\n    0xde, 0x73, 0x7d, 0x56, 0xd3, 0x8b, 0xcf, 0x42,\n    0x79, 0xdc, 0xe5, 0x61, 0x7e, 0x31, 0x92, 0xa8,\n];\n\n/// Rejects NaN / +-Infinity and normalizes -0.0 to +0.0 before deterministic hashing.\n#[inline]\npub fn canonicalize_f64(val: f64) -> Result<f64, &\'static str> {\n    if !val.is_finite() {\n        return Err("non-finite IEEE-754 float prohibited in sigil.v1");\n    }\n    if val == 0.0 {\n        Ok(0.0)\n    } else {\n        Ok(val)\n    }\n}\n\n/// Validates 64-byte P-256 signature (r || s) satisfies 1 <= r < n and 1 <= s <= floor(n / 2).\n#[inline]\npub fn is_canonical_p256_low_s(sig_64: &[u8]) -> bool {\n    if sig_64.len() != 64 {\n        return false;\n    }\n    let (r, s) = sig_64.split_at(32);\n    let zero = [0u8; 32];\n    r > zero.as_slice()\n        && r < P256_ORDER_BE.as_slice()\n        && s > zero.as_slice()\n        && s <= P256_HALF_ORDER_BE.as_slice()\n}\n')
     out["gen/rust/src/sigil_v1.rs"] = "\n".join(lines).rstrip() + "\n"
     return out
 
@@ -293,7 +293,7 @@ def generate_ts(version: str, protos: list[dict[str, Any]], abis: dict[str, Any]
         lines.append(f"export const {const_name} = {abi_json} as const;")
         lines.append("")
 
-    lines.append('\n// --- Cryptographic Domain-Separation & EIP-7951 Low-S Helpers ---\nexport const SIGIL_DOMAINS = {\n  MERKLE_LEAF: "SIGIL:V1:MERKLE_LEAF\\x00",\n  MERKLE_CHAFF: "SIGIL:V1:MERKLE_CHAFF\\x00",\n  MERKLE_NODE: "SIGIL:V1:MERKLE_NODE\\x01",\n  ENVELOPE_SIG: "SIGIL:V1:ENVELOPE_SIG\\x00",\n  GENEALOGY_NODE: "SIGIL:V1:GENEALOGY_NODE\\x00",\n  EPOCH_COMMITMENT_SIG: "SIGIL:V1:EPOCH_COMMITMENT_SIG\\x00",\n  OWNER_SOVEREIGNTY_SIG: "SIGIL:V1:OWNER_SOVEREIGNTY_SIG\\x00",\n} as const;\n\nexport const P256_ORDER = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;\nexport const P256_HALF_ORDER = 0x7fffffff800000007fffffffffffffffde737d56d38bcf4279dce5617e3192a8n;\n\nexport function canonicalizeF64(val: number): number {\n  if (!Number.isFinite(val)) {\n    throw new RangeError("Non-finite IEEE-754 float prohibited in sigil.v1");\n  }\n  return Object.is(val, -0) ? 0 : val;\n}\n\nexport function isCanonicalP256LowSHex(sigHex: string): boolean {\n  if (!/^[0-9a-f]{128}$/.test(sigHex)) return false;\n  const r = BigInt("0x" + sigHex.slice(0, 64));\n  const s = BigInt("0x" + sigHex.slice(64, 128));\n  return r >= 1n && r < P256_ORDER && s >= 1n && s <= P256_HALF_ORDER;\n}\n')
+    lines.append('\n// --- Cryptographic Domain-Separation & EIP-7951 Low-S Helpers ---\nexport const SIGIL_DOMAINS = {\n  MERKLE_LEAF: "SIGIL:V1:MERKLE_LEAF\\x00",\n  MERKLE_CHAFF: "SIGIL:V1:MERKLE_CHAFF\\x00",\n  MERKLE_NODE: "SIGIL:V1:MERKLE_NODE\\x01",\n  ENVELOPE_SIG: "SIGIL:V1:ENVELOPE_SIG\\x00",\n  GENEALOGY_NODE: "SIGIL:V1:GENEALOGY_NODE\\x00",\n  EPOCH_COMMITMENT_SIG: "SIGIL:V1:EPOCH_COMMITMENT_SIG\\x00",\n  OWNER_SOVEREIGNTY_SIG: "SIGIL:V1:OWNER_SOVEREIGNTY_SIG\\x00",\n  VAULT_LEAF: "SIGIL:V1:VAULT_LEAF\\x00",\n  VAULT_NODE: "SIGIL:V1:VAULT_NODE\\x01",\n  PARAM_DRIFT_SIG: "SIGIL:V1:PARAM_DRIFT_SIG\\x00",\n  RULEPACK_LEAF: "SIGIL:V1:RULEPACK_LEAF\\x00",\n  RULEPACK_NODE: "SIGIL:V1:RULEPACK_NODE\\x01",\n  RULEPACK_SIG: "SIGIL:V1:RULEPACK_SIG\\x00",\n} as const;\n\nexport const P256_ORDER = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;\nexport const P256_HALF_ORDER = 0x7fffffff800000007fffffffffffffffde737d56d38bcf4279dce5617e3192a8n;\n\nexport function canonicalizeF64(val: number): number {\n  if (!Number.isFinite(val)) {\n    throw new RangeError("Non-finite IEEE-754 float prohibited in sigil.v1");\n  }\n  return Object.is(val, -0) ? 0 : val;\n}\n\nexport function isCanonicalP256LowSHex(sigHex: string): boolean {\n  if (!/^[0-9a-f]{128}$/.test(sigHex)) return false;\n  const r = BigInt("0x" + sigHex.slice(0, 64));\n  const s = BigInt("0x" + sigHex.slice(64, 128));\n  return r >= 1n && r < P256_ORDER && s >= 1n && s <= P256_HALF_ORDER;\n}\n')
     out["gen/ts/src/sigil_v1.ts"] = "\n".join(lines).rstrip() + "\n"
     out["gen/ts/src/index.ts"] = (
         "// SPDX-License-Identifier: Apache-2.0\n"
@@ -459,7 +459,7 @@ def generate_python(version: str, protos: list[dict[str, Any]], abis: dict[str, 
         "    return classes",
     ])
 
-    lines.append('\nimport math as _math\nimport re as _re\n\nDOMAIN_MERKLE_LEAF: bytes = b"SIGIL:V1:MERKLE_LEAF\\x00"\nDOMAIN_MERKLE_CHAFF: bytes = b"SIGIL:V1:MERKLE_CHAFF\\x00"\nDOMAIN_MERKLE_NODE: bytes = b"SIGIL:V1:MERKLE_NODE\\x01"\nDOMAIN_ENVELOPE_SIG: bytes = b"SIGIL:V1:ENVELOPE_SIG\\x00"\nDOMAIN_GENEALOGY_NODE: bytes = b"SIGIL:V1:GENEALOGY_NODE\\x00"\nDOMAIN_EPOCH_COMMITMENT_SIG: bytes = b"SIGIL:V1:EPOCH_COMMITMENT_SIG\\x00"\nDOMAIN_OWNER_SOVEREIGNTY_SIG: bytes = b"SIGIL:V1:OWNER_SOVEREIGNTY_SIG\\x00"\n\nP256_ORDER: int = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551\nP256_HALF_ORDER: int = 0x7FFFFFFF800000007FFFFFFFFFFFFFFFDE737D56D38BCF4279DCE5617E3192A8\nED25519_L_ORDER: int = (1 << 252) + 27742317777372353535851937790883648493\n\n\ndef canonicalize_f64(val: float) -> float:\n    if isinstance(val, bool) or not isinstance(val, (int, float)) or not _math.isfinite(float(val)):\n        raise ValueError(f"Non-finite IEEE-754 float prohibited in sigil.v1: {val!r}")\n    fval = float(val)\n    return 0.0 if fval == 0.0 else fval\n\n\ndef is_canonical_p256_low_s_hex(sig_hex: str) -> bool:\n    if not isinstance(sig_hex, str) or not _re.match(r"^[0-9a-f]{128}$", sig_hex):\n        return False\n    r = int(sig_hex[:64], 16)\n    s = int(sig_hex[64:], 16)\n    return 1 <= r < P256_ORDER and 1 <= s <= P256_HALF_ORDER\n\n\ndef is_canonical_ed25519_hex(sig_hex: str) -> bool:\n    if not isinstance(sig_hex, str) or not _re.match(r"^[0-9a-f]{128}$", sig_hex):\n        return False\n    s_le = int.from_bytes(bytes.fromhex(sig_hex[64:]), "little")\n    return 0 <= s_le < ED25519_L_ORDER\n')
+    lines.append('\nimport math as _math\nimport re as _re\n\nDOMAIN_MERKLE_LEAF: bytes = b"SIGIL:V1:MERKLE_LEAF\\x00"\nDOMAIN_MERKLE_CHAFF: bytes = b"SIGIL:V1:MERKLE_CHAFF\\x00"\nDOMAIN_MERKLE_NODE: bytes = b"SIGIL:V1:MERKLE_NODE\\x01"\nDOMAIN_ENVELOPE_SIG: bytes = b"SIGIL:V1:ENVELOPE_SIG\\x00"\nDOMAIN_GENEALOGY_NODE: bytes = b"SIGIL:V1:GENEALOGY_NODE\\x00"\nDOMAIN_EPOCH_COMMITMENT_SIG: bytes = b"SIGIL:V1:EPOCH_COMMITMENT_SIG\\x00"\nDOMAIN_OWNER_SOVEREIGNTY_SIG: bytes = b"SIGIL:V1:OWNER_SOVEREIGNTY_SIG\\x00"\nDOMAIN_VAULT_LEAF: bytes = b"SIGIL:V1:VAULT_LEAF\\x00"\nDOMAIN_VAULT_NODE: bytes = b"SIGIL:V1:VAULT_NODE\\x01"\nDOMAIN_PARAM_DRIFT_SIG: bytes = b"SIGIL:V1:PARAM_DRIFT_SIG\\x00"\nDOMAIN_RULEPACK_LEAF: bytes = b"SIGIL:V1:RULEPACK_LEAF\\x00"\nDOMAIN_RULEPACK_NODE: bytes = b"SIGIL:V1:RULEPACK_NODE\\x01"\nDOMAIN_RULEPACK_SIG: bytes = b"SIGIL:V1:RULEPACK_SIG\\x00"\n\nP256_ORDER: int = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551\nP256_HALF_ORDER: int = 0x7FFFFFFF800000007FFFFFFFFFFFFFFFDE737D56D38BCF4279DCE5617E3192A8\nED25519_L_ORDER: int = (1 << 252) + 27742317777372353535851937790883648493\n\n\ndef canonicalize_f64(val: float) -> float:\n    if isinstance(val, bool) or not isinstance(val, (int, float)) or not _math.isfinite(float(val)):\n        raise ValueError(f"Non-finite IEEE-754 float prohibited in sigil.v1: {val!r}")\n    fval = float(val)\n    return 0.0 if fval == 0.0 else fval\n\n\ndef is_canonical_p256_low_s_hex(sig_hex: str) -> bool:\n    if not isinstance(sig_hex, str) or not _re.match(r"^[0-9a-f]{128}$", sig_hex):\n        return False\n    r = int(sig_hex[:64], 16)\n    s = int(sig_hex[64:], 16)\n    return 1 <= r < P256_ORDER and 1 <= s <= P256_HALF_ORDER\n\n\ndef is_canonical_ed25519_hex(sig_hex: str) -> bool:\n    if not isinstance(sig_hex, str) or not _re.match(r"^[0-9a-f]{128}$", sig_hex):\n        return False\n    s_le = int.from_bytes(bytes.fromhex(sig_hex[64:]), "little")\n    return 0 <= s_le < ED25519_L_ORDER\n')
     out["gen/python/sigil_spec/v1/types.py"] = "\n".join(lines).rstrip() + "\n"
     return out
 
@@ -745,10 +745,104 @@ def generate_rego(version: str, protos: list[dict[str, Any]]) -> dict[str, str]:
         "  input.total_guardians_n <= 15",
         "}",
     ]
+    vault_rego_lines = [
+        "# SPDX-License-Identifier: Apache-2.0",
+        f"# DO NOT EDIT — Deterministically generated by scripts/codegen.py (sigil-spec {version}).",
+        "# OPA Rego v1 Mode-B Inline Vault Golden-Image & 1-byte Parameter-Drift guard (SPEC-07.1 & SPEC-07.2).",
+        "",
+        "package sigil.v1.vault_drift_guard",
+        "",
+        "import rego.v1",
+        "",
+        "ransomware_entropy_threshold_bpb := 7.80",
+        "",
+        "default allow_golden_image := false",
+        "",
+        "allow_golden_image if {",
+        '  input.vault_ipc_asset.deployment_mode == "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT"',
+        '  input.access_posture == "VAULT_BACKUP_ACCESS_POSTURE_STRICT_READ_ONLY_PULL"',
+        "  input.retention.zero_part_program_gcode_included == true",
+        "  input.retention.retain_until_unix_ms > input.captured_time.observed_unix_ms",
+        "  input.tpm_binding.tpm_clock_safe == true",
+        "  count(input.tree_entries) >= 1",
+        "}",
+        "",
+        "default allow_param_drift_alert := false",
+        "",
+        "allow_param_drift_alert if {",
+        '  input.vault_ipc_asset.deployment_mode == "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT"',
+        "  input.baseline_tree_merkle_root != input.observed_tree_merkle_root",
+        "  input.total_mutated_bytes >= 1",
+        "  input.vault_hardware_signature.signer_key_fingerprint == input.vault_ipc_asset.hardware_key_fingerprint",
+        "  valid_maintenance_authorization",
+        "  valid_ransomware_escalation",
+        "}",
+        "",
+        "valid_maintenance_authorization if {",
+        "  input.authorized_maintenance_window_active == false",
+        '  input.severity != "DRIFT_SEVERITY_INFO_AUTHORIZED_ECN"',
+        "}",
+        "",
+        "valid_maintenance_authorization if {",
+        "  input.authorized_maintenance_window_active == true",
+        '  regex.match("^[0-9a-f]{64}$", input.fido2_maintenance_approval_digest)',
+        "}",
+        "",
+        "high_entropy_hunk_present if {",
+        "  some hunk in input.diff_hunks",
+        "  hunk.observed_shannon_entropy_bpb >= ransomware_entropy_threshold_bpb",
+        "}",
+        "",
+        "valid_ransomware_escalation if {",
+        "  not high_entropy_hunk_present",
+        "}",
+        "",
+        "valid_ransomware_escalation if {",
+        "  high_entropy_hunk_present",
+        '  input.severity == "DRIFT_SEVERITY_CRITICAL_SAFETY_OR_RANSOMWARE_LOCKOUT"',
+        '  input.recommended_containment == "VAULT_CONTAINMENT_ACTION_ISOLATE_OT_NIC_AND_STAGE_GOLDEN_RESTORE"',
+        "}",
+    ]
+    rulepack_rego_lines = [
+        "# SPDX-License-Identifier: Apache-2.0",
+        f"# DO NOT EDIT — Deterministically generated by scripts/codegen.py (sigil-spec {version}).",
+        "# OPA Rego v1 Declarative Rulepack Signing, Effectivity-Window & Zero-Hardcoded-Branching guard (SPEC-10).",
+        "",
+        "package sigil.v1.rulepack_lockfile_guard",
+        "",
+        "import rego.v1",
+        "",
+        "allowed_pack_signature_schemes := [",
+        '  "SIGNATURE_SCHEME_ED25519",',
+        '  "SIGNATURE_SCHEME_ECDSA_P256_EIP7951"',
+        "]",
+        "",
+        "default allow_signed_rulepack := false",
+        "",
+        "allow_signed_rulepack if {",
+        "  input.pack.zero_hardcoded_jurisdiction_branching == true",
+        "  input.pack.publisher_signature.scheme in allowed_pack_signature_schemes",
+        '  regex.match("^[0-9a-f]{128}$", input.pack.publisher_signature.signature_hex)',
+        "  pack_currently_in_force",
+        "}",
+        "",
+        "pack_currently_in_force if {",
+        "  input.eval_unix_ms >= input.pack.effectivity_window.effective_from_unix_ms",
+        "  input.pack.effectivity_window.effective_until_unix_ms == 0",
+        "}",
+        "",
+        "pack_currently_in_force if {",
+        "  input.eval_unix_ms >= input.pack.effectivity_window.effective_from_unix_ms",
+        "  input.pack.effectivity_window.effective_until_unix_ms > input.pack.effectivity_window.effective_from_unix_ms",
+        "  input.eval_unix_ms < input.pack.effectivity_window.effective_until_unix_ms",
+        "}",
+    ]
     return {
         "gen/rego/sigil/v1/envelope_guard.rego": "\n".join(rego_lines) + "\n",
         "gen/rego/sigil/v1/settlement_time_guard.rego": "\n".join(settlement_rego_lines) + "\n",
         "gen/rego/sigil/v1/commitment_privacy_guard.rego": "\n".join(commitment_rego_lines) + "\n",
+        "gen/rego/sigil/v1/vault_drift_guard.rego": "\n".join(vault_rego_lines) + "\n",
+        "gen/rego/sigil/v1/rulepack_lockfile_guard.rego": "\n".join(rulepack_rego_lines) + "\n",
     }
 
 
@@ -807,7 +901,7 @@ def compute_all_artifacts(root: Path) -> tuple[dict[str, str], str]:
         + extra_inputs
         + proto_rel_paths
         + abi_rel_paths
-        + [p.relative_to(root).as_posix() for p in (root / "schemas").rglob("*.json")]
+        + [p.relative_to(root).as_posix() for p in (root / "schemas").rglob("*") if p.is_file() and p.suffix in (".json", ".jsonld", ".proto")]
     )
     inputs_meta = {}
     for rp in input_paths:

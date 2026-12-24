@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: Apache-2.0
+# Born-Clean Synthetic Reference Declarative Rulepack Manifest (sigil-pack.yaml — SPEC-10.1)
+pack_id: "pack:intl-first-article-inspection-baseline:v1"
+pack_semver: "1.0.0"
+spec_compat_version: "0.2.0"
+title: "Vendor-Neutral First Article Inspection Evidence-Graph Completeness Contract"
+spdx_license: "Apache-2.0"
+publisher_urn: "urn:sigil:publisher:sigil-protocol-reference"
+domain_category: "RULEPACK_DOMAIN_CATEGORY_QUALITY_FIRST_ARTICLE_FAIR"
+jurisdiction_effectivity:
+  jurisdiction_code: "INTL"
+  statutory_framework_urn: "urn:iso:std:9102:fair-evidence-baseline"
+  effective_from_unix_ms: 1767225600000
+  effective_until_unix_ms: 0
+  evaluation_mode: "EFFECTIVITY_EVALUATION_MODE_EVENT_OBSERVATION_TIME"
+  zero_hardcoded_jurisdiction_branching: true
+opa_rego_contract:
+  rego_language_version: "v1"
+  entrypoint_package: "sigil.packs.fair_baseline_v1"
+  allow_decision_rule: "compliant"
+  violations_rule: "deny_reasons"
+  deterministic_pure_eval: true
+  network_and_wallclock_syscalls_prohibited: true
+  required_evidence_vertex_kinds:
+    - "GenealogyLotVertex"
+    - "PomwPhysicsSummaryVertex"
+    - "MetrologyInspectionVertex"
+    - "VaultIntegrityVertex"
+  policy_modules:
+    - module_relative_path: "policies/fair_baseline.rego"
+      size_bytes: 265
+      module_sha256: "552057e728848b933e28bad5ef7d513b9a7ccb809bf4be28f6fc3bb4ccbd4dd9"
+privacy_and_redaction:
+  requires_raw_cad_or_gcode: false
+  minimum_disclosure_tier: "SI_AGGREGATE_METRICS"
+output_attestation_contract:
+  evidence_graph_context_sha256: "65bb8e0eb36c6c23146ab1a264d3195fa7e85ea6b3c43f98c4f71ad0e20c9810"
+  emits_w3c_vc_v2_jsonld: true

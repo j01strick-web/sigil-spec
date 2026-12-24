@@ -1,0 +1,114 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic Universal Evidence-Graph & Statutory Effectivity Window Vectors (SPEC-10.1 & SPEC-10.2)",
+  "spec_version": "0.2.0",
+  "evidence_graph_bundle": {
+    "@context": "https://sigilprotocol.org/schemas/rulepack/evidence_graph.jsonld",
+    "type": "EvidenceGraphBundle",
+    "bundle_id": "urn:sigil:evidence:plant-alpha-01:fair-lot-0001",
+    "schema_version": "0.2.0",
+    "facility_urn": "urn:sigil:synthetic:facility:plant-alpha-01",
+    "evaluation_context": {
+      "reference_unix_ms": 1798156800000,
+      "target_jurisdiction_code": "INTL",
+      "evaluation_mode": "EFFECTIVITY_EVALUATION_MODE_EVENT_OBSERVATION_TIME"
+    },
+    "zero_raw_cad_or_gcode": true,
+    "vertices": [
+      {
+        "vertex_id": "urn:sigil:vertex:lot-root-001",
+        "vertex_kind": "GenealogyLotVertex",
+        "content_sha256": "1010101010101010101010101010101010101010101010101010101010101010",
+        "observed_unix_ms": 1798150000000,
+        "time_uncertainty_ms": 4,
+        "hardware_signer_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "epoch_commitment_root": "5151515151515151515151515151515151515151515151515151515151515151",
+        "si_metrics": {
+          "mass_kg": 39.5
+        }
+      },
+      {
+        "vertex_id": "urn:sigil:vertex:pomw-op10-002",
+        "vertex_kind": "PomwPhysicsSummaryVertex",
+        "content_sha256": "2020202020202020202020202020202020202020202020202020202020202020",
+        "observed_unix_ms": 1798153200000,
+        "time_uncertainty_ms": 4,
+        "hardware_signer_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+        "epoch_commitment_root": "5252525252525252525252525252525252525252525252525252525252525252",
+        "si_metrics": {
+          "energy_j": 6660000.0,
+          "duration_s": 360.0,
+          "physics_consistency_ratio": 0.84
+        }
+      },
+      {
+        "vertex_id": "urn:sigil:vertex:vault-clean-003",
+        "vertex_kind": "VaultIntegrityVertex",
+        "content_sha256": "bbd43360f6ea39f3313f0b3d4bf23ede5b34933f008c206dfdca8cd3ce084e69",
+        "observed_unix_ms": 1798153000000,
+        "time_uncertainty_ms": 4,
+        "hardware_signer_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+        "epoch_commitment_root": "5252525252525252525252525252525252525252525252525252525252525252",
+        "si_metrics": {
+          "golden_image_clean": true
+        }
+      },
+      {
+        "vertex_id": "urn:sigil:vertex:cmm-insp-004",
+        "vertex_kind": "MetrologyInspectionVertex",
+        "content_sha256": "3030303030303030303030303030303030303030303030303030303030303030",
+        "observed_unix_ms": 1798156800000,
+        "time_uncertainty_ms": 4,
+        "hardware_signer_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "epoch_commitment_root": "5353535353535353535353535353535353535353535353535353535353535353",
+        "si_metrics": {
+          "temperature_k": 293.25,
+          "expanded_uncertainty_u95_m": 3e-06,
+          "all_characteristics_within_guardband": true
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from_vertex_id": "urn:sigil:vertex:pomw-op10-002",
+        "to_vertex_id": "urn:sigil:vertex:lot-root-001",
+        "relation": "DERIVED_FROM_LOT"
+      },
+      {
+        "from_vertex_id": "urn:sigil:vertex:pomw-op10-002",
+        "to_vertex_id": "urn:sigil:vertex:vault-clean-003",
+        "relation": "PROTECTED_BY_VAULT_SNAPSHOT"
+      },
+      {
+        "from_vertex_id": "urn:sigil:vertex:cmm-insp-004",
+        "to_vertex_id": "urn:sigil:vertex:pomw-op10-002",
+        "relation": "VERIFIED_BY_METROLOGY"
+      }
+    ]
+  },
+  "effectivity_resolution_cases": [
+    {
+      "case_id": "eu-cbam-2025-selects-v1-transitional",
+      "jurisdiction_code": "EU",
+      "statutory_framework_urn": "urn:lex:eu:2023:956:cbam",
+      "eval_unix_ms": 1735689600000,
+      "expected_active_pack_id": "pack:eu-cbam-embedded-emissions:v1",
+      "expected_status": "EFFECTIVITY_WINDOW_STATUS_ACTIVE_IN_FORCE"
+    },
+    {
+      "case_id": "eu-cbam-2026-boundary-selects-v2-definitive",
+      "jurisdiction_code": "EU",
+      "statutory_framework_urn": "urn:lex:eu:2023:956:cbam",
+      "eval_unix_ms": 1767225600000,
+      "expected_active_pack_id": "pack:eu-cbam-embedded-emissions:v2",
+      "expected_status": "EFFECTIVITY_WINDOW_STATUS_ACTIVE_IN_FORCE"
+    },
+    {
+      "case_id": "eu-cbam-pre-2023-not-yet-effective",
+      "jurisdiction_code": "EU",
+      "statutory_framework_urn": "urn:lex:eu:2023:956:cbam",
+      "eval_unix_ms": 1640995200000,
+      "expected_active_pack_id": null,
+      "expected_status": "EFFECTIVITY_WINDOW_STATUS_NOT_YET_EFFECTIVE"
+    }
+  ]
+}

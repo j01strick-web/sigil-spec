@@ -1,6 +1,6 @@
 {
   "name": "@sigil-protocol/sigil-spec",
-  "version": "0.1.0-rc.2",
+  "version": "0.2.0",
   "license": "Apache-2.0",
   "description": "Deterministic TypeScript bindings and Solidity ABIs for sigil-spec Layer 0",
   "type": "module",

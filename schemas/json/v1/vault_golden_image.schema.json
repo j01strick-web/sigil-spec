@@ -1,0 +1,238 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/v1/vault_golden_image.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Mode-B Controller Golden-Image Snapshot Schema (SPEC-07.1 \u2014 v0.2.0)",
+  "title": "Sigil Spec v1 VaultGoldenImageManifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "snapshot_id",
+    "vault_ipc_asset",
+    "controller_family",
+    "controller_model_and_firmware",
+    "access_posture",
+    "captured_time",
+    "tree_entries",
+    "total_snapshot_bytes",
+    "tree_merkle_root",
+    "prev_golden_image_root",
+    "retention",
+    "tpm_binding"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SemVer"
+    },
+    "snapshot_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+    },
+    "vault_ipc_asset": {
+      "allOf": [
+        {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/AssetIdentifier"
+        },
+        {
+          "properties": {
+            "deployment_mode": {
+              "const": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT"
+            }
+          }
+        }
+      ]
+    },
+    "controller_family": {
+      "type": "string",
+      "enum": [
+        "CONTROLLER_VENDOR_FAMILY_FANUC_FOCAS",
+        "CONTROLLER_VENDOR_FAMILY_SIEMENS_SINUMERIK",
+        "CONTROLLER_VENDOR_FAMILY_HAAS_NGC",
+        "CONTROLLER_VENDOR_FAMILY_HEIDENHAIN_TNC",
+        "CONTROLLER_VENDOR_FAMILY_MAZAK_SMOOTH",
+        "CONTROLLER_VENDOR_FAMILY_OKUMA_OSP",
+        "CONTROLLER_VENDOR_FAMILY_IEC61131_PLC"
+      ]
+    },
+    "controller_model_and_firmware": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 128
+    },
+    "access_posture": {
+      "type": "string",
+      "enum": [
+        "VAULT_BACKUP_ACCESS_POSTURE_STRICT_READ_ONLY_PULL",
+        "VAULT_BACKUP_ACCESS_POSTURE_FIDO2_SUPERVISOR_RESTORE_STAGED"
+      ]
+    },
+    "captured_time": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/epoch_time.schema.json"
+    },
+    "tree_entries": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4096,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "relative_artifact_path",
+          "artifact_category",
+          "size_bytes",
+          "artifact_sha256",
+          "parameter_register_count"
+        ],
+        "properties": {
+          "relative_artifact_path": {
+            "type": "string",
+            "pattern": "^(?!.*\\.\\.)(?!.*\\.(?:nc|gcode|tap|mpf|ptp|eia|step|stp|iges|igs|stl|dxf|dwg)$)[a-z0-9][a-z0-9._/-]{2,255}$"
+          },
+          "artifact_category": {
+            "type": "string",
+            "enum": [
+              "CONTROLLER_ARTIFACT_CATEGORY_SERVO_KINEMATIC_PARAMS",
+              "CONTROLLER_ARTIFACT_CATEGORY_PITCH_BACKLASH_VOLUMETRIC_COMP",
+              "CONTROLLER_ARTIFACT_CATEGORY_PMC_PLC_LADDER_LOGIC",
+              "CONTROLLER_ARTIFACT_CATEGORY_SAFETY_INTERLOCK_CHECKSUMS",
+              "CONTROLLER_ARTIFACT_CATEGORY_TOOL_OFFSET_GEOMETRY_TABLE",
+              "CONTROLLER_ARTIFACT_CATEGORY_NETWORK_FIREWALL_CONFIG"
+            ]
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1073741824
+          },
+          "artifact_sha256": {
+            "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+          },
+          "parameter_register_count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000
+          }
+        }
+      }
+    },
+    "total_snapshot_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "tree_merkle_root": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "prev_golden_image_root": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "retention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "retention_class",
+        "worm_immutable_lock",
+        "retain_until_unix_ms",
+        "encryption_scheme",
+        "zero_part_program_gcode_included"
+      ],
+      "properties": {
+        "retention_class": {
+          "type": "string",
+          "enum": [
+            "VAULT_RETENTION_CLASS_ROLLING_SHIFT_90D",
+            "VAULT_RETENTION_CLASS_ANNUAL_CALIBRATION_3Y",
+            "VAULT_RETENTION_CLASS_REGULATED_WORM_7Y",
+            "VAULT_RETENTION_CLASS_FLIGHT_CRITICAL_WORM_10Y"
+          ]
+        },
+        "worm_immutable_lock": {
+          "type": "boolean"
+        },
+        "retain_until_unix_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "encryption_scheme": {
+          "type": "string",
+          "enum": [
+            "VAULT_ENCRYPTION_SCHEME_AES_256_GCM_TPM2_PCR_SEALED",
+            "VAULT_ENCRYPTION_SCHEME_CHACHA20_POLY1305_TPM2_SEALED"
+          ]
+        },
+        "zero_part_program_gcode_included": {
+          "const": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "retention_class": {
+                "enum": [
+                  "VAULT_RETENTION_CLASS_REGULATED_WORM_7Y",
+                  "VAULT_RETENTION_CLASS_FLIGHT_CRITICAL_WORM_10Y"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "worm_immutable_lock": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "tpm_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tpm_ek_fingerprint",
+        "tpm_ak_fingerprint",
+        "pcr_bank_hash_algorithm",
+        "pcr_composite_digest",
+        "tpm_clock_safe",
+        "tpm_quote_signature"
+      ],
+      "properties": {
+        "tpm_ek_fingerprint": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "tpm_ak_fingerprint": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "pcr_bank_hash_algorithm": {
+          "const": "HASH_ALGORITHM_SHA256"
+        },
+        "pcr_composite_digest": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "tpm_clock_safe": {
+          "const": true
+        },
+        "tpm_quote_signature": {
+          "allOf": [
+            {
+              "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+            },
+            {
+              "properties": {
+                "scheme": {
+                  "enum": [
+                    "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+                    "SIGNATURE_SCHEME_TPM2_RSAPSS"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

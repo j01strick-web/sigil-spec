@@ -1,0 +1,94 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Universal Evidence-Graph JSON-LD 1.1 Context & Contract (SPEC-10.1 \u2014 v0.2.0)",
+  "@context": {
+    "@version": 1.1,
+    "@protected": true,
+    "id": "@id",
+    "type": "@type",
+    "sigil": "https://sigilprotocol.org/ns/evidence/v1#",
+    "prov": "http://www.w3.org/ns/prov#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "EvidenceGraphBundle": "sigil:EvidenceGraphBundle",
+    "GenealogyLotVertex": "sigil:GenealogyLotVertex",
+    "PomwPhysicsSummaryVertex": "sigil:PomwPhysicsSummaryVertex",
+    "MetrologyInspectionVertex": "sigil:MetrologyInspectionVertex",
+    "VaultIntegrityVertex": "sigil:VaultIntegrityVertex",
+    "OspCustodyVertex": "sigil:OspCustodyVertex",
+    "EnergyReconciliationVertex": "sigil:EnergyReconciliationVertex",
+    "EvidenceDirectedEdge": "sigil:EvidenceDirectedEdge",
+    "bundle_id": "sigil:bundleId",
+    "schema_version": "sigil:schemaVersion",
+    "facility_urn": {
+      "@id": "sigil:facilityUrn",
+      "@type": "@id"
+    },
+    "evaluation_context": "sigil:evaluationContext",
+    "reference_unix_ms": {
+      "@id": "sigil:referenceUnixMs",
+      "@type": "xsd:integer"
+    },
+    "target_jurisdiction_code": "sigil:targetJurisdictionCode",
+    "zero_raw_cad_or_gcode": {
+      "@id": "sigil:zeroRawCadOrGcode",
+      "@type": "xsd:boolean"
+    },
+    "vertices": {
+      "@id": "sigil:hasVertex",
+      "@container": "@list"
+    },
+    "edges": {
+      "@id": "sigil:hasEdge",
+      "@container": "@list"
+    },
+    "vertex_id": {
+      "@id": "sigil:vertexId",
+      "@type": "@id"
+    },
+    "vertex_kind": "sigil:vertexKind",
+    "content_sha256": "sigil:contentSha256",
+    "observed_unix_ms": {
+      "@id": "prov:generatedAtTime",
+      "@type": "xsd:integer"
+    },
+    "time_uncertainty_ms": {
+      "@id": "sigil:timeUncertaintyMs",
+      "@type": "xsd:integer"
+    },
+    "hardware_signer_fingerprint": "sigil:hardwareSignerFingerprint",
+    "epoch_commitment_root": "sigil:epochCommitmentRoot",
+    "si_metrics": "sigil:siMetrics",
+    "energy_j": {
+      "@id": "sigil:energyJoules",
+      "@type": "xsd:double"
+    },
+    "mass_kg": {
+      "@id": "sigil:massKilograms",
+      "@type": "xsd:double"
+    },
+    "duration_s": {
+      "@id": "sigil:durationSeconds",
+      "@type": "xsd:double"
+    },
+    "temperature_k": {
+      "@id": "sigil:temperatureKelvin",
+      "@type": "xsd:double"
+    },
+    "expanded_uncertainty_u95_m": {
+      "@id": "sigil:expandedUncertaintyU95Metres",
+      "@type": "xsd:double"
+    },
+    "physics_consistency_ratio": {
+      "@id": "sigil:physicsConsistencyRatio",
+      "@type": "xsd:double"
+    },
+    "from_vertex_id": {
+      "@id": "prov:wasDerivedFrom",
+      "@type": "@id"
+    },
+    "to_vertex_id": {
+      "@id": "sigil:toVertex",
+      "@type": "@id"
+    },
+    "relation": "sigil:edgeRelation"
+  }
+}

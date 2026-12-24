@@ -1,6 +1,6 @@
 {
   "name": "@sigil-protocol/sigil-spec",
-  "version": "0.1.0-rc.2",
+  "version": "0.2.0",
   "license": "Apache-2.0",
   "protobuf_package": "sigil.v1",
   "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -15,7 +15,10 @@
       "proto/sigil/v1/epoch_time.proto",
       "proto/sigil/v1/pomw_archetypes.proto",
       "proto/sigil/v1/genealogy_dag.proto",
-      "proto/sigil/v1/commitment.proto"
+      "proto/sigil/v1/commitment.proto",
+      "proto/sigil/v1/vault_golden_image.proto",
+      "proto/sigil/v1/param_drift_alert.proto",
+      "proto/sigil/v1/pack_signature.proto"
     ],
     "json_schemas": [
       "schemas/json/v1/common.schema.json",
@@ -26,6 +29,12 @@
       "schemas/json/v1/genealogy_dag.schema.json",
       "schemas/json/v1/commitment.schema.json",
       "schemas/json/v1/key_sovereignty.schema.json",
+      "schemas/json/v1/vault_golden_image.schema.json",
+      "schemas/json/v1/param_drift_alert.schema.json",
+      "schemas/rulepack/sigil-pack.schema.json",
+      "schemas/rulepack/evidence_graph.schema.json",
+      "schemas/rulepack/pack_signature.schema.json",
+      "schemas/rulepack/lockfile.schema.json",
       "hcl/schema/meter.json",
       "hcl/schema/gateway.json",
       "hcl/schema/regions.json"
@@ -48,7 +57,9 @@
       "rego": [
         "gen/rego/sigil/v1/envelope_guard.rego",
         "gen/rego/sigil/v1/settlement_time_guard.rego",
-        "gen/rego/sigil/v1/commitment_privacy_guard.rego"
+        "gen/rego/sigil/v1/commitment_privacy_guard.rego",
+        "gen/rego/sigil/v1/vault_drift_guard.rego",
+        "gen/rego/sigil/v1/rulepack_lockfile_guard.rego"
       ]
     },
     "normative_specs": [
@@ -67,7 +78,15 @@
         "hcl/gateways/mode-b-inline-vault-ipc-tpm2.yaml"
       ]
     },
-    "security_regression_suite": "tests/security/adversarial_vectors.json"
+    "security_regression_suite": "tests/security/adversarial_vectors.json",
+    "rulepack_spine": {
+      "manifest_schema": "schemas/rulepack/sigil-pack.schema.json",
+      "evidence_graph_jsonld": "schemas/rulepack/evidence_graph.jsonld",
+      "evidence_graph_schema": "schemas/rulepack/evidence_graph.schema.json",
+      "pack_signature_proto": "schemas/rulepack/pack_signature.proto",
+      "lockfile_schema": "schemas/rulepack/lockfile.schema.json",
+      "reference_lockfile": "schemas/rulepack/lockfile.json"
+    }
   },
-  "phase_gate": "P1-CRYPTO-HCL (Security Hardened)"
+  "phase_gate": "P1-GAP-VP"
 }

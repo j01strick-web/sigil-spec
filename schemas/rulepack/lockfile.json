@@ -1,0 +1,156 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Reference Rulepack Cryptographic Lockfile (SPEC-10.2 \u2014 Born-Clean Synthetic)",
+  "lockfile_format_version": 1,
+  "spec_version": "0.2.0",
+  "evidence_graph_context_sha256": "65bb8e0eb36c6c23146ab1a264d3195fa7e85ea6b3c43f98c4f71ad0e20c9810",
+  "zero_hardcoded_jurisdiction_branching": true,
+  "trusted_publishers": [
+    {
+      "publisher_urn": "urn:sigil:publisher:sigil-protocol-reference",
+      "role": "RULEPACK_SIGNING_KEY_ROLE_FIRST_PARTY_STEWARD",
+      "allowed_scheme": "SIGNATURE_SCHEME_ED25519",
+      "public_key_fingerprint": "7171717171717171717171717171717171717171717171717171717171717171"
+    },
+    {
+      "publisher_urn": "urn:sigil:publisher:accredited-carbon-partner",
+      "role": "RULEPACK_SIGNING_KEY_ROLE_CERTIFIED_PARTNER_PUBLISHER",
+      "allowed_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+      "public_key_fingerprint": "7272727272727272727272727272727272727272727272727272727272727272"
+    }
+  ],
+  "pinned_rulepacks": [
+    {
+      "schema_version": {
+        "major": 0,
+        "minor": 2,
+        "patch": 0
+      },
+      "pack_id": "pack:intl-first-article-inspection-baseline:v1",
+      "pack_version": {
+        "major": 1,
+        "minor": 0,
+        "patch": 0
+      },
+      "domain_category": "RULEPACK_DOMAIN_CATEGORY_QUALITY_FIRST_ARTICLE_FAIR",
+      "manifest_sha256": "3b5472c96f9a55abdfd347c360a70dd3ccb7ad0618731b80b4f8bc2ffa24b6ac",
+      "bundle_merkle_root": "f78f1e2224742f50a450b9c600e5fc60b32c08a55889ccfac1c6dbb77ca05951",
+      "evidence_graph_context_sha256": "65bb8e0eb36c6c23146ab1a264d3195fa7e85ea6b3c43f98c4f71ad0e20c9810",
+      "modules": [
+        {
+          "module_relative_path": "policies/fair_baseline.rego",
+          "size_bytes": 265,
+          "module_sha256": "552057e728848b933e28bad5ef7d513b9a7ccb809bf4be28f6fc3bb4ccbd4dd9"
+        },
+        {
+          "module_relative_path": "sigil-pack.yaml",
+          "size_bytes": 1661,
+          "module_sha256": "3b5472c96f9a55abdfd347c360a70dd3ccb7ad0618731b80b4f8bc2ffa24b6ac"
+        }
+      ],
+      "effectivity_window": {
+        "jurisdiction_code": "INTL",
+        "statutory_framework_urn": "urn:iso:std:9102:fair-evidence-baseline",
+        "effective_from_unix_ms": 1767225600000,
+        "effective_until_unix_ms": 0,
+        "evaluation_mode": "EFFECTIVITY_EVALUATION_MODE_EVENT_OBSERVATION_TIME"
+      },
+      "zero_hardcoded_jurisdiction_branching": true,
+      "publisher_role": "RULEPACK_SIGNING_KEY_ROLE_FIRST_PARTY_STEWARD",
+      "publisher_urn": "urn:sigil:publisher:sigil-protocol-reference",
+      "publisher_signature": {
+        "scheme": "SIGNATURE_SCHEME_ED25519",
+        "signer_key_fingerprint": "7171717171717171717171717171717171717171717171717171717171717171",
+        "signature_hex": "31313131313131313131313131313131313131313131313131313131313131310101010101010101010101010101010101010101010101010101010101010100"
+      }
+    },
+    {
+      "schema_version": {
+        "major": 0,
+        "minor": 2,
+        "patch": 0
+      },
+      "pack_id": "pack:eu-cbam-embedded-emissions:v1",
+      "pack_version": {
+        "major": 1,
+        "minor": 4,
+        "patch": 0
+      },
+      "domain_category": "RULEPACK_DOMAIN_CATEGORY_CARBON_BORDER_ACCOUNTING",
+      "manifest_sha256": "4242424242424242424242424242424242424242424242424242424242424242",
+      "bundle_merkle_root": "5438d0bd1f451d4d9a8da92058c1b5bee4ab2fc68b172c583e4a40dbfd856520",
+      "evidence_graph_context_sha256": "65bb8e0eb36c6c23146ab1a264d3195fa7e85ea6b3c43f98c4f71ad0e20c9810",
+      "modules": [
+        {
+          "module_relative_path": "policies/carbon_transitional_2025.rego",
+          "size_bytes": 512,
+          "module_sha256": "4141414141414141414141414141414141414141414141414141414141414141"
+        },
+        {
+          "module_relative_path": "sigil-pack.yaml",
+          "size_bytes": 890,
+          "module_sha256": "4242424242424242424242424242424242424242424242424242424242424242"
+        }
+      ],
+      "effectivity_window": {
+        "jurisdiction_code": "EU",
+        "statutory_framework_urn": "urn:lex:eu:2023:956:cbam",
+        "effective_from_unix_ms": 1696118400000,
+        "effective_until_unix_ms": 1767225600000,
+        "evaluation_mode": "EFFECTIVITY_EVALUATION_MODE_EVENT_OBSERVATION_TIME",
+        "superseded_by_bundle_root": "78e9856ad5f2f4751d386f01bda0a8c1882b3f250168d8f5957c376a6d60edb6"
+      },
+      "zero_hardcoded_jurisdiction_branching": true,
+      "publisher_role": "RULEPACK_SIGNING_KEY_ROLE_CERTIFIED_PARTNER_PUBLISHER",
+      "publisher_urn": "urn:sigil:publisher:accredited-carbon-partner",
+      "publisher_signature": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "signer_key_fingerprint": "7272727272727272727272727272727272727272727272727272727272727272",
+        "signature_hex": "25252525252525252525252525252525252525252525252525252525252525251a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a"
+      }
+    },
+    {
+      "schema_version": {
+        "major": 0,
+        "minor": 2,
+        "patch": 0
+      },
+      "pack_id": "pack:eu-cbam-embedded-emissions:v2",
+      "pack_version": {
+        "major": 2,
+        "minor": 0,
+        "patch": 0
+      },
+      "domain_category": "RULEPACK_DOMAIN_CATEGORY_CARBON_BORDER_ACCOUNTING",
+      "manifest_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+      "bundle_merkle_root": "78e9856ad5f2f4751d386f01bda0a8c1882b3f250168d8f5957c376a6d60edb6",
+      "evidence_graph_context_sha256": "65bb8e0eb36c6c23146ab1a264d3195fa7e85ea6b3c43f98c4f71ad0e20c9810",
+      "modules": [
+        {
+          "module_relative_path": "policies/carbon_definitive_2026.rego",
+          "size_bytes": 640,
+          "module_sha256": "4343434343434343434343434343434343434343434343434343434343434343"
+        },
+        {
+          "module_relative_path": "sigil-pack.yaml",
+          "size_bytes": 910,
+          "module_sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+        }
+      ],
+      "effectivity_window": {
+        "jurisdiction_code": "EU",
+        "statutory_framework_urn": "urn:lex:eu:2023:956:cbam",
+        "effective_from_unix_ms": 1767225600000,
+        "effective_until_unix_ms": 0,
+        "evaluation_mode": "EFFECTIVITY_EVALUATION_MODE_EVENT_OBSERVATION_TIME"
+      },
+      "zero_hardcoded_jurisdiction_branching": true,
+      "publisher_role": "RULEPACK_SIGNING_KEY_ROLE_CERTIFIED_PARTNER_PUBLISHER",
+      "publisher_urn": "urn:sigil:publisher:accredited-carbon-partner",
+      "publisher_signature": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "signer_key_fingerprint": "7272727272727272727272727272727272727272727272727272727272727272",
+        "signature_hex": "26262626262626262626262626262626262626262626262626262626262626261b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b"
+      }
+    }
+  ]
+}

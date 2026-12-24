@@ -1,0 +1,111 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
+//
+// Layer 0 Unauthorized Parameter-Drift & Ransomware Diff Alert Schema (SPEC-07.2 — v0.2.0).
+// Validates 1-byte controller parameter edits, PMC ladder tampering, and high-entropy ransomware
+// encryption diffs consumed by sigil-nerve (NRV-V3-09) and sigil-mrp quality/security alerting.
+
+syntax = "proto3";
+
+package sigil.v1;
+
+import "sigil/v1/common.proto";
+import "sigil/v1/epoch_time.proto";
+import "sigil/v1/vault_golden_image.proto";
+
+option csharp_namespace = "SigilProtocol.Spec.V1";
+option go_package = "github.com/sigil-protocol/sigil-spec/gen/go/sigil/v1;sigilv1";
+option java_multiple_files = true;
+option java_outer_classname = "ParamDriftAlertProto";
+option java_package = "org.sigilprotocol.spec.v1";
+
+// Operational and safety/quality severity tier assigned to a detected controller diff.
+enum DriftSeverity {
+  DRIFT_SEVERITY_UNSPECIFIED = 0;
+  // Diff occurred inside an active FIDO2-approved maintenance window (audit-logged, non-blocking).
+  DRIFT_SEVERITY_INFO_AUTHORIZED_ECN = 1;
+  // Non-kinematic UI/display preference drift; flags maintenance review without stopping cycle.
+  DRIFT_SEVERITY_WARN_NON_CRITICAL_SETTING = 2;
+  // Unauthorized kinematic, backlash, pitch-error, or offset-table edit; forces quality/AS9102 hold.
+  DRIFT_SEVERITY_HIGH_QUALITY_METROLOGY_HOLD = 3;
+  // Safety-checksum, PMC ladder, or high-entropy ransomware mutation; triggers immediate machine lockout.
+  DRIFT_SEVERITY_CRITICAL_SAFETY_OR_RANSOMWARE_LOCKOUT = 4;
+}
+
+// Forensic root-cause taxonomy classifying controller memory or archive mutations.
+enum DriftThreatClassification {
+  DRIFT_THREAT_CLASSIFICATION_UNSPECIFIED = 0;
+  // Exact 1-byte stealth register/parameter edit (e.g., backlash, soft limit, rapid override).
+  DRIFT_THREAT_CLASSIFICATION_SINGLE_BYTE_PARAMETER_EDIT = 1;
+  // Multi-byte kinematic, servo-gain, or volumetric compensation drift outside approved ECN.
+  DRIFT_THREAT_CLASSIFICATION_MULTI_REGISTER_KINEMATIC_DRIFT = 2;
+  // Unauthorized alteration to compiled PMC/PLC interlock ladder or safety checksum registers.
+  DRIFT_THREAT_CLASSIFICATION_PMC_LADDER_LOGIC_MUTATION = 3;
+  // High-entropy (>= 7.80 bits/byte) bulk encryption or destructive wipe indicative of ransomware.
+  DRIFT_THREAT_CLASSIFICATION_RANSOMWARE_HIGH_ENTROPY_ENCRYPTION = 4;
+  // Unapproved controller executive or PLC firmware version rollback/modification.
+  DRIFT_THREAT_CLASSIFICATION_UNAUTHORIZED_FIRMWARE_CHANGE = 5;
+}
+
+// Automated shop-floor containment directive executed behind certified physical human-safety relays.
+enum VaultContainmentAction {
+  VAULT_CONTAINMENT_ACTION_UNSPECIFIED = 0;
+  VAULT_CONTAINMENT_ACTION_LOG_AND_ALERT_ONLY = 1;
+  // Inhibits next Cycle Start and places active work order into MRB quality quarantine in sigil-mrp.
+  VAULT_CONTAINMENT_ACTION_BLOCK_NEXT_CYCLE_START = 2;
+  // Asserts deterministic (< 5 ms) Mode-B FEED_HOLD via sigil-nerve (NRV-V3-09).
+  VAULT_CONTAINMENT_ACTION_ASSERT_EDGE_FEED_HOLD = 3;
+  // Opens OT network airlock relay, blocks Cycle Start, and stages verified Golden Image for FIDO2 restore.
+  VAULT_CONTAINMENT_ACTION_ISOLATE_OT_NIC_AND_STAGE_GOLDEN_RESTORE = 4;
+}
+
+// Granular byte-range diff record proving tampering down to a 1-byte parameter edit without bulk IP leakage.
+message ByteRangeDiffHunk {
+  // Normalized relative path matching the baseline GoldenImageTreeEntry.
+  string relative_artifact_path = 1;
+  ControllerArtifactCategory artifact_category = 2;
+  // Vendor-neutral or controller-specific register identifier (e.g., "FANUC_PRM_1851_BACKLASH_X").
+  string parameter_register_address = 3;
+  // Zero-based byte offset of the mutation within the configuration artifact.
+  uint64 byte_offset = 4;
+  // Number of contiguous mutated bytes in this hunk (1 for a 1-byte parameter edit).
+  uint32 changed_byte_length = 5;
+  // SHA-256 digest of the baseline byte slice [byte_offset, byte_offset + changed_byte_length).
+  Sha256Digest baseline_slice_sha256 = 6;
+  // SHA-256 digest of the mutated byte slice (MUST NOT equal baseline_slice_sha256).
+  Sha256Digest observed_slice_sha256 = 7;
+  // Bounded forensic preview of baseline bytes (capped at <= 64 bytes; exact 1 byte for 1-byte edits).
+  bytes baseline_preview_bytes = 8;
+  // Bounded forensic preview of mutated bytes (capped at <= 64 bytes; exact 1 byte for 1-byte edits).
+  bytes observed_preview_bytes = 9;
+  // Measured Shannon entropy of the mutated artifact or hunk in bits per byte [0.0, 8.0].
+  double observed_shannon_entropy_bpb = 10;
+}
+
+// Signed Mode-B Parameter-Drift & Ransomware Diff Alert (SPEC-07.2 — closes GAP-SP1).
+message ParamDriftAlert {
+  SemVer schema_version = 1;
+  string alert_id = 2;
+  // Originating Mode-B Inline Vault IPC (deployment_mode MUST be DEPLOYMENT_MODE_MODE_B_INLINE_VAULT).
+  AssetIdentifier vault_ipc_asset = 3;
+  ControllerVendorFamily controller_family = 4;
+  EpochTimeEnvelope detected_time = 5;
+  // Reference snapshot_id and tree_merkle_root of the trusted VaultGoldenImageManifest baseline.
+  string baseline_snapshot_id = 6;
+  Sha256Digest baseline_tree_merkle_root = 7;
+  // Newly computed Merkle root over the drifted/encrypted controller state (MUST != baseline_tree_merkle_root).
+  Sha256Digest observed_tree_merkle_root = 8;
+  // True ONLY when a human supervisor pre-opened a maintenance window with a physical FIDO2 key.
+  bool authorized_maintenance_window_active = 9;
+  // SHA-256 digest of the signed FIDO2 WebAuthn maintenance assertion (required when field 9 is true).
+  Sha256Digest fido2_maintenance_approval_digest = 10;
+  DriftSeverity severity = 11;
+  DriftThreatClassification threat_classification = 12;
+  VaultContainmentAction recommended_containment = 13;
+  uint32 total_mutated_artifacts = 14;
+  // Total mutated byte count across all affected artifacts (>= 1; equals 1 for single-byte tamper).
+  uint64 total_mutated_bytes = 15;
+  repeated ByteRangeDiffHunk diff_hunks = 16;
+  // Hardware TPM 2.0 signature (EIP-7951 P-256) binding this alert to vault_ipc_asset.
+  CryptographicSignature vault_hardware_signature = 17;
+}

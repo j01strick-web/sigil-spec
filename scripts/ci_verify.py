@@ -922,6 +922,10 @@ def check_gate_10_adversarial_and_crypto_security() -> list[str]:
                 _audit_p256_sigs(item, src_label)
 
     _audit_p256_sigs(json.loads((REPO_ROOT / "key_sovereignty.json").read_text(encoding="utf-8")), "key_sovereignty.json")
+    if (REPO_ROOT / "schemas" / "rulepack" / "lockfile.json").exists():
+        _audit_p256_sigs(json.loads((REPO_ROOT / "schemas" / "rulepack" / "lockfile.json").read_text(encoding="utf-8")), "lockfile.json")
+    for vf in sorted((REPO_ROOT / "tests" / "vault").glob("*.json")):
+        _audit_p256_sigs(json.loads(vf.read_text(encoding="utf-8")), vf.name)
     for tf in sorted((REPO_ROOT / "tests" / "conformance").glob("*.json")):
         _audit_p256_sigs(json.loads(tf.read_text(encoding="utf-8")), tf.name)
 
@@ -1015,6 +1019,319 @@ def check_gate_10_adversarial_and_crypto_security() -> list[str]:
     return errs
 
 
+
+def compute_rfc6962_merkle_hex(leaves: list[bytes], leaf_domain: bytes, node_domain: bytes) -> str:
+    if not leaves:
+        raise ValueError("Merkle tree requires at least 1 leaf")
+    level = [hashlib.sha256(leaf_domain + lf).digest() for lf in leaves]
+    while len(level) > 1:
+        nxt = []
+        for i in range(0, len(level), 2):
+            left = level[i]
+            right = level[i + 1] if i + 1 < len(level) else level[i]
+            nxt.append(hashlib.sha256(node_domain + left + right).digest())
+        level = nxt
+    return level[0].hex()
+
+
+def validate_rulepack_lockfile_semantics(lock_doc: dict, expected_ctx_sha: str) -> list[str]:
+    """Enforces publisher key authorization, Merkle root integrity, canonical Ed25519/P-256 sigs & non-overlapping statutory effectivity windows."""
+    import struct
+    errs: list[str] = []
+    sys.path.insert(0, str(REPO_ROOT / "gen" / "python"))
+    from sigil_spec.v1.types import (
+        DOMAIN_RULEPACK_LEAF,
+        DOMAIN_RULEPACK_NODE,
+        is_canonical_ed25519_hex,
+        is_canonical_p256_low_s_hex,
+    )
+
+    if lock_doc["evidence_graph_context_sha256"] != expected_ctx_sha:
+        errs.append("Lockfile evidence_graph_context_sha256 does not match schemas/rulepack/evidence_graph.jsonld")
+
+    pubs = {p["publisher_urn"]: p for p in lock_doc["trusted_publishers"]}
+    windows_by_statute: dict[tuple[str, str], list[tuple[int, int, str]]] = {}
+
+    for pack in lock_doc["pinned_rulepacks"]:
+        pid = pack["pack_id"]
+        p_urn = pack["publisher_urn"]
+        if p_urn not in pubs:
+            errs.append(f"Untrusted publisher_urn {p_urn} on {pid}")
+            continue
+        pub_rec = pubs[p_urn]
+        sig = pack["publisher_signature"]
+        if pack["publisher_role"] != pub_rec["role"]:
+            errs.append(f"Role mismatch for publisher {p_urn} on {pid}")
+        if sig["scheme"] != pub_rec["allowed_scheme"] or sig["signer_key_fingerprint"] != pub_rec["public_key_fingerprint"]:
+            errs.append(f"Signature key/scheme mismatch against trusted_publishers on {pid}")
+        if sig["scheme"] == "SIGNATURE_SCHEME_ECDSA_P256_EIP7951" and not is_canonical_p256_low_s_hex(sig["signature_hex"]):
+            errs.append(f"Non-canonical P-256 signature on rulepack {pid}")
+        if sig["scheme"] == "SIGNATURE_SCHEME_ED25519" and not is_canonical_ed25519_hex(sig["signature_hex"]):
+            errs.append(f"Non-canonical Ed25519 signature on rulepack {pid}")
+        if pack["evidence_graph_context_sha256"] != expected_ctx_sha:
+            errs.append(f"Rulepack {pid} pins stale evidence_graph_context_sha256")
+
+        # Verify sorted unique module paths & bundle_merkle_root
+        mod_paths = [m["module_relative_path"] for m in pack["modules"]]
+        if mod_paths != sorted(mod_paths) or len(mod_paths) != len(set(mod_paths)):
+            errs.append(f"Rulepack {pid} modules must be lexicographically sorted and unique")
+        manifest_entries = [m for m in pack["modules"] if m["module_relative_path"] == "sigil-pack.yaml"]
+        if len(manifest_entries) != 1 or manifest_entries[0]["module_sha256"] != pack["manifest_sha256"]:
+            errs.append(f"Rulepack {pid} manifest_sha256 mismatch against sigil-pack.yaml module entry")
+        leaves = []
+        for m in pack["modules"]:
+            pb_path = m["module_relative_path"].encode("utf-8")
+            leaves.append(
+                struct.pack(">H", len(pb_path))
+                + pb_path
+                + struct.pack(">Q", int(m["size_bytes"]))
+                + bytes.fromhex(m["module_sha256"])
+            )
+        calc_root = compute_rfc6962_merkle_hex(leaves, DOMAIN_RULEPACK_LEAF, DOMAIN_RULEPACK_NODE)
+        if calc_root != pack["bundle_merkle_root"]:
+            errs.append(f"Rulepack {pid} bundle_merkle_root mismatch: expected {calc_root}, got {pack['bundle_merkle_root']}")
+
+        ew = pack["effectivity_window"]
+        start_ms = int(ew["effective_from_unix_ms"])
+        end_ms = int(ew["effective_until_unix_ms"])
+        if end_ms != 0 and end_ms <= start_ms:
+            errs.append(f"Inverted effectivity window (effective_until <= effective_from) on {pid}")
+        eff_end = end_ms if end_ms > 0 else (1 << 62)
+        key = (ew["jurisdiction_code"], ew["statutory_framework_urn"])
+        windows_by_statute.setdefault(key, []).append((start_ms, eff_end, pid))
+
+    # Ensure zero overlapping active windows for any (jurisdiction_code, statutory_framework_urn) pair!
+    for key, intervals in windows_by_statute.items():
+        intervals_sorted = sorted(intervals, key=lambda x: x[0])
+        for i in range(1, len(intervals_sorted)):
+            prev_s, prev_e, prev_id = intervals_sorted[i - 1]
+            curr_s, curr_e, curr_id = intervals_sorted[i]
+            if curr_s < prev_e:
+                errs.append(f"Overlapping statutory effectivity windows for {key}: {prev_id} [{prev_s}, {prev_e}) overlaps {curr_id} [{curr_s}, {curr_e})")
+
+    return errs
+
+
+def resolve_active_rulepack(lock_doc: dict, jurisdiction_code: str, framework_urn: str, eval_unix_ms: int) -> tuple[str | None, str]:
+    candidates = [
+        p for p in lock_doc["pinned_rulepacks"]
+        if p["effectivity_window"]["jurisdiction_code"] == jurisdiction_code
+        and p["effectivity_window"]["statutory_framework_urn"] == framework_urn
+    ]
+    for p in candidates:
+        ew = p["effectivity_window"]
+        s = int(ew["effective_from_unix_ms"])
+        u = int(ew["effective_until_unix_ms"])
+        if eval_unix_ms >= s and (u == 0 or eval_unix_ms < u):
+            return p["pack_id"], "EFFECTIVITY_WINDOW_STATUS_ACTIVE_IN_FORCE"
+    earliest = min((int(p["effectivity_window"]["effective_from_unix_ms"]) for p in candidates), default=0)
+    if candidates and eval_unix_ms < earliest:
+        return None, "EFFECTIVITY_WINDOW_STATUS_NOT_YET_EFFECTIVE"
+    return None, "EFFECTIVITY_WINDOW_STATUS_SUNSET_SUPERSEDED"
+
+
+def check_gate_11_vault_and_rulepack_spine() -> list[str]:
+    """Gate 11: End-to-end verification for P1-GAP-VP (SPEC-07 Vault/Diffs & SPEC-10 Rulepack/Evidence-Graph)."""
+    import struct
+    errs: list[str] = []
+    from jsonschema import Draft202012Validator
+    from referencing import Registry, Resource
+
+    schemas = {}
+    resources = []
+    for sp in list((REPO_ROOT / "schemas").rglob("*.schema.json")) + list((REPO_ROOT / "hcl" / "schema").glob("*.json")):
+        rel = sp.relative_to(REPO_ROOT).as_posix()
+        data = json.loads(sp.read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(data)
+        schemas[rel] = data
+        if "$id" in data:
+            resources.append((data["$id"], Resource.from_contents(data)))
+    registry = Registry().with_resources(resources)
+
+    sys.path.insert(0, str(REPO_ROOT / "gen" / "python"))
+    from sigil_spec.v1.types import DOMAIN_VAULT_LEAF, DOMAIN_VAULT_NODE, build_protobuf_classes
+
+    # 11A. Verify SPEC-07.1 Golden-Image snapshots across Fanuc, Siemens, Haas & IEC 61131-3 PLC
+    vg_val = Draft202012Validator(schemas["schemas/json/v1/vault_golden_image.schema.json"], registry=registry)
+    vg_doc = json.loads((REPO_ROOT / "tests" / "vault" / "golden_image_fanuc_siemens_haas_valid.json").read_text(encoding="utf-8"))
+    seen_families = set()
+    snap_roots: dict[str, str] = {}
+
+    for snap in vg_doc["snapshots"]:
+        vg_val.validate(snap)
+        sid = snap["snapshot_id"]
+        seen_families.add(snap["controller_family"])
+        paths = [e["relative_artifact_path"] for e in snap["tree_entries"]]
+        if paths != sorted(paths) or len(paths) != len(set(paths)):
+            errs.append(f"[Gate 11 SPEC-07.1] Unsorted or duplicate tree_entries in {sid}")
+        if sum(int(e["size_bytes"]) for e in snap["tree_entries"]) != int(snap["total_snapshot_bytes"]):
+            errs.append(f"[Gate 11 SPEC-07.1] total_snapshot_bytes sum mismatch in {sid}")
+        if int(snap["retention"]["retain_until_unix_ms"]) <= int(snap["captured_time"]["observed_unix_ms"]):
+            errs.append(f"[Gate 11 SPEC-07.1] Retention expiry must exceed capture timestamp in {sid}")
+        ak_fp = snap["tpm_binding"]["tpm_ak_fingerprint"]
+        if ak_fp != snap["vault_ipc_asset"]["hardware_key_fingerprint"] or ak_fp != snap["tpm_binding"]["tpm_quote_signature"]["signer_key_fingerprint"]:
+            errs.append(f"[Gate 11 SPEC-07.1] TPM AK / asset hardware key mismatch in {sid}")
+
+        leaves = []
+        for e in snap["tree_entries"]:
+            p_b = e["relative_artifact_path"].encode("utf-8")
+            c_b = e["artifact_category"].encode("utf-8")
+            leaves.append(
+                struct.pack(">H", len(p_b)) + p_b
+                + struct.pack(">H", len(c_b)) + c_b
+                + struct.pack(">Q", int(e["size_bytes"]))
+                + struct.pack(">I", int(e["parameter_register_count"]))
+                + bytes.fromhex(e["artifact_sha256"])
+            )
+        calc_root = compute_rfc6962_merkle_hex(leaves, DOMAIN_VAULT_LEAF, DOMAIN_VAULT_NODE)
+        if calc_root != snap["tree_merkle_root"]:
+            errs.append(f"[Gate 11 SPEC-07.1] tree_merkle_root mismatch in {sid}")
+        snap_roots[sid] = calc_root
+
+    required_families = {
+        "CONTROLLER_VENDOR_FAMILY_FANUC_FOCAS",
+        "CONTROLLER_VENDOR_FAMILY_SIEMENS_SINUMERIK",
+        "CONTROLLER_VENDOR_FAMILY_HAAS_NGC",
+        "CONTROLLER_VENDOR_FAMILY_IEC61131_PLC",
+    }
+    if not required_families.issubset(seen_families):
+        errs.append(f"[Gate 11 SPEC-07.1] Missing required controller vendor families: {required_families - seen_families}")
+
+    # 11B. Verify SPEC-07.2 1-byte Parameter-Drift & Ransomware Diff Alerts
+    pd_val = Draft202012Validator(schemas["schemas/json/v1/param_drift_alert.schema.json"], registry=registry)
+    pd_doc = json.loads((REPO_ROOT / "tests" / "vault" / "param_drift_1byte_and_ransomware_vectors.json").read_text(encoding="utf-8"))
+    has_1byte_vector = False
+    for al in pd_doc["alerts"]:
+        pd_val.validate(al)
+        aid = al["alert_id"]
+        if al["baseline_tree_merkle_root"] == al["observed_tree_merkle_root"]:
+            errs.append(f"[Gate 11 SPEC-07.2] No-op diff root in {aid}")
+        if al["baseline_snapshot_id"] in snap_roots and snap_roots[al["baseline_snapshot_id"]] != al["baseline_tree_merkle_root"]:
+            errs.append(f"[Gate 11 SPEC-07.2] Alert {aid} baseline_tree_merkle_root does not match {al['baseline_snapshot_id']}")
+        if al["vault_hardware_signature"]["signer_key_fingerprint"] != al["vault_ipc_asset"]["hardware_key_fingerprint"]:
+            errs.append(f"[Gate 11 SPEC-07.2] Signer key mismatch on alert {aid}")
+        for h in al["diff_hunks"]:
+            if h["baseline_slice_sha256"] == h["observed_slice_sha256"] or h["baseline_preview_bytes_hex"] == h["observed_preview_bytes_hex"]:
+                errs.append(f"[Gate 11 SPEC-07.2] Identical baseline vs observed hunk in {aid}")
+            if h["changed_byte_length"] <= 64:
+                b_raw = bytes.fromhex(h["baseline_preview_bytes_hex"])
+                o_raw = bytes.fromhex(h["observed_preview_bytes_hex"])
+                if len(b_raw) != h["changed_byte_length"] or len(o_raw) != h["changed_byte_length"]:
+                    errs.append(f"[Gate 11 SPEC-07.2] Preview byte length != changed_byte_length in {aid}")
+                if hashlib.sha256(b_raw).hexdigest() != h["baseline_slice_sha256"] or hashlib.sha256(o_raw).hexdigest() != h["observed_slice_sha256"]:
+                    errs.append(f"[Gate 11 SPEC-07.2] Preview SHA-256 mismatch in {aid}")
+            if h["observed_shannon_entropy_bpb"] >= 7.80 and al["severity"] != "DRIFT_SEVERITY_CRITICAL_SAFETY_OR_RANSOMWARE_LOCKOUT":
+                errs.append(f"[Gate 11 SPEC-07.2] High-entropy ransomware hunk failed to escalate severity in {aid}")
+        if al["threat_classification"] == "DRIFT_THREAT_CLASSIFICATION_SINGLE_BYTE_PARAMETER_EDIT" and al["total_mutated_bytes"] == 1:
+            has_1byte_vector = True
+    if not has_1byte_vector:
+        errs.append("[Gate 11 SPEC-07.2] Missing verified 1-byte parameter-edit conformance vector")
+
+    # 11C. Verify SPEC-10.1 & SPEC-10.2 Rulepack Manifest, JSON-LD Evidence-Graph, Proto Parity & Lockfile
+    proto_canon = (REPO_ROOT / "proto" / "sigil" / "v1" / "pack_signature.proto").read_bytes()
+    proto_mirror_path = REPO_ROOT / "schemas" / "rulepack" / "pack_signature.proto"
+    if not proto_mirror_path.exists() or proto_mirror_path.read_bytes() != proto_canon:
+        errs.append("[Gate 11 SPEC-10.2] schemas/rulepack/pack_signature.proto out of sync with proto/sigil/v1/pack_signature.proto")
+
+    ctx_path = REPO_ROOT / "schemas" / "rulepack" / "evidence_graph.jsonld"
+    ctx_bytes = ctx_path.read_bytes()
+    ctx_sha = hashlib.sha256(ctx_bytes).hexdigest()
+    ctx_json = json.loads(ctx_bytes.decode("utf-8"))
+    if ctx_json.get("@context", {}).get("@version") != 1.1 or not ctx_json.get("@context", {}).get("@protected"):
+        errs.append("[Gate 11 SPEC-10.1] evidence_graph.jsonld must enforce JSON-LD 1.1 with @protected: true")
+
+    pack_yaml_doc = parse_strict_hcl_yaml((REPO_ROOT / "tests" / "rulepack" / "sigil-pack.sample.yaml").read_text(encoding="utf-8"))
+    Draft202012Validator(schemas["schemas/rulepack/sigil-pack.schema.json"], registry=registry).validate(pack_yaml_doc)
+
+    lock_doc = json.loads((REPO_ROOT / "schemas" / "rulepack" / "lockfile.json").read_text(encoding="utf-8"))
+    Draft202012Validator(schemas["schemas/rulepack/lockfile.schema.json"], registry=registry).validate(lock_doc)
+    for l_err in validate_rulepack_lockfile_semantics(lock_doc, ctx_sha):
+        errs.append(f"[Gate 11 SPEC-10.2] {l_err}")
+
+    # Negative test: overlapping statutory effectivity window MUST be caught by validate_rulepack_lockfile_semantics!
+    bad_overlap_lock = json.loads(json.dumps(lock_doc))
+    bad_overlap_lock["pinned_rulepacks"][1]["effectivity_window"]["effective_until_unix_ms"] = 1800000000000
+    if not any("Overlapping" in e for e in validate_rulepack_lockfile_semantics(bad_overlap_lock, ctx_sha)):
+        errs.append("[Gate 11 SPEC-10.2] Overlapping statutory effectivity window bypassed validate_rulepack_lockfile_semantics")
+
+    s10_doc = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_10_rulepack_and_evidence_vectors.json").read_text(encoding="utf-8"))
+    eg_bundle = s10_doc["evidence_graph_bundle"]
+    Draft202012Validator(schemas["schemas/rulepack/evidence_graph.schema.json"], registry=registry).validate(eg_bundle)
+
+    v_ids = [v["vertex_id"] for v in eg_bundle["vertices"]]
+    if len(v_ids) != len(set(v_ids)):
+        errs.append("[Gate 11 SPEC-10.1] Duplicate vertex_id in EvidenceGraphBundle")
+    v_set = set(v_ids)
+    for edge in eg_bundle["edges"]:
+        if edge["from_vertex_id"] not in v_set or edge["to_vertex_id"] not in v_set:
+            errs.append(f"[Gate 11 SPEC-10.1] Dangling Evidence-Graph edge {edge}")
+        if edge["from_vertex_id"] == edge["to_vertex_id"]:
+            errs.append(f"[Gate 11 SPEC-10.1] Self-loop prohibited in Evidence-Graph edge {edge}")
+
+    for rc in s10_doc["effectivity_resolution_cases"]:
+        act_id, st = resolve_active_rulepack(lock_doc, rc["jurisdiction_code"], rc["statutory_framework_urn"], int(rc["eval_unix_ms"]))
+        if act_id != rc["expected_active_pack_id"] or st != rc["expected_status"]:
+            errs.append(f"[Gate 11 SPEC-10.2] Effectivity resolution failed on {rc['case_id']}: got ({act_id}, {st})")
+
+    # 11D. Runtime Protobuf v3 binary wire roundtrips on all 4 new P1-GAP-VP messages
+    pb = build_protobuf_classes()
+    vgm = pb["VaultGoldenImageManifest"]()
+    vgm.snapshot_id = "vault-snap-fanuc-31ib5-0001"
+    vgm.controller_family = 1
+    vgm.access_posture = 1
+    e0 = vgm.tree_entries.add()
+    e0.relative_artifact_path = "fanuc/31i-b5/cnc_param.prm"
+    e0.artifact_category = 1
+    e0.size_bytes = 65536
+    e0.artifact_sha256.raw_bytes = b"\xa1" * 32
+    e0.parameter_register_count = 4200
+    vgm.retention.zero_part_program_gcode_included = True
+    vwire = vgm.SerializeToString(deterministic=True)
+    vgm2 = pb["VaultGoldenImageManifest"]()
+    vgm2.ParseFromString(vwire)
+    if vgm2.SerializeToString(deterministic=True) != vwire:
+        errs.append("[Gate 11 Wire] Non-deterministic VaultGoldenImageManifest roundtrip")
+
+    pda = pb["ParamDriftAlert"]()
+    pda.alert_id = "drift-alert-fanuc-1byte-backlash-0001"
+    pda.severity = 3
+    pda.threat_classification = 1
+    pda.total_mutated_bytes = 1
+    hk = pda.diff_hunks.add()
+    hk.changed_byte_length = 1
+    hk.baseline_preview_bytes = b"\x04"
+    hk.observed_preview_bytes = b"\x7f"
+    pwire = pda.SerializeToString(deterministic=True)
+    pda2 = pb["ParamDriftAlert"]()
+    pda2.ParseFromString(pwire)
+    if pda2.SerializeToString(deterministic=True) != pwire:
+        errs.append("[Gate 11 Wire] Non-deterministic ParamDriftAlert roundtrip")
+
+    rse = pb["RulepackSignatureEnvelope"]()
+    rse.pack_id = "pack:intl-first-article-inspection-baseline:v1"
+    rse.domain_category = 2
+    rse.zero_hardcoded_jurisdiction_branching = True
+    rse.publisher_role = 1
+    rwire = rse.SerializeToString(deterministic=True)
+    rse2 = pb["RulepackSignatureEnvelope"]()
+    rse2.ParseFromString(rwire)
+    if rse2.SerializeToString(deterministic=True) != rwire:
+        errs.append("[Gate 11 Wire] Non-deterministic RulepackSignatureEnvelope roundtrip")
+
+    rea = pb["RulepackEvidenceAttestation"]()
+    rea.attestation_id = "attest-fair-0001"
+    rea.effectivity_status = 1
+    rea.compliant = True
+    rea.evaluated_vertex_count = 4
+    awire = rea.SerializeToString(deterministic=True)
+    rea2 = pb["RulepackEvidenceAttestation"]()
+    rea2.ParseFromString(awire)
+    if rea2.SerializeToString(deterministic=True) != awire:
+        errs.append("[Gate 11 Wire] Non-deterministic RulepackEvidenceAttestation roundtrip")
+
+    return errs
+
+
 def main() -> int:
     files = iter_tracked_files(REPO_ROOT)
     all_errors: list[str] = []
@@ -1028,6 +1345,7 @@ def main() -> int:
     all_errors.extend(check_gate_8_pomw_fft_and_metrology_time())
     all_errors.extend(check_gate_9_crypto_privacy_and_hcl())
     all_errors.extend(check_gate_10_adversarial_and_crypto_security())
+    all_errors.extend(check_gate_11_vault_and_rulepack_spine())
 
     if all_errors:
         print(f"[CI FAIL] {len(all_errors)} issue(s) detected:", file=sys.stderr)
@@ -1035,7 +1353,7 @@ def main() -> int:
             print(f"  - {e}", file=sys.stderr)
         return 1
 
-    print(f"[CI PASS] All 10 gates green across {len(files)} tracked repository files.")
+    print(f"[CI PASS] All 11 gates green across {len(files)} tracked repository files.")
     return 0
 
 

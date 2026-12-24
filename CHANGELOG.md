@@ -4,7 +4,20 @@
 
 All notable normative and editorial changes to `sigil-spec` are documented in this file. This project adheres to [Semantic Versioning 2.0.0](VERSIONING.md).
 
-## [0.1.0-rc.2] - 2026-12-24 (Security Hardening & Red-Team Bugfix Release)
+## [0.2.0] - 2026-12-24 (`P1-GAP-VP` Complete — Closes `GAP-SP1` & `GAP-SP4`)
+
+### Added
+- **`SPEC-07.1` Mode-B Controller Golden-Image Snapshot & SHA-256 Tree Manifest (`proto/sigil/v1/vault_golden_image.proto`, `schemas/json/v1/vault_golden_image.schema.json`):**
+  - Standardized read-only backup envelopes across Fanuc FOCAS, Siemens Sinumerik, Haas NGC, Heidenhain TNC, Mazak Smooth, Okuma OSP, and IEC 61131-3 PLCs with WORM retention policies, strict CAD/G-code exclusion (`zero_part_program_gcode_included = true`), RFC 6962 domain-separated SHA-256 Merkle trees (`SIGIL:V1:VAULT_LEAF\x00`), and discrete TPM 2.0 PCR quote bindings (`tests/vault/golden_image_fanuc_siemens_haas_valid.json`).
+- **`SPEC-07.2` Unauthorized Parameter-Drift & Ransomware Diff Alert (`proto/sigil/v1/param_drift_alert.proto`, `schemas/json/v1/param_drift_alert.schema.json`, `tests/vault/param_drift_1byte_and_ransomware_vectors.json`):**
+  - Added `ParamDriftAlert` and `ByteRangeDiffHunk` validating 1-byte stealth parameter edits (`changed_byte_length = 1`), FIDO2-gated maintenance ECN windows, and high-entropy (`>= 7.80` bits/byte) ransomware encryption lockouts consumed by `sigil-nerve` (`NRV-V3-09`) and `sigil-mrp`, plus OPA guard `gen/rego/sigil/v1/vault_drift_guard.rego`.
+- **`SPEC-10.1` Declarative Rulepack Manifest (`sigil-pack.yaml`) & Universal Evidence-Graph Contract (`schemas/rulepack/sigil-pack.schema.json`, `schemas/rulepack/evidence_graph.jsonld`, `schemas/rulepack/evidence_graph.schema.json`, `tests/rulepack/sigil-pack.sample.yaml`):**
+  - Defined pure, deterministic OPA/Rego v1 rulepack manifest rules (`requires_raw_cad_or_gcode = false`, `network_and_wallclock_syscalls_prohibited = true`) and the `@protected` JSON-LD 1.1 Universal Evidence-Graph shared across `sigil-sdk`, `sigil-mrp`, and `sigil-packs`.
+- **`SPEC-10.2` Rulepack Cryptographic Signing, Jurisdiction Effectivity-Date & Lockfile (`proto/sigil/v1/pack_signature.proto`, `schemas/rulepack/pack_signature.proto`, `schemas/rulepack/pack_signature.schema.json`, `schemas/rulepack/lockfile.schema.json`, `schemas/rulepack/lockfile.json`):**
+  - Enforced canonical Ed25519 and NIST P-256 (EIP-7951 low-S) rulepack signatures, non-overlapping `[effective_from_unix_ms, effective_until_unix_ms)` statutory effectivity windows, `RulepackEvidenceAttestation` wire payloads, OPA guard `gen/rego/sigil/v1/rulepack_lockfile_guard.rego`, and conformance vectors (`tests/conformance/spec_10_rulepack_and_evidence_vectors.json`).
+- **11-Gate CI & Adversarial Regression Expansion (`scripts/ci_verify.py`, `tests/security/adversarial_vectors.json`):**
+  - Added Gate 11 end-to-end verification and 8 new adversarial exploit vectors (`ADV-19`..`ADV-26`, bringing total schema exploit blocks to 26/26).
+
 
 ### Security & Bug Fixes
 - **On-Chain Calldata Privacy Fix (`SEC-01` — `abi/ISigilCommitmentAnchorV1.abi.json`):** Removed `uint32 chaffLeafCount` from `anchorEpochCommitment` calldata and replaced it with `blindedLeafCountCommitment`, `prevEpochMerkleRoot`, `epochWindowStartUnixMs`, `epochCadenceS`, and `fixedTreeDepth` so public EVM transactions leak zero shift-utilization volume; added `SignatureMalleabilityHighS` and `BrokenPreviousEpochChain` custom errors plus additive `target_chain_id` on `FixedCadenceEpochCommitment`.

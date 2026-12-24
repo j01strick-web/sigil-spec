@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/v1/sigil-pack.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Declarative Rulepack Manifest Schema (sigil-pack.yaml \u2014 SPEC-10.1 v0.2.0)",
+  "title": "Sigil Declarative Rulepack Manifest (sigil-pack.yaml)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "pack_id",
+    "pack_semver",
+    "spec_compat_version",
+    "title",
+    "spdx_license",
+    "publisher_urn",
+    "domain_category",
+    "jurisdiction_effectivity",
+    "opa_rego_contract",
+    "privacy_and_redaction",
+    "output_attestation_contract"
+  ],
+  "properties": {
+    "pack_id": {
+      "type": "string",
+      "pattern": "^pack:[a-z0-9-]+:v[0-9]+$"
+    },
+    "pack_semver": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$"
+    },
+    "spec_compat_version": {
+      "type": "string",
+      "pattern": "^0\\.2\\.[0-9]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 160
+    },
+    "spdx_license": {
+      "type": "string",
+      "description": "Permissive OSS or commercial proprietary SPDX license tag (copyleft GPL/AGPL/SSPL prohibited).",
+      "pattern": "^(?!.*(?:GPL|AGPL|SSPL|EUPL))[A-Za-z0-9.-]{3,64}$"
+    },
+    "publisher_urn": {
+      "type": "string",
+      "pattern": "^urn:sigil:publisher:[a-z0-9:._-]{3,128}$"
+    },
+    "domain_category": {
+      "type": "string",
+      "enum": [
+        "RULEPACK_DOMAIN_CATEGORY_RD_TAX_EVIDENCE",
+        "RULEPACK_DOMAIN_CATEGORY_QUALITY_FIRST_ARTICLE_FAIR",
+        "RULEPACK_DOMAIN_CATEGORY_CARBON_BORDER_ACCOUNTING",
+        "RULEPACK_DOMAIN_CATEGORY_DIGITAL_PRODUCT_PASSPORT",
+        "RULEPACK_DOMAIN_CATEGORY_COST_ACCOUNTING_WORM",
+        "RULEPACK_DOMAIN_CATEGORY_ROBOT_SAFETY_AUDIT"
+      ]
+    },
+    "jurisdiction_effectivity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "jurisdiction_code",
+        "statutory_framework_urn",
+        "effective_from_unix_ms",
+        "effective_until_unix_ms",
+        "evaluation_mode",
+        "zero_hardcoded_jurisdiction_branching"
+      ],
+      "properties": {
+        "jurisdiction_code": {
+          "type": "string",
+          "pattern": "^(?:[A-Z]{2}|EU|INTL)$"
+        },
+        "statutory_framework_urn": {
+          "type": "string",
+          "pattern": "^urn:[a-z0-9][a-z0-9:._-]{3,128}$"
+        },
+        "effective_from_unix_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "effective_until_unix_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "evaluation_mode": {
+          "type": "string",
+          "enum": [
+            "EFFECTIVITY_EVALUATION_MODE_EVENT_OBSERVATION_TIME",
+            "EFFECTIVITY_EVALUATION_MODE_FILING_SUBMISSION_TIME"
+          ]
+        },
+        "zero_hardcoded_jurisdiction_branching": {
+          "const": true
+        }
+      }
+    },
+    "opa_rego_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rego_language_version",
+        "entrypoint_package",
+        "allow_decision_rule",
+        "violations_rule",
+        "deterministic_pure_eval",
+        "network_and_wallclock_syscalls_prohibited",
+        "required_evidence_vertex_kinds",
+        "policy_modules"
+      ],
+      "properties": {
+        "rego_language_version": {
+          "const": "v1"
+        },
+        "entrypoint_package": {
+          "type": "string",
+          "pattern": "^sigil\\.packs\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*$"
+        },
+        "allow_decision_rule": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,63}$"
+        },
+        "violations_rule": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{1,63}$"
+        },
+        "deterministic_pure_eval": {
+          "const": true
+        },
+        "network_and_wallclock_syscalls_prohibited": {
+          "const": true
+        },
+        "required_evidence_vertex_kinds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "GenealogyLotVertex",
+              "PomwPhysicsSummaryVertex",
+              "MetrologyInspectionVertex",
+              "VaultIntegrityVertex",
+              "OspCustodyVertex",
+              "EnergyReconciliationVertex"
+            ]
+          }
+        },
+        "policy_modules": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "module_relative_path",
+              "size_bytes",
+              "module_sha256"
+            ],
+            "properties": {
+              "module_relative_path": {
+                "type": "string",
+                "pattern": "^(?!.*\\.\\.)policies/[a-z0-9_/-]+\\.rego$"
+              },
+              "size_bytes": {
+                "type": "integer",
+                "minimum": 16,
+                "maximum": 1048576
+              },
+              "module_sha256": {
+                "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+              }
+            }
+          }
+        }
+      }
+    },
+    "privacy_and_redaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requires_raw_cad_or_gcode",
+        "minimum_disclosure_tier"
+      ],
+      "properties": {
+        "requires_raw_cad_or_gcode": {
+          "const": false
+        },
+        "minimum_disclosure_tier": {
+          "type": "string",
+          "enum": [
+            "BLINDED_DIGEST_ONLY",
+            "SI_AGGREGATE_METRICS",
+            "AUDITOR_SELECTIVE_DISCLOSURE"
+          ]
+        }
+      }
+    },
+    "output_attestation_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_graph_context_sha256",
+        "emits_w3c_vc_v2_jsonld"
+      ],
+      "properties": {
+        "evidence_graph_context_sha256": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "emits_w3c_vc_v2_jsonld": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

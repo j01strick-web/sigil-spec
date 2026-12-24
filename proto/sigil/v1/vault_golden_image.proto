@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
+//
+// Layer 0 Mode-B Controller Golden-Image Snapshot & SHA-256 Tree Manifest Schema (SPEC-07.1 — v0.2.0).
+// Standardizes read-only Fanuc, Siemens, Haas, Heidenhain, Mazak, Okuma, and IEC 61131-3 PLC
+// machine-configuration backup envelopes, WORM retention policies, and discrete TPM 2.0 quote bindings
+// with zero customer 3D CAD or part-program G-code inclusion.
+
+syntax = "proto3";
+
+package sigil.v1;
+
+import "sigil/v1/common.proto";
+import "sigil/v1/epoch_time.proto";
+
+option csharp_namespace = "SigilProtocol.Spec.V1";
+option go_package = "github.com/sigil-protocol/sigil-spec/gen/go/sigil/v1;sigilv1";
+option java_multiple_files = true;
+option java_outer_classname = "VaultGoldenImageProto";
+option java_package = "org.sigilprotocol.spec.v1";
+
+// Industrial CNC or PLC controller family backed up via a Mode-B Inline Vault isolated OT interface.
+enum ControllerVendorFamily {
+  CONTROLLER_VENDOR_FAMILY_UNSPECIFIED = 0;
+  // Fanuc Series 0i / 30i / 31i / 32i-B5 via FOCAS2 / SRAM configuration backup.
+  CONTROLLER_VENDOR_FAMILY_FANUC_FOCAS = 1;
+  // Siemens Sinumerik 840D sl / Sinumerik ONE NCK, PLC, and drive archive (.arc).
+  CONTROLLER_VENDOR_FAMILY_SIEMENS_SINUMERIK = 2;
+  // Haas Next Generation Control (NGC) kinematic, backlash, and setting tables.
+  CONTROLLER_VENDOR_FAMILY_HAAS_NGC = 3;
+  // Heidenhain TNC 640 / TNC7 machine parameter and PLC configuration tree.
+  CONTROLLER_VENDOR_FAMILY_HEIDENHAIN_TNC = 4;
+  // Mazak Mazatrol SmoothAi / SmoothG machine parameter and PLC configuration.
+  CONTROLLER_VENDOR_FAMILY_MAZAK_SMOOTH = 5;
+  // Okuma OSP-P300 / OSP-P500 system parameter and pitch-compensation tables.
+  CONTROLLER_VENDOR_FAMILY_OKUMA_OSP = 6;
+  // IEC 61131-3 industrial PLCs (ControlLogix, TwinCAT, MELSEC, Sysmac) ladder and axis parameters.
+  CONTROLLER_VENDOR_FAMILY_IEC61131_PLC = 7;
+}
+
+// Operational OT network posture enforced on the Mode-B Inline Vault during snapshot acquisition.
+enum VaultBackupAccessPosture {
+  VAULT_BACKUP_ACCESS_POSTURE_UNSPECIFIED = 0;
+  // Default invariant: read-only pull over isolated OT NIC with controller write commands disabled.
+  VAULT_BACKUP_ACCESS_POSTURE_STRICT_READ_ONLY_PULL = 1;
+  // Offline maintenance recovery posture authorized by a supervisor's physical FIDO2 security key.
+  VAULT_BACKUP_ACCESS_POSTURE_FIDO2_SUPERVISOR_RESTORE_STAGED = 2;
+}
+
+// Machine-executive configuration artifact class (customer CAD and part G-code are strictly excluded).
+enum ControllerArtifactCategory {
+  CONTROLLER_ARTIFACT_CATEGORY_UNSPECIFIED = 0;
+  // Servo loop gains, soft travel limits, spindle gear ratios, and rapid-traverse ceilings.
+  CONTROLLER_ARTIFACT_CATEGORY_SERVO_KINEMATIC_PARAMS = 1;
+  // Leadscrew pitch-error, backlash, and volumetric thermal compensation tables.
+  CONTROLLER_ARTIFACT_CATEGORY_PITCH_BACKLASH_VOLUMETRIC_COMP = 2;
+  // Compiled PMC / PLC ladder logic, M-code interlocks, and I/O mapping tables.
+  CONTROLLER_ARTIFACT_CATEGORY_PMC_PLC_LADDER_LOGIC = 3;
+  // Read-only Dual Check Safety / Safety Integrated checksum registers.
+  CONTROLLER_ARTIFACT_CATEGORY_SAFETY_INTERLOCK_CHECKSUMS = 4;
+  // Tool-crib pocket geometry/wear register structure (excluding part toolpaths).
+  CONTROLLER_ARTIFACT_CATEGORY_TOOL_OFFSET_GEOMETRY_TABLE = 5;
+  // Controller Ethernet, OPC UA, MTConnect, and FOCAS access-control configuration.
+  CONTROLLER_ARTIFACT_CATEGORY_NETWORK_FIREWALL_CONFIG = 6;
+}
+
+// Immutable local/sovereign backup retention tier for ransomware recovery and quality audits.
+enum VaultRetentionClass {
+  VAULT_RETENTION_CLASS_UNSPECIFIED = 0;
+  // Rolling 90-day operational recovery window on local encrypted Mode-B NVMe storage.
+  VAULT_RETENTION_CLASS_ROLLING_SHIFT_90D = 1;
+  // 3-year calibration and kinematic baseline retention.
+  VAULT_RETENTION_CLASS_ANNUAL_CALIBRATION_3Y = 2;
+  // 7-year Write-Once-Read-Many (WORM) retention for regulated aerospace, automotive, and medical QMS.
+  VAULT_RETENTION_CLASS_REGULATED_WORM_7Y = 3;
+  // 10-year WORM retention for flight-critical and long-lifecycle energy/infrastructure assets.
+  VAULT_RETENTION_CLASS_FLIGHT_CRITICAL_WORM_10Y = 4;
+}
+
+// Encrypted-at-rest AEAD cipher suite sealing the offline Golden-Image payload inside the Mode-B Vault.
+enum VaultEncryptionScheme {
+  VAULT_ENCRYPTION_SCHEME_UNSPECIFIED = 0;
+  // AES-256-GCM with data-encryption key sealed to discrete TPM 2.0 PCR 0..7 policy.
+  VAULT_ENCRYPTION_SCHEME_AES_256_GCM_TPM2_PCR_SEALED = 1;
+  // ChaCha20-Poly1305 sealed to discrete TPM 2.0 storage primary key.
+  VAULT_ENCRYPTION_SCHEME_CHACHA20_POLY1305_TPM2_SEALED = 2;
+}
+
+// Single deterministic leaf entry in a controller Golden-Image SHA-256 file/register tree.
+message GoldenImageTreeEntry {
+  // Normalized relative POSIX path (e.g., "fanuc/31i/cnc_param.prm"); zero ".." or G-code extensions allowed.
+  string relative_artifact_path = 1;
+  ControllerArtifactCategory artifact_category = 2;
+  // Exact uncompressed byte length of the captured configuration artifact.
+  uint64 size_bytes = 3;
+  // Raw SHA-256 digest over the artifact bytes.
+  Sha256Digest artifact_sha256 = 4;
+  // Count of discrete controller parameter registers serialized inside this artifact.
+  uint32 parameter_register_count = 5;
+}
+
+// Retention, encryption-at-rest, and G-code-exclusion policy governing a Golden-Image snapshot.
+message VaultRetentionPolicy {
+  VaultRetentionClass retention_class = 1;
+  // True when underlying Vault storage enforces append-only WORM immutability until retain_until_unix_ms.
+  bool worm_immutable_lock = 2;
+  // UTC expiration floor in Unix epoch milliseconds (must exceed captured_time.observed_unix_ms).
+  uint64 retain_until_unix_ms = 3;
+  VaultEncryptionScheme encryption_scheme = 4;
+  // Normative invariant: MUST be true; customer part-program G-code and 3D CAD are excluded from Golden Images.
+  bool zero_part_program_gcode_included = 5;
+}
+
+// Discrete ISO/IEC 11889 TPM 2.0 hardware attestation binding the Golden-Image tree Merkle root.
+message TpmAttestationBinding {
+  // SHA-256 fingerprint of the discrete TPM 2.0 Endorsement Key (EK) certificate.
+  Sha256Digest tpm_ek_fingerprint = 1;
+  // SHA-256 fingerprint of the restricted TPM 2.0 Attestation Key (AK) signing the quote.
+  Sha256Digest tpm_ak_fingerprint = 2;
+  // Hash bank algorithm used for PCR measurement (SHA-256).
+  HashAlgorithm pcr_bank_hash_algorithm = 3;
+  // Composite SHA-256 digest over measured-boot PCRs 0..7 of the Mode-B Inline Vault IPC.
+  Sha256Digest pcr_composite_digest = 4;
+  // TPM TPMS_CLOCK_INFO safe flag confirming monotonic non-rollback hardware counter state.
+  bool tpm_clock_safe = 5;
+  // TPM 2.0 signature (EIP-7951 P-256 or TPM2_RSAPSS) over domain-separated (tree_merkle_root || pcr_composite_digest).
+  CryptographicSignature tpm_quote_signature = 6;
+}
+
+// Canonical Mode-B Controller Golden-Image Snapshot & SHA-256 Tree Manifest (SPEC-07.1 — closes GAP-SP1).
+message VaultGoldenImageManifest {
+  SemVer schema_version = 1;
+  string snapshot_id = 2;
+  // Originating Mode-B Inline Vault IPC (deployment_mode MUST be DEPLOYMENT_MODE_MODE_B_INLINE_VAULT).
+  AssetIdentifier vault_ipc_asset = 3;
+  ControllerVendorFamily controller_family = 4;
+  string controller_model_and_firmware = 5;
+  VaultBackupAccessPosture access_posture = 6;
+  EpochTimeEnvelope captured_time = 7;
+  // Lexicographically sorted list of read-only controller configuration artifacts.
+  repeated GoldenImageTreeEntry tree_entries = 8;
+  // Exact sum of size_bytes across all tree_entries.
+  uint64 total_snapshot_bytes = 9;
+  // Domain-separated RFC 6962 Merkle root (`SIGIL:V1:VAULT_LEAF\x00` / `SIGIL:V1:VAULT_NODE\x01`) over tree_entries.
+  Sha256Digest tree_merkle_root = 10;
+  // Merkle root of the immediately preceding Golden-Image baseline (all-zero 32 bytes for genesis capture).
+  Sha256Digest prev_golden_image_root = 11;
+  VaultRetentionPolicy retention = 12;
+  TpmAttestationBinding tpm_binding = 13;
+}

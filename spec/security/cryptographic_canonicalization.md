@@ -2,7 +2,7 @@
 
 # Cryptographic Canonicalization, Domain Separation & Anti-Malleability Specification
 
-* **Specification Status:** Normative (`v0.1.0-rc.2` — Security Hardening)
+* **Specification Status:** Normative (`v0.2.0` — Security Hardening)
 * **Applies To:** `proto/sigil/v1/*.proto`, `schemas/json/v1/*.schema.json`, `abi/*.abi.json`, `gen/*`
 * **Adversarial Conformance Vectors:** `tests/security/adversarial_vectors.json`
 
@@ -30,6 +30,11 @@ Every cryptographic hash and signing preimage in `sigil.v1` `MUST` prepend its f
 | **Genealogy DAG Node** | `SIGIL:V1:GENEALOGY_NODE\x00` (24 bytes) | `SHA-256(prefix || det_proto(GenealogyDagNode_without_fields_1_and_12))` |
 | **Epoch Commitment Sig** | `SIGIL:V1:EPOCH_COMMITMENT_SIG\x00` (30 bytes) | `SHA-256(prefix || uint64_be(target_chain_id) || det_proto(FixedCadenceEpochCommitment_without_field_12))` |
 | **Owner Sovereignty Sig** | `SIGIL:V1:OWNER_SOVEREIGNTY_SIG\x00` (31 bytes) | `SHA-256(prefix || det_proto(Grant_or_Revocation_or_Envelope_without_trailing_signature))` |
+| **Vault Tree Leaf** | `SIGIL:V1:VAULT_LEAF\x00` (20 bytes) | `SHA-256(prefix || len16(path) || path || len16(cat) || cat || uint64_be(size) || uint32_be(regs) || file_sha256)` |
+| **Vault Tree Node** | `SIGIL:V1:VAULT_NODE\x01` (20 bytes) | `SHA-256(prefix || left_child_32 || right_child_32)` |
+| **Param-Drift Alert Sig** | `SIGIL:V1:PARAM_DRIFT_SIG\x00` (25 bytes) | `SHA-256(prefix || det_proto(ParamDriftAlert_without_field_17))` |
+| **Rulepack Leaf / Node** | `SIGIL:V1:RULEPACK_LEAF\x00` / `SIGIL:V1:RULEPACK_NODE\x01` | `SHA-256(prefix || len16(path) || path || uint64_be(size) || module_sha256)` |
+| **Rulepack Manifest Sig** | `SIGIL:V1:RULEPACK_SIG\x00` (22 bytes) | `SHA-256(prefix || det_proto(RulepackSignatureEnvelope_without_field_13))` |
 
 ## 3. Signature Canonicalization & Key-Binding Rules
 

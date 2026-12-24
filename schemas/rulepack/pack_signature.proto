@@ -1,0 +1,130 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
+//
+// Layer 0 Rulepack Cryptographic Signing, Jurisdiction Effectivity-Date & Evaluation Attestation (SPEC-10.2 — v0.2.0).
+// Enforces Ed25519 / NIST P-256 (EIP-7951) rulepack signatures, statutory effective-date windows,
+// and declarative OPA/Rego evaluation with zero hardcoded jurisdiction branching in core applications.
+
+syntax = "proto3";
+
+package sigil.v1;
+
+import "sigil/v1/common.proto";
+import "sigil/v1/epoch_time.proto";
+
+option csharp_namespace = "SigilProtocol.Spec.V1";
+option go_package = "github.com/sigil-protocol/sigil-spec/gen/go/sigil/v1;sigilv1";
+option java_multiple_files = true;
+option java_outer_classname = "PackSignatureProto";
+option java_package = "org.sigilprotocol.spec.v1";
+
+// Functional regulatory or quality domain addressed by a declarative sigil-pack.yaml bundle.
+enum RulepackDomainCategory {
+  RULEPACK_DOMAIN_CATEGORY_UNSPECIFIED = 0;
+  // R&D experimental-development tax-credit evidence compilation (e.g., SR&ED, R&DTI, IRC Sec. 41).
+  RULEPACK_DOMAIN_CATEGORY_RD_TAX_EVIDENCE = 1;
+  // Aerospace, automotive, or medical First Article Inspection & QMS evidence (e.g., AS9102, PPAP, ISO 13485).
+  RULEPACK_DOMAIN_CATEGORY_QUALITY_FIRST_ARTICLE_FAIR = 2;
+  // Embedded facility/part carbon accounting and border-adjustment reporting (e.g., CBAM, Scope 1/2).
+  RULEPACK_DOMAIN_CATEGORY_CARBON_BORDER_ACCOUNTING = 3;
+  // Circular-economy & battery/machinery Digital Product Passports (e.g., EU ESPR).
+  RULEPACK_DOMAIN_CATEGORY_DIGITAL_PRODUCT_PASSPORT = 4;
+  // Immutable WORM labor and job-costing compliance rules (e.g., DCAA SF1408).
+  RULEPACK_DOMAIN_CATEGORY_COST_ACCOUNTING_WORM = 5;
+  // Collaborative and industrial robot cell safety audit evidence (e.g., ISO 10218:2025).
+  RULEPACK_DOMAIN_CATEGORY_ROBOT_SAFETY_AUDIT = 6;
+}
+
+// Trust tier of the entity signing a declarative rulepack bundle.
+enum RulepackSigningKeyRole {
+  RULEPACK_SIGNING_KEY_ROLE_UNSPECIFIED = 0;
+  // Official rulepack signed by the protocol or commercial platform steward.
+  RULEPACK_SIGNING_KEY_ROLE_FIRST_PARTY_STEWARD = 1;
+  // Third-party audit, tax, OEM, or ERP partner pack built via sigil-sdk.
+  RULEPACK_SIGNING_KEY_ROLE_CERTIFIED_PARTNER_PUBLISHER = 2;
+  // Facility-internal custom quality or customer-specific SOP rulepack signed by the plant owner key.
+  RULEPACK_SIGNING_KEY_ROLE_ENTERPRISE_SELF_SIGNED = 3;
+}
+
+// Timestamp reference rule used when matching production evidence against statutory effectivity windows.
+enum EffectivityEvaluationMode {
+  EFFECTIVITY_EVALUATION_MODE_UNSPECIFIED = 0;
+  // Matches the rulepack version legally in force when the shop-floor PoMW/Genealogy event occurred.
+  EFFECTIVITY_EVALUATION_MODE_EVENT_OBSERVATION_TIME = 1;
+  // Matches the rulepack version legally in force on the formal audit or filing submission timestamp.
+  EFFECTIVITY_EVALUATION_MODE_FILING_SUBMISSION_TIME = 2;
+}
+
+// Deterministic statutory effectivity verdict evaluated prior to executing OPA/Rego rules.
+enum EffectivityWindowStatus {
+  EFFECTIVITY_WINDOW_STATUS_UNSPECIFIED = 0;
+  EFFECTIVITY_WINDOW_STATUS_ACTIVE_IN_FORCE = 1;
+  EFFECTIVITY_WINDOW_STATUS_NOT_YET_EFFECTIVE = 2;
+  EFFECTIVITY_WINDOW_STATUS_SUNSET_SUPERSEDED = 3;
+  EFFECTIVITY_WINDOW_STATUS_REVOKED_EMERGENCY = 4;
+}
+
+// Statutory or standard effective-date window binding a rulepack version to a declarative time range.
+message JurisdictionEffectivityWindow {
+  // ISO 3166-1 alpha-2 country code (e.g., "CA", "AU", "US", "JP") or supranational code ("EU", "INTL").
+  string jurisdiction_code = 1;
+  // Canonical URN of the governing statute or industrial standard (e.g., "urn:sae:as9102:rev-c").
+  string statutory_framework_urn = 2;
+  // Inclusive UTC activation timestamp in Unix epoch milliseconds.
+  uint64 effective_from_unix_ms = 3;
+  // Exclusive UTC sunset timestamp in Unix epoch milliseconds (0 indicates open-ended active rule).
+  uint64 effective_until_unix_ms = 4;
+  EffectivityEvaluationMode evaluation_mode = 5;
+  // Optional bundle_merkle_root of the successor rulepack when effective_until_unix_ms > 0.
+  Sha256Digest superseded_by_bundle_root = 6;
+}
+
+// Content-addressed file digest entry inside a signed rulepack bundle.
+message RulepackModuleDigest {
+  // Normalized relative POSIX path inside the pack (e.g., "sigil-pack.yaml" or "policies/fair_eval.rego").
+  string module_relative_path = 1;
+  uint64 size_bytes = 2;
+  Sha256Digest module_sha256 = 3;
+}
+
+// Detached cryptographic signature envelope locking a declarative rulepack bundle (SPEC-10.2).
+message RulepackSignatureEnvelope {
+  SemVer schema_version = 1;
+  // Globally unique declarative pack identifier (e.g., "pack:intl-as9102-rev-c-fair:v1").
+  string pack_id = 2;
+  SemVer pack_version = 3;
+  RulepackDomainCategory domain_category = 4;
+  // SHA-256 digest of the canonical sigil-pack.yaml manifest.
+  Sha256Digest manifest_sha256 = 5;
+  // Domain-separated RFC 6962 Merkle root (`SIGIL:V1:RULEPACK_LEAF\x00`) over manifest + all Rego modules.
+  Sha256Digest bundle_merkle_root = 6;
+  // SHA-256 digest of schemas/rulepack/evidence_graph.jsonld pinned by this rulepack.
+  Sha256Digest evidence_graph_context_sha256 = 7;
+  repeated RulepackModuleDigest modules = 8;
+  JurisdictionEffectivityWindow effectivity_window = 9;
+  // Normative invariant: MUST be true; all jurisdiction rules execute declaratively inside Rego data/policies.
+  bool zero_hardcoded_jurisdiction_branching = 10;
+  RulepackSigningKeyRole publisher_role = 11;
+  string publisher_urn = 12;
+  // Ed25519 or NIST P-256 (EIP-7951 low-S) signature over domain-separated (`SIGIL:V1:RULEPACK_SIG\x00`) fields 1..12.
+  CryptographicSignature publisher_signature = 13;
+}
+
+// Wire payload for ENVELOPE_PAYLOAD_KIND_RULEPACK_EVIDENCE_ATTESTATION (= 10) recording a pure Rego evaluation.
+message RulepackEvidenceAttestation {
+  SemVer schema_version = 1;
+  string attestation_id = 2;
+  string pack_id = 3;
+  SemVer pack_version = 4;
+  Sha256Digest pack_bundle_merkle_root = 5;
+  // SHA-256 digest of the evaluated Universal Evidence-Graph JSON-LD bundle.
+  Sha256Digest evidence_graph_sha256 = 6;
+  EpochTimeEnvelope evaluated_time = 7;
+  EffectivityWindowStatus effectivity_status = 8;
+  // True ONLY when effectivity_status == EFFECTIVITY_WINDOW_STATUS_ACTIVE_IN_FORCE and zero deny rules fired.
+  bool compliant = 9;
+  uint32 evaluated_vertex_count = 10;
+  uint32 violation_count = 11;
+  // Hardware or sovereign evaluator signature over this attestation.
+  CryptographicSignature evaluator_signature = 12;
+}

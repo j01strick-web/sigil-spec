@@ -1,0 +1,184 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic 1-Byte Parameter-Drift & Ransomware Diff Alerts (SPEC-07.2 \u2014 NRV-V3-09)",
+  "spec_version": "0.2.0",
+  "alerts": [
+    {
+      "schema_version": {
+        "major": 0,
+        "minor": 2,
+        "patch": 0
+      },
+      "alert_id": "drift-alert-fanuc-1byte-backlash-0001",
+      "vault_ipc_asset": {
+        "asset_urn": "urn:sigil:synthetic:bay-01:vault-ipc-fanuc-01",
+        "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+        "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "hardware_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+        "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
+      },
+      "controller_family": "CONTROLLER_VENDOR_FAMILY_FANUC_FOCAS",
+      "detected_time": {
+        "observed_unix_ms": 1798156800000,
+        "monotonic_uptime_ms": 86400000,
+        "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+        "last_authenticated_sync_unix_ms": 1798156795000,
+        "holdover_elapsed_ms": 5000,
+        "oscillator_drift_ppm": 2.0,
+        "time_uncertainty_ms": 4,
+        "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+        "configured_max_uncertainty_ms": 250,
+        "replayed_during_offline_catchup": false,
+        "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+        "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+      },
+      "baseline_snapshot_id": "vault-snap-fanuc-31ib5-0001",
+      "baseline_tree_merkle_root": "bbd43360f6ea39f3313f0b3d4bf23ede5b34933f008c206dfdca8cd3ce084e69",
+      "observed_tree_merkle_root": "f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1",
+      "authorized_maintenance_window_active": false,
+      "severity": "DRIFT_SEVERITY_HIGH_QUALITY_METROLOGY_HOLD",
+      "threat_classification": "DRIFT_THREAT_CLASSIFICATION_SINGLE_BYTE_PARAMETER_EDIT",
+      "recommended_containment": "VAULT_CONTAINMENT_ACTION_BLOCK_NEXT_CYCLE_START",
+      "total_mutated_artifacts": 1,
+      "total_mutated_bytes": 1,
+      "diff_hunks": [
+        {
+          "relative_artifact_path": "fanuc/31i-b5/pitch_backlash.dat",
+          "artifact_category": "CONTROLLER_ARTIFACT_CATEGORY_PITCH_BACKLASH_VOLUMETRIC_COMP",
+          "parameter_register_address": "FANUC_PRM_1851_BACKLASH_X",
+          "byte_offset": 1851,
+          "changed_byte_length": 1,
+          "baseline_slice_sha256": "e52d9c508c502347344d8c07ad91cbd6068afc75ff6292f062a09ca381c89e71",
+          "observed_slice_sha256": "620bfdaa346b088fb49998d92f19a7eaf6bfc2fb0aee015753966da1028cb731",
+          "baseline_preview_bytes_hex": "04",
+          "observed_preview_bytes_hex": "7f",
+          "observed_shannon_entropy_bpb": 0.0
+        }
+      ],
+      "vault_hardware_signature": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "signer_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+        "signature_hex": "25252525252525252525252525252525252525252525252525252525252525251a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a"
+      }
+    },
+    {
+      "schema_version": {
+        "major": 0,
+        "minor": 2,
+        "patch": 0
+      },
+      "alert_id": "drift-alert-siemens-ransomware-0002",
+      "vault_ipc_asset": {
+        "asset_urn": "urn:sigil:synthetic:bay-01:vault-ipc-siemens-02",
+        "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+        "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "hardware_key_fingerprint": "8383838383838383838383838383838383838383838383838383838383838383",
+        "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
+      },
+      "controller_family": "CONTROLLER_VENDOR_FAMILY_SIEMENS_SINUMERIK",
+      "detected_time": {
+        "observed_unix_ms": 1798156800000,
+        "monotonic_uptime_ms": 86400000,
+        "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+        "last_authenticated_sync_unix_ms": 1798156795000,
+        "holdover_elapsed_ms": 5000,
+        "oscillator_drift_ppm": 2.0,
+        "time_uncertainty_ms": 4,
+        "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+        "configured_max_uncertainty_ms": 250,
+        "replayed_during_offline_catchup": false,
+        "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+        "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+      },
+      "baseline_snapshot_id": "vault-snap-siemens-one-0002",
+      "baseline_tree_merkle_root": "6f303107eb797d649ae6e3010b1fbb2ce94dbad01a703b02205ba81156515c28",
+      "observed_tree_merkle_root": "f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2",
+      "authorized_maintenance_window_active": false,
+      "severity": "DRIFT_SEVERITY_CRITICAL_SAFETY_OR_RANSOMWARE_LOCKOUT",
+      "threat_classification": "DRIFT_THREAT_CLASSIFICATION_RANSOMWARE_HIGH_ENTROPY_ENCRYPTION",
+      "recommended_containment": "VAULT_CONTAINMENT_ACTION_ISOLATE_OT_NIC_AND_STAGE_GOLDEN_RESTORE",
+      "total_mutated_artifacts": 2,
+      "total_mutated_bytes": 786432,
+      "diff_hunks": [
+        {
+          "relative_artifact_path": "siemens/sinumerik-one/nck_machine_data.arc",
+          "artifact_category": "CONTROLLER_ARTIFACT_CATEGORY_SERVO_KINEMATIC_PARAMS",
+          "parameter_register_address": "SINUMERIK_NCK_ARCHIVE_HEADER",
+          "byte_offset": 0,
+          "changed_byte_length": 262144,
+          "baseline_slice_sha256": "3858cf40a0b4e76b51b48b46f83d208a4b73c29411a40b85699bf82e65c869f1",
+          "observed_slice_sha256": "cb6862268ca7c02e7b6af558f0e3d236ce9ec7ff41cc746b2848c04c582da94e",
+          "baseline_preview_bytes_hex": "00102030001020300010203000102030001020300010203000102030001020300010203000102030001020300010203000102030001020300010203000102030",
+          "observed_preview_bytes_hex": "135ca5ee3780c9125ba4ed367fc8115aa3ec357ec71059a2eb347dc60f58a1ea337cc50e57a0e9327bc40d569fe8317ac30c559ee73079c20b549de62f78c10a",
+          "observed_shannon_entropy_bpb": 7.984
+        }
+      ],
+      "vault_hardware_signature": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "signer_key_fingerprint": "8383838383838383838383838383838383838383838383838383838383838383",
+        "signature_hex": "26262626262626262626262626262626262626262626262626262626262626261b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b"
+      }
+    },
+    {
+      "schema_version": {
+        "major": 0,
+        "minor": 2,
+        "patch": 0
+      },
+      "alert_id": "drift-alert-haas-fido2-approved-ecn-0003",
+      "vault_ipc_asset": {
+        "asset_urn": "urn:sigil:synthetic:bay-02:vault-ipc-haas-03",
+        "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+        "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "hardware_key_fingerprint": "8585858585858585858585858585858585858585858585858585858585858585",
+        "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
+      },
+      "controller_family": "CONTROLLER_VENDOR_FAMILY_HAAS_NGC",
+      "detected_time": {
+        "observed_unix_ms": 1798156800000,
+        "monotonic_uptime_ms": 86400000,
+        "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+        "last_authenticated_sync_unix_ms": 1798156795000,
+        "holdover_elapsed_ms": 5000,
+        "oscillator_drift_ppm": 2.0,
+        "time_uncertainty_ms": 4,
+        "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+        "configured_max_uncertainty_ms": 250,
+        "replayed_during_offline_catchup": false,
+        "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+        "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+      },
+      "baseline_snapshot_id": "vault-snap-haas-ngc-0003",
+      "baseline_tree_merkle_root": "64674af23b036ad16dc034bf4e54573861e8ca679d95af010831e199f156ec2b",
+      "observed_tree_merkle_root": "f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3",
+      "authorized_maintenance_window_active": true,
+      "fido2_maintenance_approval_digest": "9999999999999999999999999999999999999999999999999999999999999999",
+      "severity": "DRIFT_SEVERITY_INFO_AUTHORIZED_ECN",
+      "threat_classification": "DRIFT_THREAT_CLASSIFICATION_MULTI_REGISTER_KINEMATIC_DRIFT",
+      "recommended_containment": "VAULT_CONTAINMENT_ACTION_LOG_AND_ALERT_ONLY",
+      "total_mutated_artifacts": 1,
+      "total_mutated_bytes": 4,
+      "diff_hunks": [
+        {
+          "relative_artifact_path": "haas/ngc/kinematics_and_backlash.cfg",
+          "artifact_category": "CONTROLLER_ARTIFACT_CATEGORY_PITCH_BACKLASH_VOLUMETRIC_COMP",
+          "parameter_register_address": "HAAS_SETTING_255_MRZP_X_OFFSET",
+          "byte_offset": 1024,
+          "changed_byte_length": 4,
+          "baseline_slice_sha256": "6b1e73a0094b7b812d3b9e22cffb4f8239319847522c4fa103753b6950020f93",
+          "observed_slice_sha256": "95a6b74f37c03f72e023a72614070103aa4757b35f0ddd21809dd21fd9623188",
+          "baseline_preview_bytes_hex": "00000100",
+          "observed_preview_bytes_hex": "00000108",
+          "observed_shannon_entropy_bpb": 1.5
+        }
+      ],
+      "vault_hardware_signature": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "signer_key_fingerprint": "8585858585858585858585858585858585858585858585858585858585858585",
+        "signature_hex": "25252525252525252525252525252525252525252525252525252525252525251a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a"
+      }
+    }
+  ]
+}

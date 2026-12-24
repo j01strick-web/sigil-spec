@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/v1/evidence_graph.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Universal Evidence-Graph OPA/Rego Input Schema (SPEC-10.1 \u2014 v0.2.0)",
+  "title": "Sigil Spec v1 Universal Evidence-Graph Bundle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "@context",
+    "type",
+    "bundle_id",
+    "schema_version",
+    "facility_urn",
+    "evaluation_context",
+    "zero_raw_cad_or_gcode",
+    "vertices",
+    "edges"
+  ],
+  "properties": {
+    "@context": {
+      "type": "string",
+      "const": "https://sigilprotocol.org/schemas/rulepack/evidence_graph.jsonld"
+    },
+    "type": {
+      "const": "EvidenceGraphBundle"
+    },
+    "bundle_id": {
+      "type": "string",
+      "pattern": "^urn:sigil:evidence:[a-z0-9:._-]{4,128}$"
+    },
+    "schema_version": {
+      "const": "0.2.0"
+    },
+    "facility_urn": {
+      "type": "string",
+      "pattern": "^urn:sigil:[a-z0-9][a-z0-9:._-]{2,245}$"
+    },
+    "evaluation_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reference_unix_ms",
+        "target_jurisdiction_code",
+        "evaluation_mode"
+      ],
+      "properties": {
+        "reference_unix_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "target_jurisdiction_code": {
+          "type": "string",
+          "pattern": "^(?:[A-Z]{2}|EU|INTL)$"
+        },
+        "evaluation_mode": {
+          "type": "string",
+          "enum": [
+            "EFFECTIVITY_EVALUATION_MODE_EVENT_OBSERVATION_TIME",
+            "EFFECTIVITY_EVALUATION_MODE_FILING_SUBMISSION_TIME"
+          ]
+        }
+      }
+    },
+    "zero_raw_cad_or_gcode": {
+      "const": true
+    },
+    "vertices": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16384,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "vertex_id",
+          "vertex_kind",
+          "content_sha256",
+          "observed_unix_ms",
+          "time_uncertainty_ms",
+          "hardware_signer_fingerprint",
+          "epoch_commitment_root",
+          "si_metrics"
+        ],
+        "properties": {
+          "vertex_id": {
+            "type": "string",
+            "pattern": "^urn:sigil:vertex:[a-z0-9:._-]{4,128}$"
+          },
+          "vertex_kind": {
+            "type": "string",
+            "enum": [
+              "GenealogyLotVertex",
+              "PomwPhysicsSummaryVertex",
+              "MetrologyInspectionVertex",
+              "VaultIntegrityVertex",
+              "OspCustodyVertex",
+              "EnergyReconciliationVertex"
+            ]
+          },
+          "content_sha256": {
+            "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+          },
+          "observed_unix_ms": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "time_uncertainty_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 259200000
+          },
+          "hardware_signer_fingerprint": {
+            "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+          },
+          "epoch_commitment_root": {
+            "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+          },
+          "si_metrics": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "energy_j": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "mass_kg": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "duration_s": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "temperature_k": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "expanded_uncertainty_u95_m": {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              "physics_consistency_ratio": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1.25
+              },
+              "all_characteristics_within_guardband": {
+                "type": "boolean"
+              },
+              "golden_image_clean": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "maxItems": 65536,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from_vertex_id",
+          "to_vertex_id",
+          "relation"
+        ],
+        "properties": {
+          "from_vertex_id": {
+            "type": "string",
+            "pattern": "^urn:sigil:vertex:[a-z0-9:._-]{4,128}$"
+          },
+          "to_vertex_id": {
+            "type": "string",
+            "pattern": "^urn:sigil:vertex:[a-z0-9:._-]{4,128}$"
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "DERIVED_FROM_LOT",
+              "ATTESTED_BY_POMW",
+              "VERIFIED_BY_METROLOGY",
+              "PROTECTED_BY_VAULT_SNAPSHOT",
+              "PROCESSED_VIA_OSP_HOP",
+              "RECONCILED_TO_REVENUE_METER"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

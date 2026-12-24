@@ -1,0 +1,297 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic Mode-B Controller Golden-Image Manifests Across Fanuc, Siemens, Haas & PLC (SPEC-07.1)",
+  "spec_version": "0.2.0",
+  "snapshots": [
+    {
+      "schema_version": {
+        "major": 0,
+        "minor": 2,
+        "patch": 0
+      },
+      "snapshot_id": "vault-snap-fanuc-31ib5-0001",
+      "vault_ipc_asset": {
+        "asset_urn": "urn:sigil:synthetic:bay-01:vault-ipc-fanuc-01",
+        "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+        "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "hardware_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+        "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
+      },
+      "controller_family": "CONTROLLER_VENDOR_FAMILY_FANUC_FOCAS",
+      "controller_model_and_firmware": "FANUC Series 31i-MODEL B5 (Sys G432-12.0)",
+      "access_posture": "VAULT_BACKUP_ACCESS_POSTURE_STRICT_READ_ONLY_PULL",
+      "captured_time": {
+        "observed_unix_ms": 1798156800000,
+        "monotonic_uptime_ms": 86400000,
+        "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+        "last_authenticated_sync_unix_ms": 1798156795000,
+        "holdover_elapsed_ms": 5000,
+        "oscillator_drift_ppm": 2.0,
+        "time_uncertainty_ms": 4,
+        "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+        "configured_max_uncertainty_ms": 250,
+        "replayed_during_offline_catchup": false,
+        "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+        "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+      },
+      "tree_entries": [
+        {
+          "relative_artifact_path": "fanuc/31i-b5/cnc_param.prm",
+          "artifact_category": "CONTROLLER_ARTIFACT_CATEGORY_SERVO_KINEMATIC_PARAMS",
+          "size_bytes": 65536,
+          "artifact_sha256": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "parameter_register_count": 4200
+        },
+        {
+          "relative_artifact_path": "fanuc/31i-b5/dcs_safety_crc.bin",
+          "artifact_category": "CONTROLLER_ARTIFACT_CATEGORY_SAFETY_INTERLOCK_CHECKSUMS",
+          "size_bytes": 512,
+          "artifact_sha256": "a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2",
+          "parameter_register_count": 32
+        },
+        {
+          "relative_artifact_path": "fanuc/31i-b5/pitch_backlash.dat",
+          "artifact_category": "CONTROLLER_ARTIFACT_CATEGORY_PITCH_BACKLASH_VOLUMETRIC_COMP",
+          "size_bytes": 16384,
+          "artifact_sha256": "a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3",
+          "parameter_register_count": 1024
+        },
+        {
+          "relative_artifact_path": "fanuc/31i-b5/pmc_ladder.lad",
+          "artifact_category": "CONTROLLER_ARTIFACT_CATEGORY_PMC_PLC_LADDER_LOGIC",
+          "size_bytes": 131072,
+          "artifact_sha256": "a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4",
+          "parameter_register_count": 8500
+        }
+      ],
+      "total_snapshot_bytes": 213504,
+      "tree_merkle_root": "bbd43360f6ea39f3313f0b3d4bf23ede5b34933f008c206dfdca8cd3ce084e69",
+      "prev_golden_image_root": "0000000000000000000000000000000000000000000000000000000000000000",
+      "retention": {
+        "retention_class": "VAULT_RETENTION_CLASS_REGULATED_WORM_7Y",
+        "worm_immutable_lock": true,
+        "retain_until_unix_ms": 2019081600000,
+        "encryption_scheme": "VAULT_ENCRYPTION_SCHEME_AES_256_GCM_TPM2_PCR_SEALED",
+        "zero_part_program_gcode_included": true
+      },
+      "tpm_binding": {
+        "tpm_ek_fingerprint": "8080808080808080808080808080808080808080808080808080808080808080",
+        "tpm_ak_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+        "pcr_bank_hash_algorithm": "HASH_ALGORITHM_SHA256",
+        "pcr_composite_digest": "8282828282828282828282828282828282828282828282828282828282828282",
+        "tpm_clock_safe": true,
+        "tpm_quote_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+          "signature_hex": "25252525252525252525252525252525252525252525252525252525252525251a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a"
+        }
+      }
+    },
+    {
+      "schema_version": {
+        "major": 0,
+        "minor": 2,
+        "patch": 0
+      },
+      "snapshot_id": "vault-snap-siemens-one-0002",
+      "vault_ipc_asset": {
+        "asset_urn": "urn:sigil:synthetic:bay-01:vault-ipc-siemens-02",
+        "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+        "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "hardware_key_fingerprint": "8383838383838383838383838383838383838383838383838383838383838383",
+        "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
+      },
+      "controller_family": "CONTROLLER_VENDOR_FAMILY_SIEMENS_SINUMERIK",
+      "controller_model_and_firmware": "SIEMENS SINUMERIK ONE NCU 1750 (V6.22)",
+      "access_posture": "VAULT_BACKUP_ACCESS_POSTURE_STRICT_READ_ONLY_PULL",
+      "captured_time": {
+        "observed_unix_ms": 1798156800000,
+        "monotonic_uptime_ms": 86400000,
+        "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+        "last_authenticated_sync_unix_ms": 1798156795000,
+        "holdover_elapsed_ms": 5000,
+        "oscillator_drift_ppm": 2.0,
+        "time_uncertainty_ms": 4,
+        "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+        "configured_max_uncertainty_ms": 250,
+        "replayed_during_offline_catchup": false,
+        "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+        "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+      },
+      "tree_entries": [
+        {
+          "relative_artifact_path": "siemens/sinumerik-one/nck_machine_data.arc",
+          "artifact_category": "CONTROLLER_ARTIFACT_CATEGORY_SERVO_KINEMATIC_PARAMS",
+          "size_bytes": 262144,
+          "artifact_sha256": "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1",
+          "parameter_register_count": 12400
+        },
+        {
+          "relative_artifact_path": "siemens/sinumerik-one/plc_s7_1500_blocks.arc",
+          "artifact_category": "CONTROLLER_ARTIFACT_CATEGORY_PMC_PLC_LADDER_LOGIC",
+          "size_bytes": 524288,
+          "artifact_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+          "parameter_register_count": 18200
+        }
+      ],
+      "total_snapshot_bytes": 786432,
+      "tree_merkle_root": "6f303107eb797d649ae6e3010b1fbb2ce94dbad01a703b02205ba81156515c28",
+      "prev_golden_image_root": "0000000000000000000000000000000000000000000000000000000000000000",
+      "retention": {
+        "retention_class": "VAULT_RETENTION_CLASS_REGULATED_WORM_7Y",
+        "worm_immutable_lock": true,
+        "retain_until_unix_ms": 2019081600000,
+        "encryption_scheme": "VAULT_ENCRYPTION_SCHEME_AES_256_GCM_TPM2_PCR_SEALED",
+        "zero_part_program_gcode_included": true
+      },
+      "tpm_binding": {
+        "tpm_ek_fingerprint": "8080808080808080808080808080808080808080808080808080808080808080",
+        "tpm_ak_fingerprint": "8383838383838383838383838383838383838383838383838383838383838383",
+        "pcr_bank_hash_algorithm": "HASH_ALGORITHM_SHA256",
+        "pcr_composite_digest": "8484848484848484848484848484848484848484848484848484848484848484",
+        "tpm_clock_safe": true,
+        "tpm_quote_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "8383838383838383838383838383838383838383838383838383838383838383",
+          "signature_hex": "26262626262626262626262626262626262626262626262626262626262626261b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b"
+        }
+      }
+    },
+    {
+      "schema_version": {
+        "major": 0,
+        "minor": 2,
+        "patch": 0
+      },
+      "snapshot_id": "vault-snap-haas-ngc-0003",
+      "vault_ipc_asset": {
+        "asset_urn": "urn:sigil:synthetic:bay-02:vault-ipc-haas-03",
+        "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+        "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "hardware_key_fingerprint": "8585858585858585858585858585858585858585858585858585858585858585",
+        "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
+      },
+      "controller_family": "CONTROLLER_VENDOR_FAMILY_HAAS_NGC",
+      "controller_model_and_firmware": "Haas NGC (100.24.000.1001)",
+      "access_posture": "VAULT_BACKUP_ACCESS_POSTURE_STRICT_READ_ONLY_PULL",
+      "captured_time": {
+        "observed_unix_ms": 1798156800000,
+        "monotonic_uptime_ms": 86400000,
+        "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+        "last_authenticated_sync_unix_ms": 1798156795000,
+        "holdover_elapsed_ms": 5000,
+        "oscillator_drift_ppm": 2.0,
+        "time_uncertainty_ms": 4,
+        "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+        "configured_max_uncertainty_ms": 250,
+        "replayed_during_offline_catchup": false,
+        "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+        "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+      },
+      "tree_entries": [
+        {
+          "relative_artifact_path": "haas/ngc/kinematics_and_backlash.cfg",
+          "artifact_category": "CONTROLLER_ARTIFACT_CATEGORY_PITCH_BACKLASH_VOLUMETRIC_COMP",
+          "size_bytes": 32768,
+          "artifact_sha256": "c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1",
+          "parameter_register_count": 1850
+        },
+        {
+          "relative_artifact_path": "haas/ngc/network_opcua_acl.cfg",
+          "artifact_category": "CONTROLLER_ARTIFACT_CATEGORY_NETWORK_FIREWALL_CONFIG",
+          "size_bytes": 4096,
+          "artifact_sha256": "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2",
+          "parameter_register_count": 96
+        }
+      ],
+      "total_snapshot_bytes": 36864,
+      "tree_merkle_root": "64674af23b036ad16dc034bf4e54573861e8ca679d95af010831e199f156ec2b",
+      "prev_golden_image_root": "0000000000000000000000000000000000000000000000000000000000000000",
+      "retention": {
+        "retention_class": "VAULT_RETENTION_CLASS_ANNUAL_CALIBRATION_3Y",
+        "worm_immutable_lock": false,
+        "retain_until_unix_ms": 1892851200000,
+        "encryption_scheme": "VAULT_ENCRYPTION_SCHEME_CHACHA20_POLY1305_TPM2_SEALED",
+        "zero_part_program_gcode_included": true
+      },
+      "tpm_binding": {
+        "tpm_ek_fingerprint": "8080808080808080808080808080808080808080808080808080808080808080",
+        "tpm_ak_fingerprint": "8585858585858585858585858585858585858585858585858585858585858585",
+        "pcr_bank_hash_algorithm": "HASH_ALGORITHM_SHA256",
+        "pcr_composite_digest": "8686868686868686868686868686868686868686868686868686868686868686",
+        "tpm_clock_safe": true,
+        "tpm_quote_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "8585858585858585858585858585858585858585858585858585858585858585",
+          "signature_hex": "25252525252525252525252525252525252525252525252525252525252525251a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a"
+        }
+      }
+    },
+    {
+      "schema_version": {
+        "major": 0,
+        "minor": 2,
+        "patch": 0
+      },
+      "snapshot_id": "vault-snap-plc-press-0004",
+      "vault_ipc_asset": {
+        "asset_urn": "urn:sigil:synthetic:bay-04:vault-ipc-plc-04",
+        "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+        "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+        "process_archetype": "PROCESS_ARCHETYPE_CYCLIC_MECHANICAL",
+        "hardware_key_fingerprint": "8787878787878787878787878787878787878787878787878787878787878787",
+        "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
+      },
+      "controller_family": "CONTROLLER_VENDOR_FAMILY_IEC61131_PLC",
+      "controller_model_and_firmware": "IEC 61131-3 Safety/Motion Cell Controller (v3.14)",
+      "access_posture": "VAULT_BACKUP_ACCESS_POSTURE_STRICT_READ_ONLY_PULL",
+      "captured_time": {
+        "observed_unix_ms": 1798156800000,
+        "monotonic_uptime_ms": 86400000,
+        "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+        "last_authenticated_sync_unix_ms": 1798156795000,
+        "holdover_elapsed_ms": 5000,
+        "oscillator_drift_ppm": 2.0,
+        "time_uncertainty_ms": 4,
+        "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+        "configured_max_uncertainty_ms": 250,
+        "replayed_during_offline_catchup": false,
+        "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+        "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+      },
+      "tree_entries": [
+        {
+          "relative_artifact_path": "plc/iec61131/cell_interlock_program.bin",
+          "artifact_category": "CONTROLLER_ARTIFACT_CATEGORY_PMC_PLC_LADDER_LOGIC",
+          "size_bytes": 98304,
+          "artifact_sha256": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+          "parameter_register_count": 5120
+        }
+      ],
+      "total_snapshot_bytes": 98304,
+      "tree_merkle_root": "79b20d13501457df910d6f121e34a6c8c018cf18cb8b04ed16342f911b2a7e3f",
+      "prev_golden_image_root": "0000000000000000000000000000000000000000000000000000000000000000",
+      "retention": {
+        "retention_class": "VAULT_RETENTION_CLASS_REGULATED_WORM_7Y",
+        "worm_immutable_lock": true,
+        "retain_until_unix_ms": 2019081600000,
+        "encryption_scheme": "VAULT_ENCRYPTION_SCHEME_AES_256_GCM_TPM2_PCR_SEALED",
+        "zero_part_program_gcode_included": true
+      },
+      "tpm_binding": {
+        "tpm_ek_fingerprint": "8080808080808080808080808080808080808080808080808080808080808080",
+        "tpm_ak_fingerprint": "8787878787878787878787878787878787878787878787878787878787878787",
+        "pcr_bank_hash_algorithm": "HASH_ALGORITHM_SHA256",
+        "pcr_composite_digest": "8888888888888888888888888888888888888888888888888888888888888888",
+        "tpm_clock_safe": true,
+        "tpm_quote_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "8787878787878787878787878787878787878787878787878787878787878787",
+          "signature_hex": "26262626262626262626262626262626262626262626262626262626262626261b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b"
+        }
+      }
+    }
+  ]
+}

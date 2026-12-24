@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/v1/param_drift_alert.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Mode-B Parameter-Drift & Ransomware Diff Alert Schema (SPEC-07.2 \u2014 v0.2.0)",
+  "title": "Sigil Spec v1 ParamDriftAlert",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "alert_id",
+    "vault_ipc_asset",
+    "controller_family",
+    "detected_time",
+    "baseline_snapshot_id",
+    "baseline_tree_merkle_root",
+    "observed_tree_merkle_root",
+    "authorized_maintenance_window_active",
+    "severity",
+    "threat_classification",
+    "recommended_containment",
+    "total_mutated_artifacts",
+    "total_mutated_bytes",
+    "diff_hunks",
+    "vault_hardware_signature"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SemVer"
+    },
+    "alert_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+    },
+    "vault_ipc_asset": {
+      "allOf": [
+        {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/AssetIdentifier"
+        },
+        {
+          "properties": {
+            "deployment_mode": {
+              "const": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT"
+            }
+          }
+        }
+      ]
+    },
+    "controller_family": {
+      "type": "string",
+      "enum": [
+        "CONTROLLER_VENDOR_FAMILY_FANUC_FOCAS",
+        "CONTROLLER_VENDOR_FAMILY_SIEMENS_SINUMERIK",
+        "CONTROLLER_VENDOR_FAMILY_HAAS_NGC",
+        "CONTROLLER_VENDOR_FAMILY_HEIDENHAIN_TNC",
+        "CONTROLLER_VENDOR_FAMILY_MAZAK_SMOOTH",
+        "CONTROLLER_VENDOR_FAMILY_OKUMA_OSP",
+        "CONTROLLER_VENDOR_FAMILY_IEC61131_PLC"
+      ]
+    },
+    "detected_time": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/epoch_time.schema.json"
+    },
+    "baseline_snapshot_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+    },
+    "baseline_tree_merkle_root": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "observed_tree_merkle_root": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "authorized_maintenance_window_active": {
+      "type": "boolean"
+    },
+    "fido2_maintenance_approval_digest": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "DRIFT_SEVERITY_INFO_AUTHORIZED_ECN",
+        "DRIFT_SEVERITY_WARN_NON_CRITICAL_SETTING",
+        "DRIFT_SEVERITY_HIGH_QUALITY_METROLOGY_HOLD",
+        "DRIFT_SEVERITY_CRITICAL_SAFETY_OR_RANSOMWARE_LOCKOUT"
+      ]
+    },
+    "threat_classification": {
+      "type": "string",
+      "enum": [
+        "DRIFT_THREAT_CLASSIFICATION_SINGLE_BYTE_PARAMETER_EDIT",
+        "DRIFT_THREAT_CLASSIFICATION_MULTI_REGISTER_KINEMATIC_DRIFT",
+        "DRIFT_THREAT_CLASSIFICATION_PMC_LADDER_LOGIC_MUTATION",
+        "DRIFT_THREAT_CLASSIFICATION_RANSOMWARE_HIGH_ENTROPY_ENCRYPTION",
+        "DRIFT_THREAT_CLASSIFICATION_UNAUTHORIZED_FIRMWARE_CHANGE"
+      ]
+    },
+    "recommended_containment": {
+      "type": "string",
+      "enum": [
+        "VAULT_CONTAINMENT_ACTION_LOG_AND_ALERT_ONLY",
+        "VAULT_CONTAINMENT_ACTION_BLOCK_NEXT_CYCLE_START",
+        "VAULT_CONTAINMENT_ACTION_ASSERT_EDGE_FEED_HOLD",
+        "VAULT_CONTAINMENT_ACTION_ISOLATE_OT_NIC_AND_STAGE_GOLDEN_RESTORE"
+      ]
+    },
+    "total_mutated_artifacts": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4096
+    },
+    "total_mutated_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "diff_hunks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 512,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "relative_artifact_path",
+          "artifact_category",
+          "parameter_register_address",
+          "byte_offset",
+          "changed_byte_length",
+          "baseline_slice_sha256",
+          "observed_slice_sha256",
+          "baseline_preview_bytes_hex",
+          "observed_preview_bytes_hex",
+          "observed_shannon_entropy_bpb"
+        ],
+        "properties": {
+          "relative_artifact_path": {
+            "type": "string",
+            "pattern": "^(?!.*\\.\\.)(?!.*\\.(?:nc|gcode|tap|mpf|ptp|eia|step|stp|iges|igs|stl|dxf|dwg)$)[a-z0-9][a-z0-9._/-]{2,255}$"
+          },
+          "artifact_category": {
+            "type": "string",
+            "enum": [
+              "CONTROLLER_ARTIFACT_CATEGORY_SERVO_KINEMATIC_PARAMS",
+              "CONTROLLER_ARTIFACT_CATEGORY_PITCH_BACKLASH_VOLUMETRIC_COMP",
+              "CONTROLLER_ARTIFACT_CATEGORY_PMC_PLC_LADDER_LOGIC",
+              "CONTROLLER_ARTIFACT_CATEGORY_SAFETY_INTERLOCK_CHECKSUMS",
+              "CONTROLLER_ARTIFACT_CATEGORY_TOOL_OFFSET_GEOMETRY_TABLE",
+              "CONTROLLER_ARTIFACT_CATEGORY_NETWORK_FIREWALL_CONFIG"
+            ]
+          },
+          "parameter_register_address": {
+            "type": "string",
+            "pattern": "^[A-Z0-9_.:-]{3,128}$"
+          },
+          "byte_offset": {
+            "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SafeUint64"
+          },
+          "changed_byte_length": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1073741824
+          },
+          "baseline_slice_sha256": {
+            "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+          },
+          "observed_slice_sha256": {
+            "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+          },
+          "baseline_preview_bytes_hex": {
+            "type": "string",
+            "description": "Even-length lowercase hex preview capped at <= 64 bytes (128 hex chars); exact 2 hex chars for 1-byte edits.",
+            "pattern": "^(?:[0-9a-f]{2}){1,64}$"
+          },
+          "observed_preview_bytes_hex": {
+            "type": "string",
+            "description": "Even-length lowercase hex preview capped at <= 64 bytes (128 hex chars); exact 2 hex chars for 1-byte edits.",
+            "pattern": "^(?:[0-9a-f]{2}){1,64}$"
+          },
+          "observed_shannon_entropy_bpb": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 8.0
+          }
+        }
+      }
+    },
+    "vault_hardware_signature": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "authorized_maintenance_window_active": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "fido2_maintenance_approval_digest"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "authorized_maintenance_window_active": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "not": {
+          "required": [
+            "fido2_maintenance_approval_digest"
+          ]
+        },
+        "properties": {
+          "severity": {
+            "not": {
+              "const": "DRIFT_SEVERITY_INFO_AUTHORIZED_ECN"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "threat_classification": {
+            "const": "DRIFT_THREAT_CLASSIFICATION_SINGLE_BYTE_PARAMETER_EDIT"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "total_mutated_artifacts": {
+            "const": 1
+          },
+          "total_mutated_bytes": {
+            "const": 1
+          },
+          "diff_hunks": {
+            "maxItems": 1,
+            "items": {
+              "properties": {
+                "changed_byte_length": {
+                  "const": 1
+                },
+                "baseline_preview_bytes_hex": {
+                  "pattern": "^[0-9a-f]{2}$"
+                },
+                "observed_preview_bytes_hex": {
+                  "pattern": "^[0-9a-f]{2}$"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "threat_classification": {
+            "const": "DRIFT_THREAT_CLASSIFICATION_RANSOMWARE_HIGH_ENTROPY_ENCRYPTION"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "severity": {
+            "const": "DRIFT_SEVERITY_CRITICAL_SAFETY_OR_RANSOMWARE_LOCKOUT"
+          },
+          "recommended_containment": {
+            "const": "VAULT_CONTAINMENT_ACTION_ISOLATE_OT_NIC_AND_STAGE_GOLDEN_RESTORE"
+          }
+        }
+      }
+    }
+  ]
+}
