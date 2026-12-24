@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// DO NOT EDIT — Deterministically generated from abi/ISigilCommitmentAnchorV1.abi.json (sigil-spec 0.2.0).
+// DO NOT EDIT — Deterministically generated from abi/ISigilCommitmentAnchorV1.abi.json (sigil-spec 0.2.5).
 pragma solidity ^0.8.24;
 
 interface ISigilCommitmentAnchorV1 {

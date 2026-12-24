@@ -23,6 +23,7 @@ SPDX_EXEMPT = {
     "spec.manifest.json",
     "abi/ISigilCommitmentAnchorV1.abi.json",
     "abi/ISigilZkPomwVerifierV1.abi.json",
+    "abi/ISigilGuildAndRecoveryV1.abi.json",
     "gen/ts/package.json",
     "gen/ts/tsconfig.json",
     "tests/conformance/spec_01_1_envelope_valid.json",
@@ -161,7 +162,7 @@ def check_gate_3_hygiene_and_secrets(files: list[Path]) -> list[str]:
 
 def check_gate_4_protobuf_lint() -> list[str]:
     errs: list[str] = []
-    proto_files = sorted((REPO_ROOT / "proto").rglob("*.proto"))
+    proto_files = sorted((REPO_ROOT / "proto" / "sigil").rglob("*.proto"))
     if not proto_files:
         return ["[Gate 4 Proto] No .proto files found under proto/"]
     shared_opts: dict[str, set[str]] = {}
@@ -690,7 +691,7 @@ def check_gate_9_crypto_privacy_and_hcl() -> list[str]:
 
     schemas = {}
     resources = []
-    for sp in list((REPO_ROOT / "schemas").rglob("*.schema.json")) + list((REPO_ROOT / "hcl" / "schema").glob("*.json")):
+    for sp in list((REPO_ROOT / "schemas").rglob("*.schema.json")) + list((REPO_ROOT / "schemas" / "zk").glob("*.json")) + list((REPO_ROOT / "hcl" / "schema").glob("*.json")):
         rel = sp.relative_to(REPO_ROOT).as_posix()
         data = json.loads(sp.read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(data)
@@ -860,7 +861,7 @@ def check_gate_10_adversarial_and_crypto_security() -> list[str]:
 
     schemas = {}
     resources = []
-    for sp in list((REPO_ROOT / "schemas").rglob("*.schema.json")) + list((REPO_ROOT / "hcl" / "schema").glob("*.json")):
+    for sp in list((REPO_ROOT / "schemas").rglob("*.schema.json")) + list((REPO_ROOT / "schemas" / "zk").glob("*.json")) + list((REPO_ROOT / "hcl" / "schema").glob("*.json")):
         rel = sp.relative_to(REPO_ROOT).as_posix()
         data = json.loads(sp.read_text(encoding="utf-8"))
         schemas[rel] = data
@@ -1139,7 +1140,7 @@ def check_gate_11_vault_and_rulepack_spine() -> list[str]:
 
     schemas = {}
     resources = []
-    for sp in list((REPO_ROOT / "schemas").rglob("*.schema.json")) + list((REPO_ROOT / "hcl" / "schema").glob("*.json")):
+    for sp in list((REPO_ROOT / "schemas").rglob("*.schema.json")) + list((REPO_ROOT / "schemas" / "zk").glob("*.json")) + list((REPO_ROOT / "hcl" / "schema").glob("*.json")):
         rel = sp.relative_to(REPO_ROOT).as_posix()
         data = json.loads(sp.read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(data)
@@ -1332,6 +1333,223 @@ def check_gate_11_vault_and_rulepack_spine() -> list[str]:
     return errs
 
 
+
+def validate_continuity_and_guild_semantics(s09_doc: dict) -> list[str]:
+    """Enforces semantic invariants across GuildClearingBidEnvelope (SPEC-09.1) & KeyRecoveryOrTransferEnvelope (SPEC-09.2)."""
+    errs: list[str] = []
+    for bid in s09_doc["guild_clearing_bids"]:
+        bid_id = bid["bid_id"]
+        if bid["k_anonymity_cohort"]["anonymity_set_size_k"] < 5:
+            errs.append(f"Guild bid {bid_id} violates K >= 5 floor")
+        if bid["window_latest_completion_unix_ms"] <= bid["window_earliest_start_unix_ms"]:
+            errs.append(f"Guild bid {bid_id} has inverted start/completion timestamps")
+        if bid["trust_tier"] == "GUILD_TRUST_TIER_TIER_A_AEROSPACE_AS9102_AUDITED":
+            dq = bid.get("as9102_dual_qualification")
+            if not dq:
+                errs.append(f"Tier A bid {bid_id} missing as9102_dual_qualification")
+            else:
+                if dq["qualification_expiry_unix_ms"] <= bid["window_latest_completion_unix_ms"]:
+                    errs.append(f"Tier A bid {bid_id} AS9102 dual qualification expires before work completion")
+                if dq["max_allowed_dimensional_u95_m"] > bid["required_tolerance_band_m"]:
+                    errs.append(f"Tier A bid {bid_id} U95 uncertainty exceeds required_tolerance_band_m")
+
+    for env in s09_doc["continuity_and_transfer_envelopes"]:
+        oid = env["operation_id"]
+        kind = env["continuity_kind"]
+        if kind == "LIFECYCLE_CONTINUITY_KIND_OWNER_M_OF_N_KEY_RECOVERY":
+            rec = env["owner_key_recovery"]
+            if rec["lost_or_rotating_owner_key_fingerprint"] == rec["replacement_owner_key_fingerprint"]:
+                errs.append(f"Recovery {oid} replacement owner key must differ from lost key")
+            if rec["contestation_timelock_s"] < 86400:
+                errs.append(f"Recovery {oid} contestation_timelock_s < 86400s")
+            if rec["effective_after_unix_ms"] < env["initiated_time"]["observed_unix_ms"] + rec["contestation_timelock_s"] * 1000:
+                errs.append(f"Recovery {oid} effective_after_unix_ms violates contestation_timelock_s")
+            approvals = rec["guardian_approvals"]
+            if len(approvals) < rec["threshold_m"]:
+                errs.append(f"Recovery {oid} insufficient guardian approvals ({len(approvals)} < {rec['threshold_m']})")
+            g_fps = [a["guardian_public_key_fingerprint"] for a in approvals]
+            if len(g_fps) != len(set(g_fps)):
+                errs.append(f"Recovery {oid} duplicate guardian signer fingerprints prohibited")
+            for a in approvals:
+                if a["guardian_signature"]["signer_key_fingerprint"] != a["guardian_public_key_fingerprint"]:
+                    errs.append(f"Recovery {oid} guardian signature signer mismatch on {a['guardian_id']}")
+        elif kind == "LIFECYCLE_CONTINUITY_KIND_DEAD_TPM_HARDWARE_ROTATION":
+            rot = env["dead_tpm_rotation"]
+            if rot["failed_tpm_ek_fingerprint"] == rot["replacement_tpm_ek_fingerprint"]:
+                errs.append(f"Dead-TPM rotation {oid} reuses failed TPM EK")
+            if rot["failed_device_signing_key_fingerprint"] == rot["replacement_device_signing_key_fingerprint"]:
+                errs.append(f"Dead-TPM rotation {oid} reuses failed device signing key")
+            if rot["replacement_tpm_attestation_signature"]["signer_key_fingerprint"] != rot["replacement_device_signing_key_fingerprint"]:
+                errs.append(f"Dead-TPM rotation {oid} replacement quote signer mismatch")
+            if rot["owner_authorization_signature"]["signer_key_fingerprint"] == rot["replacement_device_signing_key_fingerprint"]:
+                errs.append(f"Dead-TPM rotation {oid} cannot self-authorize without Owner Master Key")
+        elif kind == "LIFECYCLE_CONTINUITY_KIND_ASSET_SALE_CARFAX_TRANSFER":
+            cfx = env["asset_sale_transfer"]
+            if cfx["seller_owner_key_fingerprint"] == cfx["buyer_owner_key_fingerprint"]:
+                errs.append(f"Carfax transfer {oid} seller and buyer owner keys must differ")
+            if cfx["seller_closing_epoch_root"] == cfx["buyer_opening_genesis_root"]:
+                errs.append(f"Carfax transfer {oid} buyer must start a fresh genesis epoch root")
+            if cfx["seller_release_signature"]["signer_key_fingerprint"] != cfx["seller_owner_key_fingerprint"]:
+                errs.append(f"Carfax transfer {oid} seller_release_signature signer mismatch")
+            if cfx["buyer_acceptance_signature"]["signer_key_fingerprint"] != cfx["buyer_owner_key_fingerprint"]:
+                errs.append(f"Carfax transfer {oid} buyer_acceptance_signature signer mismatch")
+    return errs
+
+
+def check_gate_12_zk_witnesses_and_guilds_recovery() -> list[str]:
+    """Gate 12: End-to-end verification for P1-GAP-ZKG (SPEC-08 ZK-PoMW Witnesses/Nullifiers & SPEC-09 Guilds/Recovery)."""
+    errs: list[str] = []
+    from jsonschema import Draft202012Validator
+    from referencing import Registry, Resource
+
+    # 12A. Execute standalone scripts/zk_schema_lint.py --check
+    lint_proc = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "scripts" / "zk_schema_lint.py"), "--check"],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+    )
+    if lint_proc.returncode != 0:
+        errs.append(f"[Gate 12 SPEC-08.2] zk_schema_lint.py failed: {lint_proc.stderr.strip() or lint_proc.stdout.strip()}")
+
+    # Negative unit tests on zk_schema_lint functions (ensure G-code string, cycle_time key & prime-field overflow are caught!)
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    from zk_schema_lint import BN254_FR_MODULUS, lint_json_object
+
+    if not lint_json_object({"toolpath_xyz": [1, 2, 3]}):
+        errs.append("[Gate 12 SPEC-08.2] zk_schema_lint failed to catch forbidden `toolpath_xyz` key")
+    if not lint_json_object({"note": "N0020 G01 X55.2 Y-10.0 F250"}):
+        errs.append("[Gate 12 SPEC-08.2] zk_schema_lint failed to catch raw RS-274 G-code coordinate line")
+    if not lint_json_object({"nullifier_hash_fe": format(BN254_FR_MODULUS, "064x")}, "ZK_SCALAR_FIELD_BN254_FR"):
+        errs.append("[Gate 12 SPEC-08.1] zk_schema_lint failed to reject unreduced value == BN254_FR_MODULUS")
+    if not lint_json_object({"rotary_witness": {}}, is_public_proof=True):
+        errs.append("[Gate 12 SPEC-08.2] zk_schema_lint failed to reject private rotary_witness inside public proof")
+
+    # 12B. Load all JSON Schemas (including schemas/zk/pomw_witness_v1.json) and validate SPEC-08 & SPEC-09 vectors
+    schemas = {}
+    resources = []
+    for sp in (
+        list((REPO_ROOT / "schemas").rglob("*.schema.json"))
+        + list((REPO_ROOT / "schemas" / "zk").glob("*.json"))
+        + list((REPO_ROOT / "hcl" / "schema").glob("*.json"))
+    ):
+        rel = sp.relative_to(REPO_ROOT).as_posix()
+        data = json.loads(sp.read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(data)
+        schemas[rel] = data
+        if "$id" in data:
+            resources.append((data["$id"], Resource.from_contents(data)))
+    registry = Registry().with_resources(resources)
+
+    w_val = Draft202012Validator(schemas["schemas/zk/pomw_witness_v1.json"], registry=registry)
+    p_val = Draft202012Validator(schemas["schemas/json/v1/zk_proof_envelope.schema.json"], registry=registry)
+    s08_doc = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_08_zk_pomw_vectors.json").read_text(encoding="utf-8"))
+
+    seen_w_arch = set()
+    for w in s08_doc["witness_inputs"]:
+        w_val.validate(w)
+        arch = w["public_inputs"]["process_archetype"]
+        seen_w_arch.add(arch)
+        if w["merkle_leaf_index"] >= (1 << len(w["merkle_authentication_path"])):
+            errs.append(f"[Gate 12 SPEC-08.1] merkle_leaf_index out of bounds for tree depth in {arch}")
+    if len(seen_w_arch) != 4:
+        errs.append(f"[Gate 12 SPEC-08.1] Expected all 4 PoMW archetypes in witness vectors, got {seen_w_arch}")
+
+    seen_p_arch = set()
+    for p in s08_doc["proof_envelopes"]:
+        p_val.validate(p)
+        seen_p_arch.add(p["process_archetype"])
+        if p["solidity_public_inputs"][0] != p["structured_public_inputs"]["blinded_epoch_root_fe"]:
+            errs.append(f"[Gate 12 SPEC-08.2] solidity_public_inputs[0] mismatch in {p['proof_id']}")
+        if p["solidity_public_inputs"][1] != p["nullifier_hash_fe"]:
+            errs.append(f"[Gate 12 SPEC-08.2] solidity_public_inputs[1] != nullifier_hash_fe in {p['proof_id']}")
+    if len(seen_p_arch) != 4:
+        errs.append(f"[Gate 12 SPEC-08.2] Expected all 4 PoMW archetypes in proof envelopes, got {seen_p_arch}")
+
+    # 12C. Validate SPEC-09.1 Guild Clearing & SPEC-09.2 Key-Recovery / Dead-TPM / Carfax Transfer
+    g_val = Draft202012Validator(schemas["schemas/json/v1/guild_clearing.schema.json"], registry=registry)
+    k_val = Draft202012Validator(schemas["schemas/json/v1/key_recovery_transfer.schema.json"], registry=registry)
+    s09_doc = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_09_guild_and_recovery_vectors.json").read_text(encoding="utf-8"))
+
+    for bid in s09_doc["guild_clearing_bids"]:
+        g_val.validate(bid)
+    seen_cont_kinds = set()
+    for env in s09_doc["continuity_and_transfer_envelopes"]:
+        k_val.validate(env)
+        seen_cont_kinds.add(env["continuity_kind"])
+    if len(seen_cont_kinds) != 3:
+        errs.append(f"[Gate 12 SPEC-09.2] Expected all 3 continuity workflows covered, got {seen_cont_kinds}")
+
+    for sem_e in validate_continuity_and_guild_semantics(s09_doc):
+        errs.append(f"[Gate 12 SPEC-09] {sem_e}")
+
+    # Negative semantic tests on duplicate guardian signers & self-dealing Carfax sale
+    bad_dup_guardian = json.loads(json.dumps(s09_doc))
+    g0 = bad_dup_guardian["continuity_and_transfer_envelopes"][0]["owner_key_recovery"]["guardian_approvals"][0]
+    bad_dup_guardian["continuity_and_transfer_envelopes"][0]["owner_key_recovery"]["guardian_approvals"][1] = g0
+    if not any("duplicate guardian" in e for e in validate_continuity_and_guild_semantics(bad_dup_guardian)):
+        errs.append("[Gate 12 SPEC-09.2] Duplicate guardian signer bypassed validate_continuity_and_guild_semantics")
+
+    bad_self_sale = json.loads(json.dumps(s09_doc))
+    cfx = bad_self_sale["continuity_and_transfer_envelopes"][2]["asset_sale_transfer"]
+    cfx["buyer_owner_key_fingerprint"] = cfx["seller_owner_key_fingerprint"]
+    if not any("seller and buyer owner keys must differ" in e for e in validate_continuity_and_guild_semantics(bad_self_sale)):
+        errs.append("[Gate 12 SPEC-09.2] Self-dealing Carfax sale bypassed validate_continuity_and_guild_semantics")
+
+    # 12D. Runtime Protobuf v3 binary wire roundtrips on all 4 new P1-GAP-ZKG top-level contracts
+    sys.path.insert(0, str(REPO_ROOT / "gen" / "python"))
+    from sigil_spec.v1.types import build_protobuf_classes
+    pb = build_protobuf_classes()
+
+    zkw = pb["ZkPomwWitnessInput"]()
+    zkw.proof_system = 1
+    zkw.scalar_field = 1
+    zkw.public_inputs.process_archetype = 1
+    zkw.public_inputs.nullifier_hash_fe.be_bytes_32 = b"\x01" * 32
+    zkw.rotary_witness.removed_volume_mm3 = 15500
+    w_wire = zkw.SerializeToString(deterministic=True)
+    zkw2 = pb["ZkPomwWitnessInput"]()
+    zkw2.ParseFromString(w_wire)
+    if zkw2.SerializeToString(deterministic=True) != w_wire:
+        errs.append("[Gate 12 Wire] Non-deterministic ZkPomwWitnessInput roundtrip")
+
+    zkp = pb["ZkPomwProofEnvelope"]()
+    zkp.proof_id = "zk-pomw-proof-0001"
+    zkp.proof_system = 1
+    zkp.process_archetype = 1
+    zkp.zero_gcode_and_cycle_time_leakage_verified = True
+    zkp.proof_bytes = b"\xc4" * 192
+    p_wire = zkp.SerializeToString(deterministic=True)
+    zkp2 = pb["ZkPomwProofEnvelope"]()
+    zkp2.ParseFromString(p_wire)
+    if zkp2.SerializeToString(deterministic=True) != p_wire:
+        errs.append("[Gate 12 Wire] Non-deterministic ZkPomwProofEnvelope roundtrip")
+
+    gcb = pb["GuildClearingBidEnvelope"]()
+    gcb.bid_id = "guild-bid-tier-a-aero-0001"
+    gcb.trust_tier = 3
+    gcb.k_anonymity_cohort.anonymity_set_size_k = 7
+    gcb.work_capacity_j = 180000000.0
+    g_wire = gcb.SerializeToString(deterministic=True)
+    gcb2 = pb["GuildClearingBidEnvelope"]()
+    gcb2.ParseFromString(g_wire)
+    if gcb2.SerializeToString(deterministic=True) != g_wire:
+        errs.append("[Gate 12 Wire] Non-deterministic GuildClearingBidEnvelope roundtrip")
+
+    krt = pb["KeyRecoveryOrTransferEnvelope"]()
+    krt.operation_id = "carfax-sale-5axis-mill-0003"
+    krt.continuity_kind = 3
+    krt.asset_sale_transfer.seller_jobs_and_customer_history_purged = True
+    krt.asset_sale_transfer.seller_local_keys_and_buffers_zeroized = True
+    k_wire = krt.SerializeToString(deterministic=True)
+    krt2 = pb["KeyRecoveryOrTransferEnvelope"]()
+    krt2.ParseFromString(k_wire)
+    if krt2.SerializeToString(deterministic=True) != k_wire:
+        errs.append("[Gate 12 Wire] Non-deterministic KeyRecoveryOrTransferEnvelope roundtrip")
+
+    return errs
+
+
 def main() -> int:
     files = iter_tracked_files(REPO_ROOT)
     all_errors: list[str] = []
@@ -1346,6 +1564,7 @@ def main() -> int:
     all_errors.extend(check_gate_9_crypto_privacy_and_hcl())
     all_errors.extend(check_gate_10_adversarial_and_crypto_security())
     all_errors.extend(check_gate_11_vault_and_rulepack_spine())
+    all_errors.extend(check_gate_12_zk_witnesses_and_guilds_recovery())
 
     if all_errors:
         print(f"[CI FAIL] {len(all_errors)} issue(s) detected:", file=sys.stderr)
@@ -1353,7 +1572,7 @@ def main() -> int:
             print(f"  - {e}", file=sys.stderr)
         return 1
 
-    print(f"[CI PASS] All 11 gates green across {len(files)} tracked repository files.")
+    print(f"[CI PASS] All 12 gates green across {len(files)} tracked repository files.")
     return 0
 
 

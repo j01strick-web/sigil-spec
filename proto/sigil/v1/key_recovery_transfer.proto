@@ -1,0 +1,142 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
+//
+// Layer 0 Owner M-of-N Key-Recovery, Dead-TPM Rotation & Asset-Sale ('Carfax') Transfer Schema (SPEC-09.2 — v0.2.5).
+// Standardizes guardian quorum master-key recovery, dead-TPM hardware board swaps, and used-machine
+// health/provenance handoff to a buyer with zero exposure of the seller's historical jobs or clients (ONC-V3-09).
+
+syntax = "proto3";
+
+package sigil.v1;
+
+import "sigil/v1/common.proto";
+import "sigil/v1/epoch_time.proto";
+import "sigil/v1/metrology.proto";
+
+option csharp_namespace = "SigilProtocol.Spec.V1";
+option go_package = "github.com/sigil-protocol/sigil-spec/gen/go/sigil/v1;sigilv1";
+option java_multiple_files = true;
+option java_outer_classname = "KeyRecoveryTransferProto";
+option java_package = "org.sigilprotocol.spec.v1";
+
+// Discriminator selecting the continuity or ownership-transfer workflow inside KeyRecoveryOrTransferEnvelope.
+enum LifecycleContinuityKind {
+  LIFECYCLE_CONTINUITY_KIND_UNSPECIFIED = 0;
+  // M-of-N plant-officer guardian quorum rotation of a lost or compromised Owner Master Key.
+  LIFECYCLE_CONTINUITY_KIND_OWNER_M_OF_N_KEY_RECOVERY = 1;
+  // Dead-TPM 2.0 or faulty IPC motherboard replacement preserving asset identity under the same owner.
+  LIFECYCLE_CONTINUITY_KIND_DEAD_TPM_HARDWARE_ROTATION = 2;
+  // Used-equipment sale ('Carfax') provenance handoff to a new owner with seller job history purged.
+  LIFECYCLE_CONTINUITY_KIND_ASSET_SALE_CARFAX_TRANSFER = 3;
+}
+
+// Root hardware cause triggering a dead-TPM or edge motherboard cryptographic rotation.
+enum DeadTpmFailureReason {
+  DEAD_TPM_FAILURE_REASON_UNSPECIFIED = 0;
+  // Discrete TPM 2.0 chip non-responsive or failed FIPS/ISO self-test without chassis breach.
+  DEAD_TPM_FAILURE_REASON_TPM_SILICON_SELF_TEST_FAULT = 1;
+  // Industrial PC or gateway carrier board failure requiring full FRU unit swap.
+  DEAD_TPM_FAILURE_REASON_IPC_MAINBOARD_FRU_REPLACEMENT = 2;
+  // Authorized maintenance reseating after chassis-intrusion tamper switch zeroized local NV SRAM.
+  DEAD_TPM_FAILURE_REASON_AUTHORIZED_POST_TAMPER_REPROVISION = 3;
+}
+
+// Individual guardian approval share contributing toward an M-of-N Owner Master Key recovery quorum.
+message GuardianRecoveryApproval {
+  string guardian_id = 1;
+  Sha256Digest guardian_public_key_fingerprint = 2;
+  uint64 signed_at_unix_ms = 3;
+  // Guardian signature over domain-separated (`SIGIL:V1:GUARDIAN_RECOVERY\x00` || recovery_id || old_owner || new_owner || new_seq).
+  CryptographicSignature guardian_signature = 4;
+}
+
+// Workflow 1: Self-sovereign M-of-N Owner Master Key recovery with mandatory contestation timelock (zero cloud escrow).
+message OwnerMOfNKeyRecoveryBundle {
+  string facility_urn = 1;
+  Sha256Digest lost_or_rotating_owner_key_fingerprint = 2;
+  Sha256Digest replacement_owner_key_fingerprint = 3;
+  SignatureScheme replacement_master_scheme = 4;
+  // Quorum parameters matching the active OwnerKeySovereigntyEnvelope (2 <= threshold_m <= total_guardians_n <= 15).
+  uint32 threshold_m = 5;
+  uint32 total_guardians_n = 6;
+  // Monotonic sovereignty policy sequence; MUST equal previous policy_sequence + 1.
+  uint64 new_policy_sequence = 7;
+  // Mandatory anti-coercion / contestation timelock in seconds (MUST be >= 86400 s = 24 hours).
+  uint32 contestation_timelock_s = 8;
+  uint64 effective_after_unix_ms = 9;
+  // Distinct guardian approvals (count MUST be >= threshold_m).
+  repeated GuardianRecoveryApproval guardian_approvals = 10;
+}
+
+// Workflow 2: Dead-TPM 2.0 / IPC swap binding replacement silicon EK/AK to the existing facility owner.
+message DeadTpmHardwareRotationAttestation {
+  AssetIdentifier affected_asset = 1;
+  DeadTpmFailureReason failure_reason = 2;
+  Sha256Digest failed_tpm_ek_fingerprint = 3;
+  Sha256Digest failed_device_signing_key_fingerprint = 4;
+  // Last anchored epoch Merkle root validly signed prior to hardware fault (locks historical chain boundary).
+  Sha256Digest last_valid_pre_fault_epoch_root = 5;
+  // Replacement discrete ISO/IEC 11889 TPM 2.0 Endorsement Key and operational signing key (MUST differ from failed keys).
+  Sha256Digest replacement_tpm_ek_fingerprint = 6;
+  Sha256Digest replacement_tpm_ek_cert_chain_digest = 7;
+  Sha256Digest replacement_device_signing_key_fingerprint = 8;
+  // Exact pinned sigil-hcl profile of the replacement gateway or Mode-B IPC.
+  string replacement_hcl_profile_id = 9;
+  // Hardware quote signature emitted by the replacement TPM 2.0 proving live possession.
+  CryptographicSignature replacement_tpm_attestation_signature = 10;
+  // Unilateral authorization signature by the facility Owner Master Key approving the hardware swap.
+  CryptographicSignature owner_authorization_signature = 11;
+}
+
+// Sanitized cumulative physical health pedigree ('Carfax') in coherent SI units — ZERO job, part, or buyer metadata.
+message SanitizedMachineHealthPedigree {
+  ProcessArchetype process_archetype = 1;
+  // Cumulative verified energized operating duration in coherent SI seconds (s).
+  double cumulative_energized_time_s = 2;
+  // Cumulative physics-verified mechanical or thermal work delivered in coherent SI joules (J).
+  double cumulative_verified_work_j = 3;
+  // Count of hardware-logged spindle overload, crash, or over-temperature interlock trips over asset life.
+  uint32 lifetime_overload_or_interlock_trips = 4;
+  // Count of verified preventive-maintenance and calibration events anchored on-chain.
+  uint32 verified_maintenance_events_count = 5;
+  // Most recent unloaded baseline broadband RMS vibration velocity in metres per second (m/s) per ISO 20816.
+  double latest_baseline_vibration_rms_m_per_s = 6;
+  CalibrationStatus latest_calibration_status = 7;
+  // Digest of a ZK aggregate proof over historical epoch roots confirming cumulative work/hours without opening shift leaves.
+  Sha256Digest zk_lifetime_pedigree_proof_digest = 8;
+}
+
+// Workflow 3: Used-machine Asset-Sale ('Carfax') provenance handoff to a new owner without exposing seller jobs (ONC-V3-09).
+message AssetSaleCarfaxTransfer {
+  // Persistent equipment chassis/serial commitment transferred from seller to buyer.
+  Sha256Digest equipment_chassis_commitment = 1;
+  Sha256Digest seller_owner_key_fingerprint = 2;
+  Sha256Digest buyer_owner_key_fingerprint = 3;
+  // Seller's final pre-sale epoch commitment root closing out seller provenance custody.
+  Sha256Digest seller_closing_epoch_root = 4;
+  // Buyer's fresh genesis epoch root initializing a clean post-sale telemetry chain.
+  Sha256Digest buyer_opening_genesis_root = 5;
+  // Freshly rotated or re-endorsed TPM 2.0 signing key bound to the buyer's OwnerKeySovereigntyEnvelope.
+  Sha256Digest buyer_bound_device_key_fingerprint = 6;
+  SanitizedMachineHealthPedigree health_pedigree = 7;
+  // Normative privacy invariant: MUST be true; all seller work orders, CAD/G-code, Genealogy DAGs & shift logs purged.
+  bool seller_jobs_and_customer_history_purged = 8;
+  // Normative security invariant: MUST be true; seller operational signing keys and RocksDB buffers cryptographically zeroized.
+  bool seller_local_keys_and_buffers_zeroized = 9;
+  // Bilateral atomic handoff: requires both seller release signature and buyer acceptance signature.
+  CryptographicSignature seller_release_signature = 10;
+  CryptographicSignature buyer_acceptance_signature = 11;
+}
+
+// Top-level discriminated lifecycle continuity & asset-transfer contract (SPEC-09.2 — payload_kind = 9, ONC-V3-09).
+message KeyRecoveryOrTransferEnvelope {
+  SemVer schema_version = 1;
+  string operation_id = 2;
+  LifecycleContinuityKind continuity_kind = 3;
+  uint64 target_chain_id = 4;
+  EpochTimeEnvelope initiated_time = 5;
+  // Exactly one workflow block matching continuity_kind MUST be populated.
+  OwnerMOfNKeyRecoveryBundle owner_key_recovery = 6;
+  DeadTpmHardwareRotationAttestation dead_tpm_rotation = 7;
+  AssetSaleCarfaxTransfer asset_sale_transfer = 8;
+}

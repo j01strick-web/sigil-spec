@@ -1,0 +1,582 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/v1/key_recovery_transfer.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | M-of-N Key-Recovery, Dead-TPM Rotation & Carfax Transfer Schema (SPEC-09.2 \u2014 v0.2.5)",
+  "title": "Sigil Spec v1 KeyRecoveryOrTransferEnvelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "operation_id",
+    "continuity_kind",
+    "target_chain_id",
+    "initiated_time"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SemVer"
+    },
+    "operation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+    },
+    "continuity_kind": {
+      "type": "string",
+      "enum": [
+        "LIFECYCLE_CONTINUITY_KIND_OWNER_M_OF_N_KEY_RECOVERY",
+        "LIFECYCLE_CONTINUITY_KIND_DEAD_TPM_HARDWARE_ROTATION",
+        "LIFECYCLE_CONTINUITY_KIND_ASSET_SALE_CARFAX_TRANSFER"
+      ]
+    },
+    "target_chain_id": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SafeUint64"
+    },
+    "initiated_time": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/epoch_time.schema.json"
+    },
+    "owner_key_recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "facility_urn",
+        "lost_or_rotating_owner_key_fingerprint",
+        "replacement_owner_key_fingerprint",
+        "replacement_master_scheme",
+        "threshold_m",
+        "total_guardians_n",
+        "new_policy_sequence",
+        "contestation_timelock_s",
+        "effective_after_unix_ms",
+        "guardian_approvals"
+      ],
+      "properties": {
+        "facility_urn": {
+          "type": "string",
+          "pattern": "^urn:sigil:[a-z0-9][a-z0-9:._-]{2,245}$"
+        },
+        "lost_or_rotating_owner_key_fingerprint": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "replacement_owner_key_fingerprint": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "replacement_master_scheme": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SignatureScheme"
+        },
+        "threshold_m": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 15
+        },
+        "total_guardians_n": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 15
+        },
+        "new_policy_sequence": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 9007199254740991
+        },
+        "contestation_timelock_s": {
+          "type": "integer",
+          "minimum": 86400,
+          "maximum": 2592000
+        },
+        "effective_after_unix_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "guardian_approvals": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 15,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "guardian_id",
+              "guardian_public_key_fingerprint",
+              "signed_at_unix_ms",
+              "guardian_signature"
+            ],
+            "properties": {
+              "guardian_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9._:-]{3,64}$"
+              },
+              "guardian_public_key_fingerprint": {
+                "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+              },
+              "signed_at_unix_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "guardian_signature": {
+                "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+              }
+            }
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "total_guardians_n": {
+              "const": 2
+            },
+            "threshold_m": {
+              "minimum": 2,
+              "maximum": 2
+            },
+            "guardian_approvals": {
+              "minItems": 2,
+              "maxItems": 2
+            }
+          }
+        },
+        {
+          "properties": {
+            "total_guardians_n": {
+              "const": 3
+            },
+            "threshold_m": {
+              "minimum": 2,
+              "maximum": 3
+            },
+            "guardian_approvals": {
+              "minItems": 2,
+              "maxItems": 3
+            }
+          }
+        },
+        {
+          "properties": {
+            "total_guardians_n": {
+              "const": 4
+            },
+            "threshold_m": {
+              "minimum": 2,
+              "maximum": 4
+            },
+            "guardian_approvals": {
+              "minItems": 2,
+              "maxItems": 4
+            }
+          }
+        },
+        {
+          "properties": {
+            "total_guardians_n": {
+              "const": 5
+            },
+            "threshold_m": {
+              "minimum": 2,
+              "maximum": 5
+            },
+            "guardian_approvals": {
+              "minItems": 2,
+              "maxItems": 5
+            }
+          }
+        },
+        {
+          "properties": {
+            "total_guardians_n": {
+              "const": 6
+            },
+            "threshold_m": {
+              "minimum": 2,
+              "maximum": 6
+            },
+            "guardian_approvals": {
+              "minItems": 2,
+              "maxItems": 6
+            }
+          }
+        },
+        {
+          "properties": {
+            "total_guardians_n": {
+              "const": 7
+            },
+            "threshold_m": {
+              "minimum": 2,
+              "maximum": 7
+            },
+            "guardian_approvals": {
+              "minItems": 2,
+              "maxItems": 7
+            }
+          }
+        },
+        {
+          "properties": {
+            "total_guardians_n": {
+              "const": 8
+            },
+            "threshold_m": {
+              "minimum": 2,
+              "maximum": 8
+            },
+            "guardian_approvals": {
+              "minItems": 2,
+              "maxItems": 8
+            }
+          }
+        },
+        {
+          "properties": {
+            "total_guardians_n": {
+              "const": 9
+            },
+            "threshold_m": {
+              "minimum": 2,
+              "maximum": 9
+            },
+            "guardian_approvals": {
+              "minItems": 2,
+              "maxItems": 9
+            }
+          }
+        },
+        {
+          "properties": {
+            "total_guardians_n": {
+              "const": 10
+            },
+            "threshold_m": {
+              "minimum": 2,
+              "maximum": 10
+            },
+            "guardian_approvals": {
+              "minItems": 2,
+              "maxItems": 10
+            }
+          }
+        },
+        {
+          "properties": {
+            "total_guardians_n": {
+              "const": 11
+            },
+            "threshold_m": {
+              "minimum": 2,
+              "maximum": 11
+            },
+            "guardian_approvals": {
+              "minItems": 2,
+              "maxItems": 11
+            }
+          }
+        },
+        {
+          "properties": {
+            "total_guardians_n": {
+              "const": 12
+            },
+            "threshold_m": {
+              "minimum": 2,
+              "maximum": 12
+            },
+            "guardian_approvals": {
+              "minItems": 2,
+              "maxItems": 12
+            }
+          }
+        },
+        {
+          "properties": {
+            "total_guardians_n": {
+              "const": 13
+            },
+            "threshold_m": {
+              "minimum": 2,
+              "maximum": 13
+            },
+            "guardian_approvals": {
+              "minItems": 2,
+              "maxItems": 13
+            }
+          }
+        },
+        {
+          "properties": {
+            "total_guardians_n": {
+              "const": 14
+            },
+            "threshold_m": {
+              "minimum": 2,
+              "maximum": 14
+            },
+            "guardian_approvals": {
+              "minItems": 2,
+              "maxItems": 14
+            }
+          }
+        },
+        {
+          "properties": {
+            "total_guardians_n": {
+              "const": 15
+            },
+            "threshold_m": {
+              "minimum": 2,
+              "maximum": 15
+            },
+            "guardian_approvals": {
+              "minItems": 2,
+              "maxItems": 15
+            }
+          }
+        }
+      ]
+    },
+    "dead_tpm_rotation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "affected_asset",
+        "failure_reason",
+        "failed_tpm_ek_fingerprint",
+        "failed_device_signing_key_fingerprint",
+        "last_valid_pre_fault_epoch_root",
+        "replacement_tpm_ek_fingerprint",
+        "replacement_tpm_ek_cert_chain_digest",
+        "replacement_device_signing_key_fingerprint",
+        "replacement_hcl_profile_id",
+        "replacement_tpm_attestation_signature",
+        "owner_authorization_signature"
+      ],
+      "properties": {
+        "affected_asset": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/AssetIdentifier"
+        },
+        "failure_reason": {
+          "type": "string",
+          "enum": [
+            "DEAD_TPM_FAILURE_REASON_TPM_SILICON_SELF_TEST_FAULT",
+            "DEAD_TPM_FAILURE_REASON_IPC_MAINBOARD_FRU_REPLACEMENT",
+            "DEAD_TPM_FAILURE_REASON_AUTHORIZED_POST_TAMPER_REPROVISION"
+          ]
+        },
+        "failed_tpm_ek_fingerprint": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "failed_device_signing_key_fingerprint": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "last_valid_pre_fault_epoch_root": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "replacement_tpm_ek_fingerprint": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "replacement_tpm_ek_cert_chain_digest": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "replacement_device_signing_key_fingerprint": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "replacement_hcl_profile_id": {
+          "type": "string",
+          "pattern": "^hcl:gateway:[a-z0-9-]+:v[0-9]+$"
+        },
+        "replacement_tpm_attestation_signature": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+        },
+        "owner_authorization_signature": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+        }
+      }
+    },
+    "asset_sale_transfer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "equipment_chassis_commitment",
+        "seller_owner_key_fingerprint",
+        "buyer_owner_key_fingerprint",
+        "seller_closing_epoch_root",
+        "buyer_opening_genesis_root",
+        "buyer_bound_device_key_fingerprint",
+        "health_pedigree",
+        "seller_jobs_and_customer_history_purged",
+        "seller_local_keys_and_buffers_zeroized",
+        "seller_release_signature",
+        "buyer_acceptance_signature"
+      ],
+      "properties": {
+        "equipment_chassis_commitment": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "seller_owner_key_fingerprint": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "buyer_owner_key_fingerprint": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "seller_closing_epoch_root": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "buyer_opening_genesis_root": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "buyer_bound_device_key_fingerprint": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "health_pedigree": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "process_archetype",
+            "cumulative_energized_time_s",
+            "cumulative_verified_work_j",
+            "lifetime_overload_or_interlock_trips",
+            "verified_maintenance_events_count",
+            "latest_baseline_vibration_rms_m_per_s",
+            "latest_calibration_status",
+            "zk_lifetime_pedigree_proof_digest"
+          ],
+          "properties": {
+            "process_archetype": {
+              "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/ProcessArchetype"
+            },
+            "cumulative_energized_time_s": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 3150000000.0
+            },
+            "cumulative_verified_work_j": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1e+18
+            },
+            "lifetime_overload_or_interlock_trips": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "verified_maintenance_events_count": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "latest_baseline_vibration_rms_m_per_s": {
+              "type": "number",
+              "minimum": 0.0,
+              "maximum": 1.0
+            },
+            "latest_calibration_status": {
+              "$ref": "https://sigilprotocol.org/schemas/v1/metrology.schema.json#/$defs/CalibrationStatus"
+            },
+            "zk_lifetime_pedigree_proof_digest": {
+              "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+            }
+          }
+        },
+        "seller_jobs_and_customer_history_purged": {
+          "const": true
+        },
+        "seller_local_keys_and_buffers_zeroized": {
+          "const": true
+        },
+        "seller_release_signature": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+        },
+        "buyer_acceptance_signature": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "continuity_kind": {
+            "const": "LIFECYCLE_CONTINUITY_KIND_OWNER_M_OF_N_KEY_RECOVERY"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "owner_key_recovery"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "dead_tpm_rotation"
+              ]
+            },
+            {
+              "required": [
+                "asset_sale_transfer"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "continuity_kind": {
+            "const": "LIFECYCLE_CONTINUITY_KIND_DEAD_TPM_HARDWARE_ROTATION"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "dead_tpm_rotation"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "owner_key_recovery"
+              ]
+            },
+            {
+              "required": [
+                "asset_sale_transfer"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "continuity_kind": {
+            "const": "LIFECYCLE_CONTINUITY_KIND_ASSET_SALE_CARFAX_TRANSFER"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "asset_sale_transfer"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "owner_key_recovery"
+              ]
+            },
+            {
+              "required": [
+                "dead_tpm_rotation"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

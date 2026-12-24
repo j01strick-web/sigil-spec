@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/v1/guild_clearing.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | K >= 5 Guild Clearing & AS9102 Dual-Qualification Schema (SPEC-09.1 \u2014 v0.2.5)",
+  "title": "Sigil Spec v1 GuildClearingBidEnvelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "bid_id",
+    "bid_direction",
+    "trust_tier",
+    "k_anonymity_cohort",
+    "required_archetype",
+    "work_capacity_j",
+    "standard_alloy_designation",
+    "required_tolerance_band_m",
+    "window_earliest_start_unix_ms",
+    "window_latest_completion_unix_ms",
+    "sealed_price_commitment",
+    "historical_capacity_nullifier_fe",
+    "submitted_time",
+    "bidder_ephemeral_signature"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SemVer"
+    },
+    "bid_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+    },
+    "bid_direction": {
+      "type": "string",
+      "enum": [
+        "GUILD_BID_DIRECTION_OFFLOAD_WORK_REQUEST",
+        "GUILD_BID_DIRECTION_ONLOAD_CAPACITY_OFFER"
+      ]
+    },
+    "trust_tier": {
+      "type": "string",
+      "enum": [
+        "GUILD_TRUST_TIER_TIER_C_REMNANT_AND_ROUGHING",
+        "GUILD_TRUST_TIER_TIER_B_COMMERCIAL_VERIFIED",
+        "GUILD_TRUST_TIER_TIER_A_AEROSPACE_AS9102_AUDITED"
+      ]
+    },
+    "k_anonymity_cohort": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "guild_ring_urn",
+        "anonymity_set_size_k",
+        "cohort_members_merkle_root",
+        "coarse_region_geohash_prefix",
+        "blinded_cohort_membership_proof"
+      ],
+      "properties": {
+        "guild_ring_urn": {
+          "type": "string",
+          "pattern": "^urn:sigil:guild:[a-z0-9:._-]{4,128}$"
+        },
+        "anonymity_set_size_k": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 10000
+        },
+        "cohort_members_merkle_root": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "coarse_region_geohash_prefix": {
+          "type": "string",
+          "description": "Coarse 2-to-4 character base32 geohash prefix (~40 km+ grid) preventing exact facility address pinpointing.",
+          "pattern": "^[0-9bcdefghjkmnpqrstuvwxyz]{2,4}$"
+        },
+        "blinded_cohort_membership_proof": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        }
+      }
+    },
+    "required_archetype": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/ProcessArchetype"
+    },
+    "work_capacity_j": {
+      "type": "number",
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000000000000000.0
+    },
+    "standard_alloy_designation": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64
+    },
+    "required_tolerance_band_m": {
+      "type": "number",
+      "exclusiveMinimum": 0.0,
+      "maximum": 0.1
+    },
+    "window_earliest_start_unix_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "window_latest_completion_unix_ms": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 9007199254740991
+    },
+    "sealed_price_commitment": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "historical_capacity_nullifier_fe": {
+      "$ref": "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json#/$defs/FieldElementHex32"
+    },
+    "as9102_dual_qualification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blinded_part_revision_commitment",
+        "fair_forms_1_2_3_bundle_digest",
+        "dual_qualified_facilities_root",
+        "qualification_status",
+        "max_allowed_dimensional_u95_m",
+        "qualified_at_unix_ms",
+        "qualification_expiry_unix_ms",
+        "quality_authority_signature"
+      ],
+      "properties": {
+        "blinded_part_revision_commitment": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "fair_forms_1_2_3_bundle_digest": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "dual_qualified_facilities_root": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "qualification_status": {
+          "type": "string",
+          "const": "AS9102_QUALIFICATION_STATUS_ACTIVE_DUAL_QUALIFIED"
+        },
+        "max_allowed_dimensional_u95_m": {
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 0.01
+        },
+        "approved_special_process_scope_digest": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "qualified_at_unix_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "qualification_expiry_unix_ms": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 9007199254740991
+        },
+        "quality_authority_signature": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+        }
+      }
+    },
+    "submitted_time": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/epoch_time.schema.json"
+    },
+    "bidder_ephemeral_signature": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "trust_tier": {
+            "const": "GUILD_TRUST_TIER_TIER_A_AEROSPACE_AS9102_AUDITED"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "as9102_dual_qualification"
+        ]
+      }
+    }
+  ]
+}

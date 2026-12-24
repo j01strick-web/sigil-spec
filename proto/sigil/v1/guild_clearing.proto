@@ -1,0 +1,112 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
+//
+// Layer 0 K-Anonymous (K >= 5) Guild Clearing Bid & AS9102 Dual-Qualification Capability Schema (SPEC-09.1 — v0.2.5).
+// Defines progressive Tier A/B/C federated guild trust badges, K >= 5 privacy cohorts preventing order-book
+// inference, and mandatory AS9102 Rev C pre-dual-qualification constraints for Tier A aerospace overflow (ONC-V3-04/07).
+
+syntax = "proto3";
+
+package sigil.v1;
+
+import "sigil/v1/common.proto";
+import "sigil/v1/epoch_time.proto";
+import "sigil/v1/zk_witness.proto";
+
+option csharp_namespace = "SigilProtocol.Spec.V1";
+option go_package = "github.com/sigil-protocol/sigil-spec/gen/go/sigil/v1;sigilv1";
+option java_multiple_files = true;
+option java_outer_classname = "GuildClearingProto";
+option java_package = "org.sigilprotocol.spec.v1";
+
+// Progressive trust badge tier governing eligible overflow work inside a Private Federated Guild.
+enum GuildTrustTier {
+  GUILD_TRUST_TIER_UNSPECIFIED = 0;
+  // Tier C: Certified alloy remnant/offcut sharing and non-critical rough hog-out operations.
+  GUILD_TRUST_TIER_TIER_C_REMNANT_AND_ROUGHING = 1;
+  // Tier B: Commercial ISO 9001 / automotive precision overflow backed by PoMW and CMM uncertainty proofs.
+  GUILD_TRUST_TIER_TIER_B_COMMERCIAL_VERIFIED = 2;
+  // Tier A: Audited aerospace/medical overflow (AS9100D / ISO 13485); REQUIRES active As9102DualQualificationRecord.
+  GUILD_TRUST_TIER_TIER_A_AEROSPACE_AS9102_AUDITED = 3;
+}
+
+// Market side of a sealed-bid federated guild capacity or overflow clearing envelope.
+enum GuildBidDirection {
+  GUILD_BID_DIRECTION_UNSPECIFIED = 0;
+  // Overbooked lead shop seeking vetted regional partner capacity for a bounded work window.
+  GUILD_BID_DIRECTION_OFFLOAD_WORK_REQUEST = 1;
+  // Vetted regional guild member offering verified idle machine capacity (backed by ZK-PoMW history).
+  GUILD_BID_DIRECTION_ONLOAD_CAPACITY_OFFER = 2;
+}
+
+// Lifecycle status of an AS9102 Rev C multi-site / dual-qualified part-number authorization.
+enum As9102QualificationStatus {
+  AS9102_QUALIFICATION_STATUS_UNSPECIFIED = 0;
+  // Forms 1, 2, and 3 verified active with zero delta-FAI triggers outstanding.
+  AS9102_QUALIFICATION_STATUS_ACTIVE_DUAL_QUALIFIED = 1;
+  // Process, tooling, NC rev, or facility change requires partial/full delta FAI per AS9102 Rev C before production.
+  AS9102_QUALIFICATION_STATUS_DELTA_FAI_REQUIRED_LOCKOUT = 2;
+  // Qualification window expired or suspended by OEM/buyer quality authority.
+  AS9102_QUALIFICATION_STATUS_SUSPENDED_OR_EXPIRED = 3;
+}
+
+// K-Anonymity (K >= 5) privacy cohort wrapper ensuring rivals cannot deduce an individual shop's order book.
+message KAnonymityCohortEnvelope {
+  // Unique federated guild ring identifier (e.g., "urn:sigil:guild:great-lakes-aero-ring-01").
+  string guild_ring_urn = 1;
+  // Active matching facilities in the anonymity cohort; MUST be >= 5 (hard protocol privacy floor).
+  uint32 anonymity_set_size_k = 2;
+  // Merkle root over the >= 5 vetted member facility public-key fingerprints in this capability cohort.
+  Sha256Digest cohort_members_merkle_root = 3;
+  // Coarse regional geohash prefix (capped at <= 4 characters, ~40 km cell) for ground-freight routing without street leak.
+  string coarse_region_geohash_prefix = 4;
+  // Blinded ring or ZK membership commitment proving the bidder belongs to cohort_members_merkle_root.
+  Sha256Digest blinded_cohort_membership_proof = 5;
+}
+
+// AS9102 Rev C pre-dual-qualification capability constraint required for Tier A aerospace guild rerouting.
+message As9102DualQualificationRecord {
+  // Salted SHA-256 commitment over (buyer_salt || part_number || drawing_revision || process_routing_rev).
+  Sha256Digest blinded_part_revision_commitment = 1;
+  // SHA-256 digest of the approved AS9102 Rev C Form 1, Form 2, and Form 3 First Article Inspection packet.
+  Sha256Digest fair_forms_1_2_3_bundle_digest = 2;
+  // Merkle root of the >= 2 pre-qualified guild facility key fingerprints authorized for this part revision.
+  Sha256Digest dual_qualified_facilities_root = 3;
+  As9102QualificationStatus qualification_status = 4;
+  // Required dimensional inspection expanded uncertainty ceiling U95 in coherent SI metres (m).
+  double max_allowed_dimensional_u95_m = 5;
+  // Optional Nadcap or approved special-process scope digest (heat treat, NDT, chemical processing).
+  Sha256Digest approved_special_process_scope_digest = 6;
+  uint64 qualified_at_unix_ms = 7;
+  uint64 qualification_expiry_unix_ms = 8;
+  // Detached OEM / buyer AS9100D quality authority signature authorizing multi-shop dual qualification.
+  CryptographicSignature quality_authority_signature = 9;
+}
+
+// Sealed-bid K-anonymous federated guild clearing message (SPEC-09.1 — closes GAP-SP3 & binds ONC-V3-07).
+message GuildClearingBidEnvelope {
+  SemVer schema_version = 1;
+  string bid_id = 2;
+  GuildBidDirection bid_direction = 3;
+  GuildTrustTier trust_tier = 4;
+  // Mandatory K >= 5 privacy cohort; bids with anonymity_set_size_k < 5 MUST be rejected.
+  KAnonymityCohortEnvelope k_anonymity_cohort = 5;
+  ProcessArchetype required_archetype = 6;
+  // Verified mechanical/thermal work capacity offered or requested in coherent SI joules (J).
+  double work_capacity_j = 7;
+  // Standard alloy designation (e.g., "UNS A97075", "UNS R56400") for remnant/job compatibility matching.
+  string standard_alloy_designation = 8;
+  // Required dimensional tolerance capability floor in coherent SI metres (m).
+  double required_tolerance_band_m = 9;
+  uint64 window_earliest_start_unix_ms = 10;
+  uint64 window_latest_completion_unix_ms = 11;
+  // Salted commitment SHA-256(bid_salt || currency_iso || unit_price_minor_units) sealing commercial pricing.
+  Sha256Digest sealed_price_commitment = 12;
+  // ZK-PoMW nullifier proving historical real non-phantom spindle/furnace capacity without revealing prior clients.
+  ZkFieldElement historical_capacity_nullifier_fe = 13;
+  // Mandatory when trust_tier == GUILD_TRUST_TIER_TIER_A_AEROSPACE_AS9102_AUDITED.
+  As9102DualQualificationRecord as9102_dual_qualification = 14;
+  EpochTimeEnvelope submitted_time = 15;
+  // Ephemeral cohort or settlement escrow key signature binding this bid without linking across epochs.
+  CryptographicSignature bidder_ephemeral_signature = 16;
+}

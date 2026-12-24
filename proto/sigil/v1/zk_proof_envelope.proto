@@ -1,0 +1,71 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
+//
+// Layer 0 Blinded ZK Proof Envelope, Nullifier Schema & ONC-V3-08 Verifier Contract (SPEC-08.2 — v0.2.5).
+// Binds 4-archetype Noir/Halo2 proofs directly to ISigilZkPomwVerifierV1.verifyPomwProof while
+// guaranteeing zero exposure of private witness fields, customer G-code toolpaths, or part cycle times.
+
+syntax = "proto3";
+
+package sigil.v1;
+
+import "sigil/v1/common.proto";
+import "sigil/v1/epoch_time.proto";
+import "sigil/v1/zk_witness.proto";
+
+option csharp_namespace = "SigilProtocol.Spec.V1";
+option go_package = "github.com/sigil-protocol/sigil-spec/gen/go/sigil/v1;sigilv1";
+option java_multiple_files = true;
+option java_outer_classname = "ZkProofEnvelopeProto";
+option java_package = "org.sigilprotocol.spec.v1";
+
+// Domain-separated settlement or compliance scope preventing cross-workflow double-spend of a PoMW leaf.
+enum ZkNullifierScope {
+  ZK_NULLIFIER_SCOPE_UNSPECIFIED = 0;
+  // Milestone escrow release or verified invoice-factoring settlement on sigil-onchain.
+  ZK_NULLIFIER_SCOPE_MILESTONE_OR_FACTORING_SETTLEMENT = 1;
+  // Proof of real non-phantom physical capacity for K >= 5 federated guild clearing bids.
+  ZK_NULLIFIER_SCOPE_FEDERATED_GUILD_CAPACITY_PROOF = 2;
+  // Blinded physical energy/alloy evidence attached to carbon-border, DPP, or R&D tax rulepacks.
+  ZK_NULLIFIER_SCOPE_REGULATORY_RULEPACK_ATTESTATION = 3;
+}
+
+// Standalone anti-replay nullifier registry record tracking consumed ZK-PoMW proofs on-chain or off-chain.
+message ZkNullifierRecord {
+  // 32-byte field-reduced nullifier hash matching ISigilZkPomwVerifierV1.verifyPomwProof(nullifierHash).
+  ZkFieldElement nullifier_hash_fe = 1;
+  ZkNullifierScope nullifier_scope = 2;
+  // On-chain commitmentId returned by ISigilCommitmentAnchorV1.anchorEpochCommitment.
+  Sha256Digest epoch_commitment_id = 3;
+  uint64 target_chain_id = 4;
+  EpochTimeEnvelope consumed_time = 5;
+}
+
+// Blinded public ZK-PoMW proof envelope carried inside TelemetryEnvelope (payload_kind = 7) and ONC-V3-08.
+message ZkPomwProofEnvelope {
+  SemVer schema_version = 1;
+  string proof_id = 2;
+  ZkProofSystem proof_system = 3;
+  ZkScalarField scalar_field = 4;
+  ProcessArchetype process_archetype = 5;
+  // 32-byte commitmentId from ISigilCommitmentAnchorV1 binding this proof to an anchored epoch root.
+  Sha256Digest epoch_commitment_id = 6;
+  // Domain-separated nullifier preventing double-spend (maps to bytes32 nullifierHash in ONC-V3-08).
+  ZkFieldElement nullifier_hash_fe = 7;
+  ZkNullifierScope nullifier_scope = 8;
+  // Structured public circuit inputs serialized in canonical order as bytes32[] publicInputs in ONC-V3-08.
+  ZkPomwPublicInputs structured_public_inputs = 9;
+  // Exact flattened bytes32[] array (length = 6 elements * 32 bytes) passed directly to Solidity calldata.
+  repeated ZkFieldElement solidity_public_inputs = 10;
+  // SHA-256 digest of the pinned circuit verification key artifact.
+  Sha256Digest verification_key_sha256 = 11;
+  // Succinct zero-knowledge proof byte stream (UltraHonk / Halo2 transcript; zero private witness bytes).
+  bytes proof_bytes = 12;
+  // EIP-155 EVM chain_id (0 for off-chain guild/auditor verification) preventing cross-chain replay.
+  uint64 target_chain_id = 13;
+  EpochTimeEnvelope generated_time = 14;
+  // Mandatory attestation confirmed by scripts/zk_schema_lint.py: zero G-code, XYZ coordinates, or cycle times.
+  bool zero_gcode_and_cycle_time_leakage_verified = 15;
+  // Detached facility gateway or prover signature over domain-separated (`SIGIL:V1:ZK_PROOF_SIG\x00`) fields 1..15.
+  CryptographicSignature prover_signature = 16;
+}

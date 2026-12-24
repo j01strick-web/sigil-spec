@@ -1,0 +1,485 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | 4-Archetype ZK-PoMW Canonical Field-Element & Witness Input Schema (SPEC-08.1 \u2014 v0.2.5)",
+  "title": "Sigil Spec v1 ZkPomwWitnessInput (Noir / Halo2)",
+  "type": "object",
+  "additionalProperties": false,
+  "$defs": {
+    "FieldElementHex32": {
+      "type": "string",
+      "description": "Canonical 32-byte big-endian prime field element hex string strictly < scalar_field modulus p (leading nibble 0..3 for BN254/Pallas).",
+      "pattern": "^[0-3][0-9a-f]{63}$"
+    },
+    "ZkProofSystem": {
+      "type": "string",
+      "enum": [
+        "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
+        "ZK_PROOF_SYSTEM_HALO2_KZG_BN254",
+        "ZK_PROOF_SYSTEM_HALO2_IPA_PALLAS"
+      ]
+    },
+    "ZkScalarField": {
+      "type": "string",
+      "enum": [
+        "ZK_SCALAR_FIELD_BN254_FR",
+        "ZK_SCALAR_FIELD_PALLAS_FP"
+      ]
+    },
+    "VerifiedWorkMagnitudeTier": {
+      "type": "string",
+      "enum": [
+        "VERIFIED_WORK_MAGNITUDE_TIER_MICRO_10KJ_TO_1MJ",
+        "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ",
+        "VERIFIED_WORK_MAGNITUDE_TIER_HEAVY_50MJ_TO_500MJ",
+        "VERIFIED_WORK_MAGNITUDE_TIER_INDUSTRIAL_500MJ_PLUS"
+      ]
+    },
+    "ZkPomwPublicInputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blinded_epoch_root_fe",
+        "nullifier_hash_fe",
+        "circuit_vk_hash_fe",
+        "policy_or_alloy_commitment_fe",
+        "process_archetype",
+        "work_magnitude_tier"
+      ],
+      "properties": {
+        "blinded_epoch_root_fe": {
+          "$ref": "#/$defs/FieldElementHex32"
+        },
+        "nullifier_hash_fe": {
+          "$ref": "#/$defs/FieldElementHex32"
+        },
+        "circuit_vk_hash_fe": {
+          "$ref": "#/$defs/FieldElementHex32"
+        },
+        "policy_or_alloy_commitment_fe": {
+          "$ref": "#/$defs/FieldElementHex32"
+        },
+        "process_archetype": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/ProcessArchetype"
+        },
+        "work_magnitude_tier": {
+          "$ref": "#/$defs/VerifiedWorkMagnitudeTier"
+        }
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "proof_system",
+    "scalar_field",
+    "public_inputs",
+    "secret_nullifier_trapdoor_fe",
+    "witness_blinding_salt_fe",
+    "merkle_leaf_index",
+    "merkle_authentication_path",
+    "electrical_input_energy_mj",
+    "physics_consistency_ppm",
+    "normalized_harmonic_bins",
+    "committed_telemetry_leaf_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SemVer"
+    },
+    "proof_system": {
+      "$ref": "#/$defs/ZkProofSystem"
+    },
+    "scalar_field": {
+      "$ref": "#/$defs/ZkScalarField"
+    },
+    "public_inputs": {
+      "$ref": "#/$defs/ZkPomwPublicInputs"
+    },
+    "secret_nullifier_trapdoor_fe": {
+      "$ref": "#/$defs/FieldElementHex32"
+    },
+    "witness_blinding_salt_fe": {
+      "$ref": "#/$defs/FieldElementHex32"
+    },
+    "merkle_leaf_index": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1048575
+    },
+    "merkle_authentication_path": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/FieldElementHex32"
+      }
+    },
+    "electrical_input_energy_mj": {
+      "type": "integer",
+      "minimum": 10000000,
+      "maximum": 9007199254740991
+    },
+    "physics_consistency_ppm": {
+      "type": "integer",
+      "minimum": 50000,
+      "maximum": 1250000
+    },
+    "normalized_harmonic_bins": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "contains": {
+        "type": "object",
+        "required": [
+          "order_ratio_ppm",
+          "magnitude_ratio_ppm"
+        ],
+        "properties": {
+          "order_ratio_ppm": {
+            "const": 1000000
+          },
+          "magnitude_ratio_ppm": {
+            "const": 1000000
+          }
+        }
+      },
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "order_ratio_ppm",
+          "magnitude_ratio_ppm"
+        ],
+        "properties": {
+          "order_ratio_ppm": {
+            "type": "integer",
+            "minimum": 100000,
+            "maximum": 64000000
+          },
+          "magnitude_ratio_ppm": {
+            "type": "integer",
+            "minimum": 100,
+            "maximum": 2000000
+          }
+        }
+      }
+    },
+    "committed_telemetry_leaf_digest": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "rotary_witness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "removed_volume_mm3",
+        "specific_cutting_energy_mj_per_mm3",
+        "spindle_mechanical_work_mj",
+        "drive_thd_ppm"
+      ],
+      "properties": {
+        "removed_volume_mm3": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "specific_cutting_energy_mj_per_mm3": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 50000000
+        },
+        "spindle_mechanical_work_mj": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 9007199254740991
+        },
+        "drive_thd_ppm": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 1500000
+        }
+      }
+    },
+    "thermal_witness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_zone_soak_temp_mk",
+        "target_soak_temp_floor_mk",
+        "observed_uniformity_spread_mk",
+        "thermal_enthalpy_work_mj"
+      ],
+      "properties": {
+        "min_zone_soak_temp_mk": {
+          "type": "integer",
+          "minimum": 250000,
+          "maximum": 4000000
+        },
+        "target_soak_temp_floor_mk": {
+          "type": "integer",
+          "minimum": 250000,
+          "maximum": 4000000
+        },
+        "observed_uniformity_spread_mk": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50000
+        },
+        "thermal_enthalpy_work_mj": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "arc_witness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deposited_mass_mg",
+        "specific_melting_enthalpy_mj_per_mg",
+        "arc_delivery_work_mj",
+        "shielding_gas_volume_ml"
+      ],
+      "properties": {
+        "deposited_mass_mg": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "specific_melting_enthalpy_mj_per_mg": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 1000000
+        },
+        "arc_delivery_work_mj": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 9007199254740991
+        },
+        "shielding_gas_volume_ml": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "cyclic_witness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mechanical_stroke_work_mj",
+        "peak_cycle_force_n",
+        "aggregated_stroke_count",
+        "manifold_pressure_pa"
+      ],
+      "properties": {
+        "mechanical_stroke_work_mj": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 9007199254740991
+        },
+        "peak_cycle_force_n": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 9007199254740991
+        },
+        "aggregated_stroke_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000000
+        },
+        "manifold_pressure_pa": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "proof_system": {
+            "enum": [
+              "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
+              "ZK_PROOF_SYSTEM_HALO2_KZG_BN254"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "scalar_field": {
+            "const": "ZK_SCALAR_FIELD_BN254_FR"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "proof_system": {
+            "const": "ZK_PROOF_SYSTEM_HALO2_IPA_PALLAS"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "scalar_field": {
+            "const": "ZK_SCALAR_FIELD_PALLAS_FP"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "public_inputs": {
+            "properties": {
+              "process_archetype": {
+                "const": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "rotary_witness"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "thermal_witness"
+              ]
+            },
+            {
+              "required": [
+                "arc_witness"
+              ]
+            },
+            {
+              "required": [
+                "cyclic_witness"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "public_inputs": {
+            "properties": {
+              "process_archetype": {
+                "const": "PROCESS_ARCHETYPE_THERMAL_BATCH"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "thermal_witness"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "rotary_witness"
+              ]
+            },
+            {
+              "required": [
+                "arc_witness"
+              ]
+            },
+            {
+              "required": [
+                "cyclic_witness"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "public_inputs": {
+            "properties": {
+              "process_archetype": {
+                "const": "PROCESS_ARCHETYPE_ARC_DEPOSITION"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "arc_witness"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "rotary_witness"
+              ]
+            },
+            {
+              "required": [
+                "thermal_witness"
+              ]
+            },
+            {
+              "required": [
+                "cyclic_witness"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "public_inputs": {
+            "properties": {
+              "process_archetype": {
+                "const": "PROCESS_ARCHETYPE_CYCLIC_MECHANICAL"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "cyclic_witness"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "rotary_witness"
+              ]
+            },
+            {
+              "required": [
+                "thermal_witness"
+              ]
+            },
+            {
+              "required": [
+                "arc_witness"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

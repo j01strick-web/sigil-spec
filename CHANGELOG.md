@@ -4,7 +4,20 @@
 
 All notable normative and editorial changes to `sigil-spec` are documented in this file. This project adheres to [Semantic Versioning 2.0.0](VERSIONING.md).
 
-## [0.2.0] - 2026-12-24 (`P1-GAP-VP` Complete — Closes `GAP-SP1` & `GAP-SP4`)
+## [0.2.5] - 2026-12-24 (`P1-GAP-ZKG` & Full Phase 1 Complete — Closes `GAP-SP2` & `GAP-SP3`)
+
+### Added
+- **`SPEC-08.1` 4-Archetype ZK-PoMW Circuit Canonical Field-Element & Witness Input Schema (`proto/sigil/v1/zk_witness.proto`, `proto/zk_witness.proto`, `schemas/zk/pomw_witness_v1.json`):**
+  - Locked public and private Noir (`UltraHonk` BN254) and Halo2 (`KZG` BN254 / `IPA` Pallas) witness serialization across Rotary/Subtractive, Thermal/Batch, Arc/Deposition, and Cyclic/Mechanical circuits with strict modulo-$p$ field-element bounds and coarse logarithmic `VerifiedWorkMagnitudeTier` bucketing.
+- **`SPEC-08.2` Blinded ZK Proof Envelope, Nullifier Schema & Zero-G-Code-Leakage Validator (`proto/sigil/v1/zk_proof_envelope.proto`, `schemas/json/v1/zk_proof_envelope.schema.json`, `scripts/zk_schema_lint.py`, `tests/conformance/spec_08_zk_pomw_vectors.json`):**
+  - Added `ZkPomwProofEnvelope` and `ZkNullifierRecord` bound directly to `ISigilZkPomwVerifierV1.verifyPomwProof` (`ONC-V3-08`), OPA guard `gen/rego/sigil/v1/zk_witness_privacy_guard.rego`, and standalone CLI/CI validator `scripts/zk_schema_lint.py` preventing accidental inclusion of G-code, 3D toolpath coordinates, or raw part cycle times.
+- **`SPEC-09.1` K-Anonymous (`K >= 5`) Guild Clearing Bid & AS9102 Dual-Qualification Capability Schema (`proto/sigil/v1/guild_clearing.proto`, `schemas/json/v1/guild_clearing.schema.json`):**
+  - Defined progressive Tier A/B/C federated guild trust badges, `KAnonymityCohortEnvelope` (`anonymity_set_size_k >= 5` floor, coarse `<= 4`-char geohash prefix), sealed price commitments, ZK capacity nullifiers, and mandatory `As9102DualQualificationRecord` constraints for Tier A aerospace overflow (`ONC-V3-07`).
+- **`SPEC-09.2` Owner M-of-N Key-Recovery, Dead-TPM Rotation & Asset-Sale ('Carfax') Transfer Schema (`proto/sigil/v1/key_recovery_transfer.proto`, `schemas/json/v1/key_recovery_transfer.schema.json`, `abi/ISigilGuildAndRecoveryV1.abi.json`, `tests/conformance/spec_09_guild_and_recovery_vectors.json`):**
+  - Standardized 24-hour-timelocked M-of-N guardian key recovery, dead-TPM 2.0 silicon/board swap attestations, and bilateral used-machine `AssetSaleCarfaxTransfer` handoffs transferring SI health pedigrees with `seller_jobs_and_customer_history_purged = true` and `seller_local_keys_and_buffers_zeroized = true` (`ONC-V3-09`), plus OPA guard `gen/rego/sigil/v1/guild_and_recovery_guard.rego`.
+- **12-Gate CI & 34-Vector Adversarial Suite (`scripts/ci_verify.py`, `tests/security/adversarial_vectors.json`):**
+  - Added Gate 12 end-to-end ZK/Guild/Recovery verification and 8 new adversarial exploit vectors (`ADV-27`..`ADV-34`, blocking 34/34 negative schema exploits).
+
 
 ### Added
 - **`SPEC-07.1` Mode-B Controller Golden-Image Snapshot & SHA-256 Tree Manifest (`proto/sigil/v1/vault_golden_image.proto`, `schemas/json/v1/vault_golden_image.schema.json`):**

@@ -2,7 +2,7 @@
 
 # Cryptographic Canonicalization, Domain Separation & Anti-Malleability Specification
 
-* **Specification Status:** Normative (`v0.2.0` — Security Hardening)
+* **Specification Status:** Normative (`v0.2.5` — Security Hardening)
 * **Applies To:** `proto/sigil/v1/*.proto`, `schemas/json/v1/*.schema.json`, `abi/*.abi.json`, `gen/*`
 * **Adversarial Conformance Vectors:** `tests/security/adversarial_vectors.json`
 
@@ -35,6 +35,11 @@ Every cryptographic hash and signing preimage in `sigil.v1` `MUST` prepend its f
 | **Param-Drift Alert Sig** | `SIGIL:V1:PARAM_DRIFT_SIG\x00` (25 bytes) | `SHA-256(prefix || det_proto(ParamDriftAlert_without_field_17))` |
 | **Rulepack Leaf / Node** | `SIGIL:V1:RULEPACK_LEAF\x00` / `SIGIL:V1:RULEPACK_NODE\x01` | `SHA-256(prefix || len16(path) || path || uint64_be(size) || module_sha256)` |
 | **Rulepack Manifest Sig** | `SIGIL:V1:RULEPACK_SIG\x00` (22 bytes) | `SHA-256(prefix || det_proto(RulepackSignatureEnvelope_without_field_13))` |
+| **ZK-PoMW Nullifier** | `SIGIL:V1:ZK_NULLIFIER\x00` (22 bytes) | `Poseidon2(prefix_fe, trapdoor_fe, leaf_index_fe, epoch_root_fe, scope_fe)` |
+| **ZK Proof Envelope Sig** | `SIGIL:V1:ZK_PROOF_SIG\x00` (22 bytes) | `SHA-256(prefix || det_proto(ZkPomwProofEnvelope_without_field_16))` |
+| **Guild Clearing Bid Sig** | `SIGIL:V1:GUILD_BID_SIG\x00` (23 bytes) | `SHA-256(prefix || det_proto(GuildClearingBidEnvelope_without_field_16))` |
+| **Guardian Recovery Sig** | `SIGIL:V1:GUARDIAN_RECOVERY\x00` (27 bytes) | `SHA-256(prefix || facility_urn || old_owner_32 || new_owner_32 || uint64_be(new_seq))` |
+| **Carfax Transfer Sig** | `SIGIL:V1:CARFAX_TRANSFER\x00` (25 bytes) | `SHA-256(prefix || chassis_32 || seller_32 || buyer_32 || closing_root_32 || opening_root_32)` |
 
 ## 3. Signature Canonicalization & Key-Binding Rules
 

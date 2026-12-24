@@ -1,0 +1,157 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
+//
+// Layer 0 4-Archetype ZK-PoMW Circuit Canonical Field-Element & Witness Input Schema (SPEC-08.1 — v0.2.5).
+// Locks public/private Noir (ACIR / UltraHonk) and Halo2 (BN254 / Pallas) witness serialization across
+// Rotary/Subtractive, Thermal/Batch, Arc/Deposition, and Cyclic/Mechanical proofs with zero G-code or cycle-time exposure.
+
+syntax = "proto3";
+
+package sigil.v1;
+
+import "sigil/v1/common.proto";
+
+option csharp_namespace = "SigilProtocol.Spec.V1";
+option go_package = "github.com/sigil-protocol/sigil-spec/gen/go/sigil/v1;sigilv1";
+option java_multiple_files = true;
+option java_outer_classname = "ZkWitnessProto";
+option java_package = "org.sigilprotocol.spec.v1";
+
+// Zero-knowledge proving backend targeting the canonical 4-archetype PoMW arithmetic circuits.
+enum ZkProofSystem {
+  ZK_PROOF_SYSTEM_UNSPECIFIED = 0;
+  // Noir ACIR compiled to Barretenberg UltraHonk over the BN254 scalar field (EVM verifier friendly).
+  ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254 = 1;
+  // Halo2 PLONKish circuit with KZG polynomial commitments over BN254.
+  ZK_PROOF_SYSTEM_HALO2_KZG_BN254 = 2;
+  // Halo2 PLONKish circuit with Inner Product Argument (IPA) over the Pasta (Pallas) curve.
+  ZK_PROOF_SYSTEM_HALO2_IPA_PALLAS = 3;
+}
+
+// Prime finite scalar field F_p governing canonical 32-byte field-element reduction.
+enum ZkScalarField {
+  ZK_SCALAR_FIELD_UNSPECIFIED = 0;
+  // BN254 (alt_bn128) scalar field: p = 0x30644e72e131a029b85045b68181585d2833e84879b9709143e1f593f0000001.
+  ZK_SCALAR_FIELD_BN254_FR = 1;
+  // Pallas scalar field: p = 0x40000000000000000000000000000000224698fc0994a8dd8c46eb2100000001.
+  ZK_SCALAR_FIELD_PALLAS_FP = 2;
+}
+
+// Coarse logarithmic energy tier exposed publicly so verifiers confirm work scale without deducing part cycle time.
+enum VerifiedWorkMagnitudeTier {
+  VERIFIED_WORK_MAGNITUDE_TIER_UNSPECIFIED = 0;
+  // >= 10 kJ and < 1 MJ verified mechanical/thermal work.
+  VERIFIED_WORK_MAGNITUDE_TIER_MICRO_10KJ_TO_1MJ = 1;
+  // >= 1 MJ and < 50 MJ verified mechanical/thermal work.
+  VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ = 2;
+  // >= 50 MJ and < 500 MJ verified mechanical/thermal work.
+  VERIFIED_WORK_MAGNITUDE_TIER_HEAVY_50MJ_TO_500MJ = 3;
+  // >= 500 MJ verified industrial batch/furnace/press campaign work.
+  VERIFIED_WORK_MAGNITUDE_TIER_INDUSTRIAL_500MJ_PLUS = 4;
+}
+
+// Canonical 32-byte big-endian prime field element strictly reduced modulo F_p (0 <= x < p).
+message ZkFieldElement {
+  // Exact 32-byte big-endian integer representation strictly less than the active ZkScalarField prime p.
+  bytes be_bytes_32 = 1;
+}
+
+// Ordered public circuit inputs bound directly to ISigilZkPomwVerifierV1.verifyPomwProof (ONC-V3-08).
+message ZkPomwPublicInputs {
+  // Poseidon2 / field-reduced epoch Merkle root matching FixedCadenceEpochCommitment.blinded_merkle_root.
+  ZkFieldElement blinded_epoch_root_fe = 1;
+  // Domain-separated anti-replay nullifier: Poseidon2("SIGIL:V1:ZK_NULLIFIER\x00", trapdoor, leaf_idx, epoch_root).
+  ZkFieldElement nullifier_hash_fe = 2;
+  // Verification key / circuit constraint digest encoded in F_p.
+  ZkFieldElement circuit_vk_hash_fe = 3;
+  // Salted public alloy or process-spec commitment (zero blueprint/CAD geometry exposure).
+  ZkFieldElement policy_or_alloy_commitment_fe = 4;
+  ProcessArchetype process_archetype = 5;
+  // Coarse bucket floor preventing timing/cycle-duration inference by competitors.
+  VerifiedWorkMagnitudeTier work_magnitude_tier = 6;
+}
+
+// Quantized dimensionless f/f0 harmonic witness bin (fixed-point 10^6 scaling; zero raw time-domain waveform).
+message ZkHarmonicWitnessBin {
+  // Dimensionless harmonic order ratio r = f/f0 multiplied by 1,000,000 (e.g., r = 5.0 -> 5,000,000).
+  uint32 order_ratio_ppm = 1;
+  // Dimensionless magnitude ratio |I(r)|/|I(1.0)| multiplied by 1,000,000 (r = 1.0 -> 1,000,000).
+  uint32 magnitude_ratio_ppm = 2;
+}
+
+// Archetype 1 Private Witness: Rotary / Subtractive conservation bounds (ZERO toolpaths, XYZ coords, or cycle times).
+message RotaryZkPrivateWitness {
+  // Total removed material volume in cubic millimetres (10^-9 m^3) quantized as integer.
+  uint64 removed_volume_mm3 = 1;
+  // Alloy specific cutting energy k_c in millijoules per cubic millimetre (10^6 J/m^3).
+  uint64 specific_cutting_energy_mj_per_mm3 = 2;
+  // Integrated spindle mechanical work in millijoules (10^-3 J).
+  uint64 spindle_mechanical_work_mj = 3;
+  // Measured 6-pulse/AFE drive harmonic distortion ratio in parts per million (10^-6).
+  uint32 drive_thd_ppm = 4;
+}
+
+// Archetype 2 Private Witness: Thermal / Batch pyrometry & enthalpy bounds (SAE AMS 2750 compatible).
+message ThermalZkPrivateWitness {
+  // Minimum observed soak zone thermodynamic temperature in millikelvin (10^-3 K).
+  uint64 min_zone_soak_temp_mk = 1;
+  // Required specification soak temperature floor in millikelvin (10^-3 K).
+  uint64 target_soak_temp_floor_mk = 2;
+  // Maximum observed multi-zone thermal uniformity spread (TUS) in millikelvin (10^-3 K).
+  uint32 observed_uniformity_spread_mk = 3;
+  // Integrated furnace electrical-to-thermal enthalpy work in millijoules (10^-3 J).
+  uint64 thermal_enthalpy_work_mj = 4;
+}
+
+// Archetype 3 Private Witness: Arc / Deposition melting enthalpy & shielding mass-balance bounds.
+message ArcZkPrivateWitness {
+  // Total deposited consumable wire or fused powder mass in milligrams (10^-6 kg).
+  uint64 deposited_mass_mg = 1;
+  // Minimum alloy specific melting enthalpy in millijoules per milligram (10^3 J/kg).
+  uint64 specific_melting_enthalpy_mj_per_mg = 2;
+  // Integrated arc or beam electrical delivery work in millijoules (10^-3 J).
+  uint64 arc_delivery_work_mj = 3;
+  // Integrated shielding gas volume delivered in millilitres (10^-6 m^3).
+  uint64 shielding_gas_volume_ml = 4;
+}
+
+// Archetype 4 Private Witness: Cyclic / Mechanical forming force & stroke-energy bounds.
+message CyclicZkPrivateWitness {
+  // Integrated mechanical forming or lifting work across the window in millijoules (10^-3 J).
+  uint64 mechanical_stroke_work_mj = 1;
+  // Peak verified ram or hoist load force in coherent SI newtons (N).
+  uint64 peak_cycle_force_n = 2;
+  // Count of completed mechanical strokes aggregated in this proof window (no per-stroke timestamps).
+  uint32 aggregated_stroke_count = 3;
+  // Mean hydraulic manifold or cushion pressure in coherent SI pascals (Pa).
+  uint64 manifold_pressure_pa = 4;
+}
+
+// Private off-chain prover witness input (NEVER transmitted on-chain or across guild clearing peers — SPEC-08.1).
+message ZkPomwWitnessInput {
+  SemVer schema_version = 1;
+  ZkProofSystem proof_system = 2;
+  ZkScalarField scalar_field = 3;
+  ZkPomwPublicInputs public_inputs = 4;
+  // Secret 254-bit trapdoor owned by the facility prover deriving nullifier_hash_fe.
+  ZkFieldElement secret_nullifier_trapdoor_fe = 5;
+  // Per-witness cryptographic blinding randomness preventing brute-force dictionary attacks on low-entropy fields.
+  ZkFieldElement witness_blinding_salt_fe = 6;
+  // 0-based leaf slot index inside the fixed-arity 2^D epoch commitment Merkle tree.
+  uint32 merkle_leaf_index = 7;
+  // Sibling hashes from leaf to FixedCadenceEpochCommitment.blinded_merkle_root (length D in [4, 20]).
+  repeated ZkFieldElement merkle_authentication_path = 8;
+  // Measured 3-phase electrical input energy over the aggregated work window in millijoules (10^-3 J).
+  uint64 electrical_input_energy_mj = 9;
+  // Dimensionless physics consistency ratio in parts per million [0, 1,250,000].
+  uint32 physics_consistency_ppm = 10;
+  // Grid-invariant f/f0 harmonic bins proving active industrial power-electronics load under 50 Hz or 60 Hz mains.
+  repeated ZkHarmonicWitnessBin normalized_harmonic_bins = 11;
+  // Hardware TPM 2.0 digest of the edge telemetry frame leaf committed inside the epoch tree.
+  Sha256Digest committed_telemetry_leaf_digest = 12;
+  // Exactly one archetype private witness block matching public_inputs.process_archetype MUST be populated.
+  RotaryZkPrivateWitness rotary_witness = 13;
+  ThermalZkPrivateWitness thermal_witness = 14;
+  ArcZkPrivateWitness arc_witness = 15;
+  CyclicZkPrivateWitness cyclic_witness = 16;
+}

@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/v1/zk_proof_envelope.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Blinded ZK-PoMW Proof & Nullifier Envelope Schema (SPEC-08.2 \u2014 v0.2.5)",
+  "title": "Sigil Spec v1 ZkPomwProofEnvelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "proof_id",
+    "proof_system",
+    "scalar_field",
+    "process_archetype",
+    "epoch_commitment_id",
+    "nullifier_hash_fe",
+    "nullifier_scope",
+    "structured_public_inputs",
+    "solidity_public_inputs",
+    "verification_key_sha256",
+    "proof_bytes_hex",
+    "target_chain_id",
+    "generated_time",
+    "zero_gcode_and_cycle_time_leakage_verified",
+    "prover_signature"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SemVer"
+    },
+    "proof_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+    },
+    "proof_system": {
+      "$ref": "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json#/$defs/ZkProofSystem"
+    },
+    "scalar_field": {
+      "$ref": "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json#/$defs/ZkScalarField"
+    },
+    "process_archetype": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/ProcessArchetype"
+    },
+    "epoch_commitment_id": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "nullifier_hash_fe": {
+      "$ref": "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json#/$defs/FieldElementHex32"
+    },
+    "nullifier_scope": {
+      "type": "string",
+      "enum": [
+        "ZK_NULLIFIER_SCOPE_MILESTONE_OR_FACTORING_SETTLEMENT",
+        "ZK_NULLIFIER_SCOPE_FEDERATED_GUILD_CAPACITY_PROOF",
+        "ZK_NULLIFIER_SCOPE_REGULATORY_RULEPACK_ATTESTATION"
+      ]
+    },
+    "structured_public_inputs": {
+      "$ref": "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json#/$defs/ZkPomwPublicInputs"
+    },
+    "solidity_public_inputs": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "$ref": "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json#/$defs/FieldElementHex32"
+      }
+    },
+    "verification_key_sha256": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "proof_bytes_hex": {
+      "type": "string",
+      "description": "Even-length lowercase hex encoding of succinct UltraHonk/Halo2 proof bytes (minimum 128 bytes / 256 hex chars; max 32 KiB).",
+      "pattern": "^(?:[0-9a-f]{2}){128,32768}$"
+    },
+    "target_chain_id": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SafeUint64"
+    },
+    "generated_time": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/epoch_time.schema.json"
+    },
+    "zero_gcode_and_cycle_time_leakage_verified": {
+      "const": true
+    },
+    "prover_signature": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "proof_system": {
+            "enum": [
+              "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
+              "ZK_PROOF_SYSTEM_HALO2_KZG_BN254"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "scalar_field": {
+            "const": "ZK_SCALAR_FIELD_BN254_FR"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "proof_system": {
+            "const": "ZK_PROOF_SYSTEM_HALO2_IPA_PALLAS"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "scalar_field": {
+            "const": "ZK_SCALAR_FIELD_PALLAS_FP"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "name": "@sigil-protocol/sigil-spec",
-  "version": "0.2.0",
+  "version": "0.2.5",
   "license": "Apache-2.0",
   "protobuf_package": "sigil.v1",
   "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -18,7 +18,11 @@
       "proto/sigil/v1/commitment.proto",
       "proto/sigil/v1/vault_golden_image.proto",
       "proto/sigil/v1/param_drift_alert.proto",
-      "proto/sigil/v1/pack_signature.proto"
+      "proto/sigil/v1/pack_signature.proto",
+      "proto/sigil/v1/zk_witness.proto",
+      "proto/sigil/v1/zk_proof_envelope.proto",
+      "proto/sigil/v1/guild_clearing.proto",
+      "proto/sigil/v1/key_recovery_transfer.proto"
     ],
     "json_schemas": [
       "schemas/json/v1/common.schema.json",
@@ -31,6 +35,10 @@
       "schemas/json/v1/key_sovereignty.schema.json",
       "schemas/json/v1/vault_golden_image.schema.json",
       "schemas/json/v1/param_drift_alert.schema.json",
+      "schemas/json/v1/zk_proof_envelope.schema.json",
+      "schemas/json/v1/guild_clearing.schema.json",
+      "schemas/json/v1/key_recovery_transfer.schema.json",
+      "schemas/zk/pomw_witness_v1.json",
       "schemas/rulepack/sigil-pack.schema.json",
       "schemas/rulepack/evidence_graph.schema.json",
       "schemas/rulepack/pack_signature.schema.json",
@@ -41,7 +49,8 @@
     ],
     "solidity_abis": [
       "abi/ISigilCommitmentAnchorV1.abi.json",
-      "abi/ISigilZkPomwVerifierV1.abi.json"
+      "abi/ISigilZkPomwVerifierV1.abi.json",
+      "abi/ISigilGuildAndRecoveryV1.abi.json"
     ],
     "codegen_lockfile": "codegen.lock.json",
     "sha256_manifest": "SHA256SUMS",
@@ -52,14 +61,17 @@
       "solidity": [
         "gen/solidity/SigilTypesV1.sol",
         "gen/solidity/ISigilCommitmentAnchorV1.sol",
-        "gen/solidity/ISigilZkPomwVerifierV1.sol"
+        "gen/solidity/ISigilZkPomwVerifierV1.sol",
+        "gen/solidity/ISigilGuildAndRecoveryV1.sol"
       ],
       "rego": [
         "gen/rego/sigil/v1/envelope_guard.rego",
         "gen/rego/sigil/v1/settlement_time_guard.rego",
         "gen/rego/sigil/v1/commitment_privacy_guard.rego",
         "gen/rego/sigil/v1/vault_drift_guard.rego",
-        "gen/rego/sigil/v1/rulepack_lockfile_guard.rego"
+        "gen/rego/sigil/v1/rulepack_lockfile_guard.rego",
+        "gen/rego/sigil/v1/zk_witness_privacy_guard.rego",
+        "gen/rego/sigil/v1/guild_and_recovery_guard.rego"
       ]
     },
     "normative_specs": [
@@ -86,7 +98,12 @@
       "pack_signature_proto": "schemas/rulepack/pack_signature.proto",
       "lockfile_schema": "schemas/rulepack/lockfile.schema.json",
       "reference_lockfile": "schemas/rulepack/lockfile.json"
-    }
+    },
+    "proto_mirrors": [
+      "schemas/rulepack/pack_signature.proto",
+      "proto/zk_witness.proto"
+    ],
+    "zk_schema_linter": "scripts/zk_schema_lint.py"
   },
-  "phase_gate": "P1-GAP-VP"
+  "phase_gate": "P1-GAP-ZKG (All 9 Phase 1 WPs / All 4 Cross-Repo Schema Gaps Closed)"
 }

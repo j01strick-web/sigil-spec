@@ -1,0 +1,284 @@
+[
+  {
+    "type": "function",
+    "name": "submitKAnonymousGuildBid",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      {
+        "name": "bidIdHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "trustTier",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "anonymitySetSizeK",
+        "type": "uint32",
+        "internalType": "uint32"
+      },
+      {
+        "name": "cohortMembersMerkleRoot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "sealedPriceCommitment",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "capacityNullifierHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "as9102DualQualDigest",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "accepted",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "initiateOwnerKeyRecovery",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      {
+        "name": "oldOwnerKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "newOwnerKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "newPolicySequence",
+        "type": "uint64",
+        "internalType": "uint64"
+      },
+      {
+        "name": "contestationTimelockS",
+        "type": "uint32",
+        "internalType": "uint32"
+      },
+      {
+        "name": "guardianSignerHashes",
+        "type": "bytes32[]",
+        "internalType": "bytes32[]"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "effectiveAfterTimestamp",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "recordDeadTpmRotation",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      {
+        "name": "facilityOwnerKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "failedDeviceKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "replacementDeviceKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "lastValidPreFaultEpochRoot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "p256OwnerSigR",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "p256OwnerSigS",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "rotationId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "transferAssetCarfaxProvenance",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      {
+        "name": "equipmentChassisCommitment",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "sellerOwnerKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "buyerOwnerKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "sellerClosingEpochRoot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "buyerOpeningGenesisRoot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "zkLifetimePedigreeDigest",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "transferReceiptId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "name": "GuildClearingBidSubmitted",
+    "anonymous": false,
+    "inputs": [
+      {
+        "name": "bidIdHash",
+        "type": "bytes32",
+        "indexed": true,
+        "internalType": "bytes32"
+      },
+      {
+        "name": "cohortMembersMerkleRoot",
+        "type": "bytes32",
+        "indexed": true,
+        "internalType": "bytes32"
+      },
+      {
+        "name": "trustTier",
+        "type": "uint8",
+        "indexed": true,
+        "internalType": "uint8"
+      },
+      {
+        "name": "anonymitySetSizeK",
+        "type": "uint32",
+        "indexed": false,
+        "internalType": "uint32"
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "name": "AssetCarfaxOwnershipTransferred",
+    "anonymous": false,
+    "inputs": [
+      {
+        "name": "equipmentChassisCommitment",
+        "type": "bytes32",
+        "indexed": true,
+        "internalType": "bytes32"
+      },
+      {
+        "name": "sellerOwnerKeyHash",
+        "type": "bytes32",
+        "indexed": true,
+        "internalType": "bytes32"
+      },
+      {
+        "name": "buyerOwnerKeyHash",
+        "type": "bytes32",
+        "indexed": true,
+        "internalType": "bytes32"
+      },
+      {
+        "name": "zkLifetimePedigreeDigest",
+        "type": "bytes32",
+        "indexed": false,
+        "internalType": "bytes32"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "KAnonymityFloorViolated",
+    "inputs": [
+      {
+        "name": "providedK",
+        "type": "uint32",
+        "internalType": "uint32"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "MissingTierAAs9102DualQualification",
+    "inputs": [
+      {
+        "name": "bidIdHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "RecoveryTimelockBelow24Hours",
+    "inputs": [
+      {
+        "name": "providedTimelockS",
+        "type": "uint32",
+        "internalType": "uint32"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "SelfTransferProhibited",
+    "inputs": [
+      {
+        "name": "ownerKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ]
+  }
+]
