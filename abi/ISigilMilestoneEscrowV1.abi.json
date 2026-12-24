@@ -1,0 +1,236 @@
+[
+  {
+    "type": "function",
+    "name": "createMilestoneEscrow",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      {
+        "name": "escrowId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "supplierFacilityKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "requiredArchetype",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "blindedPartSpecCommitment",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "principalMinorUnits",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "deadlineTimestamp",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "created",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "submitCreExternalOracleAttestation",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      {
+        "name": "attestationId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "oracleSourceKind",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "externalRecordCommitment",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "quorumSignersM",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "totalOracleNodesN",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "donAggregateProof",
+        "type": "bytes",
+        "internalType": "bytes"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "recorded",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "releaseMilestoneWithZkPomw",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      {
+        "name": "escrowId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "epochCommitmentId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "pomwNullifierHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "creAttestationId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "releasedMinorUnits",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "triggerProofOfReserveCircuitBreaker",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      {
+        "name": "creReserveAttestationId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "observedReserveDriftPpm",
+        "type": "uint32",
+        "internalType": "uint32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "vaultPaused",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "name": "MilestoneSettledFastPay",
+    "anonymous": false,
+    "inputs": [
+      {
+        "name": "escrowId",
+        "type": "bytes32",
+        "indexed": true,
+        "internalType": "bytes32"
+      },
+      {
+        "name": "pomwNullifierHash",
+        "type": "bytes32",
+        "indexed": true,
+        "internalType": "bytes32"
+      },
+      {
+        "name": "creAttestationId",
+        "type": "bytes32",
+        "indexed": true,
+        "internalType": "bytes32"
+      },
+      {
+        "name": "releasedMinorUnits",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "name": "ProofOfReserveCircuitBreakerTripped",
+    "anonymous": false,
+    "inputs": [
+      {
+        "name": "creReserveAttestationId",
+        "type": "bytes32",
+        "indexed": true,
+        "internalType": "bytes32"
+      },
+      {
+        "name": "observedReserveDriftPpm",
+        "type": "uint32",
+        "indexed": false,
+        "internalType": "uint32"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "OracleQuorumInsufficient",
+    "inputs": [
+      {
+        "name": "quorumSignersM",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "totalOracleNodesN",
+        "type": "uint8",
+        "internalType": "uint8"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "ProofOfReserveDriftExceeded",
+    "inputs": [
+      {
+        "name": "observedDriftPpm",
+        "type": "uint32",
+        "internalType": "uint32"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "RevokedHardwareTpmKey",
+    "inputs": [
+      {
+        "name": "deviceKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ]
+  }
+]

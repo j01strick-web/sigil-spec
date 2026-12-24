@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0
+# High-Frequency 2 MSPS Piezoelectric Acoustic Emission Spindle & Tool-Fracture Sensor (GAP-C — Mode B)
+hcl_profile_id: "hcl:sensor:piezo-acoustic-emission-2msps-ip67:v1"
+schema_version: "0.3.0"
+lifecycle_state: "PROVISIONAL"
+sensor_modality: "HIGH_FREQ_ACOUSTIC_EMISSION_PIEZO"
+compatible_deployment_modes:
+  - "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT"
+manufacturer: "Generic Industrial Acoustic Emission OEM (Reference 2 MSPS)"
+exact_sku: "GIA-AE900K-IEPE-IP67"
+hardware_revision: "RevA-2026"
+verified_firmware:
+  version: "1.0.0-analog-iepe"
+  sha256_digest: "5252525252525252525252525252525252525252525252525252525252525252"
+mounting_and_interface:
+  non_invasive_mount: true
+  mount_mechanism: "M8_STUD_MOUNT"
+  physical_bus: "ANALOG_IEPE_COAX_2MSPS"
+sensing_envelope_si:
+  sample_rate_max_hz: 2000000.0
+  bandwidth_max_hz: 900000.0
+environmental_rating:
+  ingress_protection_rating: "IP67"
+  operating_temp_min_k: 248.15
+  operating_temp_max_k: 368.15
+regional_certifications:
+  safety_and_emc_marks:
+    - "cULus_UL61010_1"
+    - "CE_EMC_2014_30_EU"
+    - "ACMA_RCM"
+  approved_regions:
+    - "NA_US_CA"
+    - "EU_EEA_UK"
+    - "AU_NZ"
+    - "JP"
+statutory_disclaimers:
+  human_functional_safety_rated: false

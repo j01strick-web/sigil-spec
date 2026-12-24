@@ -39,6 +39,18 @@ enum EnvelopePayloadKind {
   ENVELOPE_PAYLOAD_KIND_KEY_RECOVERY_TRANSFER = 9;
   // SPEC-10: Signed declarative rulepack Evidence-Graph evaluation attestation.
   ENVELOPE_PAYLOAD_KIND_RULEPACK_EVIDENCE_ATTESTATION = 10;
+  // GAP-A: Canonical machine execution state transition & MTConnect/OPC UA/ROS 2 semantic bridge frame.
+  ENVELOPE_PAYLOAD_KIND_MACHINE_STATE_AND_BRIDGE = 11;
+  // GAP-B: < 5 ms hardware safety reflex, black-box crash log, KERS retract & ISO 10218/25785 separation event.
+  ENVELOPE_PAYLOAD_KIND_EDGE_REFLEX_SAFETY_EVENT = 12;
+  // GAP-D: Vendor-neutral CMM, optical referee, or touch-probe dimensional inspection summary IR.
+  ENVELOPE_PAYLOAD_KIND_DIMENSIONAL_INSPECTION = 13;
+  // GAP-F: Chainlink CRE Byzantine-quorum external third-party oracle attestation (mill, lab, carrier, PoR).
+  ENVELOPE_PAYLOAD_KIND_EXTERNAL_ORACLE_ATTESTATION = 14;
+  // GAP-F: W3C VC v2.0 / EU ESPR Digital Product Passport, Scan-to-Verify badge, or Worker Skill Passport.
+  ENVELOPE_PAYLOAD_KIND_DIGITAL_PRODUCT_PASSPORT_VC = 15;
+  // GAP-F: FIDO2 AAL3 human-in-the-loop MCP commit assertion or signed sovereign OTA/residency manifest.
+  ENVELOPE_PAYLOAD_KIND_FIDO2_HITL_AND_OTA_DIRECTIVE = 16;
 }
 
 // Offline buffering metadata supporting 72-hour "Island Mode" disconnection and catch-up replay.

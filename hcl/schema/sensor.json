@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/v1/hcl_sensor.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Global HCL Vibration, Acoustic Emission & Tamper Sensor Schema (GAP-C \u2014 v0.3.0)",
+  "title": "Sigil Global HCL Auxiliary Shop-Floor Sensor Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "hcl_profile_id",
+    "schema_version",
+    "lifecycle_state",
+    "sensor_modality",
+    "compatible_deployment_modes",
+    "manufacturer",
+    "exact_sku",
+    "hardware_revision",
+    "verified_firmware",
+    "mounting_and_interface",
+    "sensing_envelope_si",
+    "environmental_rating",
+    "regional_certifications",
+    "statutory_disclaimers"
+  ],
+  "properties": {
+    "hcl_profile_id": {
+      "type": "string",
+      "pattern": "^hcl:sensor:[a-z0-9-]+:v[0-9]+$"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "0.3.0"
+    },
+    "lifecycle_state": {
+      "type": "string",
+      "enum": [
+        "PROVISIONAL",
+        "ACTIVE",
+        "DEPRECATED",
+        "SUSPENDED"
+      ]
+    },
+    "sensor_modality": {
+      "type": "string",
+      "enum": [
+        "TRIAXIAL_MEMS_VIBRATION_AND_TEMP",
+        "HIGH_FREQ_ACOUSTIC_EMISSION_PIEZO",
+        "CHASSIS_AND_GUARD_DOOR_TAMPER"
+      ]
+    },
+    "compatible_deployment_modes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+          "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT"
+        ]
+      }
+    },
+    "manufacturer": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 128
+    },
+    "exact_sku": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 128
+    },
+    "hardware_revision": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "verified_firmware": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "sha256_digest"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "mounting_and_interface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "non_invasive_mount",
+        "mount_mechanism",
+        "physical_bus"
+      ],
+      "properties": {
+        "non_invasive_mount": {
+          "type": "boolean"
+        },
+        "mount_mechanism": {
+          "type": "string",
+          "enum": [
+            "MAGNETIC_BASE_CLAMP",
+            "M8_STUD_MOUNT",
+            "DIN_ENCLOSURE_MICROSWITCH"
+          ]
+        },
+        "physical_bus": {
+          "type": "string",
+          "enum": [
+            "RS485_MODBUS_RTU",
+            "IO_LINK_IEC61131_9",
+            "ANALOG_IEPE_COAX_2MSPS",
+            "DUAL_CHANNEL_GPIO_DRY_CONTACT"
+          ]
+        }
+      }
+    },
+    "sensing_envelope_si": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sample_rate_max_hz",
+        "bandwidth_max_hz"
+      ],
+      "properties": {
+        "sample_rate_max_hz": {
+          "type": "number",
+          "minimum": 100.0,
+          "maximum": 10000000.0
+        },
+        "bandwidth_max_hz": {
+          "type": "number",
+          "minimum": 50.0,
+          "maximum": 5000000.0
+        },
+        "full_scale_accel_m_per_s2": {
+          "type": "number",
+          "minimum": 10.0,
+          "maximum": 5000.0
+        },
+        "temp_sense_min_k": {
+          "type": "number",
+          "minimum": 200.0,
+          "maximum": 300.0
+        },
+        "temp_sense_max_k": {
+          "type": "number",
+          "minimum": 320.0,
+          "maximum": 500.0
+        }
+      }
+    },
+    "environmental_rating": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ingress_protection_rating",
+        "operating_temp_min_k",
+        "operating_temp_max_k"
+      ],
+      "properties": {
+        "ingress_protection_rating": {
+          "type": "string",
+          "enum": [
+            "IP65",
+            "IP66",
+            "IP67",
+            "IP68",
+            "IP69K"
+          ]
+        },
+        "operating_temp_min_k": {
+          "type": "number",
+          "maximum": 253.15
+        },
+        "operating_temp_max_k": {
+          "type": "number",
+          "minimum": 343.15
+        }
+      }
+    },
+    "regional_certifications": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "safety_and_emc_marks",
+        "approved_regions"
+      ],
+      "properties": {
+        "safety_and_emc_marks": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "cULus_UL61010_1",
+              "CSA_C22_2",
+              "CE_EMC_2014_30_EU",
+              "ACMA_RCM",
+              "ROHS_2011_65_EU"
+            ]
+          }
+        },
+        "approved_regions": {
+          "type": "array",
+          "minItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "NA_US_CA",
+              "EU_EEA_UK",
+              "AU_NZ",
+              "JP",
+              "IN",
+              "BR"
+            ]
+          }
+        }
+      }
+    },
+    "statutory_disclaimers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "human_functional_safety_rated"
+      ],
+      "properties": {
+        "human_functional_safety_rated": {
+          "const": false
+        }
+      }
+    }
+  }
+}

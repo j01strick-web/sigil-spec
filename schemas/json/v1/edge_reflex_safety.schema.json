@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/v1/edge_reflex_safety.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | < 5 ms Edge Reflex, Black-Box Crash Log & ISO 10218/25785 Schema (GAP-B \u2014 v0.3.0)",
+  "title": "Sigil Spec v1 EdgeReflexInterrupt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "interrupt_id",
+    "vault_or_cell_asset",
+    "triggered_time",
+    "trigger_kind",
+    "actuation_response",
+    "sense_to_actuate_latency_s",
+    "configured_latency_budget_s",
+    "observed_threshold_ratio",
+    "pre_trigger_ringbuffer_digest",
+    "behind_certified_physical_safety_relays",
+    "hardware_signature"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SemVer"
+    },
+    "interrupt_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+    },
+    "vault_or_cell_asset": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/AssetIdentifier"
+    },
+    "triggered_time": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/epoch_time.schema.json"
+    },
+    "trigger_kind": {
+      "type": "string",
+      "enum": [
+        "REFLEX_TRIGGER_KIND_SPINDLE_OVERLOAD_SPIKE",
+        "REFLEX_TRIGGER_KIND_ACOUSTIC_EMISSION_TOOL_FRACTURE",
+        "REFLEX_TRIGGER_KIND_GUARD_DOOR_OR_ESTOP_TAMPER",
+        "REFLEX_TRIGGER_KIND_CHASSIS_INTRUSION_KEY_ZEROIZE",
+        "REFLEX_TRIGGER_KIND_RFID_CRC32_TOOL_OFFSET_MISMATCH",
+        "REFLEX_TRIGGER_KIND_WORKHOLDING_CLAMP_OR_SEATING_DECAY",
+        "REFLEX_TRIGGER_KIND_DC_BUS_KERS_BLACKOUT_RETRACT",
+        "REFLEX_TRIGGER_KIND_COMPRESSED_AIR_DEWPOINT_BREACH",
+        "REFLEX_TRIGGER_KIND_NFPA484_WET_SCRUBBER_HYDROGEN_LOCK",
+        "REFLEX_TRIGGER_KIND_ROBOT_SSM_SLS_OR_STO_ZONE_BREACH",
+        "REFLEX_TRIGGER_KIND_HUMANOID_ZERO_ENERGY_POSE_COLLAPSE"
+      ]
+    },
+    "actuation_response": {
+      "type": "string",
+      "enum": [
+        "PHYSICAL_ACTUATION_RESPONSE_HARDWARE_FEED_HOLD",
+        "PHYSICAL_ACTUATION_RESPONSE_HARD_BLOCK_CYCLE_START",
+        "PHYSICAL_ACTUATION_RESPONSE_KERS_G10_6_Z_RETRACT",
+        "PHYSICAL_ACTUATION_RESPONSE_TPM_KEY_ZEROIZE_AND_CRL",
+        "PHYSICAL_ACTUATION_RESPONSE_SAFETY_LIMITED_SPEED_SLS",
+        "PHYSICAL_ACTUATION_RESPONSE_SAFE_TORQUE_OFF_STO",
+        "PHYSICAL_ACTUATION_RESPONSE_ZERO_ENERGY_POSE_COLLAPSE"
+      ]
+    },
+    "sense_to_actuate_latency_s": {
+      "type": "number",
+      "exclusiveMinimum": 0.0,
+      "maximum": 0.05
+    },
+    "configured_latency_budget_s": {
+      "type": "number",
+      "exclusiveMinimum": 0.0,
+      "maximum": 0.05
+    },
+    "observed_threshold_ratio": {
+      "type": "number",
+      "minimum": 1.0,
+      "maximum": 1000.0
+    },
+    "pre_trigger_ringbuffer_digest": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "behind_certified_physical_safety_relays": {
+      "const": true
+    },
+    "kers_telemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dc_bus_trip_voltage_v",
+        "supercap_available_energy_j",
+        "retract_consumed_energy_j",
+        "z_retract_displacement_m",
+        "retract_completion_latency_s"
+      ],
+      "properties": {
+        "dc_bus_trip_voltage_v": {
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 1500.0
+        },
+        "supercap_available_energy_j": {
+          "type": "number",
+          "exclusiveMinimum": 0.0
+        },
+        "retract_consumed_energy_j": {
+          "type": "number",
+          "exclusiveMinimum": 0.0
+        },
+        "z_retract_displacement_m": {
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 2.0
+        },
+        "retract_completion_latency_s": {
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 0.01
+        }
+      }
+    },
+    "robot_safety_telemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observed_human_separation_m",
+        "required_protective_separation_sp_m",
+        "active_tcp_speed_m_per_s",
+        "humanoid_com_height_before_m",
+        "humanoid_com_height_after_m",
+        "cip_safety_or_profisafe_black_channel_healthy"
+      ],
+      "properties": {
+        "observed_human_separation_m": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 50.0
+        },
+        "required_protective_separation_sp_m": {
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 50.0
+        },
+        "active_tcp_speed_m_per_s": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 20.0
+        },
+        "humanoid_com_height_before_m": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 3.0
+        },
+        "humanoid_com_height_after_m": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 3.0
+        },
+        "cip_safety_or_profisafe_black_channel_healthy": {
+          "type": "boolean"
+        }
+      }
+    },
+    "hardware_signature": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "trigger_kind": {
+            "const": "REFLEX_TRIGGER_KIND_SPINDLE_OVERLOAD_SPIKE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "sense_to_actuate_latency_s": {
+            "maximum": 0.005
+          },
+          "configured_latency_budget_s": {
+            "maximum": 0.005
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "trigger_kind": {
+            "const": "REFLEX_TRIGGER_KIND_DC_BUS_KERS_BLACKOUT_RETRACT"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "kers_telemetry"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "trigger_kind": {
+            "enum": [
+              "REFLEX_TRIGGER_KIND_ROBOT_SSM_SLS_OR_STO_ZONE_BREACH",
+              "REFLEX_TRIGGER_KIND_HUMANOID_ZERO_ENERGY_POSE_COLLAPSE"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "robot_safety_telemetry"
+        ]
+      }
+    }
+  ]
+}

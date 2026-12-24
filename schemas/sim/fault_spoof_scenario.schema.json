@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/sim/fault_spoof_scenario.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | sigil-sim Virtual Factory Spoofing & Fault-Injection Scenario Schema (GAP-E \u2014 v0.3.0)",
+  "title": "Sigil Sim Virtual Factory Benchmark & Adversarial Scenario",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$comment",
+    "schema_version",
+    "scenarios"
+  ],
+  "properties": {
+    "$comment": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "0.3.0"
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 128,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scenario_id",
+          "deterministic_prng_seed",
+          "process_archetype",
+          "nominal_grid_freq_hz",
+          "nominal_line_voltage_v",
+          "injected_condition",
+          "simulated_duration_s",
+          "modeled_expected_energy_j",
+          "observed_electrical_energy_j",
+          "energy_deficit_ratio",
+          "expected_system_verdict"
+        ],
+        "properties": {
+          "scenario_id": {
+            "type": "string",
+            "pattern": "^sim:[a-z0-9-]+:v[0-9]+$"
+          },
+          "deterministic_prng_seed": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "process_archetype": {
+            "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/ProcessArchetype"
+          },
+          "nominal_grid_freq_hz": {
+            "type": "integer",
+            "enum": [
+              50,
+              60
+            ]
+          },
+          "nominal_line_voltage_v": {
+            "type": "number",
+            "minimum": 200.0,
+            "maximum": 690.0
+          },
+          "injected_condition": {
+            "type": "string",
+            "enum": [
+              "HONEST_PRODUCTION_LOAD",
+              "AIR_CUT_ZERO_MRR_SPOOF",
+              "DRY_CYCLE_HEATER_OFF_SPOOF",
+              "SPINDLE_24KRPM_OVERLOAD_CRASH",
+              "KERS_DC_BUS_BLACKOUT_SAG",
+              "WAN_72H_ISLAND_MODE_OUTAGE",
+              "RANSOMWARE_HIGH_ENTROPY_PARAM_WIPE"
+            ]
+          },
+          "simulated_duration_s": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "maximum": 604800.0
+          },
+          "modeled_expected_energy_j": {
+            "type": "number",
+            "exclusiveMinimum": 0.0
+          },
+          "observed_electrical_energy_j": {
+            "type": "number",
+            "minimum": 0.0
+          },
+          "energy_deficit_ratio": {
+            "type": "number",
+            "minimum": -1.0,
+            "maximum": 1.0
+          },
+          "expected_reflex_latency_max_s": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "maximum": 0.01
+          },
+          "expected_system_verdict": {
+            "type": "string",
+            "enum": [
+              "POMW_ACCEPTED_WITHIN_8PCT_TOLERANCE",
+              "POMW_REJECTED_ANTI_SYBIL_ENERGY_DEFICIT",
+              "EDGE_REFLEX_FEED_HOLD_CONTAINED_UNDER_5MS",
+              "EDGE_REFLEX_KERS_Z_RETRACT_UNDER_10MS",
+              "VAULT_OT_AIRLOCK_ISOLATED_RANSOMWARE"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,85 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
+//
+// Layer 0 Vendor-Neutral CMM & Dimensional Inspection Summary IR (GAP-D — v0.3.0).
+// Normalizes Zeiss CALYPSO, Hexagon PC-DMIS, optical referee, and touch-probe inspection results
+// into ASME B89.7.3.1 U95 guardbanded AS9102 Rev C Form 3 dispositions with zero 3D CAD geometry exposure.
+
+syntax = "proto3";
+
+package sigil.v1;
+
+import "sigil/v1/common.proto";
+import "sigil/v1/epoch_time.proto";
+import "sigil/v1/metrology.proto";
+
+option csharp_namespace = "SigilProtocol.Spec.V1";
+option go_package = "github.com/sigil-protocol/sigil-spec/gen/go/sigil/v1;sigilv1";
+option java_multiple_files = true;
+option java_outer_classname = "DimensionalInspectionProto";
+option java_package = "org.sigilprotocol.spec.v1";
+
+// Physical coordinate metrology instrument class originating the dimensional inspection record.
+enum InspectionEquipmentSource {
+  INSPECTION_EQUIPMENT_SOURCE_UNSPECIFIED = 0;
+  // Accredited bridge, gantry, or horizontal-arm CMM (e.g., Zeiss CALYPSO, Hexagon PC-DMIS, Mitutoyo).
+  INSPECTION_EQUIPMENT_SOURCE_BRIDGE_OR_GANTRY_CMM = 1;
+  // High-accuracy optical, structured-light, or white-light interferometry referee system.
+  INSPECTION_EQUIPMENT_SOURCE_OPTICAL_OR_LASER_REFEREE = 2;
+  // In-process CNC spindle touch probe (subject to independent CMM verification for final FAIR acceptance).
+  INSPECTION_EQUIPMENT_SOURCE_ON_MACHINE_TOUCH_PROBE = 3;
+  // Barcode/DataMatrix-serialized calibrated digital micrometer, bore gage, or air gage.
+  INSPECTION_EQUIPMENT_SOURCE_CALIBRATED_DIGITAL_HAND_GAGE = 4;
+}
+
+// Deterministic ASME B89.7.3.1 / ISO 14253-1 guardband evaluation disposition.
+enum InspectionLotDisposition {
+  INSPECTION_LOT_DISPOSITION_UNSPECIFIED = 0;
+  // Every characteristic lies strictly inside the U95-shrunk stringent acceptance zone.
+  INSPECTION_LOT_DISPOSITION_ACCEPTED_WITHIN_GUARDBAND = 1;
+  // Borderline measurement inside the +-U95 uncertainty zone; routed to higher-accuracy optical/CMM referee.
+  INSPECTION_LOT_DISPOSITION_OPTICAL_REFEREE_GUARDBAND_HOLD = 2;
+  // Confirmed out-of-tolerance breach; routed to Material Review Board (MRB) rework or scrap quarantine.
+  INSPECTION_LOT_DISPOSITION_MRB_QUARANTINE_REWORK_OR_SCRAP = 3;
+  // Hard measurement lockout triggered because gage/CMM calibration was expired or tamper seal broken.
+  INSPECTION_LOT_DISPOSITION_REJECTED_EXPIRED_GAGE_LOCKOUT = 4;
+}
+
+// Per-balloon inspection outcome omitting raw nominal 3D CAD coordinates and blueprint dimensions.
+message BlindedCharacteristicSummary {
+  // 1-based AS9102 Form 3 balloon number.
+  uint32 balloon_number = 1;
+  InspectionLotDisposition characteristic_disposition = 2;
+  // Magnitude of measured deviation |actual - nominal| in coherent SI metres (m).
+  double absolute_deviation_from_nominal_m = 3;
+  // Signed safety margin inside the U95-guardbanded acceptance limit in coherent SI metres (m).
+  double remaining_guardband_margin_m = 4;
+  // Confirms the measuring instrument satisfies the 10:1 (or 4:1 guardbanded) resolution rule.
+  bool gage_resolution_ratio_satisfied = 5;
+}
+
+// Normalized dimensional inspection summary frame (payload_kind = 13 — Sigil Proof & AS9102 FAIR).
+message DimensionalInspectionSummary {
+  SemVer schema_version = 1;
+  string inspection_id = 2;
+  AssetIdentifier metrology_asset = 3;
+  InspectionEquipmentSource equipment_source = 4;
+  // Must carry valid calibration status and DimensionalUncertaintyEnvelope (U95 in m, temp in K).
+  MetrologyTag instrument_metrology = 5;
+  EpochTimeEnvelope inspected_time = 6;
+  // Links directly to the serialized part/sublot GenealogyDagNode.node_digest.
+  Sha256Digest genealogy_node_digest = 7;
+  // Salted SHA-256 commitment over (buyer_salt || part_number || drawing_revision || fair_form3_rev).
+  Sha256Digest blinded_drawing_revision_commitment = 8;
+  uint32 total_characteristics_inspected = 9;
+  uint32 accepted_within_guardband_count = 10;
+  uint32 guardband_referee_hold_count = 11;
+  uint32 out_of_tolerance_count = 12;
+  InspectionLotDisposition overall_disposition = 13;
+  // SHA-256 digest of the raw CALYPSO CSV / Hexagon DMIS export retained inside the facility enclave.
+  Sha256Digest raw_cmm_export_digest = 14;
+  repeated BlindedCharacteristicSummary characteristic_summaries = 15;
+  // Normative IP firewall invariant: MUST be true; raw nominal CAD XYZ coordinates are omitted.
+  bool zero_raw_cad_coordinates_exposed = 16;
+  CryptographicSignature inspector_or_cmm_signature = 17;
+}

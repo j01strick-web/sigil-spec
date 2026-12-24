@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/v1/dimensional_inspection.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Vendor-Neutral CMM & Dimensional Inspection Summary Schema (GAP-D \u2014 v0.3.0)",
+  "title": "Sigil Spec v1 DimensionalInspectionSummary",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "inspection_id",
+    "metrology_asset",
+    "equipment_source",
+    "instrument_metrology",
+    "inspected_time",
+    "genealogy_node_digest",
+    "blinded_drawing_revision_commitment",
+    "total_characteristics_inspected",
+    "accepted_within_guardband_count",
+    "guardband_referee_hold_count",
+    "out_of_tolerance_count",
+    "overall_disposition",
+    "raw_cmm_export_digest",
+    "characteristic_summaries",
+    "zero_raw_cad_coordinates_exposed",
+    "inspector_or_cmm_signature"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SemVer"
+    },
+    "inspection_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+    },
+    "metrology_asset": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/AssetIdentifier"
+    },
+    "equipment_source": {
+      "type": "string",
+      "enum": [
+        "INSPECTION_EQUIPMENT_SOURCE_BRIDGE_OR_GANTRY_CMM",
+        "INSPECTION_EQUIPMENT_SOURCE_OPTICAL_OR_LASER_REFEREE",
+        "INSPECTION_EQUIPMENT_SOURCE_ON_MACHINE_TOUCH_PROBE",
+        "INSPECTION_EQUIPMENT_SOURCE_CALIBRATED_DIGITAL_HAND_GAGE"
+      ]
+    },
+    "instrument_metrology": {
+      "allOf": [
+        {
+          "$ref": "https://sigilprotocol.org/schemas/v1/metrology.schema.json#/$defs/MetrologyTag"
+        },
+        {
+          "required": [
+            "dimensional_uncertainty"
+          ]
+        }
+      ]
+    },
+    "inspected_time": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/epoch_time.schema.json"
+    },
+    "genealogy_node_digest": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "blinded_drawing_revision_commitment": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "total_characteristics_inspected": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
+    },
+    "accepted_within_guardband_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "guardband_referee_hold_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "out_of_tolerance_count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "overall_disposition": {
+      "type": "string",
+      "enum": [
+        "INSPECTION_LOT_DISPOSITION_ACCEPTED_WITHIN_GUARDBAND",
+        "INSPECTION_LOT_DISPOSITION_OPTICAL_REFEREE_GUARDBAND_HOLD",
+        "INSPECTION_LOT_DISPOSITION_MRB_QUARANTINE_REWORK_OR_SCRAP",
+        "INSPECTION_LOT_DISPOSITION_REJECTED_EXPIRED_GAGE_LOCKOUT"
+      ]
+    },
+    "raw_cmm_export_digest": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "characteristic_summaries": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2048,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "balloon_number",
+          "characteristic_disposition",
+          "absolute_deviation_from_nominal_m",
+          "remaining_guardband_margin_m",
+          "gage_resolution_ratio_satisfied"
+        ],
+        "properties": {
+          "balloon_number": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "characteristic_disposition": {
+            "type": "string",
+            "enum": [
+              "INSPECTION_LOT_DISPOSITION_ACCEPTED_WITHIN_GUARDBAND",
+              "INSPECTION_LOT_DISPOSITION_OPTICAL_REFEREE_GUARDBAND_HOLD",
+              "INSPECTION_LOT_DISPOSITION_MRB_QUARANTINE_REWORK_OR_SCRAP"
+            ]
+          },
+          "absolute_deviation_from_nominal_m": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 0.1
+          },
+          "remaining_guardband_margin_m": {
+            "type": "number",
+            "minimum": -0.1,
+            "maximum": 0.1
+          },
+          "gage_resolution_ratio_satisfied": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "zero_raw_cad_coordinates_exposed": {
+      "const": true
+    },
+    "inspector_or_cmm_signature": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "instrument_metrology": {
+            "properties": {
+              "calibration_status": {
+                "enum": [
+                  "CALIBRATION_STATUS_EXPIRED_LOCKOUT",
+                  "CALIBRATION_STATUS_TAMPER_SEAL_BROKEN"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "overall_disposition": {
+            "const": "INSPECTION_LOT_DISPOSITION_REJECTED_EXPIRED_GAGE_LOCKOUT"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 # Cryptographic Canonicalization, Domain Separation & Anti-Malleability Specification
 
-* **Specification Status:** Normative (`v0.2.5` — Security Hardening)
+* **Specification Status:** Normative (`v0.3.0` — Security Hardening)
 * **Applies To:** `proto/sigil/v1/*.proto`, `schemas/json/v1/*.schema.json`, `abi/*.abi.json`, `gen/*`
 * **Adversarial Conformance Vectors:** `tests/security/adversarial_vectors.json`
 
@@ -40,6 +40,10 @@ Every cryptographic hash and signing preimage in `sigil.v1` `MUST` prepend its f
 | **Guild Clearing Bid Sig** | `SIGIL:V1:GUILD_BID_SIG\x00` (23 bytes) | `SHA-256(prefix || det_proto(GuildClearingBidEnvelope_without_field_16))` |
 | **Guardian Recovery Sig** | `SIGIL:V1:GUARDIAN_RECOVERY\x00` (27 bytes) | `SHA-256(prefix || facility_urn || old_owner_32 || new_owner_32 || uint64_be(new_seq))` |
 | **Carfax Transfer Sig** | `SIGIL:V1:CARFAX_TRANSFER\x00` (25 bytes) | `SHA-256(prefix || chassis_32 || seller_32 || buyer_32 || closing_root_32 || opening_root_32)` |
+| **Edge Reflex Sig** | `SIGIL:V1:EDGE_REFLEX_SIG\x00` (25 bytes) | `SHA-256(prefix || det_proto(EdgeReflexInterrupt_without_field_14))` |
+| **Dimensional CMM Sig** | `SIGIL:V1:CMM_INSPECTION_SIG\x00` (28 bytes) | `SHA-256(prefix || det_proto(DimensionalInspectionSummary_without_field_17))` |
+| **FIDO2 HITL Commit** | `SIGIL:V1:FIDO2_MCP_HITL\x00` (24 bytes) | `SHA-256(prefix || webauthn_auth_data_32 || mcp_draft_32 || shift_session_32)` |
+| **Signed Edge OTA** | `SIGIL:V1:EDGE_OTA_RELEASE\x00` (26 bytes) | `SHA-256(prefix || det_proto(SignedEdgeOtaAndResidencyManifest_without_fields_12_13))` |
 
 ## 3. Signature Canonicalization & Key-Binding Rules
 

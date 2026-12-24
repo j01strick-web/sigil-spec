@@ -1,0 +1,46 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic sigil-sim Anti-Spoofing & Crash-Containment Benchmark Scenarios (GAP-E \u2014 Sigil Forge)",
+  "schema_version": "0.3.0",
+  "scenarios": [
+    {
+      "scenario_id": "sim:cnc-ti6al4v-aircut-spoof-600v:v1",
+      "deterministic_prng_seed": 20261224,
+      "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+      "nominal_grid_freq_hz": 60,
+      "nominal_line_voltage_v": 600.0,
+      "injected_condition": "AIR_CUT_ZERO_MRR_SPOOF",
+      "simulated_duration_s": 9000.0,
+      "modeled_expected_energy_j": 57960000.0,
+      "observed_electrical_energy_j": 37800000.0,
+      "energy_deficit_ratio": 0.34782609,
+      "expected_system_verdict": "POMW_REJECTED_ANTI_SYBIL_ENERGY_DEFICIT"
+    },
+    {
+      "scenario_id": "sim:press-molding-drycycle-spoof-400v:v1",
+      "deterministic_prng_seed": 20261225,
+      "process_archetype": "PROCESS_ARCHETYPE_CYCLIC_MECHANICAL",
+      "nominal_grid_freq_hz": 50,
+      "nominal_line_voltage_v": 400.0,
+      "injected_condition": "DRY_CYCLE_HEATER_OFF_SPOOF",
+      "simulated_duration_s": 3600.0,
+      "modeled_expected_energy_j": 79200000.0,
+      "observed_electrical_energy_j": 19440000.0,
+      "energy_deficit_ratio": 0.75454545,
+      "expected_system_verdict": "POMW_REJECTED_ANTI_SYBIL_ENERGY_DEFICIT"
+    },
+    {
+      "scenario_id": "sim:spindle-24krpm-overload-reflex-hold:v1",
+      "deterministic_prng_seed": 20261226,
+      "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+      "nominal_grid_freq_hz": 60,
+      "nominal_line_voltage_v": 480.0,
+      "injected_condition": "SPINDLE_24KRPM_OVERLOAD_CRASH",
+      "simulated_duration_s": 0.005,
+      "modeled_expected_energy_j": 92.5,
+      "observed_electrical_energy_j": 135.0,
+      "energy_deficit_ratio": -0.45945946,
+      "expected_reflex_latency_max_s": 0.00285,
+      "expected_system_verdict": "EDGE_REFLEX_FEED_HOLD_CONTAINED_UNDER_5MS"
+    }
+  ]
+}

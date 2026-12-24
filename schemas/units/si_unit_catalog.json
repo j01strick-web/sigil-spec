@@ -1,0 +1,402 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Canonical BIPM SI Brochure (9th Ed.) / NIST SP 811 Lossless Conversion Dictionary (GAP-A \u2014 v0.3.0)",
+  "schema_version": "0.3.0",
+  "normative_wire_rule": "WIRE_VALUES_STRICTLY_COHERENT_SI_ONLY",
+  "quantities": [
+    {
+      "quantity_id": "length",
+      "iso_80000_part": "ISO 80000-3",
+      "coherent_si_unit": "m",
+      "display_conversions": [
+        {
+          "unit_code": "MM",
+          "symbol": "mm",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 1,
+          "scale_to_si_denominator": 1000,
+          "scale_to_si_float64": 0.001
+        },
+        {
+          "unit_code": "UM",
+          "symbol": "um",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 1,
+          "scale_to_si_denominator": 1000000,
+          "scale_to_si_float64": 1e-06
+        },
+        {
+          "unit_code": "IN",
+          "symbol": "in",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 254,
+          "scale_to_si_denominator": 10000,
+          "scale_to_si_float64": 0.0254
+        },
+        {
+          "unit_code": "THOU_MIL",
+          "symbol": "thou",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 254,
+          "scale_to_si_denominator": 10000000,
+          "scale_to_si_float64": 2.54e-05
+        }
+      ]
+    },
+    {
+      "quantity_id": "mass",
+      "iso_80000_part": "ISO 80000-4",
+      "coherent_si_unit": "kg",
+      "display_conversions": [
+        {
+          "unit_code": "G",
+          "symbol": "g",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 1,
+          "scale_to_si_denominator": 1000,
+          "scale_to_si_float64": 0.001
+        },
+        {
+          "unit_code": "TONNE",
+          "symbol": "t",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 1000,
+          "scale_to_si_denominator": 1,
+          "scale_to_si_float64": 1000.0
+        },
+        {
+          "unit_code": "LB_AVOIRDUPOIS",
+          "symbol": "lb",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 45359237,
+          "scale_to_si_denominator": 100000000,
+          "scale_to_si_float64": 0.45359237
+        }
+      ]
+    },
+    {
+      "quantity_id": "thermodynamic_temperature",
+      "iso_80000_part": "ISO 80000-5",
+      "coherent_si_unit": "K",
+      "display_conversions": [
+        {
+          "unit_code": "DEG_C",
+          "symbol": "degC",
+          "exact_rational": true,
+          "pre_scale_offset": 273.15,
+          "scale_to_si_numerator": 1,
+          "scale_to_si_denominator": 1,
+          "scale_to_si_float64": 1.0
+        },
+        {
+          "unit_code": "DEG_F",
+          "symbol": "degF",
+          "exact_rational": true,
+          "pre_scale_offset": 459.67,
+          "scale_to_si_numerator": 5,
+          "scale_to_si_denominator": 9,
+          "scale_to_si_float64": 0.5555555555555556
+        }
+      ]
+    },
+    {
+      "quantity_id": "linear_velocity_feedrate",
+      "iso_80000_part": "ISO 80000-3",
+      "coherent_si_unit": "m/s",
+      "display_conversions": [
+        {
+          "unit_code": "MM_PER_MIN",
+          "symbol": "mm/min",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 1,
+          "scale_to_si_denominator": 60000,
+          "scale_to_si_float64": 1.6666666666666667e-05
+        },
+        {
+          "unit_code": "IN_PER_MIN",
+          "symbol": "ipm",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 254,
+          "scale_to_si_denominator": 600000,
+          "scale_to_si_float64": 0.00042333333333333334
+        }
+      ]
+    },
+    {
+      "quantity_id": "linear_acceleration",
+      "iso_80000_part": "ISO 80000-3",
+      "coherent_si_unit": "m/s^2",
+      "display_conversions": [
+        {
+          "unit_code": "STANDARD_GRAVITY_G0",
+          "symbol": "g0",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 980665,
+          "scale_to_si_denominator": 100000,
+          "scale_to_si_float64": 9.80665
+        }
+      ]
+    },
+    {
+      "quantity_id": "angular_velocity_spindle",
+      "iso_80000_part": "ISO 80000-3",
+      "coherent_si_unit": "rad/s",
+      "display_conversions": [
+        {
+          "unit_code": "RPM",
+          "symbol": "rev/min",
+          "exact_rational": false,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 3.141592653589793,
+          "scale_to_si_denominator": 30.0,
+          "scale_to_si_float64": 0.10471975511965977
+        }
+      ]
+    },
+    {
+      "quantity_id": "volumetric_flow_mrr",
+      "iso_80000_part": "ISO 80000-4",
+      "coherent_si_unit": "m^3/s",
+      "display_conversions": [
+        {
+          "unit_code": "CM3_PER_MIN",
+          "symbol": "cm^3/min",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 1,
+          "scale_to_si_denominator": 60000000,
+          "scale_to_si_float64": 1.6666666666666667e-08
+        },
+        {
+          "unit_code": "IN3_PER_MIN",
+          "symbol": "in^3/min",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 16387064,
+          "scale_to_si_denominator": 60000000000000,
+          "scale_to_si_float64": 2.7311773333333333e-07
+        },
+        {
+          "unit_code": "L_PER_MIN",
+          "symbol": "L/min",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 1,
+          "scale_to_si_denominator": 60000,
+          "scale_to_si_float64": 1.6666666666666667e-05
+        }
+      ]
+    },
+    {
+      "quantity_id": "force",
+      "iso_80000_part": "ISO 80000-4",
+      "coherent_si_unit": "N",
+      "display_conversions": [
+        {
+          "unit_code": "KN",
+          "symbol": "kN",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 1000,
+          "scale_to_si_denominator": 1,
+          "scale_to_si_float64": 1000.0
+        },
+        {
+          "unit_code": "LBF",
+          "symbol": "lbf",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 44482216152605,
+          "scale_to_si_denominator": 10000000000000,
+          "scale_to_si_float64": 4.4482216152605
+        },
+        {
+          "unit_code": "SHORT_TON_FORCE",
+          "symbol": "tonf_US",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 8896443230521,
+          "scale_to_si_denominator": 1000000000,
+          "scale_to_si_float64": 8896.443230521
+        }
+      ]
+    },
+    {
+      "quantity_id": "torque",
+      "iso_80000_part": "ISO 80000-4",
+      "coherent_si_unit": "N*m",
+      "display_conversions": [
+        {
+          "unit_code": "LBF_FT",
+          "symbol": "lbf*ft",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 13558179483314004,
+          "scale_to_si_denominator": 10000000000000000,
+          "scale_to_si_float64": 1.3558179483314003
+        },
+        {
+          "unit_code": "LBF_IN",
+          "symbol": "lbf*in",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 1129848290276167,
+          "scale_to_si_denominator": 10000000000000000,
+          "scale_to_si_float64": 0.1129848290276167
+        }
+      ]
+    },
+    {
+      "quantity_id": "pressure_and_stress",
+      "iso_80000_part": "ISO 80000-4",
+      "coherent_si_unit": "Pa",
+      "display_conversions": [
+        {
+          "unit_code": "BAR",
+          "symbol": "bar",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 100000,
+          "scale_to_si_denominator": 1,
+          "scale_to_si_float64": 100000.0
+        },
+        {
+          "unit_code": "MPA",
+          "symbol": "MPa",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 1000000,
+          "scale_to_si_denominator": 1,
+          "scale_to_si_float64": 1000000.0
+        },
+        {
+          "unit_code": "PSI",
+          "symbol": "psi",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 8896443230521,
+          "scale_to_si_denominator": 1290320000,
+          "scale_to_si_float64": 6894.757293168362
+        },
+        {
+          "unit_code": "TORR_MMHG",
+          "symbol": "Torr",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 101325,
+          "scale_to_si_denominator": 760,
+          "scale_to_si_float64": 133.32236842105263
+        }
+      ]
+    },
+    {
+      "quantity_id": "power",
+      "iso_80000_part": "ISO 80000-4",
+      "coherent_si_unit": "W",
+      "display_conversions": [
+        {
+          "unit_code": "KW",
+          "symbol": "kW",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 1000,
+          "scale_to_si_denominator": 1,
+          "scale_to_si_float64": 1000.0
+        },
+        {
+          "unit_code": "HP_MECHANICAL",
+          "symbol": "hp",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 74569987158227022,
+          "scale_to_si_denominator": 100000000000000,
+          "scale_to_si_float64": 745.6998715822702
+        }
+      ]
+    },
+    {
+      "quantity_id": "energy_and_work",
+      "iso_80000_part": "ISO 80000-4",
+      "coherent_si_unit": "J",
+      "display_conversions": [
+        {
+          "unit_code": "KJ",
+          "symbol": "kJ",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 1000,
+          "scale_to_si_denominator": 1,
+          "scale_to_si_float64": 1000.0
+        },
+        {
+          "unit_code": "MJ",
+          "symbol": "MJ",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 1000000,
+          "scale_to_si_denominator": 1,
+          "scale_to_si_float64": 1000000.0
+        },
+        {
+          "unit_code": "KWH",
+          "symbol": "kWh",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 3600000,
+          "scale_to_si_denominator": 1,
+          "scale_to_si_float64": 3600000.0
+        }
+      ]
+    },
+    {
+      "quantity_id": "specific_cutting_energy",
+      "iso_80000_part": "ISO 80000-4",
+      "coherent_si_unit": "J/m^3",
+      "display_conversions": [
+        {
+          "unit_code": "N_PER_MM2",
+          "symbol": "N/mm^2",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 1000000,
+          "scale_to_si_denominator": 1,
+          "scale_to_si_float64": 1000000.0
+        }
+      ]
+    },
+    {
+      "quantity_id": "time_duration",
+      "iso_80000_part": "ISO 80000-3",
+      "coherent_si_unit": "s",
+      "display_conversions": [
+        {
+          "unit_code": "MS",
+          "symbol": "ms",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 1,
+          "scale_to_si_denominator": 1000,
+          "scale_to_si_float64": 0.001
+        },
+        {
+          "unit_code": "HOUR",
+          "symbol": "h",
+          "exact_rational": true,
+          "pre_scale_offset": 0.0,
+          "scale_to_si_numerator": 3600,
+          "scale_to_si_denominator": 1,
+          "scale_to_si_float64": 3600.0
+        }
+      ]
+    }
+  ]
+}

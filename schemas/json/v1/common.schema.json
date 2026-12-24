@@ -108,7 +108,7 @@
         "hcl_profile_id": {
           "type": "string",
           "maxLength": 128,
-          "pattern": "^hcl:(meter|gateway):[a-z0-9-]+:v[0-9]+$"
+          "pattern": "^hcl:(meter|gateway|sensor):[a-z0-9-]+:v[0-9]+$"
         }
       }
     },

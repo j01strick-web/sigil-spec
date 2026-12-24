@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/units/si_unit_catalog.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Canonical BIPM SI / ISO 80000 & Lossless Display Conversion Catalog Schema (GAP-A \u2014 v0.3.0)",
+  "title": "Sigil Spec v1 Canonical SI & Lossless Display Conversion Catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$comment",
+    "schema_version",
+    "normative_wire_rule",
+    "quantities"
+  ],
+  "properties": {
+    "$comment": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "0.3.0"
+    },
+    "normative_wire_rule": {
+      "const": "WIRE_VALUES_STRICTLY_COHERENT_SI_ONLY"
+    },
+    "quantities": {
+      "type": "array",
+      "minItems": 14,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "quantity_id",
+          "iso_80000_part",
+          "coherent_si_unit",
+          "display_conversions"
+        ],
+        "properties": {
+          "quantity_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{2,63}$"
+          },
+          "iso_80000_part": {
+            "type": "string",
+            "pattern": "^ISO 80000-[0-9]+$"
+          },
+          "coherent_si_unit": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16
+          },
+          "display_conversions": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "unit_code",
+                "symbol",
+                "exact_rational",
+                "pre_scale_offset",
+                "scale_to_si_numerator",
+                "scale_to_si_denominator",
+                "scale_to_si_float64"
+              ],
+              "properties": {
+                "unit_code": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9_]{1,32}$"
+                },
+                "symbol": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 24
+                },
+                "exact_rational": {
+                  "type": "boolean"
+                },
+                "pre_scale_offset": {
+                  "type": "number"
+                },
+                "scale_to_si_numerator": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "scale_to_si_denominator": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                },
+                "scale_to_si_float64": {
+                  "type": "number",
+                  "exclusiveMinimum": 0.0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

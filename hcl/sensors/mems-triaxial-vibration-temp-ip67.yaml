@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0
+# Magnetic Clamp-On Tri-Axial MEMS Vibration & Surface Temperature Sensor Profile (GAP-C — Mode A & Mode B)
+hcl_profile_id: "hcl:sensor:mems-triaxial-vibration-temp-ip67:v1"
+schema_version: "0.3.0"
+lifecycle_state: "PROVISIONAL"
+sensor_modality: "TRIAXIAL_MEMS_VIBRATION_AND_TEMP"
+compatible_deployment_modes:
+  - "DEPLOYMENT_MODE_MODE_A_SIDECAR"
+  - "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT"
+manufacturer: "Generic Industrial Vibration Sensor OEM (Reference MEMS Pod)"
+exact_sku: "GIV-MEMS3X-MAG-RS485-IP67"
+hardware_revision: "RevB-2026"
+verified_firmware:
+  version: "1.4.2"
+  sha256_digest: "5151515151515151515151515151515151515151515151515151515151515151"
+mounting_and_interface:
+  non_invasive_mount: true
+  mount_mechanism: "MAGNETIC_BASE_CLAMP"
+  physical_bus: "RS485_MODBUS_RTU"
+sensing_envelope_si:
+  sample_rate_max_hz: 26667.0
+  bandwidth_max_hz: 6300.0
+  full_scale_accel_m_per_s2: 156.9
+  temp_sense_min_k: 233.15
+  temp_sense_max_k: 398.15
+environmental_rating:
+  ingress_protection_rating: "IP67"
+  operating_temp_min_k: 233.15
+  operating_temp_max_k: 358.15
+regional_certifications:
+  safety_and_emc_marks:
+    - "cULus_UL61010_1"
+    - "CSA_C22_2"
+    - "CE_EMC_2014_30_EU"
+    - "ACMA_RCM"
+  approved_regions:
+    - "NA_US_CA"
+    - "EU_EEA_UK"
+    - "AU_NZ"
+    - "JP"
+    - "IN"
+    - "BR"
+statutory_disclaimers:
+  human_functional_safety_rated: false

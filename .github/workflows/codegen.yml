@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Layer 0 Contract Spine CI: Minisign-Verified Buf Lint/Breaking, 12-Gate Security & Fuzz Suite, SPDX/DCO & SHA256SUMS
+# Layer 0 Contract Spine CI: Minisign-Verified Buf Lint/Breaking, 13-Gate Security & Fuzz Suite, SPDX/DCO & SHA256SUMS
 
 name: sigil-spec-ci-and-codegen
 
@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   verify-spine-and-codegen:
-    name: Buf Lint/Breaking, 12-Gate Security & Adversarial Suite, DCO & SHA-256 Integrity
+    name: Buf Lint/Breaking, 13-Gate Security & Adversarial Suite, DCO & SHA-256 Integrity
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -107,7 +107,7 @@ jobs:
             echo "[INFO] Base branch has no buf.yaml yet; skipping breaking diff."
           fi
 
-      - name: Run 12-Gate Governance, Security, Adversarial Fuzz, Codegen Lockfile & SHA256SUMS Suite
+      - name: Run 13-Gate Governance, Security, Adversarial Fuzz, Codegen Lockfile & SHA256SUMS Suite
         run: |
           set -euo pipefail
           "$RUNNER_TEMP/venv/bin/python" scripts/zk_schema_lint.py --check

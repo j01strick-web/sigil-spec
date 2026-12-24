@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/sdk/sigil-adapter.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | sigil-sdk ~200-Line ERP & Equipment Adapter Manifest Schema (GAP-E \u2014 v0.3.0)",
+  "title": "Sigil SDK Declarative Adapter Manifest (sigil-adapter.yaml)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "adapter_id",
+    "adapter_semver",
+    "spec_compat_version",
+    "title",
+    "spdx_license",
+    "publisher_urn",
+    "adapter_category",
+    "target_systems",
+    "shadow_mode_contract",
+    "wire_contract",
+    "security_sandbox"
+  ],
+  "properties": {
+    "adapter_id": {
+      "type": "string",
+      "pattern": "^adapter:[a-z0-9-]+:v[0-9]+$"
+    },
+    "adapter_semver": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$"
+    },
+    "spec_compat_version": {
+      "type": "string",
+      "pattern": "^0\\.3\\.[0-9]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 160
+    },
+    "spdx_license": {
+      "type": "string",
+      "pattern": "^(?!.*(?:GPL|AGPL|SSPL|EUPL))[A-Za-z0-9.-]{3,64}$"
+    },
+    "publisher_urn": {
+      "type": "string",
+      "pattern": "^urn:sigil:publisher:[a-z0-9:._-]{3,128}$"
+    },
+    "adapter_category": {
+      "type": "string",
+      "enum": [
+        "ERP_MES_CLIP_ON_BRIDGE",
+        "MACHINE_PROTOCOL_DRIVER",
+        "METROLOGY_CMM_PARSER",
+        "PMI_SPECTROMETER_PARSER"
+      ]
+    },
+    "target_systems": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 64
+      }
+    },
+    "shadow_mode_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "supports_30day_passive_shadow_mode",
+        "default_read_only_on_legacy_erp"
+      ],
+      "properties": {
+        "supports_30day_passive_shadow_mode": {
+          "const": true
+        },
+        "default_read_only_on_legacy_erp": {
+          "const": true
+        }
+      }
+    },
+    "wire_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "emitted_payload_kinds",
+        "coherent_si_normalization_enforced",
+        "reference_implementation_loc"
+      ],
+      "properties": {
+        "emitted_payload_kinds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "ENVELOPE_PAYLOAD_KIND_POMW_TELEMETRY_FRAME",
+              "ENVELOPE_PAYLOAD_KIND_METROLOGY_RECONCILIATION",
+              "ENVELOPE_PAYLOAD_KIND_GENEALOGY_DAG_NODE",
+              "ENVELOPE_PAYLOAD_KIND_EPOCH_COMMITMENT",
+              "ENVELOPE_PAYLOAD_KIND_VAULT_GOLDEN_IMAGE",
+              "ENVELOPE_PAYLOAD_KIND_PARAM_DRIFT_ALERT",
+              "ENVELOPE_PAYLOAD_KIND_ZK_PROOF_ENVELOPE",
+              "ENVELOPE_PAYLOAD_KIND_GUILD_CLEARING_BID",
+              "ENVELOPE_PAYLOAD_KIND_KEY_RECOVERY_TRANSFER",
+              "ENVELOPE_PAYLOAD_KIND_RULEPACK_EVIDENCE_ATTESTATION",
+              "ENVELOPE_PAYLOAD_KIND_MACHINE_STATE_AND_BRIDGE",
+              "ENVELOPE_PAYLOAD_KIND_EDGE_REFLEX_SAFETY_EVENT",
+              "ENVELOPE_PAYLOAD_KIND_DIMENSIONAL_INSPECTION",
+              "ENVELOPE_PAYLOAD_KIND_EXTERNAL_ORACLE_ATTESTATION",
+              "ENVELOPE_PAYLOAD_KIND_DIGITAL_PRODUCT_PASSPORT_VC",
+              "ENVELOPE_PAYLOAD_KIND_FIDO2_HITL_AND_OTA_DIRECTIVE"
+            ]
+          }
+        },
+        "coherent_si_normalization_enforced": {
+          "const": true
+        },
+        "reference_implementation_loc": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 600
+        }
+      }
+    },
+    "security_sandbox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "zero_raw_cad_or_gcode_egress",
+        "inbound_network_listeners_prohibited"
+      ],
+      "properties": {
+        "zero_raw_cad_or_gcode_egress": {
+          "const": true
+        },
+        "inbound_network_listeners_prohibited": {
+          "const": true
+        }
+      }
+    }
+  }
+}

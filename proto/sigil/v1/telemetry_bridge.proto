@@ -1,0 +1,98 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
+//
+// Layer 0 Canonical Machine-State Taxonomy & MTConnect / OPC UA / ROS 2 Semantic Bridge (GAP-A — v0.3.0).
+// Enables Sigil Core 30-day passive Shadow Mode and sigil-sdk ~200-line adapters to normalize heterogeneous
+// legacy controller dialects into coherent ISO 80000 SI-unit fields without rip-and-replace migrations.
+
+syntax = "proto3";
+
+package sigil.v1;
+
+import "sigil/v1/common.proto";
+import "sigil/v1/epoch_time.proto";
+
+option csharp_namespace = "SigilProtocol.Spec.V1";
+option go_package = "github.com/sigil-protocol/sigil-spec/gen/go/sigil/v1;sigilv1";
+option java_multiple_files = true;
+option java_outer_classname = "TelemetryBridgeProto";
+option java_package = "org.sigilprotocol.spec.v1";
+
+// Canonical vendor-neutral equipment execution state harmonized across MTConnect, PackML, and OPC UA Machinery.
+enum MachineExecutionState {
+  MACHINE_EXECUTION_STATE_UNSPECIFIED = 0;
+  // Equipment actively cutting metal, soaking thermal batch, striking arc/laser, or cycling press stroke.
+  MACHINE_EXECUTION_STATE_ACTIVE_EXECUTING = 1;
+  // Equipment energized, homed, and ready for cycle start with zero active alarms.
+  MACHINE_EXECUTION_STATE_IDLE_READY = 2;
+  // Operator fixture setup, work-offset probing, tool loading, or first-article dry prove-out.
+  MACHINE_EXECUTION_STATE_SETUP_CHANGEOVER = 3;
+  // Motion paused via operator feed-hold button or deterministic < 5 ms sigil-nerve reflex hold.
+  MACHINE_EXECUTION_STATE_FEED_HOLD_PAUSED = 4;
+  // Controller fault, servo overload, coolant/air pressure alarm, or expired metrology lockout.
+  MACHINE_EXECUTION_STATE_FAULT_ALARM = 5;
+  // Physical ISO 13849-1 / IEC 62061 Emergency-Stop safety loop open.
+  MACHINE_EXECUTION_STATE_EMERGENCY_STOP = 6;
+  // Scheduled preventive maintenance, ballbar/laser calibration, or FIDO2-authorized parameter ECN.
+  MACHINE_EXECUTION_STATE_MAINTENANCE_CALIBRATION = 7;
+  // Main disconnect open or fieldbus communication unreached.
+  MACHINE_EXECUTION_STATE_OFFLINE_DEENERGIZED = 8;
+}
+
+// Shop-floor industrial protocol translated into canonical sigil.v1 SI telemetry frames.
+enum IndustrialFieldProtocol {
+  INDUSTRIAL_FIELD_PROTOCOL_UNSPECIFIED = 0;
+  // ANSI/MTC1.4 MTConnect v2.x SHDR / XML / JSON agent stream.
+  INDUSTRIAL_FIELD_PROTOCOL_MTCONNECT_V2 = 1;
+  // IEC 62541 OPC Unified Architecture (including OPC 40501-1 UA for Machine Tools).
+  INDUSTRIAL_FIELD_PROTOCOL_OPC_UA_IEC62541 = 2;
+  // Robot Operating System 2 (ROS 2) over DDS / RTPS topics for robotic cells and AMRs.
+  INDUSTRIAL_FIELD_PROTOCOL_ROS2_DDS = 3;
+  // RS-485 Modbus RTU or Ethernet Modbus TCP register polling (sub-meters and legacy PLCs).
+  INDUSTRIAL_FIELD_PROTOCOL_MODBUS_RTU_TCP = 4;
+  // IEC 61131-9 IO-Link smart sensor master channels (vibration, pneumatic backpressure, temperature).
+  INDUSTRIAL_FIELD_PROTOCOL_IO_LINK_IEC61131_9 = 5;
+}
+
+// Operational integration posture supporting non-invasive 30-day Shadow Mode rollouts beside legacy ERPs.
+enum ShadowModeIngestPosture {
+  SHADOW_MODE_INGEST_POSTURE_UNSPECIFIED = 0;
+  // Read-only parallel observation beside legacy ERP/spreadsheets; emits zero controller/ERP writes.
+  SHADOW_MODE_INGEST_POSTURE_PASSIVE_30DAY_SHADOW = 1;
+  // Live production posture enforcing metrology, time-window, and traveler state gates.
+  SHADOW_MODE_INGEST_POSTURE_ACTIVE_PRODUCTION_ENFORCED = 2;
+}
+
+// Lossless semantic & unit mapping rule translating a native machine tag into a coherent SI sigil.v1 field.
+// Affine conversion law: si_value = (native_value + pre_scale_offset) * scale_to_si_factor.
+message ProtocolFieldMapping {
+  IndustrialFieldProtocol source_protocol = 1;
+  // Protocol-native address (e.g., MTConnect "S1speed", OPC UA "ns=2;s=Spindle.Speed", ROS 2 "/joint_states").
+  string source_endpoint_or_topic = 2;
+  // Native unit code matching schemas/units/si_unit_catalog.json (e.g., "RPM", "IN_PER_MIN", "DEG_F").
+  string source_native_unit_code = 3;
+  // Target canonical sigil.v1 field path (e.g., "rotary_subtractive.spindle_angular_velocity_rad_per_s").
+  string target_sigil_si_field_path = 4;
+  // Target coherent ISO 80000 SI unit symbol (e.g., "rad/s", "m/s", "K", "m", "Pa", "W", "J").
+  string target_coherent_si_unit = 5;
+  // Exact or IEEE-754 double conversion multiplier (> 0.0).
+  double scale_to_si_factor = 6;
+  // Additive pre-multiplier offset (0.0 for linear units; 273.15 for degC->K; 459.67 for degF->K).
+  double pre_scale_offset = 7;
+}
+
+// Canonical machine-state transition and protocol-bridge telemetry frame (payload_kind = 11).
+message MachineStateAndBridgeFrame {
+  SemVer schema_version = 1;
+  AssetIdentifier asset = 2;
+  EpochTimeEnvelope event_time = 3;
+  MachineExecutionState previous_state = 4;
+  MachineExecutionState current_state = 5;
+  // Elapsed dwell duration spent in previous_state in coherent SI seconds (s).
+  double previous_state_dwell_s = 6;
+  ShadowModeIngestPosture shadow_mode_posture = 7;
+  // Vendor-neutral alarm or stop classification code (contains zero customer part/G-code names).
+  string normalized_alarm_or_stop_code = 8;
+  repeated ProtocolFieldMapping active_protocol_mappings = 9;
+  CryptographicSignature gateway_signature = 10;
+}

@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0
+# Reference ~200-Line ERP-Agnostic Clip-On Shadow Mode Adapter Manifest (GAP-E — sigil-sdk)
+adapter_id: "adapter:jobboss-proshop-readonly-shadow:v1"
+adapter_semver: "1.0.0"
+spec_compat_version: "0.3.0"
+title: "Read-Only Legacy Shop ERP Traveler & Heat-Lot Clip-On Shadow Adapter"
+spdx_license: "Apache-2.0"
+publisher_urn: "urn:sigil:publisher:sigil-protocol-reference"
+adapter_category: "ERP_MES_CLIP_ON_BRIDGE"
+target_systems:
+  - "JobBOSS"
+  - "ProShop"
+  - "SAP_B1"
+  - "NetSuite_Manufacturing"
+  - "CSV_Spreadsheet_Export"
+shadow_mode_contract:
+  supports_30day_passive_shadow_mode: true
+  default_read_only_on_legacy_erp: true
+wire_contract:
+  emitted_payload_kinds:
+    - "ENVELOPE_PAYLOAD_KIND_GENEALOGY_DAG_NODE"
+    - "ENVELOPE_PAYLOAD_KIND_MACHINE_STATE_AND_BRIDGE"
+  coherent_si_normalization_enforced: true
+  reference_implementation_loc: 195
+security_sandbox:
+  zero_raw_cad_or_gcode_egress: true
+  inbound_network_listeners_prohibited: true

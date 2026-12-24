@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Adversarial Red-Team & Security Regression Vectors (Gate 10 \u2014 v0.1.0-rc.2)",
-  "spec_version": "0.2.5",
+  "spec_version": "0.3.0",
   "schema_rejection_cases": [
     {
       "id": "ADV-01-odd-129-hex-signature",
@@ -2137,6 +2137,548 @@
               }
             }
           ]
+        }
+      }
+    },
+    {
+      "id": "ADV-35-bridge-non-si-imperial-target-unit-on-wire",
+      "schema": "schemas/json/v1/telemetry_bridge.schema.json",
+      "description": "Rejects protocol bridge attempting to map a machine tag into an imperial wire unit (`in/min` instead of coherent SI `m/s`)",
+      "payload": {
+        "schema_version": {
+          "major": 0,
+          "minor": 3,
+          "patch": 0
+        },
+        "asset": {
+          "asset_urn": "urn:sigil:synthetic:bay-01:cnc-5axis-01",
+          "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+          "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+          "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+          "hardware_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+          "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
+        },
+        "event_time": {
+          "observed_unix_ms": 1798156800000,
+          "monotonic_uptime_ms": 86400000,
+          "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+          "last_authenticated_sync_unix_ms": 1798156795000,
+          "holdover_elapsed_ms": 5000,
+          "oscillator_drift_ppm": 2.0,
+          "time_uncertainty_ms": 4,
+          "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+          "configured_max_uncertainty_ms": 250,
+          "replayed_during_offline_catchup": false,
+          "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+          "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+        },
+        "previous_state": "MACHINE_EXECUTION_STATE_SETUP_CHANGEOVER",
+        "current_state": "MACHINE_EXECUTION_STATE_ACTIVE_EXECUTING",
+        "previous_state_dwell_s": 945.0,
+        "shadow_mode_posture": "SHADOW_MODE_INGEST_POSTURE_PASSIVE_30DAY_SHADOW",
+        "normalized_alarm_or_stop_code": "NONE",
+        "active_protocol_mappings": [
+          {
+            "source_protocol": "INDUSTRIAL_FIELD_PROTOCOL_MTCONNECT_V2",
+            "source_endpoint_or_topic": "DataItem[@id='S1speed']",
+            "source_native_unit_code": "RPM",
+            "target_sigil_si_field_path": "rotary_subtractive.spindle_angular_velocity_rad_per_s",
+            "target_coherent_si_unit": "in/min",
+            "scale_to_si_factor": 0.10471975511965977,
+            "pre_scale_offset": 0.0
+          }
+        ],
+        "gateway_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+          "signature_hex": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      }
+    },
+    {
+      "id": "ADV-36-reflex-spindle-crash-latency-exceeds-5ms-ceiling",
+      "schema": "schemas/json/v1/edge_reflex_safety.schema.json",
+      "description": "Rejects SPINDLE_OVERLOAD_SPIKE reflex claiming 150 ms cloud latency (> 0.005 s deterministic edge budget)",
+      "payload": {
+        "schema_version": {
+          "major": 0,
+          "minor": 3,
+          "patch": 0
+        },
+        "interrupt_id": "reflex-spindle-24krpm-hold-0001",
+        "vault_or_cell_asset": {
+          "asset_urn": "urn:sigil:synthetic:bay-01:vault-ipc-fanuc-01",
+          "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+          "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+          "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+          "hardware_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+          "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
+        },
+        "triggered_time": {
+          "observed_unix_ms": 1798156800000,
+          "monotonic_uptime_ms": 86400000,
+          "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+          "last_authenticated_sync_unix_ms": 1798156795000,
+          "holdover_elapsed_ms": 5000,
+          "oscillator_drift_ppm": 2.0,
+          "time_uncertainty_ms": 4,
+          "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+          "configured_max_uncertainty_ms": 250,
+          "replayed_during_offline_catchup": false,
+          "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+          "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+        },
+        "trigger_kind": "REFLEX_TRIGGER_KIND_SPINDLE_OVERLOAD_SPIKE",
+        "actuation_response": "PHYSICAL_ACTUATION_RESPONSE_HARDWARE_FEED_HOLD",
+        "sense_to_actuate_latency_s": 0.15,
+        "configured_latency_budget_s": 0.005,
+        "observed_threshold_ratio": 1.34,
+        "pre_trigger_ringbuffer_digest": "a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8",
+        "behind_certified_physical_safety_relays": true,
+        "hardware_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+          "signature_hex": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      }
+    },
+    {
+      "id": "ADV-37-reflex-claiming-replacement-of-physical-safety-relays",
+      "schema": "schemas/json/v1/edge_reflex_safety.schema.json",
+      "description": "Rejects EdgeReflexInterrupt setting behind_certified_physical_safety_relays=false",
+      "payload": {
+        "schema_version": {
+          "major": 0,
+          "minor": 3,
+          "patch": 0
+        },
+        "interrupt_id": "reflex-spindle-24krpm-hold-0001",
+        "vault_or_cell_asset": {
+          "asset_urn": "urn:sigil:synthetic:bay-01:vault-ipc-fanuc-01",
+          "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+          "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+          "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+          "hardware_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+          "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
+        },
+        "triggered_time": {
+          "observed_unix_ms": 1798156800000,
+          "monotonic_uptime_ms": 86400000,
+          "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+          "last_authenticated_sync_unix_ms": 1798156795000,
+          "holdover_elapsed_ms": 5000,
+          "oscillator_drift_ppm": 2.0,
+          "time_uncertainty_ms": 4,
+          "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+          "configured_max_uncertainty_ms": 250,
+          "replayed_during_offline_catchup": false,
+          "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+          "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+        },
+        "trigger_kind": "REFLEX_TRIGGER_KIND_SPINDLE_OVERLOAD_SPIKE",
+        "actuation_response": "PHYSICAL_ACTUATION_RESPONSE_HARDWARE_FEED_HOLD",
+        "sense_to_actuate_latency_s": 0.00285,
+        "configured_latency_budget_s": 0.005,
+        "observed_threshold_ratio": 1.34,
+        "pre_trigger_ringbuffer_digest": "a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8a8",
+        "behind_certified_physical_safety_relays": false,
+        "hardware_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+          "signature_hex": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      }
+    },
+    {
+      "id": "ADV-38-hcl-sensor-claiming-functional-human-safety-rating",
+      "schema": "hcl/schema/sensor.json",
+      "description": "Rejects auxiliary vibration/tamper sensor profile falsely claiming SIL/PL human_functional_safety_rated=true",
+      "payload": {
+        "hcl_profile_id": "hcl:sensor:bad-safety-claim:v1",
+        "schema_version": "0.3.0",
+        "lifecycle_state": "PROVISIONAL",
+        "sensor_modality": "TRIAXIAL_MEMS_VIBRATION_AND_TEMP",
+        "compatible_deployment_modes": [
+          "DEPLOYMENT_MODE_MODE_A_SIDECAR"
+        ],
+        "manufacturer": "Bad Sensor Co",
+        "exact_sku": "BSC-1",
+        "hardware_revision": "Rev1",
+        "verified_firmware": {
+          "version": "1.0",
+          "sha256_digest": "5151515151515151515151515151515151515151515151515151515151515151"
+        },
+        "mounting_and_interface": {
+          "non_invasive_mount": true,
+          "mount_mechanism": "MAGNETIC_BASE_CLAMP",
+          "physical_bus": "RS485_MODBUS_RTU"
+        },
+        "sensing_envelope_si": {
+          "sample_rate_max_hz": 1000.0,
+          "bandwidth_max_hz": 400.0
+        },
+        "environmental_rating": {
+          "ingress_protection_rating": "IP67",
+          "operating_temp_min_k": 240.0,
+          "operating_temp_max_k": 350.0
+        },
+        "regional_certifications": {
+          "safety_and_emc_marks": [
+            "cULus_UL61010_1",
+            "CE_EMC_2014_30_EU"
+          ],
+          "approved_regions": [
+            "NA_US_CA",
+            "EU_EEA_UK",
+            "AU_NZ"
+          ]
+        },
+        "statutory_disclaimers": {
+          "human_functional_safety_rated": true
+        }
+      }
+    },
+    {
+      "id": "ADV-39-cmm-expired-calibration-claiming-accepted-lot",
+      "schema": "schemas/json/v1/dimensional_inspection.schema.json",
+      "description": "Rejects CMM inspection with EXPIRED_LOCKOUT calibration claiming ACCEPTED_WITHIN_GUARDBAND disposition",
+      "payload": {
+        "schema_version": {
+          "major": 0,
+          "minor": 3,
+          "patch": 0
+        },
+        "inspection_id": "cmm-calypso-fair-form3-0001",
+        "metrology_asset": {
+          "asset_urn": "urn:sigil:synthetic:metrology-lab:bridge-cmm-01",
+          "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+          "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+          "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+          "hardware_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+          "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
+        },
+        "equipment_source": "INSPECTION_EQUIPMENT_SOURCE_BRIDGE_OR_GANTRY_CMM",
+        "instrument_metrology": {
+          "legal_class": "METER_LEGAL_CLASS_OPERATIONAL_SUBMETER",
+          "authority": "LEGAL_METROLOGY_AUTHORITY_NONE_OPERATIONAL",
+          "accuracy_tier": "METER_ACCURACY_TIER_IEC_CLASS_0_2S",
+          "calibration_status": "CALIBRATION_STATUS_EXPIRED_LOCKOUT",
+          "calibration_expiry_unix_ms": 1893456000000,
+          "dimensional_uncertainty": {
+            "expanded_uncertainty_u95_m": 3.048e-06,
+            "coverage_factor_k": 2.0,
+            "decision_rule": "GUARDBAND_DECISION_RULE_STRINGENT_ACCEPTANCE_U95",
+            "ambient_inspection_temp_k": 293.15,
+            "calibration_certificate_digest": "c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7"
+          }
+        },
+        "inspected_time": {
+          "observed_unix_ms": 1798156800000,
+          "monotonic_uptime_ms": 86400000,
+          "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+          "last_authenticated_sync_unix_ms": 1798156795000,
+          "holdover_elapsed_ms": 5000,
+          "oscillator_drift_ppm": 2.0,
+          "time_uncertainty_ms": 4,
+          "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+          "configured_max_uncertainty_ms": 250,
+          "replayed_during_offline_catchup": false,
+          "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+          "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+        },
+        "genealogy_node_digest": "2020202020202020202020202020202020202020202020202020202020202020",
+        "blinded_drawing_revision_commitment": "c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8",
+        "total_characteristics_inspected": 3,
+        "accepted_within_guardband_count": 2,
+        "guardband_referee_hold_count": 1,
+        "out_of_tolerance_count": 0,
+        "overall_disposition": "INSPECTION_LOT_DISPOSITION_ACCEPTED_WITHIN_GUARDBAND",
+        "raw_cmm_export_digest": "c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9",
+        "characteristic_summaries": [
+          {
+            "balloon_number": 1,
+            "characteristic_disposition": "INSPECTION_LOT_DISPOSITION_ACCEPTED_WITHIN_GUARDBAND",
+            "absolute_deviation_from_nominal_m": 2.54e-06,
+            "remaining_guardband_margin_m": 7.112e-06,
+            "gage_resolution_ratio_satisfied": true
+          },
+          {
+            "balloon_number": 2,
+            "characteristic_disposition": "INSPECTION_LOT_DISPOSITION_ACCEPTED_WITHIN_GUARDBAND",
+            "absolute_deviation_from_nominal_m": 1.27e-06,
+            "remaining_guardband_margin_m": 8.382e-06,
+            "gage_resolution_ratio_satisfied": true
+          },
+          {
+            "balloon_number": 3,
+            "characteristic_disposition": "INSPECTION_LOT_DISPOSITION_OPTICAL_REFEREE_GUARDBAND_HOLD",
+            "absolute_deviation_from_nominal_m": 1.0922e-05,
+            "remaining_guardband_margin_m": -1.27e-06,
+            "gage_resolution_ratio_satisfied": true
+          }
+        ],
+        "zero_raw_cad_coordinates_exposed": true,
+        "inspector_or_cmm_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+          "signature_hex": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      }
+    },
+    {
+      "id": "ADV-40-cmm-inspection-exposing-raw-cad-coordinates",
+      "schema": "schemas/json/v1/dimensional_inspection.schema.json",
+      "description": "Rejects DimensionalInspectionSummary setting zero_raw_cad_coordinates_exposed=false",
+      "payload": {
+        "schema_version": {
+          "major": 0,
+          "minor": 3,
+          "patch": 0
+        },
+        "inspection_id": "cmm-calypso-fair-form3-0001",
+        "metrology_asset": {
+          "asset_urn": "urn:sigil:synthetic:metrology-lab:bridge-cmm-01",
+          "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+          "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+          "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+          "hardware_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+          "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
+        },
+        "equipment_source": "INSPECTION_EQUIPMENT_SOURCE_BRIDGE_OR_GANTRY_CMM",
+        "instrument_metrology": {
+          "legal_class": "METER_LEGAL_CLASS_OPERATIONAL_SUBMETER",
+          "authority": "LEGAL_METROLOGY_AUTHORITY_NONE_OPERATIONAL",
+          "accuracy_tier": "METER_ACCURACY_TIER_IEC_CLASS_0_2S",
+          "calibration_status": "CALIBRATION_STATUS_VALID",
+          "calibration_expiry_unix_ms": 1893456000000,
+          "dimensional_uncertainty": {
+            "expanded_uncertainty_u95_m": 3.048e-06,
+            "coverage_factor_k": 2.0,
+            "decision_rule": "GUARDBAND_DECISION_RULE_STRINGENT_ACCEPTANCE_U95",
+            "ambient_inspection_temp_k": 293.15,
+            "calibration_certificate_digest": "c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7"
+          }
+        },
+        "inspected_time": {
+          "observed_unix_ms": 1798156800000,
+          "monotonic_uptime_ms": 86400000,
+          "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+          "last_authenticated_sync_unix_ms": 1798156795000,
+          "holdover_elapsed_ms": 5000,
+          "oscillator_drift_ppm": 2.0,
+          "time_uncertainty_ms": 4,
+          "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+          "configured_max_uncertainty_ms": 250,
+          "replayed_during_offline_catchup": false,
+          "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+          "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+        },
+        "genealogy_node_digest": "2020202020202020202020202020202020202020202020202020202020202020",
+        "blinded_drawing_revision_commitment": "c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8",
+        "total_characteristics_inspected": 3,
+        "accepted_within_guardband_count": 2,
+        "guardband_referee_hold_count": 1,
+        "out_of_tolerance_count": 0,
+        "overall_disposition": "INSPECTION_LOT_DISPOSITION_OPTICAL_REFEREE_GUARDBAND_HOLD",
+        "raw_cmm_export_digest": "c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9",
+        "characteristic_summaries": [
+          {
+            "balloon_number": 1,
+            "characteristic_disposition": "INSPECTION_LOT_DISPOSITION_ACCEPTED_WITHIN_GUARDBAND",
+            "absolute_deviation_from_nominal_m": 2.54e-06,
+            "remaining_guardband_margin_m": 7.112e-06,
+            "gage_resolution_ratio_satisfied": true
+          },
+          {
+            "balloon_number": 2,
+            "characteristic_disposition": "INSPECTION_LOT_DISPOSITION_ACCEPTED_WITHIN_GUARDBAND",
+            "absolute_deviation_from_nominal_m": 1.27e-06,
+            "remaining_guardband_margin_m": 8.382e-06,
+            "gage_resolution_ratio_satisfied": true
+          },
+          {
+            "balloon_number": 3,
+            "characteristic_disposition": "INSPECTION_LOT_DISPOSITION_OPTICAL_REFEREE_GUARDBAND_HOLD",
+            "absolute_deviation_from_nominal_m": 1.0922e-05,
+            "remaining_guardband_margin_m": -1.27e-06,
+            "gage_resolution_ratio_satisfied": true
+          }
+        ],
+        "zero_raw_cad_coordinates_exposed": false,
+        "inspector_or_cmm_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+          "signature_hex": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      }
+    },
+    {
+      "id": "ADV-41-sdk-adapter-allowing-erp-writes-or-copyleft-gpl",
+      "schema": "schemas/sdk/sigil-adapter.schema.json",
+      "description": "Rejects sigil-sdk adapter manifest with GPLv3 copyleft license or default_read_only_on_legacy_erp=false",
+      "payload": {
+        "adapter_id": "adapter:bad-gpl-writer:v1",
+        "adapter_semver": "1.0.0",
+        "spec_compat_version": "0.3.0",
+        "title": "Unsafe Copyleft ERP Mutating Adapter",
+        "spdx_license": "GPL-3.0-only",
+        "publisher_urn": "urn:sigil:publisher:untrusted",
+        "adapter_category": "ERP_MES_CLIP_ON_BRIDGE",
+        "target_systems": [
+          "SAP"
+        ],
+        "shadow_mode_contract": {
+          "supports_30day_passive_shadow_mode": true,
+          "default_read_only_on_legacy_erp": false
+        },
+        "wire_contract": {
+          "emitted_payload_kinds": [
+            "ENVELOPE_PAYLOAD_KIND_GENEALOGY_DAG_NODE"
+          ],
+          "coherent_si_normalization_enforced": true,
+          "reference_implementation_loc": 200
+        },
+        "security_sandbox": {
+          "zero_raw_cad_or_gcode_egress": true,
+          "inbound_network_listeners_prohibited": true
+        }
+      }
+    },
+    {
+      "id": "ADV-42-espr-dpp-below-71-mandatory-attributes",
+      "schema": "schemas/json/v1/verifiable_credentials_infra.schema.json",
+      "description": "Rejects EU ESPR Digital Product Passport carrying only 12 attributes (< 71 mandatory ESPR/Battery fields)",
+      "payload": {
+        "schema_version": {
+          "major": 0,
+          "minor": 3,
+          "patch": 0
+        },
+        "dpp_credential": {
+          "schema_version": {
+            "major": 0,
+            "minor": 3,
+            "patch": 0
+          },
+          "credential_id": "urn:sigil:vc:espr-dpp-2027-0001",
+          "subject_kind": "CREDENTIAL_SUBJECT_KIND_EU_ESPR_DIGITAL_PRODUCT_PASSPORT",
+          "disclosure_tier": "DPP_DISCLOSURE_TIER_REGULATOR_OR_CUSTOMS_AUDITOR",
+          "issuer_urn": "urn:sigil:synthetic:facility:plant-alpha-01",
+          "subject_blinded_commitment": "4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a",
+          "genealogy_root_digest": "4040404040404040404040404040404040404040404040404040404040404040",
+          "zk_pomw_proof_digest": "9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a",
+          "embedded_carbon_kg_co2e": 14.82,
+          "recycled_content_ratio": 0.42,
+          "populated_passport_attribute_count": 12,
+          "zero_raw_cad_or_pii_exposed": true,
+          "issued_time": {
+            "observed_unix_ms": 1798156800000,
+            "monotonic_uptime_ms": 86400000,
+            "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+            "last_authenticated_sync_unix_ms": 1798156795000,
+            "holdover_elapsed_ms": 5000,
+            "oscillator_drift_ppm": 2.0,
+            "time_uncertainty_ms": 4,
+            "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+            "configured_max_uncertainty_ms": 250,
+            "replayed_during_offline_catchup": false,
+            "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+            "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+          },
+          "issuer_signature": {
+            "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+            "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+            "signature_hex": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a1111111111111111111111111111111111111111111111111111111111111111"
+          }
+        }
+      }
+    },
+    {
+      "id": "ADV-43-mcp-copilot-autonomous-write-without-fido2-p256",
+      "schema": "schemas/json/v1/verifiable_credentials_infra.schema.json",
+      "description": "Rejects MCP copilot commit assertion setting autonomous_unapproved_write_prohibited=false",
+      "payload": {
+        "schema_version": {
+          "major": 0,
+          "minor": 3,
+          "patch": 0
+        },
+        "fido2_approval": {
+          "schema_version": {
+            "major": 0,
+            "minor": 3,
+            "patch": 0
+          },
+          "assertion_id": "fido2-hitl-mcp-traveler-0001",
+          "action_kind": "MCP_DRAFT_ACTION_KIND_RELEASE_PRODUCTION_TRAVELER",
+          "mcp_draft_proposal_sha256": "e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2",
+          "fido2_authenticator_key_fingerprint": "e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3",
+          "webauthn_authenticator_data_sha256": "e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4",
+          "shift_session_binding_digest": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+          "approved_at_unix_ms": 1798156800000,
+          "shift_bound_expires_unix_ms": 1798185600000,
+          "autonomous_unapproved_write_prohibited": false,
+          "fido2_hardware_signature": {
+            "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+            "signer_key_fingerprint": "e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3",
+            "signature_hex": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b1212121212121212121212121212121212121212121212121212121212121212"
+          }
+        }
+      }
+    },
+    {
+      "id": "ADV-44-ota-allowing-cross-region-plaintext-egress",
+      "schema": "schemas/json/v1/verifiable_credentials_infra.schema.json",
+      "description": "Rejects edge OTA / residency manifest setting cross_region_plaintext_egress_prohibited=false",
+      "payload": {
+        "schema_version": {
+          "major": 0,
+          "minor": 3,
+          "patch": 0
+        },
+        "ota_residency_manifest": {
+          "schema_version": {
+            "major": 0,
+            "minor": 3,
+            "patch": 0
+          },
+          "release_id": "ota-sigil-nerve-rt-0.3.0-ca",
+          "target_firmware_version": {
+            "major": 0,
+            "minor": 3,
+            "patch": 0
+          },
+          "target_hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1",
+          "residency_region": "SOVEREIGN_RESIDENCY_REGION_CA_SOVEREIGN",
+          "cross_region_plaintext_egress_prohibited": false,
+          "ab_rollback_watchdog_timeout_s": 180,
+          "firmware_image_sha256": "f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1",
+          "firmware_size_bytes": 41943040,
+          "sgp32_eim_profile_digest": "f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2",
+          "published_time": {
+            "observed_unix_ms": 1798156800000,
+            "monotonic_uptime_ms": 86400000,
+            "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+            "last_authenticated_sync_unix_ms": 1798156795000,
+            "holdover_elapsed_ms": 5000,
+            "oscillator_drift_ppm": 2.0,
+            "time_uncertainty_ms": 4,
+            "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+            "configured_max_uncertainty_ms": 250,
+            "replayed_during_offline_catchup": false,
+            "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+            "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+          },
+          "primary_release_signature": {
+            "scheme": "SIGNATURE_SCHEME_ED25519",
+            "signer_key_fingerprint": "7171717171717171717171717171717171717171717171717171717171717171",
+            "signature_hex": "34343434343434343434343434343434343434343434343434343434343434340404040404040404040404040404040404040404040404040404040404040400"
+          },
+          "secondary_cosigner_signature": {
+            "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+            "signer_key_fingerprint": "7272727272727272727272727272727272727272727272727272727272727272",
+            "signature_hex": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a1111111111111111111111111111111111111111111111111111111111111111"
+          }
         }
       }
     }

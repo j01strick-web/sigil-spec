@@ -1,0 +1,111 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
+//
+// Layer 0 < 5 ms Edge Reflex, Black-Box Crash Log, KERS Blackout Retract & ISO 10218/25785 Safety Frame (GAP-B — v0.3.0).
+// Standardizes tamper-evident machine-protection hold logs emitted by sigil-nerve and Sigil Vault
+// operating strictly behind certified physical human-safety relays (ISO 13849-1 / IEC 62061).
+
+syntax = "proto3";
+
+package sigil.v1;
+
+import "sigil/v1/common.proto";
+import "sigil/v1/epoch_time.proto";
+
+option csharp_namespace = "SigilProtocol.Spec.V1";
+option go_package = "github.com/sigil-protocol/sigil-spec/gen/go/sigil/v1;sigilv1";
+option java_multiple_files = true;
+option java_outer_classname = "EdgeReflexSafetyProto";
+option java_package = "org.sigilprotocol.spec.v1";
+
+// Deterministic hardware or cyber-physical reflex trigger detected on the shop floor.
+enum ReflexTriggerKind {
+  REFLEX_TRIGGER_KIND_UNSPECIFIED = 0;
+  // 200 Hz (< 5.0 ms, modeled 2.85 ms) no_std Rust spindle load spike > 25% above modal baseline.
+  REFLEX_TRIGGER_KIND_SPINDLE_OVERLOAD_SPIKE = 1;
+  // 2 MSPS high-frequency acoustic-emission bearing or carbide-insert micro-fracture wave.
+  REFLEX_TRIGGER_KIND_ACOUSTIC_EMISSION_TOOL_FRACTURE = 2;
+  // 1 kHz GPIO (< 2 ms) unauthorized enclosure guard-door jumper or open E-stop loop anomaly.
+  REFLEX_TRIGGER_KIND_GUARD_DOOR_OR_ESTOP_TAMPER = 3;
+  // < 1 ms discrete TPM 2.0 chassis-lid intrusion IRQ zeroizing local storage keys.
+  REFLEX_TRIGGER_KIND_CHASSIS_INTRUSION_KEY_ZEROIZE = 4;
+  // Pre-Cycle-Start (< 25 ms) RFID CRC32 mismatch or tool-length offset discrepancy.
+  REFLEX_TRIGGER_KIND_RFID_CRC32_TOOL_OFFSET_MISMATCH = 5;
+  // Zero-point hydraulic clamping decay (< 30 kN) or pneumatic datum seating backpressure (< 580 kPa) loss.
+  REFLEX_TRIGGER_KIND_WORKHOLDING_CLAMP_OR_SEATING_DECAY = 6;
+  // < 1 ms DC-bus grid-sag (< 580 V DC) triggering < 10 ms super-capacitor regenerative G10.6 Z-retract.
+  REFLEX_TRIGGER_KIND_DC_BUS_KERS_BLACKOUT_RETRACT = 7;
+  // ISO 8573-1 compressed-air dew-point (> 253.15 K) moisture spike threatening air-bearing spindle.
+  REFLEX_TRIGGER_KIND_COMPRESSED_AIR_DEWPOINT_BREACH = 8;
+  // NFPA 484 Class D reactive-metal (Ti/Mg/Al) wet-scrubber airflow drop or hydrogen >= 1.0% LEL alarm.
+  REFLEX_TRIGGER_KIND_NFPA484_WET_SCRUBBER_HYDROGEN_LOCK = 9;
+  // ISO 10218-1/2:2025 collaborative robot Speed & Separation Monitoring (SSM) protective zone breach.
+  REFLEX_TRIGGER_KIND_ROBOT_SSM_SLS_OR_STO_ZONE_BREACH = 10;
+  // ISO 25785-1 bipedal humanoid loss-of-balance triggering Zero-Energy Pose Collapse inside STO ring.
+  REFLEX_TRIGGER_KIND_HUMANOID_ZERO_ENERGY_POSE_COLLAPSE = 11;
+}
+
+// Deterministic physical equipment-protection actuation executed by the edge runtime.
+enum PhysicalActuationResponse {
+  PHYSICAL_ACTUATION_RESPONSE_UNSPECIFIED = 0;
+  PHYSICAL_ACTUATION_RESPONSE_HARDWARE_FEED_HOLD = 1;
+  PHYSICAL_ACTUATION_RESPONSE_HARD_BLOCK_CYCLE_START = 2;
+  PHYSICAL_ACTUATION_RESPONSE_KERS_G10_6_Z_RETRACT = 3;
+  PHYSICAL_ACTUATION_RESPONSE_TPM_KEY_ZEROIZE_AND_CRL = 4;
+  PHYSICAL_ACTUATION_RESPONSE_SAFETY_LIMITED_SPEED_SLS = 5;
+  PHYSICAL_ACTUATION_RESPONSE_SAFE_TORQUE_OFF_STO = 6;
+  PHYSICAL_ACTUATION_RESPONSE_ZERO_ENERGY_POSE_COLLAPSE = 7;
+}
+
+// Kinetic Energy Recovery System (KERS) super-capacitor blackout Z-retract physics record in coherent SI units.
+message KersBlackoutTelemetry {
+  // Observed DC-bus brownout trigger threshold in volts (V), e.g., 578.5 V DC.
+  double dc_bus_trip_voltage_v = 1;
+  // Stored super-capacitor bank energy available at brownout onset in joules (J), e.g., 307625.0 J.
+  double supercap_available_energy_j = 2;
+  // Mechanical + servo energy consumed executing emergency tool retract in joules (J), e.g., 1350.1 J.
+  double retract_consumed_energy_j = 3;
+  // Verified Z-axis clearance retract distance achieved in metres (m).
+  double z_retract_displacement_m = 4;
+  // Total brownout-to-clearance completion latency in coherent SI seconds (s), e.g., 0.0085 s (8.5 ms).
+  double retract_completion_latency_s = 5;
+}
+
+// ISO 10218-1/2:2025 collaborative SSM & ISO 25785-1 bipedal humanoid safety telemetry in coherent SI units.
+message RobotSafetySeparationTelemetry {
+  // LiDAR / UWB measured minimum distance to nearest human operator in metres (m).
+  double observed_human_separation_m = 1;
+  // Computed ISO 10218:2025 protective separation distance S_p in metres (m), e.g., 0.425 m.
+  double required_protective_separation_sp_m = 2;
+  // Robot tool-center-point or chassis speed at trigger instant in metres per second (m/s).
+  double active_tcp_speed_m_per_s = 3;
+  // Bipedal humanoid center-of-mass height prior to fault in metres (m), e.g., 0.95 m (0.0 for fixed arms).
+  double humanoid_com_height_before_m = 4;
+  // Bipedal humanoid center-of-mass height post Zero-Energy Pose Collapse in metres (m), e.g., 0.35 m.
+  double humanoid_com_height_after_m = 5;
+  // Confirms CIP Safety / PROFIsafe black-channel safety PLC heartbeat integrity.
+  bool cip_safety_or_profisafe_black_channel_healthy = 6;
+}
+
+// Signed black-box crash containment & hardware safety reflex record (payload_kind = 12).
+message EdgeReflexInterrupt {
+  SemVer schema_version = 1;
+  string interrupt_id = 2;
+  AssetIdentifier vault_or_cell_asset = 3;
+  EpochTimeEnvelope triggered_time = 4;
+  ReflexTriggerKind trigger_kind = 5;
+  PhysicalActuationResponse actuation_response = 6;
+  // End-to-end sense + compute + actuate latency in coherent SI seconds (s), e.g., 0.00285 s (2.85 ms).
+  double sense_to_actuate_latency_s = 7;
+  // Configured deterministic loop ceiling in coherent SI seconds (s), e.g., 0.00500 s (5.0 ms).
+  double configured_latency_budget_s = 8;
+  // Dimensionless ratio of observed physical peak to configured trip threshold (>= 1.0 on trip).
+  double observed_threshold_ratio = 9;
+  // SHA-256 digest of the local high-rate pre/post-trigger black-box sensor ring buffer (zero G-code).
+  Sha256Digest pre_trigger_ringbuffer_digest = 10;
+  // Statutory safety demarcation invariant: MUST be true (operates behind certified physical safety relays).
+  bool behind_certified_physical_safety_relays = 11;
+  KersBlackoutTelemetry kers_telemetry = 12;
+  RobotSafetySeparationTelemetry robot_safety_telemetry = 13;
+  CryptographicSignature hardware_signature = 14;
+}

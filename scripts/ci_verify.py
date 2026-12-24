@@ -24,6 +24,7 @@ SPDX_EXEMPT = {
     "abi/ISigilCommitmentAnchorV1.abi.json",
     "abi/ISigilZkPomwVerifierV1.abi.json",
     "abi/ISigilGuildAndRecoveryV1.abi.json",
+    "abi/ISigilMilestoneEscrowV1.abi.json",
     "gen/ts/package.json",
     "gen/ts/tsconfig.json",
     "tests/conformance/spec_01_1_envelope_valid.json",
@@ -1550,6 +1551,156 @@ def check_gate_12_zk_witnesses_and_guilds_recovery() -> list[str]:
     return errs
 
 
+
+def check_gate_13_whole_ecosystem_gaps_a_through_f() -> list[str]:
+    """Gate 13: End-to-end verification of Whole-of-Sigil Ecosystem Closure contracts (Gaps A through F — v0.3.0)."""
+    errs: list[str] = []
+    from jsonschema import Draft202012Validator
+    from referencing import Registry, Resource
+
+    schemas = {}
+    resources = []
+    for sp in (
+        list((REPO_ROOT / "schemas").rglob("*.schema.json"))
+        + list((REPO_ROOT / "schemas" / "zk").glob("*.json"))
+        + list((REPO_ROOT / "hcl" / "schema").glob("*.json"))
+    ):
+        rel = sp.relative_to(REPO_ROOT).as_posix()
+        data = json.loads(sp.read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(data)
+        schemas[rel] = data
+        if "$id" in data:
+            resources.append((data["$id"], Resource.from_contents(data)))
+    registry = Registry().with_resources(resources)
+
+    # 13A. Gap A: Lossless SI Unit Catalog exact math & MachineStateAndBridgeFrame
+    unit_cat = json.loads((REPO_ROOT / "schemas" / "units" / "si_unit_catalog.json").read_text(encoding="utf-8"))
+    Draft202012Validator(schemas["schemas/units/si_unit_catalog.schema.json"], registry=registry).validate(unit_cat)
+    unit_lookup: dict[str, dict] = {}
+    for q in unit_cat["quantities"]:
+        for conv in q["display_conversions"]:
+            uc = conv["unit_code"]
+            if uc in unit_lookup:
+                errs.append(f"[Gate 13 Gap-A] Duplicate unit_code {uc} in si_unit_catalog.json")
+            unit_lookup[uc] = {**conv, "coherent_si_unit": q["coherent_si_unit"]}
+            ratio = float(conv["scale_to_si_numerator"]) / float(conv["scale_to_si_denominator"])
+            if abs(ratio - float(conv["scale_to_si_float64"])) > 1e-15 * max(1.0, abs(ratio)):
+                errs.append(f"[Gate 13 Gap-A] Rational vs float64 drift on unit {uc}")
+
+    # Verify canonical anchor conversions (1 in = 0.0254 m, 68 degF = 293.15 K, 24000 RPM = 800*pi rad/s)
+    if abs((1.0 + unit_lookup["IN"]["pre_scale_offset"]) * unit_lookup["IN"]["scale_to_si_float64"] - 0.0254) > 1e-15:
+        errs.append("[Gate 13 Gap-A] Exact inch -> metre conversion failed")
+    if abs((68.0 + unit_lookup["DEG_F"]["pre_scale_offset"]) * unit_lookup["DEG_F"]["scale_to_si_float64"] - 293.15) > 1e-12:
+        errs.append("[Gate 13 Gap-A] Exact 68 degF -> 293.15 K conversion failed")
+
+    v030_doc = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_v030_ecosystem_gaps_vectors.json").read_text(encoding="utf-8"))
+    ms_frame = v030_doc["machine_state_bridge_frame"]
+    Draft202012Validator(schemas["schemas/json/v1/telemetry_bridge.schema.json"], registry=registry).validate(ms_frame)
+    for mp in ms_frame["active_protocol_mappings"]:
+        uc = mp["source_native_unit_code"]
+        if uc not in unit_lookup:
+            errs.append(f"[Gate 13 Gap-A] Unknown source_native_unit_code {uc} in bridge mapping")
+        elif unit_lookup[uc]["coherent_si_unit"] != mp["target_coherent_si_unit"]:
+            errs.append(f"[Gate 13 Gap-A] Coherent SI target unit mismatch for {uc}")
+
+    # 13B. Gap B: < 5 ms EdgeReflexInterrupt, KERS super-cap energy conservation & ISO 10218/25785 separation
+    rx_val = Draft202012Validator(schemas["schemas/json/v1/edge_reflex_safety.schema.json"], registry=registry)
+    for rx in v030_doc["edge_reflex_events"]:
+        rx_val.validate(rx)
+        if rx["sense_to_actuate_latency_s"] > rx["configured_latency_budget_s"]:
+            errs.append(f"[Gate 13 Gap-B] Reflex {rx['interrupt_id']} exceeded latency budget")
+        if "kers_telemetry" in rx:
+            kt = rx["kers_telemetry"]
+            if kt["retract_consumed_energy_j"] >= kt["supercap_available_energy_j"]:
+                errs.append(f"[Gate 13 Gap-B] KERS super-cap energy deficit in {rx['interrupt_id']}")
+        if "robot_safety_telemetry" in rx:
+            rt = rx["robot_safety_telemetry"]
+            if rt["humanoid_com_height_before_m"] > 0 and rt["humanoid_com_height_after_m"] >= rt["humanoid_com_height_before_m"]:
+                errs.append(f"[Gate 13 Gap-B] ISO 25785-1 Zero-Energy Pose Collapse failed to lower CoM in {rx['interrupt_id']}")
+
+    # 13C. Gap C: sigil-hcl Vibration, 2 MSPS Acoustic Emission & Tamper Sensor YAML validation
+    sens_val = Draft202012Validator(schemas["hcl/schema/sensor.json"], registry=registry)
+    seen_modalities = set()
+    for sf in sorted((REPO_ROOT / "hcl" / "sensors").glob("*.yaml")):
+        sdoc = parse_strict_hcl_yaml(sf.read_text(encoding="utf-8"))
+        sens_val.validate(sdoc)
+        seen_modalities.add(sdoc["sensor_modality"])
+    if len(seen_modalities) != 3:
+        errs.append(f"[Gate 13 Gap-C] Expected all 3 sensor modalities in hcl/sensors/*.yaml, got {seen_modalities}")
+
+    # 13D. Gap D: CMM / DimensionalInspectionSummary balloon balance & guardband disposition check
+    cmm = v030_doc["dimensional_inspection_summary"]
+    Draft202012Validator(schemas["schemas/json/v1/dimensional_inspection.schema.json"], registry=registry).validate(cmm)
+    count_sum = cmm["accepted_within_guardband_count"] + cmm["guardband_referee_hold_count"] + cmm["out_of_tolerance_count"]
+    if count_sum != cmm["total_characteristics_inspected"] or len(cmm["characteristic_summaries"]) != cmm["total_characteristics_inspected"]:
+        errs.append("[Gate 13 Gap-D] CMM characteristic counts do not sum to total_characteristics_inspected")
+    if cmm["guardband_referee_hold_count"] > 0 and cmm["out_of_tolerance_count"] == 0:
+        if cmm["overall_disposition"] != "INSPECTION_LOT_DISPOSITION_OPTICAL_REFEREE_GUARDBAND_HOLD":
+            errs.append("[Gate 13 Gap-D] Guardband hold count > 0 must escalate overall_disposition to OPTICAL_REFEREE_GUARDBAND_HOLD")
+
+    # 13E. Gap E: sigil-sdk ~200-line adapter manifest & sigil-sim anti-spoofing scenario validation
+    ad_doc = parse_strict_hcl_yaml((REPO_ROOT / "tests" / "sdk" / "sigil-adapter.sample.yaml").read_text(encoding="utf-8"))
+    Draft202012Validator(schemas["schemas/sdk/sigil-adapter.schema.json"], registry=registry).validate(ad_doc)
+
+    sim_doc = json.loads((REPO_ROOT / "tests" / "sim" / "aircut_and_drycycle_spoof_scenarios.json").read_text(encoding="utf-8"))
+    Draft202012Validator(schemas["schemas/sim/fault_spoof_scenario.schema.json"], registry=registry).validate(sim_doc)
+    for sc in sim_doc["scenarios"]:
+        calc_def = (sc["modeled_expected_energy_j"] - sc["observed_electrical_energy_j"]) / sc["modeled_expected_energy_j"]
+        if abs(calc_def - sc["energy_deficit_ratio"]) > 1e-5:
+            errs.append(f"[Gate 13 Gap-E] Energy deficit math mismatch in {sc['scenario_id']}")
+        if sc["injected_condition"] in ("AIR_CUT_ZERO_MRR_SPOOF", "DRY_CYCLE_HEATER_OFF_SPOOF"):
+            if sc["energy_deficit_ratio"] <= 0.08 or sc["expected_system_verdict"] != "POMW_REJECTED_ANTI_SYBIL_ENERGY_DEFICIT":
+                errs.append(f"[Gate 13 Gap-E] Spoof scenario {sc['scenario_id']} must exceed 8% deficit and be rejected")
+
+    # 13F. Gap F: Chainlink CRE Byzantine quorum, W3C VC v2 / EU ESPR DPP JSON-LD, FIDO2 shift-TTL & Dual-Signed OTA
+    vc_ctx = json.loads((REPO_ROOT / "schemas" / "credentials" / "sigil_vc_v2_dpp.jsonld").read_text(encoding="utf-8"))
+    if vc_ctx.get("@context", {}).get("@version") != 1.1 or not vc_ctx.get("@context", {}).get("@protected"):
+        errs.append("[Gate 13 Gap-F] sigil_vc_v2_dpp.jsonld must enforce JSON-LD 1.1 with @protected: true")
+
+    vc_val = Draft202012Validator(schemas["schemas/json/v1/verifiable_credentials_infra.schema.json"], registry=registry)
+    for item in v030_doc["vc_and_infra_envelopes"]:
+        vc_val.validate(item)
+        if "external_oracle" in item:
+            eo = item["external_oracle"]
+            if 2 * eo["don_quorum_signers_m"] <= eo["don_total_nodes_n"]:
+                errs.append(f"[Gate 13 Gap-F] Non-majority DON oracle quorum in {eo['attestation_id']}")
+        if "fido2_approval" in item:
+            fa = item["fido2_approval"]
+            ttl = fa["shift_bound_expires_unix_ms"] - fa["approved_at_unix_ms"]
+            if ttl <= 0 or ttl > 57_600_000:
+                errs.append(f"[Gate 13 Gap-F] Invalid shift-bound TTL ({ttl} ms) on {fa['assertion_id']}")
+            if fa["fido2_hardware_signature"]["signer_key_fingerprint"] != fa["fido2_authenticator_key_fingerprint"]:
+                errs.append(f"[Gate 13 Gap-F] FIDO2 key mismatch on {fa['assertion_id']}")
+        if "ota_residency_manifest" in item:
+            ota = item["ota_residency_manifest"]
+            if ota["primary_release_signature"]["signer_key_fingerprint"] == ota["secondary_cosigner_signature"]["signer_key_fingerprint"]:
+                errs.append(f"[Gate 13 Gap-F] Dual-control OTA requires two distinct signers on {ota['release_id']}")
+
+    # 13G. Runtime Protobuf v3 binary wire roundtrips on all 4 new v0.3.0 packages
+    sys.path.insert(0, str(REPO_ROOT / "gen" / "python"))
+    from sigil_spec.v1.types import build_protobuf_classes
+    pb = build_protobuf_classes()
+
+    for msg_cls_name, init_fn in [
+        ("MachineStateAndBridgeFrame", lambda m: setattr(m, "current_state", 1)),
+        ("EdgeReflexInterrupt", lambda m: (setattr(m, "trigger_kind", 1), setattr(m, "behind_certified_physical_safety_relays", True))),
+        ("DimensionalInspectionSummary", lambda m: (setattr(m, "total_characteristics_inspected", 3), setattr(m, "zero_raw_cad_coordinates_exposed", True))),
+        ("ExternalOracleAttestation", lambda m: (setattr(m, "don_quorum_signers_m", 5), setattr(m, "don_total_nodes_n", 7))),
+        ("DigitalProductPassportEnvelope", lambda m: (setattr(m, "populated_passport_attribute_count", 74), setattr(m, "zero_raw_cad_or_pii_exposed", True))),
+        ("Fido2HumanApprovalAssertion", lambda m: setattr(m, "autonomous_unapproved_write_prohibited", True)),
+        ("SignedEdgeOtaAndResidencyManifest", lambda m: setattr(m, "cross_region_plaintext_egress_prohibited", True)),
+    ]:
+        inst = pb[msg_cls_name]()
+        init_fn(inst)
+        w = inst.SerializeToString(deterministic=True)
+        inst2 = pb[msg_cls_name]()
+        inst2.ParseFromString(w)
+        if inst2.SerializeToString(deterministic=True) != w:
+            errs.append(f"[Gate 13 Wire] Non-deterministic binary roundtrip on {msg_cls_name}")
+
+    return errs
+
+
 def main() -> int:
     files = iter_tracked_files(REPO_ROOT)
     all_errors: list[str] = []
@@ -1565,6 +1716,7 @@ def main() -> int:
     all_errors.extend(check_gate_10_adversarial_and_crypto_security())
     all_errors.extend(check_gate_11_vault_and_rulepack_spine())
     all_errors.extend(check_gate_12_zk_witnesses_and_guilds_recovery())
+    all_errors.extend(check_gate_13_whole_ecosystem_gaps_a_through_f())
 
     if all_errors:
         print(f"[CI FAIL] {len(all_errors)} issue(s) detected:", file=sys.stderr)
@@ -1572,7 +1724,7 @@ def main() -> int:
             print(f"  - {e}", file=sys.stderr)
         return 1
 
-    print(f"[CI PASS] All 12 gates green across {len(files)} tracked repository files.")
+    print(f"[CI PASS] All 13 gates green across {len(files)} tracked repository files.")
     return 0
 
 

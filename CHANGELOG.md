@@ -4,7 +4,22 @@
 
 All notable normative and editorial changes to `sigil-spec` are documented in this file. This project adheres to [Semantic Versioning 2.0.0](VERSIONING.md).
 
-## [0.2.5] - 2026-12-24 (`P1-GAP-ZKG` & Full Phase 1 Complete — Closes `GAP-SP2` & `GAP-SP3`)
+## [0.3.0] - 2026-12-24 (Whole-of-Sigil Ecosystem Gap Closure — Closes `Gaps A–F`)
+
+### Added
+- **`Gap A` — Canonical Machine-State Taxonomy, Lossless SI Unit Dictionary & MTConnect/OPC UA/ROS 2 Bridges (`proto/sigil/v1/telemetry_bridge.proto`, `schemas/json/v1/telemetry_bridge.schema.json`, `schemas/units/si_unit_catalog.json`):**
+  - Added 8-state `MachineExecutionState` enum, `ShadowModeIngestPosture` (`PASSIVE_30DAY_SHADOW` vs. `ACTIVE_PRODUCTION_ENFORCED`), `ProtocolFieldMapping` for MTConnect v2, OPC UA (IEC 62541), ROS 2 DDS, Modbus, and IO-Link, and an exact rational BIPM SI / NIST SP 811 unit conversion dictionary across 14 industrial physical quantities.
+- **`Gap B` — `< 5 ms` Hardware Safety Reflex, Black-Box Crash Log, KERS Blackout Retract & ISO 10218/25785 Separation (`proto/sigil/v1/edge_reflex_safety.proto`, `schemas/json/v1/edge_reflex_safety.schema.json`):**
+  - Added `EdgeReflexInterrupt`, `KersBlackoutTelemetry`, and `RobotSafetySeparationTelemetry` covering `< 5 ms` (`2.85 ms`) spindle overload holds, 2 MSPS acoustic-emission tool fracture, RFID `CRC32` tool checks, `< 10 ms` KERS super-capacitor `G10.6` Z-retract, NFPA 484 wet-scrubber locks, ISO 10218:2025 Speed & Separation Monitoring, and ISO 25785-1 humanoid Zero-Energy Pose Collapse behind certified physical safety relays.
+- **`Gap C` — `sigil-hcl` Auxiliary Vibration, 2 MSPS Acoustic Emission & Tamper Sensor Profiles (`hcl/schema/sensor.json`, `hcl/sensors/*.yaml`):**
+  - Added schema and provisional profiles for magnetic clamp-on tri-axial MEMS vibration/temperature pods, 2 MSPS piezoelectric acoustic-emission transducers, and dual-channel chassis/door tamper sensors.
+- **`Gap D` — Vendor-Neutral CMM & Dimensional Inspection Summary IR (`proto/sigil/v1/dimensional_inspection.proto`, `schemas/json/v1/dimensional_inspection.schema.json`):**
+  - Standardized ASME B89.7.3.1 `U95`-guardbanded inspection summaries (`ACCEPTED_WITHIN_GUARDBAND`, `OPTICAL_REFEREE_GUARDBAND_HOLD`, `MRB_QUARANTINE`, `REJECTED_EXPIRED_GAGE_LOCKOUT`) bridging Zeiss CALYPSO, Hexagon PC-DMIS, optical referee, and touch-probe records to AS9102 Rev C Form 3 FAIRs with zero 3D CAD geometry exposure.
+- **`Gap E` — `sigil-sdk` ~200-Line Adapter Manifest & `sigil-sim` Spoofing/Fault Benchmark Schemas (`schemas/sdk/sigil-adapter.schema.json`, `tests/sdk/sigil-adapter.sample.yaml`, `schemas/sim/fault_spoof_scenario.schema.json`, `tests/sim/aircut_and_drycycle_spoof_scenarios.json`):**
+  - Defined read-only ERP/machine adapter manifests and deterministic virtual-factory anti-spoofing benchmark scenarios (Ti-6Al-4V air-cut spoof, dry-cycle molding spoof, and 24,000 RPM spindle crash hold).
+- **`Gap F` — Milestone Escrow & Chainlink CRE ABI/Proto, W3C VC v2 / EU ESPR DPP, FIDO2 HITL MCP Gate & Sovereign OTA (`abi/ISigilMilestoneEscrowV1.abi.json`, `proto/sigil/v1/verifiable_credentials_infra.proto`, `schemas/credentials/sigil_vc_v2_dpp.jsonld`, `schemas/json/v1/verifiable_credentials_infra.schema.json`):**
+  - Added `ISigilMilestoneEscrowV1` ABI, Byzantine-quorum `ExternalOracleAttestation`, 71+ attribute `DigitalProductPassportEnvelope` (EU ESPR, Scan-to-Verify badges, Worker Skill Passports), shift-bound `Fido2HumanApprovalAssertion` for MCP AI copilot drafts, dual-signed `SignedEdgeOtaAndResidencyManifest`, OPA guard `gen/rego/sigil/v1/safety_hitl_and_ota_guard.rego`, Gate 13 CI verification, and 10 new adversarial exploit vectors (`ADV-35`..`ADV-44`, blocking 44/44 negative schema exploits).
+
 
 ### Added
 - **`SPEC-08.1` 4-Archetype ZK-PoMW Circuit Canonical Field-Element & Witness Input Schema (`proto/sigil/v1/zk_witness.proto`, `proto/zk_witness.proto`, `schemas/zk/pomw_witness_v1.json`):**

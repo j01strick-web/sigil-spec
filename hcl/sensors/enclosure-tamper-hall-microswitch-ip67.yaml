@@ -1,0 +1,41 @@
+# SPDX-License-Identifier: Apache-2.0
+# Dual-Channel Cabinet Chassis Intrusion & Tamper Detection Sensor Profile (GAP-C — Mode A & Mode B)
+hcl_profile_id: "hcl:sensor:enclosure-tamper-hall-microswitch-ip67:v1"
+schema_version: "0.3.0"
+lifecycle_state: "PROVISIONAL"
+sensor_modality: "CHASSIS_AND_GUARD_DOOR_TAMPER"
+compatible_deployment_modes:
+  - "DEPLOYMENT_MODE_MODE_A_SIDECAR"
+  - "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT"
+manufacturer: "Generic Industrial Enclosure Security OEM (Reference Tamper Sensor)"
+exact_sku: "GIS-TMP2CH-DIN-IP67"
+hardware_revision: "RevA-2026"
+verified_firmware:
+  version: "1.0.0-passive"
+  sha256_digest: "5353535353535353535353535353535353535353535353535353535353535353"
+mounting_and_interface:
+  non_invasive_mount: true
+  mount_mechanism: "DIN_ENCLOSURE_MICROSWITCH"
+  physical_bus: "DUAL_CHANNEL_GPIO_DRY_CONTACT"
+sensing_envelope_si:
+  sample_rate_max_hz: 1000.0
+  bandwidth_max_hz: 500.0
+environmental_rating:
+  ingress_protection_rating: "IP67"
+  operating_temp_min_k: 233.15
+  operating_temp_max_k: 358.15
+regional_certifications:
+  safety_and_emc_marks:
+    - "cULus_UL61010_1"
+    - "CSA_C22_2"
+    - "CE_EMC_2014_30_EU"
+    - "ACMA_RCM"
+  approved_regions:
+    - "NA_US_CA"
+    - "EU_EEA_UK"
+    - "AU_NZ"
+    - "JP"
+    - "IN"
+    - "BR"
+statutory_disclaimers:
+  human_functional_safety_rated: false

@@ -2,7 +2,7 @@
 
 # `sigil-spec`
 
-> **Maturity Status:** `v0.2.5` (`P1-GAP-ZKG` & Full Phase 1 Schema Spine Complete — All 9 Phase 1 WPs & All 4 Cross-Repo Gaps Closed). Normative wire schemas, JSON Schemas, and Solidity ABIs are under active `P1-SPINE` development prior to `v1.0.0`. Pilot and downstream builds MUST pin an exact SemVer release tag and verify its SHA-256 digest.
+> **Maturity Status:** `v0.3.0` (Whole-of-Sigil Layer 0 Ecosystem Complete — All 9 Phase 1 WPs, `GAP-SP1..SP4` & Cross-Product `Gaps A–F` Closed). Normative wire schemas, JSON Schemas, and Solidity ABIs are under active `P1-SPINE` development prior to `v1.0.0`. Pilot and downstream builds MUST pin an exact SemVer release tag and verify its SHA-256 digest.
 
 `sigil-spec` is the open, vendor-neutral Layer 0 contract spine for the **Sigil Protocol**—an industrial telemetry, physics-verification, legal-metrology, and hardware-interoperability standard for manufacturing facilities worldwide.
 
