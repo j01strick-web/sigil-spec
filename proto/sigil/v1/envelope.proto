@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
+//
+// Layer 0 Canonical Wire & 72-Hour Offline Buffer Envelope (SPEC-01.1 — v0.1.0-alpha.1).
+// Wraps all domain payloads in a hash-chained, hardware-signed frame with zero CAD/G-code exposure.
+
+syntax = "proto3";
+
+package sigil.v1;
+
+import "sigil/v1/common.proto";
+
+option csharp_namespace = "SigilProtocol.Spec.V1";
+option go_package = "github.com/sigil-protocol/sigil-spec/gen/go/sigil/v1;sigilv1";
+option java_multiple_files = true;
+option java_outer_classname = "EnvelopeProto";
+option java_package = "org.sigilprotocol.spec.v1";
+
+// Discriminator identifying the serialized domain message carried inside TelemetryEnvelope.
+enum EnvelopePayloadKind {
+  ENVELOPE_PAYLOAD_KIND_UNSPECIFIED = 0;
+  // SPEC-02: ISO 80000 SI-unit PoMW physics frame across the 4 industrial archetypes.
+  ENVELOPE_PAYLOAD_KIND_POMW_TELEMETRY_FRAME = 1;
+  // SPEC-03: Legal-metrology sub-meter vs. revenue-meter reconciliation record.
+  ENVELOPE_PAYLOAD_KIND_METROLOGY_RECONCILIATION = 2;
+  // SPEC-04: Cryptographic Genealogy DAG lot/serial node event.
+  ENVELOPE_PAYLOAD_KIND_GENEALOGY_DAG_NODE = 3;
+  // SPEC-04: Fixed-cadence chaff-padded epoch Merkle commitment.
+  ENVELOPE_PAYLOAD_KIND_EPOCH_COMMITMENT = 4;
+  // SPEC-07: Mode-B controller Golden-Image SHA-256 tree snapshot manifest.
+  ENVELOPE_PAYLOAD_KIND_VAULT_GOLDEN_IMAGE = 5;
+  // SPEC-07: Mode-B 1-byte unauthorized parameter-drift or tampering diff alert.
+  ENVELOPE_PAYLOAD_KIND_PARAM_DRIFT_ALERT = 6;
+  // SPEC-08: Blinded 4-archetype ZK-PoMW proof and nullifier envelope.
+  ENVELOPE_PAYLOAD_KIND_ZK_PROOF_ENVELOPE = 7;
+  // SPEC-09: K-anonymous (K >= 5) federated guild capability or clearing bid.
+  ENVELOPE_PAYLOAD_KIND_GUILD_CLEARING_BID = 8;
+  // SPEC-09: M-of-N owner key recovery, dead-TPM rotation, or asset-sale provenance transfer.
+  ENVELOPE_PAYLOAD_KIND_KEY_RECOVERY_TRANSFER = 9;
+  // SPEC-10: Signed declarative rulepack Evidence-Graph evaluation attestation.
+  ENVELOPE_PAYLOAD_KIND_RULEPACK_EVIDENCE_ATTESTATION = 10;
+}
+
+// Offline buffering metadata supporting 72-hour "Island Mode" disconnection and catch-up replay.
+message OfflineBufferState {
+  // True when emitted from local non-volatile RocksDB/flash buffer after uplink restoration.
+  bool replayed_from_offline_buffer = 1;
+  // Monotonic hardware boot counter detecting power-cycle resets during WAN outages.
+  uint32 boot_generation = 2;
+  // Milliseconds elapsed between local observation and uplink flush (0 when streaming live).
+  uint64 buffered_duration_ms = 3;
+}
+
+// Canonical header present on every Sigil Layer 0 wire frame.
+message EnvelopeHeader {
+  // Pinned sigil-spec schema version used to serialize this frame.
+  SemVer schema_version = 1;
+  // Globally unique envelope UUIDv7 or deterministic frame ID.
+  string envelope_id = 2;
+  // Strictly increasing per-asset sequence number (gaps indicate dropped/tampered frames).
+  uint64 monotonic_seq = 3;
+  // UTC observation timestamp in Unix epoch milliseconds.
+  uint64 observed_unix_ms = 4;
+  // Upper bound on local clock drift at capture time in milliseconds (SPEC-03.2 linkage).
+  uint32 time_uncertainty_ms = 5;
+  // Originating physical gateway, sub-meter channel, or inline vault IPC.
+  AssetIdentifier source_asset = 6;
+  // SHA-256 digest of the immediately preceding EnvelopeHeader + payload (monotonic_seq - 1).
+  Sha256Digest prev_envelope_digest = 7;
+  OfflineBufferState offline_state = 8;
+}
+
+// Top-level signed wire envelope linking edge runtimes, notaries, simulators, and SDK adapters.
+message TelemetryEnvelope {
+  EnvelopeHeader header = 1;
+  EnvelopePayloadKind payload_kind = 2;
+  // Canonical deterministic Protobuf serialization of the domain message matching payload_kind.
+  bytes payload_bytes = 3;
+  // SHA-256 digest over payload_bytes for rapid Merkle leaf construction without full deserialization.
+  Sha256Digest payload_digest = 4;
+  // Hardware TPM 2.0 / secure-element signature over canonical SHA-256(header || payload_kind || payload_digest).
+  CryptographicSignature hardware_signature = 5;
+}

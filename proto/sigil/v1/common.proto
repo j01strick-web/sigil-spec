@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
+//
+// Layer 0 Shared Primitives (SPEC-01.1 — v0.1.0-alpha.1).
+// Self-contained Protobuf v3 definitions requiring zero external imports for
+// deterministic no_std Rust, TypeScript, Python, and ZK/Solidity tooling.
+
+syntax = "proto3";
+
+package sigil.v1;
+
+option csharp_namespace = "SigilProtocol.Spec.V1";
+option go_package = "github.com/sigil-protocol/sigil-spec/gen/go/sigil/v1;sigilv1";
+option java_multiple_files = true;
+option java_outer_classname = "CommonProto";
+option java_package = "org.sigilprotocol.spec.v1";
+
+// Canonical cryptographic hash function identifier.
+enum HashAlgorithm {
+  HASH_ALGORITHM_UNSPECIFIED = 0;
+  HASH_ALGORITHM_SHA256 = 1;
+  HASH_ALGORITHM_KECCAK256 = 2;
+  HASH_ALGORITHM_POSEIDON2 = 3;
+}
+
+// Hardware and software digital signature algorithm identifier.
+enum SignatureScheme {
+  SIGNATURE_SCHEME_UNSPECIFIED = 0;
+  // NIST P-256 / secp256r1 verified natively on EVM chains via EIP-7951.
+  SIGNATURE_SCHEME_ECDSA_P256_EIP7951 = 1;
+  // Ed25519 (RFC 8032) used for rulepack manifests and developer artifacts.
+  SIGNATURE_SCHEME_ED25519 = 2;
+  // ISO/IEC 11889 TPM 2.0 RSA-PSS attestation quote signature.
+  SIGNATURE_SCHEME_TPM2_RSAPSS = 3;
+}
+
+// Edge hardware deployment topology defined by sigil-hcl.
+enum DeploymentMode {
+  DEPLOYMENT_MODE_UNSPECIFIED = 0;
+  // Non-invasive supply-side 3-phase sub-meter + outbound LTE-M eSIM gateway (up to 8 machines/bay).
+  DEPLOYMENT_MODE_MODE_A_SIDECAR = 1;
+  // Dual-homed fanless Industrial PC with discrete TPM 2.0, controller backup, and < 5 ms hold output.
+  DEPLOYMENT_MODE_MODE_B_INLINE_VAULT = 2;
+}
+
+// ANSI/ISA-95 (IEC 62264) and ISO 23247 physical equipment hierarchy level.
+enum AssetHierarchyLevel {
+  ASSET_HIERARCHY_LEVEL_UNSPECIFIED = 0;
+  ASSET_HIERARCHY_LEVEL_ENTERPRISE = 1;
+  ASSET_HIERARCHY_LEVEL_SITE = 2;
+  ASSET_HIERARCHY_LEVEL_AREA = 3;
+  ASSET_HIERARCHY_LEVEL_WORK_CENTER = 4;
+  ASSET_HIERARCHY_LEVEL_WORK_UNIT = 5;
+  ASSET_HIERARCHY_LEVEL_SENSOR_CHANNEL = 6;
+}
+
+// Universal heavy-industry Proof of Mechanical Work (PoMW) physics archetype.
+enum ProcessArchetype {
+  PROCESS_ARCHETYPE_UNSPECIFIED = 0;
+  // CNC mills, lathes, 5-axis machining centers, precision grinders.
+  PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE = 1;
+  // Heat-treat furnaces, curing ovens, autoclaves, cryogenic baths.
+  PROCESS_ARCHETYPE_THERMAL_BATCH = 2;
+  // Heavy welders, plasma/laser tables, cladding cells, metal LPBF additive.
+  PROCESS_ARCHETYPE_ARC_DEPOSITION = 3;
+  // Stamping presses, press brakes, overhead cranes, hydraulic test rigs.
+  PROCESS_ARCHETYPE_CYCLIC_MECHANICAL = 4;
+}
+
+// Structured Semantic Versioning 2.0.0 tag.
+message SemVer {
+  uint32 major = 1;
+  uint32 minor = 2;
+  uint32 patch = 3;
+  string prerelease = 4;
+}
+
+// Fixed 32-byte digest container used across hash chains, Merkle leaves, and file trees.
+message Sha256Digest {
+  // Raw 32-byte digest (exact length = 32 bytes when populated).
+  bytes raw_bytes = 1;
+}
+
+// Vendor-neutral identifier for an observable manufacturing element (ISO 23247 / ISA-95).
+message AssetIdentifier {
+  // Blinded or local-scoped UUIDv7 / URN of the physical asset or channel.
+  string asset_urn = 1;
+  AssetHierarchyLevel hierarchy_level = 2;
+  DeploymentMode deployment_mode = 3;
+  ProcessArchetype process_archetype = 4;
+  // SHA-256 fingerprint of the hardware TPM 2.0 Endorsement Key or secure-element public key.
+  Sha256Digest hardware_key_fingerprint = 5;
+  // Exact pinned sigil-hcl profile identifier (e.g., "hcl:meter:schneider-iem3255:v1").
+  string hcl_profile_id = 6;
+}
+
+// Detached cryptographic signature binding an envelope, snapshot, or rulepack manifest.
+message CryptographicSignature {
+  SignatureScheme scheme = 1;
+  // 32-byte SHA-256 fingerprint of the verifying public key.
+  Sha256Digest signer_key_fingerprint = 2;
+  // Raw signature bytes (64 bytes for P-256 r||s or Ed25519; variable for RSA-PSS).
+  bytes signature_bytes = 3;
+}

@@ -1,0 +1,37 @@
+{
+  "name": "@sigil-protocol/sigil-spec",
+  "version": "0.1.0-alpha.2",
+  "license": "Apache-2.0",
+  "protobuf_package": "sigil.v1",
+  "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
+  "schema_uri_base": "https://sigilprotocol.org/schemas/v1",
+  "solidity_abi_version": "v1",
+  "artifacts": {
+    "proto_root": "proto",
+    "proto_files": [
+      "proto/sigil/v1/common.proto",
+      "proto/sigil/v1/envelope.proto"
+    ],
+    "json_schemas": [
+      "schemas/json/v1/common.schema.json",
+      "schemas/json/v1/envelope.schema.json"
+    ],
+    "solidity_abis": [
+      "abi/ISigilCommitmentAnchorV1.abi.json",
+      "abi/ISigilZkPomwVerifierV1.abi.json"
+    ],
+    "codegen_lockfile": "codegen.lock.json",
+    "sha256_manifest": "SHA256SUMS",
+    "generated_targets": {
+      "rust": "gen/rust/src/sigil_v1.rs",
+      "typescript": "gen/ts/src/sigil_v1.ts",
+      "python": "gen/python/sigil_spec/v1/types.py",
+      "solidity": [
+        "gen/solidity/SigilTypesV1.sol",
+        "gen/solidity/ISigilCommitmentAnchorV1.sol",
+        "gen/solidity/ISigilZkPomwVerifierV1.sol"
+      ],
+      "rego": "gen/rego/sigil/v1/envelope_guard.rego"
+    }
+  }
+}

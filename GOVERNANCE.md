@@ -8,7 +8,7 @@
 
 * **Lead Steward / Principal Architect:** Final technical tie-breaker on architectural direction, SemVer MAJOR freezes, and signed release publications.
 * **Core Specification Maintainers:** Review and merge Editorial, Patch, and Minor changes; maintain schema linters, synthetic conformance suites, and `sigil-hcl` verification reviews (see `MAINTAINERS.md`).
-* **Domain `CODEOWNERS`:** Required reviewers for sensitive specification directories (`/units`, `/pomw`, `/metrology`, `/hcl`, `/legal`).
+* **Domain `CODEOWNERS`:** Required reviewers for sensitive specification directories (`/proto/sigil/v1`, `/abi`, `/schemas`, `/spec/pomw`, `/hcl`, `/rfcs`).
 * **Technical Steering Committee (Post-`v1.0.0`):** Upon freezing `v1.0.0`, Sigil Systems, Inc. will convene a 3–5 seat Technical Steering Committee including external OEM, distributor, and academic advisors to review MAJOR breaking RFCs and cross-vendor interoperability priorities.
 
 ## Change Classes & Review Authority

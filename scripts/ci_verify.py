@@ -1,0 +1,297 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
+# Unified Layer 0 CI & Governance Verification Harness for sigil-spec (SPEC-01.1 & SPEC-01.2).
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+SKIP_DIRS = {".git", ".venv", "node_modules", "target", "__pycache__", ".buf"}
+
+SPDX_EXEMPT = {
+    "LICENSE",
+    "NOTICE",
+    "SHA256SUMS",
+    "spec.manifest.json",
+    "abi/ISigilCommitmentAnchorV1.abi.json",
+    "abi/ISigilZkPomwVerifierV1.abi.json",
+    "gen/ts/package.json",
+    "gen/ts/tsconfig.json",
+    "tests/conformance/spec_01_1_envelope_valid.json",
+}
+
+FORBIDDEN_EXTENSIONS = {
+    ".step", ".stp", ".iges", ".igs", ".stl", ".dxf", ".dwg",
+    ".nc", ".gcode", ".tap", ".mpf", ".ptp", ".eia",
+    ".pem", ".key", ".pfx", ".p12",
+}
+
+COPYLEFT_PATTERNS = [
+    re.compile(r"SPDX-License-Identifier:\s*(?:A?GPL|SSPL|LGPL|EUPL)", re.IGNORECASE),
+    re.compile(r"GNU\s+(?:AFFERO\s+|GENERAL\s+|LESSER\s+)PUBLIC\s+LICENSE", re.IGNORECASE),
+]
+
+SECRET_PATTERNS = [
+    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----"),
+    re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,}\b"),
+    re.compile(r"\bgithub_pat_[A-Za-z0-9_]{40,}\b"),
+    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+]
+
+
+def iter_tracked_files(root: Path) -> list[Path]:
+    files: list[Path] = []
+    for p in root.rglob("*"):
+        if p.is_dir():
+            continue
+        if any(part in SKIP_DIRS for part in p.relative_to(root).parts):
+            continue
+        files.append(p)
+    return sorted(files, key=lambda x: x.relative_to(root).as_posix())
+
+
+def pascal_to_upper_snake(name: str) -> str:
+    s1 = re.sub("(.)([A-Z][a-z]+)", r"\1_\2", name)
+    return re.sub("([a-z0-9])([A-Z])", r"\1_\2", s1).upper()
+
+
+def check_gate_1_spdx_and_licenses(files: list[Path]) -> list[str]:
+    errs: list[str] = []
+    for p in files:
+        rel = p.relative_to(REPO_ROOT).as_posix()
+        txt = p.read_bytes().decode("utf-8", errors="replace")
+        if rel not in SPDX_EXEMPT and "SPDX-License-Identifier: Apache-2.0" not in txt:
+            errs.append(f"[Gate 1 SPDX] Missing SPDX-License-Identifier: Apache-2.0 in {rel}")
+        if rel != "scripts/ci_verify.py":
+            for pat in COPYLEFT_PATTERNS:
+                if pat.search(txt):
+                    errs.append(f"[Gate 1 Copyleft] Prohibited copyleft license marker in {rel}")
+    return errs
+
+
+def check_gate_2_workflow_sha_pinning() -> list[str]:
+    errs: list[str] = []
+    wf_dir = REPO_ROOT / ".github" / "workflows"
+    if not wf_dir.exists():
+        return ["[Gate 2 CI] Missing .github/workflows directory"]
+    for wf in sorted(wf_dir.glob("*.yml")) + sorted(wf_dir.glob("*.yaml")):
+        rel = wf.relative_to(REPO_ROOT).as_posix()
+        txt = wf.read_text(encoding="utf-8")
+        if "permissions:" not in txt:
+            errs.append(f"[Gate 2 CI] Missing explicit least-privilege `permissions:` block in {rel}")
+        for line_no, line in enumerate(txt.splitlines(), start=1):
+            stripped = line.strip()
+            if stripped.startswith("#"):
+                continue
+            m = re.search(r"uses:\s*([^\s#]+)", stripped)
+            if m:
+                ref = m.group(1).strip("'\"")
+                if ref.startswith("./"):
+                    continue
+                if not re.match(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}$", ref):
+                    errs.append(f"[Gate 2 CI] Unpinned GitHub Action `{ref}` in {rel}:{line_no} (must use 40-char commit SHA)")
+    return errs
+
+
+def check_gate_3_hygiene_and_secrets(files: list[Path]) -> list[str]:
+    errs: list[str] = []
+    for p in files:
+        rel = p.relative_to(REPO_ROOT).as_posix()
+        if p.suffix.lower() in FORBIDDEN_EXTENSIONS:
+            errs.append(f"[Gate 3 Hygiene] Prohibited CAD/CAM/key file extension: {rel}")
+        raw = p.read_bytes()
+        if b"\r\n" in raw:
+            errs.append(f"[Gate 3 LF] CRLF line endings detected in {rel} (must be LF-normalized)")
+        if rel != "scripts/ci_verify.py":
+            txt = raw.decode("utf-8", errors="replace")
+            for spat in SECRET_PATTERNS:
+                if spat.search(txt):
+                    errs.append(f"[Gate 3 Secret] Potential credential or private key pattern in {rel}")
+    return errs
+
+
+def check_gate_4_protobuf_lint() -> list[str]:
+    errs: list[str] = []
+    proto_files = sorted((REPO_ROOT / "proto").rglob("*.proto"))
+    if not proto_files:
+        return ["[Gate 4 Proto] No .proto files found under proto/"]
+    shared_opts: dict[str, set[str]] = {}
+    for pf in proto_files:
+        rel = pf.relative_to(REPO_ROOT).as_posix()
+        txt = pf.read_text(encoding="utf-8")
+        if 'syntax = "proto3";' not in txt:
+            errs.append(f"[Gate 4 Proto] Missing proto3 syntax in {rel}")
+        if "package sigil.v1;" not in txt:
+            errs.append(f"[Gate 4 Proto] Missing `package sigil.v1;` in {rel}")
+        for imp in re.findall(r'import\s+"([^"]+)"\s*;', txt):
+            if not (REPO_ROOT / "proto" / imp).exists():
+                errs.append(f"[Gate 4 Proto] Unresolved import `{imp}` in {rel}")
+        for opt in ("go_package", "java_package", "java_multiple_files", "csharp_namespace"):
+            m = re.search(rf"option\s+{opt}\s*=\s*([^;]+);", txt)
+            if not m:
+                errs.append(f"[Gate 4 Proto] Missing file option `{opt}` in {rel}")
+            else:
+                shared_opts.setdefault(opt, set()).add(m.group(1).strip())
+        for enum_name, enum_body in re.findall(r"enum\s+([A-Za-z0-9_]+)\s*\{([^}]+)\}", txt):
+            prefix = pascal_to_upper_snake(enum_name) + "_"
+            vals = re.findall(r"([A-Za-z0-9_]+)\s*=\s*(\d+)\s*;", enum_body)
+            if not vals or vals[0] != (f"{prefix}UNSPECIFIED", "0"):
+                errs.append(f"[Gate 4 Proto] Enum {enum_name} in {rel} must start with {prefix}UNSPECIFIED = 0")
+            for vname, _ in vals:
+                if not vname.startswith(prefix):
+                    errs.append(f"[Gate 4 Proto] Enum value {vname} in {rel} missing prefix {prefix}")
+        for msg_name, msg_body in re.findall(r"message\s+([A-Za-z0-9_]+)\s*\{([^}]+)\}", txt):
+            seen_tags: set[int] = set()
+            for line in msg_body.splitlines():
+                s = line.strip()
+                if not s or s.startswith("//"):
+                    continue
+                fm = re.match(r"^(?:repeated\s+)?[A-Za-z0-9_.]+\s+([A-Za-z0-9_]+)\s*=\s*(\d+)\s*;", s)
+                if fm:
+                    fname, fnum = fm.group(1), int(fm.group(2))
+                    if not re.match(r"^[a-z][a-z0-9_]*$", fname):
+                        errs.append(f"[Gate 4 Proto] Field `{fname}` in {msg_name} ({rel}) must be lower_snake_case")
+                    if fnum in seen_tags:
+                        errs.append(f"[Gate 4 Proto] Duplicate tag {fnum} in {msg_name} ({rel})")
+                    seen_tags.add(fnum)
+    for opt, vals in shared_opts.items():
+        if len(vals) > 1:
+            errs.append(f"[Gate 4 Proto] Inconsistent option `{opt}` across package: {vals}")
+    return errs
+
+
+def check_gate_5_json_schemas_and_abis() -> list[str]:
+    errs: list[str] = []
+    try:
+        from jsonschema import Draft202012Validator
+        from referencing import Registry, Resource
+    except ImportError:
+        return ["[Gate 5 Schema] Missing `jsonschema` / `referencing` Python package"]
+
+    schemas = {}
+    resources = []
+    for sp in sorted((REPO_ROOT / "schemas").rglob("*.schema.json")):
+        rel = sp.relative_to(REPO_ROOT).as_posix()
+        data = json.loads(sp.read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(data)
+        schemas[rel] = data
+        if "$id" in data:
+            resources.append((data["$id"], Resource.from_contents(data)))
+
+    registry = Registry().with_resources(resources)
+    env_schema = schemas.get("schemas/json/v1/envelope.schema.json")
+    if env_schema:
+        validator = Draft202012Validator(env_schema, registry=registry)
+        for fp in sorted((REPO_ROOT / "tests" / "conformance").glob("spec_01_*.json")):
+            inst = json.loads(fp.read_text(encoding="utf-8"))
+            validator.validate(inst)
+
+    for ap in sorted((REPO_ROOT / "abi").glob("*.abi.json")):
+        rel = ap.relative_to(REPO_ROOT).as_posix()
+        abi = json.loads(ap.read_text(encoding="utf-8"))
+        if not isinstance(abi, list) or not abi:
+            errs.append(f"[Gate 5 ABI] {rel} must be a non-empty JSON ABI array")
+    return errs
+
+
+def check_gate_6_codegen_lock() -> list[str]:
+    proc = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "scripts" / "codegen.py"), "--check"],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0:
+        return [f"[Gate 6 Codegen] {proc.stderr.strip() or proc.stdout.strip()}"]
+    return []
+
+
+def check_gate_7_sha256sums_and_wire_roundtrip() -> list[str]:
+    errs: list[str] = []
+    sums_file = REPO_ROOT / "SHA256SUMS"
+    if not sums_file.exists():
+        return ["[Gate 7 Hash] Missing SHA256SUMS manifest at repository root"]
+
+    for line_no, line in enumerate(sums_file.read_text(encoding="utf-8").splitlines(), start=1):
+        if not line.strip():
+            continue
+        m = re.match(r"^([0-9a-f]{64})  (.+)$", line)
+        if not m:
+            errs.append(f"[Gate 7 Hash] Malformed line in SHA256SUMS:{line_no}")
+            continue
+        digest, rel = m.group(1), m.group(2)
+        target = REPO_ROOT / rel
+        if not target.exists():
+            errs.append(f"[Gate 7 Hash] File listed in SHA256SUMS does not exist: {rel}")
+            continue
+        actual = hashlib.sha256(target.read_bytes()).hexdigest()
+        if actual != digest:
+            errs.append(f"[Gate 7 Hash] SHA-256 mismatch for {rel}: expected {digest}, got {actual}")
+
+    sys.path.insert(0, str(REPO_ROOT / "gen" / "python"))
+    try:
+        from sigil_spec.v1.types import build_protobuf_classes
+        pb = build_protobuf_classes()
+        env = pb["TelemetryEnvelope"]()
+        env.header.schema_version.major = 0
+        env.header.schema_version.minor = 1
+        env.header.schema_version.patch = 0
+        env.header.schema_version.prerelease = "alpha.2"
+        env.header.envelope_id = "019400a0-0000-7000-8000-000000000001"
+        env.header.monotonic_seq = 1
+        env.header.observed_unix_ms = 1798156800000
+        env.header.time_uncertainty_ms = 4
+        env.header.source_asset.asset_urn = "urn:sigil:synthetic:bay-01:cnc-mill-01"
+        env.header.source_asset.hierarchy_level = 5
+        env.header.source_asset.deployment_mode = 1
+        env.header.source_asset.process_archetype = 1
+        env.header.source_asset.hardware_key_fingerprint.raw_bytes = b"\xaa" * 32
+        env.header.prev_envelope_digest.raw_bytes = b"\xbb" * 32
+        env.payload_kind = 1
+        env.payload_bytes = b"synthetic-pomw-frame"
+        env.payload_digest.raw_bytes = hashlib.sha256(env.payload_bytes).digest()
+        env.hardware_signature.scheme = 1
+        env.hardware_signature.signer_key_fingerprint.raw_bytes = b"\xaa" * 32
+        env.hardware_signature.signature_bytes = b"\xcc" * 64
+
+        wire = env.SerializeToString(deterministic=True)
+        parsed = pb["TelemetryEnvelope"]()
+        parsed.ParseFromString(wire)
+        if parsed.SerializeToString(deterministic=True) != wire:
+            errs.append("[Gate 7 Wire] Non-deterministic Protobuf v3 binary roundtrip")
+    except Exception as exc:
+        errs.append(f"[Gate 7 Wire] Protobuf binary wire roundtrip failed: {exc}")
+
+    return errs
+
+
+def main() -> int:
+    files = iter_tracked_files(REPO_ROOT)
+    all_errors: list[str] = []
+    all_errors.extend(check_gate_1_spdx_and_licenses(files))
+    all_errors.extend(check_gate_2_workflow_sha_pinning())
+    all_errors.extend(check_gate_3_hygiene_and_secrets(files))
+    all_errors.extend(check_gate_4_protobuf_lint())
+    all_errors.extend(check_gate_5_json_schemas_and_abis())
+    all_errors.extend(check_gate_6_codegen_lock())
+    all_errors.extend(check_gate_7_sha256sums_and_wire_roundtrip())
+
+    if all_errors:
+        print(f"[CI FAIL] {len(all_errors)} issue(s) detected:", file=sys.stderr)
+        for e in all_errors:
+            print(f"  - {e}", file=sys.stderr)
+        return 1
+
+    print(f"[CI PASS] All 7 gates green across {len(files)} tracked repository files.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

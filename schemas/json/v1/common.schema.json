@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/v1/common.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Layer 0 Shared Primitives (SPEC-01.1 \u2014 v0.1.0-alpha.1)",
+  "title": "Sigil Spec v1 Common Primitives",
+  "type": "object",
+  "$defs": {
+    "SemVer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "major",
+        "minor",
+        "patch"
+      ],
+      "properties": {
+        "major": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "patch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "prerelease": {
+          "type": "string",
+          "pattern": "^[0-9A-Za-z.-]*$"
+        }
+      }
+    },
+    "Sha256Hex": {
+      "type": "string",
+      "description": "Lowercase 64-character hex representation of a 32-byte SHA-256 digest.",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "DeploymentMode": {
+      "type": "string",
+      "enum": [
+        "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+        "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT"
+      ]
+    },
+    "AssetHierarchyLevel": {
+      "type": "string",
+      "enum": [
+        "ASSET_HIERARCHY_LEVEL_ENTERPRISE",
+        "ASSET_HIERARCHY_LEVEL_SITE",
+        "ASSET_HIERARCHY_LEVEL_AREA",
+        "ASSET_HIERARCHY_LEVEL_WORK_CENTER",
+        "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+        "ASSET_HIERARCHY_LEVEL_SENSOR_CHANNEL"
+      ]
+    },
+    "ProcessArchetype": {
+      "type": "string",
+      "enum": [
+        "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "PROCESS_ARCHETYPE_THERMAL_BATCH",
+        "PROCESS_ARCHETYPE_ARC_DEPOSITION",
+        "PROCESS_ARCHETYPE_CYCLIC_MECHANICAL"
+      ]
+    },
+    "SignatureScheme": {
+      "type": "string",
+      "enum": [
+        "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "SIGNATURE_SCHEME_ED25519",
+        "SIGNATURE_SCHEME_TPM2_RSAPSS"
+      ]
+    },
+    "AssetIdentifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_urn",
+        "hierarchy_level",
+        "deployment_mode",
+        "process_archetype",
+        "hardware_key_fingerprint"
+      ],
+      "properties": {
+        "asset_urn": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 256
+        },
+        "hierarchy_level": {
+          "$ref": "#/$defs/AssetHierarchyLevel"
+        },
+        "deployment_mode": {
+          "$ref": "#/$defs/DeploymentMode"
+        },
+        "process_archetype": {
+          "$ref": "#/$defs/ProcessArchetype"
+        },
+        "hardware_key_fingerprint": {
+          "$ref": "#/$defs/Sha256Hex"
+        },
+        "hcl_profile_id": {
+          "type": "string",
+          "maxLength": 128
+        }
+      }
+    },
+    "CryptographicSignature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scheme",
+        "signer_key_fingerprint",
+        "signature_hex"
+      ],
+      "properties": {
+        "scheme": {
+          "$ref": "#/$defs/SignatureScheme"
+        },
+        "signer_key_fingerprint": {
+          "$ref": "#/$defs/Sha256Hex"
+        },
+        "signature_hex": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{128,1024}$"
+        }
+      }
+    }
+  }
+}

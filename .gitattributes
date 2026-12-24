@@ -1,2 +1,19 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# SPDX-License-Identifier: Apache-2.0
+# Enforce deterministic LF line endings across Windows (PowerShell) and Linux CI
+# so SHA-256 digests in SHA256SUMS and codegen.lock.json remain bit-identical.
+* text=auto eol=lf
+*.proto text eol=lf
+*.json text eol=lf
+*.jsonld text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.rs text eol=lf
+*.ts text eol=lf
+*.py text eol=lf
+*.sol text eol=lf
+*.rego text eol=lf
+SHA256SUMS text eol=lf
+LICENSE text eol=lf
+NOTICE text eol=lf
+CODEOWNERS text eol=lf

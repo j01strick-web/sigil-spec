@@ -11,3 +11,5 @@ labels: hcl-submission
 **Conformance Suite Version & Synthetic Replay Log Link:**
 
 *Note: Listing on `sigil-hcl` verifies schema interoperability only and does not constitute utility revenue-meter approval or functional human-safety certification.*
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

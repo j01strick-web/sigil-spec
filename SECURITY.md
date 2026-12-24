@@ -16,7 +16,8 @@ This policy covers design-level security vulnerabilities in `sigil-spec`, includ
 
 Please submit reports privately in accordance with ISO/IEC 29147 coordinated vulnerability disclosure practices to:
 
-* **Private Security Contact:** `[j01strick@gmail.com]`
+* **Private Security Contact:** `[security@sigilprotocol.org]` *(replace with active monitored intake address before repo launch)*
+
 ## Response Targets
 
 * **Acknowledgment:** Within 48 hours of receipt.

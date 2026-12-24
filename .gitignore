@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Python / Node / Rust local build caches
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+target/
+
+# Local Buf cache
+.buf/

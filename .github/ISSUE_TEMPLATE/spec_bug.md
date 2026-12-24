@@ -11,3 +11,5 @@ labels: spec-bug
 Describe the conflict between normative prose and machine schema, or edge-case validation error.
 
 **Proposed Resolution:**
+
+<!-- SPDX-License-Identifier: Apache-2.0 -->

@@ -1,0 +1,86 @@
+# SPDX-License-Identifier: Apache-2.0
+# Layer 0 Contract Spine CI: Buf Lint/Breaking, Bit-Identical Codegen, SPDX/DCO & SHA256SUMS (SPEC-01.2)
+
+name: sigil-spec-ci-and-codegen
+
+on:
+  push:
+    branches:
+      - main
+      - "stage/*"
+      - "feat/*"
+    tags:
+      - "v*"
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-spine-and-codegen:
+    name: Buf Lint, Bit-Identical Codegen, SPDX/DCO & SHA-256 Integrity
+    runs-on: ubuntu-latest
+    env:
+      BUF_VERSION: "v1.47.2"
+    steps:
+      - name: Checkout repository (SHA-pinned)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+
+      - name: Verify DCO 1.1 Signed-off-by trailer on non-merge commits
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            RANGE="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          else
+            RANGE="-n 1 HEAD"
+          fi
+          for sha in $(git rev-list --no-merges $RANGE); do
+            msg="$(git log -1 --format=%B "$sha")"
+            if ! printf '%s\n' "$msg" | grep -qE '^Signed-off-by: .+ <.+@.+>$'; then
+              echo "::error::Commit $sha is missing a valid DCO 1.1 Signed-off-by trailer (use git commit -s)."
+              exit 1
+            fi
+          done
+          echo "[OK] DCO 1.1 Signed-off-by verified."
+
+      - name: Install Buf CLI (verified GitHub release checksum)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bin"
+          BASE_URL="https://github.com/bufbuild/buf/releases/download/${BUF_VERSION}"
+          curl -fsSL "${BASE_URL}/buf-Linux-x86_64" -o "$RUNNER_TEMP/bin/buf"
+          curl -fsSL "${BASE_URL}/sha256.txt" -o "$RUNNER_TEMP/buf_sha256.txt"
+          EXPECTED_SHA="$(awk '/buf-Linux-x86_64$/ {print $1}' "$RUNNER_TEMP/buf_sha256.txt")"
+          echo "${EXPECTED_SHA}  $RUNNER_TEMP/bin/buf" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/bin/buf"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Run Buf build & STANDARD lint (SPEC-01.1)
+        run: |
+          set -euo pipefail
+          buf --version
+          buf build
+          buf lint
+
+      - name: Run Buf breaking-change check on Pull Requests
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          if git cat-file -e "origin/${{ github.base_ref }}:buf.yaml" 2>/dev/null; then
+            buf breaking --against ".git#branch=origin/${{ github.base_ref }}"
+          else
+            echo "[INFO] Base branch has no buf.yaml yet (initial spine bootstrap); skipping breaking diff."
+          fi
+
+      - name: Run 7-Gate Governance, Codegen Lockfile & SHA256SUMS Verification (SPEC-01.2)
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --disable-pip-version-check \
+            "jsonschema==4.23.0" "protobuf==5.28.3"
+          "$RUNNER_TEMP/venv/bin/python" scripts/ci_verify.py
+          sha256sum -c SHA256SUMS
+          git diff --exit-code

@@ -1,0 +1,35 @@
+{
+  "header": {
+    "schema_version": {
+      "major": 0,
+      "minor": 1,
+      "patch": 0,
+      "prerelease": "alpha.1"
+    },
+    "envelope_id": "019400a0-0000-7000-8000-000000000001",
+    "monotonic_seq": 42,
+    "observed_unix_ms": 1798156800000,
+    "time_uncertainty_ms": 4,
+    "source_asset": {
+      "asset_urn": "urn:sigil:synthetic:bay-01:cnc-mill-01",
+      "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+      "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+      "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+      "hardware_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "hcl_profile_id": "hcl:meter:synthetic-3ph-600v:v1"
+    },
+    "prev_envelope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "offline_state": {
+      "replayed_from_offline_buffer": false,
+      "boot_generation": 1,
+      "buffered_duration_ms": 0
+    }
+  },
+  "payload_kind": "ENVELOPE_PAYLOAD_KIND_POMW_TELEMETRY_FRAME",
+  "payload_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "hardware_signature": {
+    "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+    "signer_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "signature_hex": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  }
+}

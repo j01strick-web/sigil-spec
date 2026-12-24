@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/v1/envelope.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Layer 0 Canonical Wire Envelope (SPEC-01.1 \u2014 v0.1.0-alpha.1)",
+  "title": "Sigil Spec v1 TelemetryEnvelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "header",
+    "payload_kind",
+    "payload_digest",
+    "hardware_signature"
+  ],
+  "properties": {
+    "header": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "envelope_id",
+        "monotonic_seq",
+        "observed_unix_ms",
+        "time_uncertainty_ms",
+        "source_asset",
+        "prev_envelope_digest"
+      ],
+      "properties": {
+        "schema_version": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SemVer"
+        },
+        "envelope_id": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "monotonic_seq": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observed_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "time_uncertainty_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_asset": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/AssetIdentifier"
+        },
+        "prev_envelope_digest": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "offline_state": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "replayed_from_offline_buffer",
+            "boot_generation",
+            "buffered_duration_ms"
+          ],
+          "properties": {
+            "replayed_from_offline_buffer": {
+              "type": "boolean"
+            },
+            "boot_generation": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "buffered_duration_ms": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "payload_kind": {
+      "type": "string",
+      "enum": [
+        "ENVELOPE_PAYLOAD_KIND_POMW_TELEMETRY_FRAME",
+        "ENVELOPE_PAYLOAD_KIND_METROLOGY_RECONCILIATION",
+        "ENVELOPE_PAYLOAD_KIND_GENEALOGY_DAG_NODE",
+        "ENVELOPE_PAYLOAD_KIND_EPOCH_COMMITMENT",
+        "ENVELOPE_PAYLOAD_KIND_VAULT_GOLDEN_IMAGE",
+        "ENVELOPE_PAYLOAD_KIND_PARAM_DRIFT_ALERT",
+        "ENVELOPE_PAYLOAD_KIND_ZK_PROOF_ENVELOPE",
+        "ENVELOPE_PAYLOAD_KIND_GUILD_CLEARING_BID",
+        "ENVELOPE_PAYLOAD_KIND_KEY_RECOVERY_TRANSFER",
+        "ENVELOPE_PAYLOAD_KIND_RULEPACK_EVIDENCE_ATTESTATION"
+      ]
+    },
+    "payload_base64": {
+      "type": "string",
+      "description": "Optional base64-encoded canonical Protobuf bytes matching payload_digest."
+    },
+    "payload_digest": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "hardware_signature": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+    }
+  }
+}

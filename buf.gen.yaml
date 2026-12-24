@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: Apache-2.0
+# Deterministic multi-language codegen template consumed by SPEC-01.2 (.github/workflows/codegen.yml)
+version: v2
+clean: true
+managed:
+  enabled: true
+  override:
+    - file_option: go_package_prefix
+      value: github.com/sigil-protocol/sigil-spec/gen/go
+plugins:
+  - remote: buf.build/community/neoeinstein-prost:v0.4.0
+    out: gen/rust/src
+  - remote: buf.build/bufbuild/es:v2.2.2
+    out: gen/ts/src
+    opt:
+      - target=ts
+  - remote: buf.build/protocolbuffers/python:v28.3
+    out: gen/python

@@ -1,13 +1,25 @@
 # SPDX-License-Identifier: Apache-2.0
-# Replace team handles with active GitHub teams prior to enabling branch protection.
+# During pre-org staging under j01strick-web/sigil-spec, @j01strick-web owns all paths.
+# Upon migration to sigil-protocol/sigil-spec, map paths to @sigil-protocol/* teams.
 
-*                  @sigil-protocol/spec-maintainers
-/LICENSE           @sigil-protocol/stewards
-/NOTICE            @sigil-protocol/stewards
-/TRADEMARK.md      @sigil-protocol/stewards
-/GOVERNANCE.md     @sigil-protocol/stewards
-/HCL_POLICY.md     @sigil-protocol/stewards
-/units/            @sigil-protocol/spec-maintainers
-/pomw/             @sigil-protocol/spec-maintainers
-/metrology/        @sigil-protocol/spec-maintainers
-/hcl/              @sigil-protocol/hcl-reviewers
+*                        @j01strick-web
+/LICENSE                 @j01strick-web
+/NOTICE                  @j01strick-web
+/TRADEMARK.md            @j01strick-web
+/GOVERNANCE.md           @j01strick-web
+/HCL_POLICY.md           @j01strick-web
+/buf.yaml                @j01strick-web
+/buf.gen.yaml            @j01strick-web
+/spec.manifest.json      @j01strick-web
+/proto/sigil/v1/         @j01strick-web
+/abi/                    @j01strick-web
+/schemas/                @j01strick-web
+/spec/pomw/              @j01strick-web
+/hcl/                    @j01strick-web
+/tests/                  @j01strick-web
+/scripts/                @j01strick-web
+/rfcs/                   @j01strick-web
+/codegen.lock.json       @j01strick-web
+/SHA256SUMS              @j01strick-web
+/gen/                    @j01strick-web
+/.github/workflows/      @j01strick-web

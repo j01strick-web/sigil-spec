@@ -1,0 +1,107 @@
+[
+  {
+    "type": "function",
+    "name": "verifyPomwProof",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      {
+        "name": "processArchetype",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "epochCommitmentId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "nullifierHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "publicInputs",
+        "type": "bytes32[]",
+        "internalType": "bytes32[]"
+      },
+      {
+        "name": "proofBytes",
+        "type": "bytes",
+        "internalType": "bytes"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "verified",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "isNullifierConsumed",
+    "stateMutability": "view",
+    "inputs": [
+      {
+        "name": "nullifierHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "consumed",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "name": "PomwProofVerified",
+    "anonymous": false,
+    "inputs": [
+      {
+        "name": "epochCommitmentId",
+        "type": "bytes32",
+        "indexed": true,
+        "internalType": "bytes32"
+      },
+      {
+        "name": "nullifierHash",
+        "type": "bytes32",
+        "indexed": true,
+        "internalType": "bytes32"
+      },
+      {
+        "name": "processArchetype",
+        "type": "uint8",
+        "indexed": true,
+        "internalType": "uint8"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "NullifierAlreadyConsumed",
+    "inputs": [
+      {
+        "name": "nullifierHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "InvalidZkPomwProof",
+    "inputs": [
+      {
+        "name": "processArchetype",
+        "type": "uint8",
+        "internalType": "uint8"
+      }
+    ]
+  }
+]
