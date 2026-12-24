@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://sigilprotocol.org/schemas/v1/common.schema.json",
-  "$comment": "SPDX-License-Identifier: Apache-2.0 | Layer 0 Shared Primitives (SPEC-01.1 \u2014 v0.1.0-alpha.1)",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Layer 0 Shared Primitives (SPEC-01.1 \u2014 Hardened v0.1.0-rc.2)",
   "title": "Sigil Spec v1 Common Primitives",
   "type": "object",
   "$defs": {
@@ -16,18 +16,22 @@
       "properties": {
         "major": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9999
         },
         "minor": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9999
         },
         "patch": {
           "type": "integer",
-          "minimum": 0
+          "minimum": 0,
+          "maximum": 9999
         },
         "prerelease": {
           "type": "string",
+          "maxLength": 64,
           "pattern": "^[0-9A-Za-z.-]*$"
         }
       }
@@ -85,8 +89,9 @@
       "properties": {
         "asset_urn": {
           "type": "string",
-          "minLength": 3,
-          "maxLength": 256
+          "minLength": 12,
+          "maxLength": 256,
+          "pattern": "^urn:sigil:[a-z0-9][a-z0-9:._-]{2,245}$"
         },
         "hierarchy_level": {
           "$ref": "#/$defs/AssetHierarchyLevel"
@@ -102,7 +107,8 @@
         },
         "hcl_profile_id": {
           "type": "string",
-          "maxLength": 128
+          "maxLength": 128,
+          "pattern": "^hcl:(meter|gateway):[a-z0-9-]+:v[0-9]+$"
         }
       }
     },
@@ -123,9 +129,52 @@
         },
         "signature_hex": {
           "type": "string",
-          "pattern": "^[0-9a-f]{128,1024}$"
+          "pattern": "^(?:[0-9a-f]{128}|[0-9a-f]{512}|[0-9a-f]{768}|[0-9a-f]{1024})$"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "scheme": {
+                "enum": [
+                  "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+                  "SIGNATURE_SCHEME_ED25519"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "signature_hex": {
+                "pattern": "^[0-9a-f]{128}$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scheme": {
+                "const": "SIGNATURE_SCHEME_TPM2_RSAPSS"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "signature_hex": {
+                "pattern": "^(?:[0-9a-f]{512}|[0-9a-f]{768}|[0-9a-f]{1024})$"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "SafeUint64": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "Non-negative integer bounded by IEEE-754 MAX_SAFE_INTEGER (2^53 - 1) for lossless JSON parsing."
     }
   }
 }

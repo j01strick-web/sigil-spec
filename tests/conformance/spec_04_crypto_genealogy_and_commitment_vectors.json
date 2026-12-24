@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic Genealogy DAG & Fixed-Cadence Chaffed Commitment Vectors (SPEC-04.1 & SPEC-04.2)",
-  "spec_version": "0.1.0-rc.1",
+  "spec_version": "0.1.0-rc.2",
   "genealogy_dag_trace": [
     {
       "node_digest": "1010101010101010101010101010101010101010101010101010101010101010",
@@ -50,7 +50,7 @@
       "node_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
         "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
-        "signature_hex": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+        "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
       }
     },
     {
@@ -94,7 +94,7 @@
       "node_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
         "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
-        "signature_hex": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+        "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
       }
     },
     {
@@ -138,7 +138,7 @@
       "node_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
         "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
-        "signature_hex": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+        "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
       }
     },
     {
@@ -189,7 +189,7 @@
       "node_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
         "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
-        "signature_hex": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+        "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
       }
     },
     {
@@ -242,7 +242,7 @@
       "node_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
         "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
-        "signature_hex": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+        "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
       }
     }
   ],
@@ -252,7 +252,7 @@
         "major": 0,
         "minor": 1,
         "patch": 0,
-        "prerelease": "rc.1"
+        "prerelease": "rc.2"
       },
       "facility_owner_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
       "epoch_index": 100,
@@ -267,15 +267,16 @@
       "gateway_hardware_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
         "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
-        "signature_hex": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
-      }
+        "signature_hex": "22222222222222222222222222222222222222222222222222222222222222222a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a"
+      },
+      "target_chain_id": 1
     },
     {
       "schema_version": {
         "major": 0,
         "minor": 1,
         "patch": 0,
-        "prerelease": "rc.1"
+        "prerelease": "rc.2"
       },
       "facility_owner_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
       "epoch_index": 101,
@@ -290,15 +291,16 @@
       "gateway_hardware_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
         "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
-        "signature_hex": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
-      }
+        "signature_hex": "22222222222222222222222222222222222222222222222222222222222222222a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a"
+      },
+      "target_chain_id": 1
     },
     {
       "schema_version": {
         "major": 0,
         "minor": 1,
         "patch": 0,
-        "prerelease": "rc.1"
+        "prerelease": "rc.2"
       },
       "facility_owner_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
       "epoch_index": 102,
@@ -313,8 +315,9 @@
       "gateway_hardware_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
         "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
-        "signature_hex": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
-      }
+        "signature_hex": "22222222222222222222222222222222222222222222222222222222222222222a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a"
+      },
+      "target_chain_id": 1
     }
   ]
 }

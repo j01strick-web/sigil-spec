@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://sigilprotocol.org/schemas/v1/hcl_meter.schema.json",
-  "$comment": "SPDX-License-Identifier: Apache-2.0 | Global HCL Wide-Range 200-690V 50/60Hz Sub-Meter Schema (SPEC-05.1)",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Global HCL Wide-Range 200-690V 50/60Hz Sub-Meter Schema (SPEC-05.1 \u2014 Hardened v0.1.0-rc.2)",
   "title": "Sigil Global HCL Operational Sub-Meter Profile",
   "type": "object",
   "additionalProperties": false,
@@ -30,7 +30,7 @@
     },
     "schema_version": {
       "type": "string",
-      "const": "0.1.0-rc.1"
+      "pattern": "^0\\.1\\.0-rc\\.[1-9][0-9]*$"
     },
     "lifecycle_state": {
       "type": "string",
@@ -131,7 +131,8 @@
               "3P3W_DELTA",
               "3P4W_WYE"
             ]
-          }
+          },
+          "uniqueItems": true
         },
         "min_line_to_line_voltage_v": {
           "type": "number",
@@ -155,7 +156,8 @@
               50,
               60
             ]
-          }
+          },
+          "uniqueItems": true
         },
         "frequency_tracking_min_hz": {
           "type": "number",
@@ -178,7 +180,57 @@
             "CAT_IV"
           ]
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "supports_690v_heavy_industrial": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "max_line_to_line_voltage_v": {
+                "minimum": 690.0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "supports_690v_heavy_industrial": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "max_line_to_line_voltage_v": {
+                "exclusiveMaximum": 690.0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "supports_600v_canadian_industrial": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "max_line_to_line_voltage_v": {
+                "minimum": 600.0
+              }
+            }
+          }
+        }
+      ]
     },
     "ct_sensor_interface": {
       "type": "object",
@@ -204,7 +256,8 @@
               "SPLIT_CORE_1A_5A",
               "SOLID_CORE_5A"
             ]
-          }
+          },
+          "uniqueItems": true
         },
         "primary_current_max_a": {
           "type": "number",
@@ -237,11 +290,18 @@
         },
         "min_supported_baud_bps": {
           "type": "integer",
-          "minimum": 9600
+          "enum": [
+            9600,
+            19200
+          ]
         },
         "max_supported_baud_bps": {
           "type": "integer",
-          "minimum": 38400
+          "enum": [
+            38400,
+            57600,
+            115200
+          ]
         },
         "max_meters_per_bay_bus": {
           "type": "integer",
@@ -303,7 +363,8 @@
               "cULus_UL61010_1",
               "CSA_C22_2_61010_1"
             ]
-          }
+          },
+          "uniqueItems": true
         },
         "eu_ce_directives": {
           "type": "array",
@@ -315,7 +376,8 @@
               "EMC_2014_30_EU",
               "ROHS_2011_65_EU"
             ]
-          }
+          },
+          "uniqueItems": true
         },
         "au_nz_rcm_compliant": {
           "type": "boolean"
@@ -333,7 +395,8 @@
               "IN",
               "BR"
             ]
-          }
+          },
+          "uniqueItems": true
         }
       }
     },
@@ -347,7 +410,7 @@
       "properties": {
         "conformance_suite_tag": {
           "type": "string",
-          "const": "v0.1.0-rc.1"
+          "pattern": "^v0\\.1\\.0-rc\\.[1-9][0-9]*$"
         },
         "synthetic_replay_pass": {
           "const": true

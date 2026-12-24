@@ -25,7 +25,13 @@ def read_lf(path: Path) -> str:
     return path.read_bytes().decode("utf-8").replace("\r\n", "\n")
 
 
-def parse_proto_file(rel_path: str, text: str) -> dict[str, Any]:
+def strip_proto_comments(text: str) -> str:
+    no_block = re.sub(r"/\*.*?\*/", "", text, flags=re.DOTALL)
+    return re.sub(r"//[^\n]*", "", no_block)
+
+
+def parse_proto_file(rel_path: str, raw_text: str) -> dict[str, Any]:
+    text = strip_proto_comments(raw_text)
     pkg_m = re.search(r"^package\s+([a-zA-Z0-9_.]+)\s*;", text, flags=re.MULTILINE)
     package = pkg_m.group(1) if pkg_m else "sigil.v1"
     imports = re.findall(r'^import\s+"([^"]+)"\s*;', text, flags=re.MULTILINE)
@@ -198,6 +204,7 @@ def generate_rust(version: str, protos: list[dict[str, Any]]) -> dict[str, str]:
             lines.append("}")
             lines.append("")
 
+    lines.append('\n/// Domain-separation prefixes preventing RFC 6962 Merkle second-preimage & cross-context replay.\npub const DOMAIN_MERKLE_LEAF: &[u8] = b"SIGIL:V1:MERKLE_LEAF\\x00";\npub const DOMAIN_MERKLE_CHAFF: &[u8] = b"SIGIL:V1:MERKLE_CHAFF\\x00";\npub const DOMAIN_MERKLE_NODE: &[u8] = b"SIGIL:V1:MERKLE_NODE\\x01";\npub const DOMAIN_ENVELOPE_SIG: &[u8] = b"SIGIL:V1:ENVELOPE_SIG\\x00";\npub const DOMAIN_GENEALOGY_NODE: &[u8] = b"SIGIL:V1:GENEALOGY_NODE\\x00";\npub const DOMAIN_EPOCH_COMMITMENT_SIG: &[u8] = b"SIGIL:V1:EPOCH_COMMITMENT_SIG\\x00";\npub const DOMAIN_OWNER_SOVEREIGNTY_SIG: &[u8] = b"SIGIL:V1:OWNER_SOVEREIGNTY_SIG\\x00";\n\n/// NIST P-256 curve order n and half-order floor(n / 2) in big-endian bytes (EIP-7951 low-S check).\npub const P256_ORDER_BE: [u8; 32] = [\n    0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00,\n    0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,\n    0xbc, 0xe6, 0xfa, 0xad, 0xa7, 0x17, 0x9e, 0x84,\n    0xf3, 0xb9, 0xca, 0xc2, 0xfc, 0x63, 0x25, 0x51,\n];\npub const P256_HALF_ORDER_BE: [u8; 32] = [\n    0x7f, 0xff, 0xff, 0xff, 0x80, 0x00, 0x00, 0x00,\n    0x7f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,\n    0xde, 0x73, 0x7d, 0x56, 0xd3, 0x8b, 0xcf, 0x42,\n    0x79, 0xdc, 0xe5, 0x61, 0x7e, 0x31, 0x92, 0xa8,\n];\n\n/// Rejects NaN / +-Infinity and normalizes -0.0 to +0.0 before deterministic hashing.\n#[inline]\npub fn canonicalize_f64(val: f64) -> Result<f64, &\'static str> {\n    if !val.is_finite() {\n        return Err("non-finite IEEE-754 float prohibited in sigil.v1");\n    }\n    if val == 0.0 {\n        Ok(0.0)\n    } else {\n        Ok(val)\n    }\n}\n\n/// Validates 64-byte P-256 signature (r || s) satisfies 1 <= r < n and 1 <= s <= floor(n / 2).\n#[inline]\npub fn is_canonical_p256_low_s(sig_64: &[u8]) -> bool {\n    if sig_64.len() != 64 {\n        return false;\n    }\n    let (r, s) = sig_64.split_at(32);\n    let zero = [0u8; 32];\n    r > zero.as_slice()\n        && r < P256_ORDER_BE.as_slice()\n        && s > zero.as_slice()\n        && s <= P256_HALF_ORDER_BE.as_slice()\n}\n')
     out["gen/rust/src/sigil_v1.rs"] = "\n".join(lines).rstrip() + "\n"
     return out
 
@@ -286,6 +293,7 @@ def generate_ts(version: str, protos: list[dict[str, Any]], abis: dict[str, Any]
         lines.append(f"export const {const_name} = {abi_json} as const;")
         lines.append("")
 
+    lines.append('\n// --- Cryptographic Domain-Separation & EIP-7951 Low-S Helpers ---\nexport const SIGIL_DOMAINS = {\n  MERKLE_LEAF: "SIGIL:V1:MERKLE_LEAF\\x00",\n  MERKLE_CHAFF: "SIGIL:V1:MERKLE_CHAFF\\x00",\n  MERKLE_NODE: "SIGIL:V1:MERKLE_NODE\\x01",\n  ENVELOPE_SIG: "SIGIL:V1:ENVELOPE_SIG\\x00",\n  GENEALOGY_NODE: "SIGIL:V1:GENEALOGY_NODE\\x00",\n  EPOCH_COMMITMENT_SIG: "SIGIL:V1:EPOCH_COMMITMENT_SIG\\x00",\n  OWNER_SOVEREIGNTY_SIG: "SIGIL:V1:OWNER_SOVEREIGNTY_SIG\\x00",\n} as const;\n\nexport const P256_ORDER = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;\nexport const P256_HALF_ORDER = 0x7fffffff800000007fffffffffffffffde737d56d38bcf4279dce5617e3192a8n;\n\nexport function canonicalizeF64(val: number): number {\n  if (!Number.isFinite(val)) {\n    throw new RangeError("Non-finite IEEE-754 float prohibited in sigil.v1");\n  }\n  return Object.is(val, -0) ? 0 : val;\n}\n\nexport function isCanonicalP256LowSHex(sigHex: string): boolean {\n  if (!/^[0-9a-f]{128}$/.test(sigHex)) return false;\n  const r = BigInt("0x" + sigHex.slice(0, 64));\n  const s = BigInt("0x" + sigHex.slice(64, 128));\n  return r >= 1n && r < P256_ORDER && s >= 1n && s <= P256_HALF_ORDER;\n}\n')
     out["gen/ts/src/sigil_v1.ts"] = "\n".join(lines).rstrip() + "\n"
     out["gen/ts/src/index.ts"] = (
         "// SPDX-License-Identifier: Apache-2.0\n"
@@ -451,6 +459,7 @@ def generate_python(version: str, protos: list[dict[str, Any]], abis: dict[str, 
         "    return classes",
     ])
 
+    lines.append('\nimport math as _math\nimport re as _re\n\nDOMAIN_MERKLE_LEAF: bytes = b"SIGIL:V1:MERKLE_LEAF\\x00"\nDOMAIN_MERKLE_CHAFF: bytes = b"SIGIL:V1:MERKLE_CHAFF\\x00"\nDOMAIN_MERKLE_NODE: bytes = b"SIGIL:V1:MERKLE_NODE\\x01"\nDOMAIN_ENVELOPE_SIG: bytes = b"SIGIL:V1:ENVELOPE_SIG\\x00"\nDOMAIN_GENEALOGY_NODE: bytes = b"SIGIL:V1:GENEALOGY_NODE\\x00"\nDOMAIN_EPOCH_COMMITMENT_SIG: bytes = b"SIGIL:V1:EPOCH_COMMITMENT_SIG\\x00"\nDOMAIN_OWNER_SOVEREIGNTY_SIG: bytes = b"SIGIL:V1:OWNER_SOVEREIGNTY_SIG\\x00"\n\nP256_ORDER: int = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551\nP256_HALF_ORDER: int = 0x7FFFFFFF800000007FFFFFFFFFFFFFFFDE737D56D38BCF4279DCE5617E3192A8\nED25519_L_ORDER: int = (1 << 252) + 27742317777372353535851937790883648493\n\n\ndef canonicalize_f64(val: float) -> float:\n    if isinstance(val, bool) or not isinstance(val, (int, float)) or not _math.isfinite(float(val)):\n        raise ValueError(f"Non-finite IEEE-754 float prohibited in sigil.v1: {val!r}")\n    fval = float(val)\n    return 0.0 if fval == 0.0 else fval\n\n\ndef is_canonical_p256_low_s_hex(sig_hex: str) -> bool:\n    if not isinstance(sig_hex, str) or not _re.match(r"^[0-9a-f]{128}$", sig_hex):\n        return False\n    r = int(sig_hex[:64], 16)\n    s = int(sig_hex[64:], 16)\n    return 1 <= r < P256_ORDER and 1 <= s <= P256_HALF_ORDER\n\n\ndef is_canonical_ed25519_hex(sig_hex: str) -> bool:\n    if not isinstance(sig_hex, str) or not _re.match(r"^[0-9a-f]{128}$", sig_hex):\n        return False\n    s_le = int.from_bytes(bytes.fromhex(sig_hex[64:]), "little")\n    return 0 <= s_le < ED25519_L_ORDER\n')
     out["gen/python/sigil_spec/v1/types.py"] = "\n".join(lines).rstrip() + "\n"
     return out
 
@@ -474,6 +483,10 @@ def generate_solidity(version: str, protos: list[dict[str, Any]], abis: dict[str
         "/// @title SigilTypesV1",
         "/// @notice Canonical Layer 0 Solidity enums synchronized with proto/sigil/v1/*.proto.",
         "library SigilTypesV1 {",
+        "    /// @notice NIST P-256 curve order n and half-order floor(n / 2) for EIP-7951 low-S enforcement.",
+        "    uint256 internal constant P256_ORDER = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551;",
+        "    uint256 internal constant P256_HALF_ORDER = 0x7FFFFFFF800000007FFFFFFFFFFFFFFFDE737D56D38BCF4279DCE5617E3192A8;",
+        "",
     ]
     for p in protos:
         for e in p["enums"]:
@@ -545,14 +558,15 @@ def generate_rego(version: str, protos: list[dict[str, Any]]) -> dict[str, str]:
     rego_lines = [
         "# SPDX-License-Identifier: Apache-2.0",
         f"# DO NOT EDIT — Deterministically generated by scripts/codegen.py (sigil-spec {version}).",
-        "# OPA Rego v1 Layer 0 policy input guard for sigil.v1.TelemetryEnvelope (SPEC-01.2 & SPEC-10).",
+        "# OPA Rego v1 Layer 0 hardened policy input guard for sigil.v1.TelemetryEnvelope (SPEC-01.2 & SEC-05).",
         "",
         "package sigil.v1.envelope_guard",
         "",
         "import rego.v1",
         "",
-        "# Maximum offline Island Mode replay window (72 hours in milliseconds).",
+        "# Maximum offline Island Mode replay window (72 hours in milliseconds) & JS safe integer ceiling.",
         "max_offline_buffer_ms := 259200000",
+        "max_safe_uint64 := 9007199254740991",
         "",
         f"valid_payload_kinds := {kinds}",
         "",
@@ -573,11 +587,15 @@ def generate_rego(version: str, protos: list[dict[str, Any]]) -> dict[str, str]:
         "",
         "valid_header if {",
         "  input.header.schema_version.major >= 0",
-        "  count(input.header.envelope_id) >= 8",
+        '  regex.match("^[A-Za-z0-9._:-]{8,128}$", input.header.envelope_id)',
         "  input.header.monotonic_seq >= 0",
+        "  input.header.monotonic_seq <= max_safe_uint64",
         "  input.header.observed_unix_ms > 0",
+        "  input.header.observed_unix_ms <= max_safe_uint64",
         "  input.header.time_uncertainty_ms >= 0",
+        "  input.header.time_uncertainty_ms <= max_offline_buffer_ms",
         '  regex.match("^[0-9a-f]{64}$", input.header.prev_envelope_digest)',
+        '  regex.match("^urn:sigil:[a-z0-9][a-z0-9:._-]{2,245}$", input.header.source_asset.asset_urn)',
         "  input.header.source_asset.deployment_mode in valid_deployment_modes",
         "  input.header.source_asset.process_archetype in valid_process_archetypes",
         '  regex.match("^[0-9a-f]{64}$", input.header.source_asset.hardware_key_fingerprint)',
@@ -588,17 +606,37 @@ def generate_rego(version: str, protos: list[dict[str, Any]]) -> dict[str, str]:
         '  regex.match("^[0-9a-f]{64}$", input.payload_digest)',
         "}",
         "",
+        "# Enforces source-device key binding & scheme-specific exact even hex byte lengths.",
         "valid_hardware_signature if {",
         "  input.hardware_signature.scheme in valid_signature_schemes",
-        '  regex.match("^[0-9a-f]{64}$", input.hardware_signature.signer_key_fingerprint)',
-        '  regex.match("^[0-9a-f]{128,1024}$", input.hardware_signature.signature_hex)',
+        "  input.hardware_signature.signer_key_fingerprint == input.header.source_asset.hardware_key_fingerprint",
+        "  valid_signature_length",
+        "}",
+        "",
+        "valid_signature_length if {",
+        '  input.hardware_signature.scheme in ["SIGNATURE_SCHEME_ECDSA_P256_EIP7951", "SIGNATURE_SCHEME_ED25519"]',
+        '  regex.match("^[0-9a-f]{128}$", input.hardware_signature.signature_hex)',
+        "}",
+        "",
+        "valid_signature_length if {",
+        '  input.hardware_signature.scheme == "SIGNATURE_SCHEME_TPM2_RSAPSS"',
+        '  regex.match("^(?:[0-9a-f]{512}|[0-9a-f]{768}|[0-9a-f]{1024})$", input.hardware_signature.signature_hex)',
         "}",
         "",
         "valid_offline_window if {",
-        "  not input.header.offline_state",
+        '  not "offline_state" in object.keys(input.header)',
         "}",
         "",
         "valid_offline_window if {",
+        "  input.header.offline_state.replayed_from_offline_buffer == false",
+        "  input.header.offline_state.boot_generation >= 1",
+        "  input.header.offline_state.buffered_duration_ms == 0",
+        "}",
+        "",
+        "valid_offline_window if {",
+        "  input.header.offline_state.replayed_from_offline_buffer == true",
+        "  input.header.offline_state.boot_generation >= 1",
+        "  input.header.offline_state.buffered_duration_ms >= 1",
         "  input.header.offline_state.buffered_duration_ms <= max_offline_buffer_ms",
         "}",
     ]
@@ -627,6 +665,17 @@ def generate_rego(version: str, protos: list[dict[str, Any]]) -> dict[str, str]:
         "  input.sync_source in trusted_sync_sources",
         "  input.holdover_elapsed_ms <= max_island_mode_holdover_ms",
         "  input.time_uncertainty_ms <= input.configured_max_uncertainty_ms",
+        "  valid_catchup_decision",
+        "}",
+        "",
+        "valid_catchup_decision if {",
+        "  input.replayed_during_offline_catchup == false",
+        '  input.catch_up_decision == "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE"',
+        "}",
+        "",
+        "valid_catchup_decision if {",
+        "  input.replayed_during_offline_catchup == true",
+        '  input.catch_up_decision == "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_CATCHUP_WITHIN_TOLERANCE"',
         "}",
         "",
         "default valid_revenue_meter_tag := false",
@@ -636,12 +685,23 @@ def generate_rego(version: str, protos: list[dict[str, Any]]) -> dict[str, str]:
         '  input.authority != "LEGAL_METROLOGY_AUTHORITY_NONE_OPERATIONAL"',
         '  input.calibration_status == "CALIBRATION_STATUS_VALID"',
         "  count(input.pattern_approval_id) >= 2",
+        "  valid_extensible_authority",
+        "}",
+        "",
+        "valid_extensible_authority if {",
+        '  input.authority != "LEGAL_METROLOGY_AUTHORITY_EXTENSIBLE_CUSTOM"',
+        '  not "extensible_authority_code" in object.keys(input)',
+        "}",
+        "",
+        "valid_extensible_authority if {",
+        '  input.authority == "LEGAL_METROLOGY_AUTHORITY_EXTENSIBLE_CUSTOM"',
+        '  regex.match("^[A-Z]{2}_[A-Z0-9_]{2,32}$", input.extensible_authority_code)',
         "}",
     ]
     commitment_rego_lines = [
         "# SPDX-License-Identifier: Apache-2.0",
         f"# DO NOT EDIT — Deterministically generated by scripts/codegen.py (sigil-spec {version}).",
-        "# OPA Rego v1 zero-timing-leakage commitment & owner-key sovereignty guard (SPEC-04.2).",
+        "# OPA Rego v1 zero-timing-leakage commitment & owner-key sovereignty guard (SPEC-04.2 & SEC-05).",
         "",
         "package sigil.v1.commitment_privacy_guard",
         "",
@@ -655,19 +715,34 @@ def generate_rego(version: str, protos: list[dict[str, Any]]) -> dict[str, str]:
         "  input.epoch_cadence_s in allowed_cadence_seconds",
         "  input.fixed_tree_depth >= 4",
         "  input.fixed_tree_depth <= 20",
-        "  not input.real_leaf_count",
-        "  not input.chaff_leaf_count",
+        "  input.fixed_padded_leaf_count == bits.lsh(1, input.fixed_tree_depth)",
+        '  not "real_leaf_count" in object.keys(input)',
+        '  not "chaff_leaf_count" in object.keys(input)',
         '  regex.match("^[0-9a-f]{64}$", input.blinded_merkle_root)',
         '  regex.match("^[0-9a-f]{64}$", input.blinded_leaf_count_commitment)',
+        '  regex.match("^[0-9a-f]{64}$", input.prev_epoch_merkle_root)',
         "}",
         "",
         "default valid_owner_sovereignty := false",
         "",
         "valid_owner_sovereignty if {",
         "  input.external_vendor_key_escrow_prohibited == true",
-        "  input.threshold_m >= 1",
-        "  input.threshold_m <= input.total_guardians_n",
+        "  valid_quorum_bounds",
         '  regex.match("^[0-9a-f]{64}$", input.owner_master_key_fingerprint)',
+        "  input.owner_envelope_signature.signer_key_fingerprint == input.owner_master_key_fingerprint",
+        "}",
+        "",
+        "valid_quorum_bounds if {",
+        '  input.custody_model == "OWNER_KEY_CUSTODY_MODEL_SINGLE_HARDWARE_HSM"',
+        "  input.threshold_m == 1",
+        "  input.total_guardians_n == 1",
+        "}",
+        "",
+        "valid_quorum_bounds if {",
+        '  input.custody_model == "OWNER_KEY_CUSTODY_MODEL_THRESHOLD_M_OF_N"',
+        "  input.threshold_m >= 2",
+        "  input.threshold_m <= input.total_guardians_n",
+        "  input.total_guardians_n <= 15",
         "}",
     ]
     return {
@@ -719,6 +794,8 @@ def compute_all_artifacts(root: Path) -> tuple[dict[str, str], str]:
     extra_inputs = []
     if (root / "key_sovereignty.json").exists():
         extra_inputs.append("key_sovereignty.json")
+    if (root / "spec").exists():
+        extra_inputs.extend(p.relative_to(root).as_posix() for p in (root / "spec").rglob("*.md"))
     if (root / "hcl").exists():
         extra_inputs.extend(
             p.relative_to(root).as_posix()

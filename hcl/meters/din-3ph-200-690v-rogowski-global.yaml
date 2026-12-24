@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Global Wide-Range 200-690 V AC (50/60 Hz) 3-Phase Rogowski Sub-Meter Reference Profile (SPEC-05.1)
 hcl_profile_id: "hcl:meter:din-3ph-200-690v-rogowski-global:v1"
-schema_version: "0.1.0-rc.1"
+schema_version: "0.1.0-rc.2"
 lifecycle_state: "PROVISIONAL"
 device_category: "THREE_PHASE_OPERATIONAL_SUBMETER"
 manufacturer: "Generic Industrial Metering OEM (Reference SKU Class A)"
@@ -64,7 +64,7 @@ regional_certifications:
     - "IN"
     - "BR"
 conformance_verification:
-  conformance_suite_tag: "v0.1.0-rc.1"
+  conformance_suite_tag: "v0.1.0-rc.2"
   synthetic_replay_pass: true
 statutory_disclaimers:
   utility_revenue_billing_substitute: false

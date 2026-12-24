@@ -1,6 +1,6 @@
 {
   "name": "@sigil-protocol/sigil-spec",
-  "version": "0.1.0-rc.1",
+  "version": "0.1.0-rc.2",
   "license": "Apache-2.0",
   "protobuf_package": "sigil.v1",
   "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -52,7 +52,8 @@
       ]
     },
     "normative_specs": [
-      "spec/pomw/harmonic_normalization.md"
+      "spec/pomw/harmonic_normalization.md",
+      "spec/security/cryptographic_canonicalization.md"
     ],
     "key_sovereignty_reference": "key_sovereignty.json",
     "hcl_profiles": {
@@ -65,7 +66,8 @@
         "hcl/gateways/mode-a-cellular-sidecar-sgp32.yaml",
         "hcl/gateways/mode-b-inline-vault-ipc-tpm2.yaml"
       ]
-    }
+    },
+    "security_regression_suite": "tests/security/adversarial_vectors.json"
   },
-  "phase_gate": "P1-CRYPTO-HCL"
+  "phase_gate": "P1-CRYPTO-HCL (Security Hardened)"
 }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// DO NOT EDIT — Deterministically generated from abi/ISigilZkPomwVerifierV1.abi.json (sigil-spec 0.1.0-rc.1).
+// DO NOT EDIT — Deterministically generated from abi/ISigilZkPomwVerifierV1.abi.json (sigil-spec 0.1.0-rc.2).
 pragma solidity ^0.8.24;
 
 interface ISigilZkPomwVerifierV1 {
@@ -8,4 +8,6 @@ interface ISigilZkPomwVerifierV1 {
     event PomwProofVerified(bytes32 indexed epochCommitmentId, bytes32 indexed nullifierHash, uint8 indexed processArchetype);
     error NullifierAlreadyConsumed(bytes32 nullifierHash);
     error InvalidZkPomwProof(uint8 processArchetype);
+    error UnsupportedProcessArchetype(uint8 processArchetype);
+    error EmptyPublicInputs();
 }

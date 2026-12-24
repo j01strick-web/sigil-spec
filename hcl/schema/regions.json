@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://sigilprotocol.org/schemas/v1/hcl_regions.schema.json",
-  "$comment": "SPDX-License-Identifier: Apache-2.0 | Global HCL Regional Homologation & RF Band Map Schema (SPEC-05.2)",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Global HCL Regional Homologation & RF Band Map Schema (SPEC-05.2 \u2014 Hardened v0.1.0-rc.2)",
   "title": "Sigil Global HCL Regional Homologation Registry",
   "type": "object",
   "additionalProperties": false,
@@ -12,7 +12,8 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "0.1.0-rc.1"
+      "type": "string",
+      "pattern": "^0\\.1\\.0-rc\\.[1-9][0-9]*$"
     },
     "esim_standard": {
       "const": "GSMA_SGP_32_V1_2"
@@ -102,7 +103,9 @@
             }
           }
         }
-      }
+      },
+      "maxItems": 6,
+      "uniqueItems": true
     }
   }
 }

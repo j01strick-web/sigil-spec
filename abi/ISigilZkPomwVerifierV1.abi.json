@@ -103,5 +103,21 @@
         "internalType": "uint8"
       }
     ]
+  },
+  {
+    "type": "error",
+    "name": "UnsupportedProcessArchetype",
+    "inputs": [
+      {
+        "name": "processArchetype",
+        "type": "uint8",
+        "internalType": "uint8"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "EmptyPublicInputs",
+    "inputs": []
   }
 ]

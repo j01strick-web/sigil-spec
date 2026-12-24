@@ -4,7 +4,7 @@
     "major": 0,
     "minor": 1,
     "patch": 0,
-    "prerelease": "rc.1"
+    "prerelease": "rc.2"
   },
   "facility_urn": "urn:sigil:synthetic:facility:plant-alpha-01",
   "custody_model": "OWNER_KEY_CUSTODY_MODEL_THRESHOLD_M_OF_N",
@@ -33,7 +33,7 @@
       "owner_authorization_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
         "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
-        "signature_hex": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+        "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
       }
     },
     {
@@ -54,7 +54,7 @@
       "owner_authorization_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
         "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
-        "signature_hex": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+        "signature_hex": "22222222222222222222222222222222222222222222222222222222222222222a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a"
       }
     }
   ],
@@ -81,13 +81,13 @@
       "owner_revocation_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
         "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
-        "signature_hex": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5"
+        "signature_hex": "23232323232323232323232323232323232323232323232323232323232323233b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b"
       }
     }
   ],
   "owner_envelope_signature": {
     "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
     "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
-    "signature_hex": "f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6"
+    "signature_hex": "24242424242424242424242424242424242424242424242424242424242424244c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c"
   }
 }

@@ -15,14 +15,34 @@
         "internalType": "uint64"
       },
       {
+        "name": "epochWindowStartUnixMs",
+        "type": "uint64",
+        "internalType": "uint64"
+      },
+      {
+        "name": "epochCadenceS",
+        "type": "uint32",
+        "internalType": "uint32"
+      },
+      {
+        "name": "fixedTreeDepth",
+        "type": "uint32",
+        "internalType": "uint32"
+      },
+      {
         "name": "blindedMerkleRoot",
         "type": "bytes32",
         "internalType": "bytes32"
       },
       {
-        "name": "chaffLeafCount",
-        "type": "uint32",
-        "internalType": "uint32"
+        "name": "blindedLeafCountCommitment",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "prevEpochMerkleRoot",
+        "type": "bytes32",
+        "internalType": "bytes32"
       },
       {
         "name": "p256SignatureR",
@@ -62,6 +82,16 @@
     "outputs": [
       {
         "name": "blindedMerkleRoot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "blindedLeafCountCommitment",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "prevEpochMerkleRoot",
         "type": "bytes32",
         "internalType": "bytes32"
       },
@@ -140,6 +170,12 @@
         "internalType": "bytes32"
       },
       {
+        "name": "blindedLeafCountCommitment",
+        "type": "bytes32",
+        "indexed": false,
+        "internalType": "bytes32"
+      },
+      {
         "name": "commitmentId",
         "type": "bytes32",
         "indexed": true,
@@ -153,6 +189,49 @@
     "inputs": [
       {
         "name": "facilityKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "SignatureMalleabilityHighS",
+    "inputs": [
+      {
+        "name": "s",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "InvalidEpochCadenceOrDepth",
+    "inputs": [
+      {
+        "name": "epochCadenceS",
+        "type": "uint32",
+        "internalType": "uint32"
+      },
+      {
+        "name": "fixedTreeDepth",
+        "type": "uint32",
+        "internalType": "uint32"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "BrokenPreviousEpochChain",
+    "inputs": [
+      {
+        "name": "expectedPrevRoot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "providedPrevRoot",
         "type": "bytes32",
         "internalType": "bytes32"
       }

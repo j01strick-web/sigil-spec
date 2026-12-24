@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://sigilprotocol.org/schemas/v1/metrology.schema.json",
-  "$comment": "SPDX-License-Identifier: Apache-2.0 | Global Legal-Metrology Split & Uncertainty Schema (SPEC-03.1)",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Global Legal-Metrology Split & Uncertainty Schema (SPEC-03.1 \u2014 Hardened v0.1.0-rc.2)",
   "title": "Sigil Spec v1 MetrologyTag and Reconciliation",
   "type": "object",
   "$defs": {
@@ -77,8 +77,10 @@
           "maxLength": 128
         },
         "calibration_expiry_unix_ms": {
-          "type": "integer",
-          "minimum": 0
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SafeUint64"
+        },
+        "dimensional_uncertainty": {
+          "$ref": "#/$defs/DimensionalUncertaintyEnvelope"
         }
       },
       "allOf": [
@@ -116,8 +118,137 @@
               "extensible_authority_code"
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "authority": {
+                "not": {
+                  "const": "LEGAL_METROLOGY_AUTHORITY_EXTENSIBLE_CUSTOM"
+                }
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "extensible_authority_code"
+              ]
+            }
+          }
         }
       ]
+    },
+    "GuardbandDecisionRule": {
+      "type": "string",
+      "enum": [
+        "GUARDBAND_DECISION_RULE_SIMPLE_ACCEPTANCE",
+        "GUARDBAND_DECISION_RULE_STRINGENT_ACCEPTANCE_U95",
+        "GUARDBAND_DECISION_RULE_RELAXED_REJECTION_U95"
+      ]
+    },
+    "DimensionalUncertaintyEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expanded_uncertainty_u95_m",
+        "coverage_factor_k",
+        "decision_rule",
+        "ambient_inspection_temp_k",
+        "calibration_certificate_digest"
+      ],
+      "properties": {
+        "expanded_uncertainty_u95_m": {
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 0.1
+        },
+        "coverage_factor_k": {
+          "type": "number",
+          "minimum": 1.0,
+          "maximum": 10.0
+        },
+        "decision_rule": {
+          "$ref": "#/$defs/GuardbandDecisionRule"
+        },
+        "ambient_inspection_temp_k": {
+          "type": "number",
+          "minimum": 250.0,
+          "maximum": 350.0
+        },
+        "calibration_certificate_digest": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        }
+      }
+    },
+    "MetrologyReconciliationFrame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "facility_urn",
+        "period_start_unix_ms",
+        "period_end_unix_ms",
+        "revenue_meter_tag",
+        "revenue_meter_energy_j",
+        "summed_submeter_energy_j",
+        "unmetered_balance_energy_j",
+        "reconciliation_residual_ratio",
+        "submeter_channel_count"
+      ],
+      "properties": {
+        "facility_urn": {
+          "type": "string",
+          "pattern": "^urn:sigil:[a-z0-9][a-z0-9:._-]{2,245}$"
+        },
+        "period_start_unix_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "period_end_unix_ms": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 9007199254740991
+        },
+        "revenue_meter_tag": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/MetrologyTag"
+            },
+            {
+              "properties": {
+                "legal_class": {
+                  "const": "METER_LEGAL_CLASS_TRADE_APPROVED_REVENUE"
+                },
+                "calibration_status": {
+                  "const": "CALIBRATION_STATUS_VALID"
+                }
+              }
+            }
+          ]
+        },
+        "revenue_meter_energy_j": {
+          "type": "number",
+          "exclusiveMinimum": 0.0
+        },
+        "summed_submeter_energy_j": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "unmetered_balance_energy_j": {
+          "type": "number"
+        },
+        "reconciliation_residual_ratio": {
+          "type": "number",
+          "minimum": -0.25,
+          "maximum": 1.0
+        },
+        "submeter_channel_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        }
+      }
     }
   }
 }

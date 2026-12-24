@@ -82,6 +82,8 @@ message FixedCadenceEpochCommitment {
   Sha256Digest prev_epoch_merkle_root = 11;
   // Hardware TPM 2.0 signature (EIP-7951 P-256) from an active delegated gateway authorized by the owner key.
   CryptographicSignature gateway_hardware_signature = 12;
+  // Optional EIP-155 EVM chain_id (0 for off-chain guild exchange) preventing cross-chain replay.
+  uint64 target_chain_id = 13;
 }
 
 // Private off-chain witness retained strictly inside the factory enclave for selective buyer/auditor opening.

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Panel-Mount 200-600 V AC (50/60 Hz) Split-Core CT Sub-Meter Profile (SPEC-05.1)
 hcl_profile_id: "hcl:meter:panel-3ph-200-600v-splitct-na-eu-au:v1"
-schema_version: "0.1.0-rc.1"
+schema_version: "0.1.0-rc.2"
 lifecycle_state: "PROVISIONAL"
 device_category: "THREE_PHASE_OPERATIONAL_SUBMETER"
 manufacturer: "Generic Industrial Metering OEM (Reference SKU Class B)"
@@ -60,7 +60,7 @@ regional_certifications:
     - "EU_EEA_UK"
     - "AU_NZ"
 conformance_verification:
-  conformance_suite_tag: "v0.1.0-rc.1"
+  conformance_suite_tag: "v0.1.0-rc.2"
   synthetic_replay_pass: true
 statutory_disclaimers:
   utility_revenue_billing_substitute: false

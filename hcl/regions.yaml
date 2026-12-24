@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Global HCL Regional Homologation, LTE-M/NB-IoT Band & Industrial Grid Registry (SPEC-05.2)
-schema_version: "0.1.0-rc.1"
+schema_version: "0.1.0-rc.2"
 esim_standard: "GSMA_SGP_32_V1_2"
 regions:
   - region_code: "NA_US_CA"

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://sigilprotocol.org/schemas/v1/epoch_time.schema.json",
-  "$comment": "SPDX-License-Identifier: Apache-2.0 | GNSS/NTS Time-Sync & time_uncertainty_ms Envelope (SPEC-03.2)",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | GNSS/NTS Time-Sync & time_uncertainty_ms Envelope (SPEC-03.2 \u2014 Hardened v0.1.0-rc.2)",
   "title": "Sigil Spec v1 EpochTimeEnvelope",
   "type": "object",
   "additionalProperties": false,
@@ -21,11 +21,11 @@
   "properties": {
     "observed_unix_ms": {
       "type": "integer",
-      "minimum": 1
+      "minimum": 1,
+      "maximum": 9007199254740991
     },
     "monotonic_uptime_ms": {
-      "type": "integer",
-      "minimum": 0
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SafeUint64"
     },
     "sync_source": {
       "type": "string",
@@ -39,12 +39,10 @@
       ]
     },
     "last_authenticated_sync_unix_ms": {
-      "type": "integer",
-      "minimum": 0
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SafeUint64"
     },
     "holdover_elapsed_ms": {
-      "type": "integer",
-      "minimum": 0
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SafeUint64"
     },
     "oscillator_drift_ppm": {
       "type": "number",
@@ -53,7 +51,8 @@
     },
     "time_uncertainty_ms": {
       "type": "integer",
-      "minimum": 0
+      "minimum": 0,
+      "maximum": 2147483647
     },
     "settlement_class": {
       "type": "string",
@@ -65,7 +64,8 @@
     },
     "configured_max_uncertainty_ms": {
       "type": "integer",
-      "minimum": 1
+      "minimum": 1,
+      "maximum": 86400000
     },
     "replayed_during_offline_catchup": {
       "type": "boolean"
@@ -83,5 +83,80 @@
     "time_authority_cert_digest": {
       "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "sync_source": {
+            "const": "TIME_SYNC_SOURCE_UNTRUSTED_RTC"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "catch_up_decision": {
+            "const": "SETTLEMENT_CATCH_UP_DECISION_REJECTED_UNTRUSTED_CLOCK"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "sync_source": {
+            "not": {
+              "const": "TIME_SYNC_SOURCE_UNTRUSTED_RTC"
+            }
+          },
+          "holdover_elapsed_ms": {
+            "exclusiveMinimum": 259200000
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "catch_up_decision": {
+            "const": "SETTLEMENT_CATCH_UP_DECISION_REJECTED_HOLDOVER_WINDOW_EXCEEDED"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "replayed_during_offline_catchup": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "catch_up_decision": {
+            "not": {
+              "const": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "replayed_during_offline_catchup": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "catch_up_decision": {
+            "not": {
+              "const": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_CATCHUP_WITHIN_TOLERANCE"
+            }
+          }
+        }
+      }
+    }
+  ]
 }

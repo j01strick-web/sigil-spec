@@ -4,7 +4,7 @@
       "major": 0,
       "minor": 1,
       "patch": 0,
-      "prerelease": "alpha.1"
+      "prerelease": "rc.2"
     },
     "envelope_id": "019400a0-0000-7000-8000-000000000001",
     "monotonic_seq": 42,
@@ -30,6 +30,6 @@
   "hardware_signature": {
     "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
     "signer_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "signature_hex": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
   }
 }

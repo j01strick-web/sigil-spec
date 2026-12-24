@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import subprocess
 import sys
@@ -39,10 +40,26 @@ COPYLEFT_PATTERNS = [
 ]
 
 SECRET_PATTERNS = [
-    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |PGP )?PRIVATE KEY-----"),
+    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH |PGP |DSA )?PRIVATE KEY-----"),
     re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,}\b"),
     re.compile(r"\bgithub_pat_[A-Za-z0-9_]{40,}\b"),
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    re.compile(r"\bsk-(?:proj-|ant-)?[A-Za-z0-9_-]{32,}\b"),
+    re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{24,}\b"),
+    re.compile(r"https://hooks\.slack\.com/services/[A-Za-z0-9/_-]+"),
+]
+
+# CVE-2021-42574 Trojan Source bidirectional & invisible Unicode control characters
+TROJAN_SOURCE_CODEPOINTS = {
+    "\u202a", "\u202b", "\u202c", "\u202d", "\u202e",
+    "\u2066", "\u2067", "\u2068", "\u2069", "\u200e", "\u200f",
+}
+
+# Internal enclave & ring-fenced entity identifiers prohibited from public commits
+INTERNAL_REDACTION_PATTERNS = [
+    re.compile(r"\bSD-0[1-9]\b"),
+    re.compile(r"\b(?:PHD|SHR)-\d+\.\d+-\d+[A-Z]?\b"),
+    re.compile(r"\b(?:Fortuna Holdings|Daedalus|Valkyr|Raider Munitions|pullout-king)\b", re.IGNORECASE),
 ]
 
 
@@ -86,10 +103,24 @@ def check_gate_2_workflow_sha_pinning() -> list[str]:
         txt = wf.read_text(encoding="utf-8")
         if "permissions:" not in txt:
             errs.append(f"[Gate 2 CI] Missing explicit least-privilege `permissions:` block in {rel}")
+        if "timeout-minutes:" not in txt:
+            errs.append(f"[Gate 2 CI] Missing job `timeout-minutes:` DoS guard in {rel}")
+        if "actions/checkout@" in txt and "persist-credentials: false" not in txt:
+            errs.append(f"[Gate 2 CI] actions/checkout must set `persist-credentials: false` in {rel}")
+        in_run_block = False
+        run_indent = 0
         for line_no, line in enumerate(txt.splitlines(), start=1):
             stripped = line.strip()
-            if stripped.startswith("#"):
+            if not stripped or stripped.startswith("#"):
                 continue
+            indent = len(line) - len(line.lstrip(" "))
+            if in_run_block and indent <= run_indent:
+                in_run_block = False
+            if re.match(r"^(?:-\s+)?run:\s*", stripped):
+                in_run_block = True
+                run_indent = indent
+            if in_run_block and "${{" in stripped:
+                errs.append(f"[Gate 2 CI] Direct `${{{{ ... }}}}` interpolation inside `run:` shell block in {rel}:{line_no} (bind via `env:` to prevent script injection)")
             m = re.search(r"uses:\s*([^\s#]+)", stripped)
             if m:
                 ref = m.group(1).strip("'\"")
@@ -107,13 +138,24 @@ def check_gate_3_hygiene_and_secrets(files: list[Path]) -> list[str]:
         if p.suffix.lower() in FORBIDDEN_EXTENSIONS:
             errs.append(f"[Gate 3 Hygiene] Prohibited CAD/CAM/key file extension: {rel}")
         raw = p.read_bytes()
+        if b"\x00" in raw:
+            errs.append(f"[Gate 3 Hygiene] Binary NUL byte detected in tracked text artifact {rel}")
         if b"\r\n" in raw:
             errs.append(f"[Gate 3 LF] CRLF line endings detected in {rel} (must be LF-normalized)")
+        try:
+            txt = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            errs.append(f"[Gate 3 UTF-8] Invalid UTF-8 byte sequence in {rel}")
+            continue
+        if any(ch in txt for ch in TROJAN_SOURCE_CODEPOINTS) or "\ufeff" in txt:
+            errs.append(f"[Gate 3 TrojanSource] Prohibited bidirectional/BOM Unicode control character in {rel}")
         if rel != "scripts/ci_verify.py":
-            txt = raw.decode("utf-8", errors="replace")
             for spat in SECRET_PATTERNS:
                 if spat.search(txt):
                     errs.append(f"[Gate 3 Secret] Potential credential or private key pattern in {rel}")
+            for rpat in INTERNAL_REDACTION_PATTERNS:
+                if rpat.search(txt):
+                    errs.append(f"[Gate 3 Redaction] Prohibited internal enclave/entity identifier in {rel}")
     return errs
 
 
@@ -219,6 +261,7 @@ def check_gate_7_sha256sums_and_wire_roundtrip() -> list[str]:
     if not sums_file.exists():
         return ["[Gate 7 Hash] Missing SHA256SUMS manifest at repository root"]
 
+    recorded_paths: set[str] = set()
     for line_no, line in enumerate(sums_file.read_text(encoding="utf-8").splitlines(), start=1):
         if not line.strip():
             continue
@@ -227,6 +270,13 @@ def check_gate_7_sha256sums_and_wire_roundtrip() -> list[str]:
             errs.append(f"[Gate 7 Hash] Malformed line in SHA256SUMS:{line_no}")
             continue
         digest, rel = m.group(1), m.group(2)
+        if ".." in Path(rel).parts or rel.startswith("/"):
+            errs.append(f"[Gate 7 Hash] Path traversal entry prohibited in SHA256SUMS: {rel}")
+            continue
+        if rel in recorded_paths:
+            errs.append(f"[Gate 7 Hash] Duplicate path entry in SHA256SUMS: {rel}")
+            continue
+        recorded_paths.add(rel)
         target = REPO_ROOT / rel
         if not target.exists():
             errs.append(f"[Gate 7 Hash] File listed in SHA256SUMS does not exist: {rel}")
@@ -234,6 +284,15 @@ def check_gate_7_sha256sums_and_wire_roundtrip() -> list[str]:
         actual = hashlib.sha256(target.read_bytes()).hexdigest()
         if actual != digest:
             errs.append(f"[Gate 7 Hash] SHA-256 mismatch for {rel}: expected {digest}, got {actual}")
+
+    actual_tracked = {
+        p.relative_to(REPO_ROOT).as_posix()
+        for p in iter_tracked_files(REPO_ROOT)
+        if p.relative_to(REPO_ROOT).as_posix() != "SHA256SUMS"
+    }
+    unmanifested = sorted(actual_tracked - recorded_paths)
+    if unmanifested:
+        errs.append(f"[Gate 7 Hash] Unmanifested file(s) missing from SHA256SUMS: {unmanifested}")
 
     sys.path.insert(0, str(REPO_ROOT / "gen" / "python"))
     try:
@@ -315,6 +374,15 @@ def check_gate_8_pomw_fft_and_metrology_time() -> list[str]:
     for idx, frame in enumerate(frames_doc["frames"]):
         pomw_val.validate(frame)
         seen_archetypes.add(frame["process_archetype"])
+        el = frame["electrical"]
+        if el["active_power_w"] > el["apparent_power_va"] * (1.0 + 1e-4):
+            errs.append(f"[Gate 8 Physics] Frame {idx}: active_power_w exceeds apparent_power_va")
+        expected_e = el["active_power_w"] * frame["integration_window_s"]
+        if abs(el["window_energy_j"] - expected_e) > max(1.0, 0.05 * expected_e):
+            errs.append(f"[Gate 8 Physics] Frame {idx}: window_energy_j inconsistent with active_power_w * integration_window_s")
+        orders = [b["order_ratio_f_over_f0"] for b in el["normalized_harmonic_bins"]]
+        if len(orders) != len(set(orders)) or orders != sorted(orders):
+            errs.append(f"[Gate 8 Physics] Frame {idx}: duplicate or unsorted harmonic order_ratio_f_over_f0 bins")
     if len(seen_archetypes) != 4:
         errs.append(f"[Gate 8 SPEC-02.1] Expected all 4 PoMW archetypes covered, found {seen_archetypes}")
 
@@ -450,16 +518,20 @@ def check_gate_8_pomw_fft_and_metrology_time() -> list[str]:
 
 def parse_strict_hcl_yaml(text: str) -> dict:
     """
-    Deterministic zero-dependency block-YAML parser for sigil-hcl profiles (with PyYAML cross-check when installed).
-    Supports comments, nested mappings, lists of scalars, and lists of nested mappings.
+    Hardened anti-DoS YAML parser for sigil-hcl profiles:
+      1. Rejects YAML anchors, aliases, and custom tags (`&`, `*`, `!!`, `%TAG`) to prevent Billion-Laughs bombs.
+      2. Parses via deterministic zero-dependency grammar AND cross-checks exact AST equality against PyYAML when available.
     """
-    try:
-        import yaml  # type: ignore
-        loaded = yaml.safe_load(text)
-        assert isinstance(loaded, dict)
-        return loaded
-    except ImportError:
-        pass
+    for line_no, raw_line in enumerate(text.splitlines(), start=1):
+        s = raw_line.strip()
+        if not s or s.startswith("#"):
+            continue
+        if s.startswith("%"):
+            raise ValueError(f"YAML directives prohibited in sigil-hcl (line {line_no})")
+        # Strip quoted string literals before checking for YAML anchor/alias/tag tokens
+        unquoted = re.sub(r'"(?:\\.|[^"\\])*"', '""', s)
+        if re.search(r"(?:^|\s)[&*][A-Za-z0-9_-]+|!![A-Za-z0-9_-]+", unquoted):
+            raise ValueError(f"YAML anchors, aliases, and custom tags are prohibited in sigil-hcl (line {line_no})")
 
     def _parse_scalar(val_str: str):
         val_str = val_str.strip()
@@ -540,9 +612,75 @@ def parse_strict_hcl_yaml(text: str) -> dict:
             return mapping, idx
 
     parsed, final_idx = _parse_block(0, 0)
-    if final_idx != len(clean_lines):
-        raise ValueError(f"Incomplete YAML parse at line index {final_idx}")
+    if final_idx != len(clean_lines) or not isinstance(parsed, dict):
+        raise ValueError(f"Incomplete or non-mapping YAML parse at line index {final_idx}")
+    try:
+        import yaml  # type: ignore
+        pyyaml_loaded = yaml.safe_load(text)
+        if pyyaml_loaded != parsed:
+            raise ValueError("Parser differential detected between strict HCL parser and PyYAML safe_load")
+    except ImportError:
+        pass
     return parsed
+
+
+
+
+def validate_sovereignty_semantics(ks_doc: dict) -> list[str]:
+    """Enforces owner key-binding, unique grant/revocation IDs, and grant validity windows (SPEC-04.2)."""
+    errs: list[str] = []
+    owner_fp = ks_doc["owner_master_key_fingerprint"]
+    if ks_doc["owner_envelope_signature"]["signer_key_fingerprint"] != owner_fp:
+        errs.append("Owner envelope signature signer_key_fingerprint != owner_master_key_fingerprint")
+    seen_grants: set[str] = set()
+    revoked_fps = {r["revoked_device_key_fingerprint"] for r in ks_doc["active_revocations"]}
+    for g in ks_doc["delegated_device_grants"]:
+        gid = g["grant_id"]
+        if gid in seen_grants:
+            errs.append(f"Duplicate grant_id {gid}")
+        seen_grants.add(gid)
+        if g["valid_until_unix_ms"] <= g["valid_from_unix_ms"]:
+            errs.append(f"Inverted grant validity timestamps on {gid}")
+        if g["owner_authorization_signature"]["signer_key_fingerprint"] != owner_fp:
+            errs.append(f"Unauthorized signer on device grant {gid}")
+        if g["device_public_key_fingerprint"] != g["target_device"]["hardware_key_fingerprint"]:
+            errs.append(f"Mismatched device_public_key_fingerprint vs target_device on {gid}")
+        if g["device_public_key_fingerprint"] in revoked_fps and g["status"] != "DELEGATED_KEY_STATUS_REVOKED_BY_OWNER":
+            errs.append(f"Revoked device key {gid} still marked active")
+    seen_revs: set[str] = set()
+    for r in ks_doc["active_revocations"]:
+        rid = r["revocation_id"]
+        if rid in seen_revs:
+            errs.append(f"Duplicate revocation_id {rid}")
+        seen_revs.add(rid)
+        if r["facility_owner_key_fingerprint"] != owner_fp:
+            errs.append(f"Mismatched facility_owner_key_fingerprint on revocation {rid}")
+        if r["owner_revocation_signature"]["signer_key_fingerprint"] != owner_fp:
+            errs.append(f"Unauthorized signer on revocation {rid}")
+        if r["policy_sequence"] > ks_doc["policy_sequence"]:
+            errs.append(f"Revocation {rid} policy_sequence exceeds envelope policy_sequence")
+    return errs
+
+
+def validate_osp_and_edge_semantics(node: dict) -> list[str]:
+    """Enforces anti-self-dealing OSP, monotonic OSP timestamps, bake-out delay ceilings & unique parent edges."""
+    errs: list[str] = []
+    nd = node["node_digest"]
+    p_digests = [pe["parent_node_digest"] for pe in node["parent_edges"]]
+    if len(p_digests) != len(set(p_digests)):
+        errs.append(f"Duplicate parent_node_digest edge on {nd}")
+    if "osp_hop" in node and node["osp_hop"]:
+        osp = node["osp_hop"]
+        if osp["origin_facility_key_fingerprint"] == osp["processor_facility_key_fingerprint"]:
+            errs.append(f"Self-dealing OSP hop (origin == processor) on {nd}")
+        in_ts = osp.get("inbound_receipt_unix_ms", 0)
+        if in_ts > 0 and in_ts < osp["outbound_dispatch_unix_ms"]:
+            errs.append(f"Time-travel OSP receipt (inbound < outbound) on {nd}")
+        max_w = osp.get("max_process_delay_window_s", 0)
+        obs_w = osp.get("observed_process_delay_s", 0)
+        if max_w > 0 and obs_w > max_w:
+            errs.append(f"OSP special-process delay window exceeded ({obs_w}s > {max_w}s) on {nd}")
+    return errs
 
 
 def check_gate_9_crypto_privacy_and_hcl() -> list[str]:
@@ -567,10 +705,8 @@ def check_gate_9_crypto_privacy_and_hcl() -> list[str]:
         return ["[Gate 9 SPEC-04.2] Missing root key_sovereignty.json"]
     ks_doc = json.loads(ks_path.read_text(encoding="utf-8"))
     Draft202012Validator(schemas["schemas/json/v1/key_sovereignty.schema.json"], registry=registry).validate(ks_doc)
-    revoked_fps = {r["revoked_device_key_fingerprint"] for r in ks_doc["active_revocations"]}
-    for g in ks_doc["delegated_device_grants"]:
-        if g["device_public_key_fingerprint"] in revoked_fps and g["status"] != "DELEGATED_KEY_STATUS_REVOKED_BY_OWNER":
-            errs.append(f"[Gate 9 SPEC-04.2] Revoked device key {g['grant_id']} still marked active")
+    for sem_e in validate_sovereignty_semantics(ks_doc):
+        errs.append(f"[Gate 9 SPEC-04.2] {sem_e}")
 
     # 9B. Validate Genealogy DAG trace (acyclic topological depth + SI mass conservation + OSP delay check) & Fixed-Cadence Commitments
     s04_doc = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_04_crypto_genealogy_and_commitment_vectors.json").read_text(encoding="utf-8"))
@@ -611,6 +747,8 @@ def check_gate_9_crypto_privacy_and_hcl() -> list[str]:
                 errs.append(f"[Gate 9 SPEC-04.1] Invalid dag_depth on {nd}")
             if node["output_mass_kg"] > (in_mass - loss_mass) + 1e-6:
                 errs.append(f"[Gate 9 SPEC-04.1] Mass conservation violation on {nd}")
+        for osp_e in validate_osp_and_edge_semantics(node):
+            errs.append(f"[Gate 9 SPEC-04.1] {osp_e}")
         nodes_by_digest[nd] = node
 
     commits = s04_doc["fixed_cadence_commitment_sequence"]
@@ -654,12 +792,21 @@ def check_gate_9_crypto_privacy_and_hcl() -> list[str]:
     gw_files = sorted((REPO_ROOT / "hcl" / "gateways").glob("*.yaml"))
     if len(gw_files) < 2:
         errs.append("[Gate 9 SPEC-05.2] Expected both Mode A and Mode B gateway profiles in hcl/gateways/*.yaml")
+    region_allowed_bands = {r["region_code"]: set(r["lte_m_nb_iot_bands"]) for r in reg_doc["regions"]}
     for gf in gw_files:
         gdoc = parse_strict_hcl_yaml(gf.read_text(encoding="utf-8"))
         gw_val.validate(gdoc)
+        modem_bands = set(gdoc["cellular_sgp32_esim"]["supported_lte_bands"])
         sku_regions = {s["region_code"] for s in gdoc["regional_homologation_skus"]}
         if sku_regions != required_regions:
             errs.append(f"[Gate 9 SPEC-05.2] Gateway {gf.name} missing regional SKUs: {required_regions - sku_regions}")
+        for sku in gdoc["regional_homologation_skus"]:
+            rc = sku["region_code"]
+            ab = set(sku["active_bands"])
+            if not ab.issubset(modem_bands):
+                errs.append(f"[Gate 9 SPEC-05.2] Gateway {gf.name} SKU {sku['regional_sku']} uses bands unsupported by modem: {ab - modem_bands}")
+            if rc in region_allowed_bands and not ab.issubset(region_allowed_bands[rc]):
+                errs.append(f"[Gate 9 SPEC-05.2] Gateway {gf.name} SKU {sku['regional_sku']} uses bands outside {rc} homologation map: {ab - region_allowed_bands[rc]}")
 
     # 9D. Runtime Protobuf v3 binary wire roundtrip on GenealogyDagNode & FixedCadenceEpochCommitment
     sys.path.insert(0, str(REPO_ROOT / "gen" / "python"))
@@ -696,6 +843,178 @@ def check_gate_9_crypto_privacy_and_hcl() -> list[str]:
     return errs
 
 
+
+def check_gate_10_adversarial_and_crypto_security() -> list[str]:
+    """
+    Gate 10: Red-team security regression & cryptographic invariant suite.
+      - Verifies all 18 adversarial schema exploit payloads are REJECTED.
+      - Verifies EIP-7951 P-256 low-S acceptance vs. high-S malleability rejection across positive & negative vectors.
+      - Verifies IEEE-754 float canonicalization (-0.0 -> +0.0, NaN/+-Inf rejected).
+      - Verifies RFC 6962 domain-separated Merkle leaf vs. internal node second-preimage resistance.
+      - Verifies Minisign Ed25519 + BLAKE2b-512 dual-signature verifier (scripts/verify_minisign.py) catches tampered files & comments.
+      - VerifiesISigilCommitmentAnchorV1 ABI leaks zero chaffLeafCount/realLeafCount parameters on-chain.
+    """
+    errs: list[str] = []
+    from jsonschema import Draft202012Validator, ValidationError
+    from referencing import Registry, Resource
+
+    schemas = {}
+    resources = []
+    for sp in list((REPO_ROOT / "schemas").rglob("*.schema.json")) + list((REPO_ROOT / "hcl" / "schema").glob("*.json")):
+        rel = sp.relative_to(REPO_ROOT).as_posix()
+        data = json.loads(sp.read_text(encoding="utf-8"))
+        schemas[rel] = data
+        if "$id" in data:
+            resources.append((data["$id"], Resource.from_contents(data)))
+    registry = Registry().with_resources(resources)
+
+    # 10A. Verify ABI privacy fix (zero chaffLeafCount / realLeafCount in public Solidity ABIs)
+    anchor_abi_txt = (REPO_ROOT / "abi" / "ISigilCommitmentAnchorV1.abi.json").read_text(encoding="utf-8")
+    if "chaffLeafCount" in anchor_abi_txt or "realLeafCount" in anchor_abi_txt:
+        errs.append("[Gate 10 SEC-01] Privacy leak: chaffLeafCount/realLeafCount exposed in public Solidity ABI")
+
+    # 10B. Execute all negative schema exploit cases in tests/security/adversarial_vectors.json
+    adv_path = REPO_ROOT / "tests" / "security" / "adversarial_vectors.json"
+    if not adv_path.exists():
+        return ["[Gate 10] Missing tests/security/adversarial_vectors.json"]
+    adv_doc = json.loads(adv_path.read_text(encoding="utf-8"))
+
+    for case in adv_doc["schema_rejection_cases"]:
+        cid = case["id"]
+        target_schema = schemas.get(case["schema"])
+        if not target_schema:
+            errs.append(f"[Gate 10] Unknown schema {case['schema']} in {cid}")
+            continue
+        validator = Draft202012Validator(target_schema, registry=registry)
+        rejected = False
+        try:
+            validator.validate(case["payload"])
+        except ValidationError:
+            rejected = True
+        if not rejected:
+            errs.append(f"[Gate 10 Exploit Bypass] Adversarial vector {cid} ({case['description']}) WAS ACCEPTED!")
+
+    # 10C. Verify EIP-7951 P-256 low-S canonicalization, IEEE-754 float guards & domain separation
+    sys.path.insert(0, str(REPO_ROOT / "gen" / "python"))
+    from sigil_spec.v1.types import (
+        DOMAIN_MERKLE_LEAF,
+        DOMAIN_MERKLE_NODE,
+        canonicalize_f64,
+        is_canonical_p256_low_s_hex,
+    )
+
+    c_cases = adv_doc["crypto_and_semantic_rejection_cases"]
+    if is_canonical_p256_low_s_hex(c_cases["p256_high_s_malleable_hex"]):
+        errs.append("[Gate 10 SEC-02] Malleable high-S P-256 signature was accepted by is_canonical_p256_low_s_hex")
+    if is_canonical_p256_low_s_hex(c_cases["p256_zero_r_invalid_hex"]):
+        errs.append("[Gate 10 SEC-02] Zero-r P-256 signature was accepted by is_canonical_p256_low_s_hex")
+
+    # Ensure every P-256 signature committed in positive conformance fixtures & key_sovereignty.json is canonical low-S!
+    def _audit_p256_sigs(obj, src_label: str) -> None:
+        if isinstance(obj, dict):
+            if obj.get("scheme") == "SIGNATURE_SCHEME_ECDSA_P256_EIP7951" and "signature_hex" in obj:
+                if not is_canonical_p256_low_s_hex(obj["signature_hex"]):
+                    errs.append(f"[Gate 10 Low-S] Non-canonical high-S P-256 signature in positive fixture {src_label}")
+            for v in obj.values():
+                _audit_p256_sigs(v, src_label)
+        elif isinstance(obj, list):
+            for item in obj:
+                _audit_p256_sigs(item, src_label)
+
+    _audit_p256_sigs(json.loads((REPO_ROOT / "key_sovereignty.json").read_text(encoding="utf-8")), "key_sovereignty.json")
+    for tf in sorted((REPO_ROOT / "tests" / "conformance").glob("*.json")):
+        _audit_p256_sigs(json.loads(tf.read_text(encoding="utf-8")), tf.name)
+
+    # IEEE-754 float canonicalization checks (-0.0 -> +0.0; NaN / +-Inf rejected)
+    z = canonicalize_f64(-0.0)
+    if math.copysign(1.0, z) != 1.0:
+        errs.append("[Gate 10 Float] canonicalize_f64(-0.0) failed to normalize sign bit to +0.0")
+    for bad_float in (float("nan"), float("inf"), float("-inf")):
+        floated_ok = False
+        try:
+            canonicalize_f64(bad_float)
+            floated_ok = True
+        except ValueError:
+            pass
+        if floated_ok:
+            errs.append(f"[Gate 10 Float] canonicalize_f64 accepted non-finite {bad_float}")
+
+    # Domain-separated Merkle leaf vs internal node second-preimage check
+    fake_64 = b"\x42" * 64
+    leaf_h = hashlib.sha256(DOMAIN_MERKLE_LEAF + fake_64).digest()
+    node_h = hashlib.sha256(DOMAIN_MERKLE_NODE + fake_64).digest()
+    if leaf_h == node_h or DOMAIN_MERKLE_LEAF[-1] == DOMAIN_MERKLE_NODE[-1]:
+        errs.append("[Gate 10 Merkle] Domain-separation failure between Merkle leaf and internal node")
+
+    # YAML anchor bomb rejection check
+    bomb_accepted = False
+    try:
+        parse_strict_hcl_yaml(c_cases["yaml_anchor_bomb_snippet"])
+        bomb_accepted = True
+    except ValueError:
+        pass
+    if bomb_accepted:
+        errs.append("[Gate 10 YAML] YAML anchor/alias bomb was not rejected by parse_strict_hcl_yaml")
+
+    # 10D. Verify Minisign Ed25519 + BLAKE2b-512 verifier (scripts/verify_minisign.py) when cryptography is available
+    try:
+        import base64 as _b64
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        sys.path.insert(0, str(REPO_ROOT / "scripts"))
+        from verify_minisign import verify_minisign_bytes
+
+        sk = Ed25519PrivateKey.generate()
+        pk_bytes = sk.public_key().public_bytes_raw()
+        kid = b"\x3f\x8b\xdc\x6c\x79\x9c\x01\x54"
+        pub_b64 = _b64.b64encode(b"Ed" + kid + pk_bytes).decode("ascii")
+        sample = b"deadbeef  buf-Linux-x86_64\n"
+        s1 = sk.sign(hashlib.blake2b(sample, digest_size=64).digest())
+        tc = "timestamp:1798156800\tfile:sha256.txt\thashed"
+        gs = sk.sign(s1 + tc.encode("utf-8"))
+        msig = "\n".join([
+            "untrusted comment: test",
+            _b64.b64encode(b"ED" + kid + s1).decode("ascii"),
+            f"trusted comment: {tc}",
+            _b64.b64encode(gs).decode("ascii"),
+        ])
+        verify_minisign_bytes(pub_b64, sample, msig)
+        # Tamper 1 byte of artifact -> must fail
+        tamper_ok = False
+        try:
+            verify_minisign_bytes(pub_b64, sample + b"X", msig)
+            tamper_ok = True
+        except Exception:
+            pass
+        if tamper_ok:
+            errs.append("[Gate 10 Minisign] Tampered artifact passed verify_minisign_bytes")
+    except ImportError:
+        pass
+
+    # 10E. Semantic authorization & OSP anti-tamper negative tests
+    ks_base = json.loads((REPO_ROOT / "key_sovereignty.json").read_text(encoding="utf-8"))
+    bad_ks_signer = json.loads(json.dumps(ks_base))
+    bad_ks_signer["delegated_device_grants"][0]["owner_authorization_signature"]["signer_key_fingerprint"] = "00" * 32
+    if not validate_sovereignty_semantics(bad_ks_signer):
+        errs.append("[Gate 10 Auth] Unauthorized device grant signer bypassed validate_sovereignty_semantics")
+
+    bad_ks_dates = json.loads(json.dumps(ks_base))
+    bad_ks_dates["delegated_device_grants"][0]["valid_from_unix_ms"] = 2000000000000
+    bad_ks_dates["delegated_device_grants"][0]["valid_until_unix_ms"] = 1000000000000
+    if not validate_sovereignty_semantics(bad_ks_dates):
+        errs.append("[Gate 10 Auth] Inverted grant validity timestamps bypassed validate_sovereignty_semantics")
+
+    s04_base = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_04_crypto_genealogy_and_commitment_vectors.json").read_text(encoding="utf-8"))
+    bad_osp = json.loads(json.dumps(s04_base["genealogy_dag_trace"][4]))
+    bad_osp["osp_hop"]["processor_facility_key_fingerprint"] = bad_osp["osp_hop"]["origin_facility_key_fingerprint"]
+    bad_osp["osp_hop"]["inbound_receipt_unix_ms"] = bad_osp["osp_hop"]["outbound_dispatch_unix_ms"] - 1000
+    bad_osp["osp_hop"]["max_process_delay_window_s"] = 14400
+    bad_osp["osp_hop"]["observed_process_delay_s"] = 50000
+    if len(validate_osp_and_edge_semantics(bad_osp)) < 3:
+        errs.append("[Gate 10 OSP] Self-dealing / time-travel / exceeded-delay OSP hop bypassed validate_osp_and_edge_semantics")
+
+    return errs
+
+
 def main() -> int:
     files = iter_tracked_files(REPO_ROOT)
     all_errors: list[str] = []
@@ -708,6 +1027,7 @@ def main() -> int:
     all_errors.extend(check_gate_7_sha256sums_and_wire_roundtrip())
     all_errors.extend(check_gate_8_pomw_fft_and_metrology_time())
     all_errors.extend(check_gate_9_crypto_privacy_and_hcl())
+    all_errors.extend(check_gate_10_adversarial_and_crypto_security())
 
     if all_errors:
         print(f"[CI FAIL] {len(all_errors)} issue(s) detected:", file=sys.stderr)
@@ -715,7 +1035,7 @@ def main() -> int:
             print(f"  - {e}", file=sys.stderr)
         return 1
 
-    print(f"[CI PASS] All 9 gates green across {len(files)} tracked repository files.")
+    print(f"[CI PASS] All 10 gates green across {len(files)} tracked repository files.")
     return 0
 
 

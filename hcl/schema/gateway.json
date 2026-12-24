@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://sigilprotocol.org/schemas/v1/hcl_gateway.schema.json",
-  "$comment": "SPDX-License-Identifier: Apache-2.0 | Global HCL Gateway SGP.32 eSIM & TPM 2.0 EK Schema (SPEC-05.2)",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Global HCL Gateway SGP.32 eSIM & TPM 2.0 EK Schema (SPEC-05.2 \u2014 Hardened v0.1.0-rc.2)",
   "title": "Sigil Global HCL Edge Gateway & Inline Vault Profile",
   "type": "object",
   "additionalProperties": false,
@@ -26,7 +26,8 @@
       "pattern": "^hcl:gateway:[a-z0-9-]+:v[0-9]+$"
     },
     "schema_version": {
-      "const": "0.1.0-rc.1"
+      "type": "string",
+      "pattern": "^0\\.1\\.0-rc\\.[1-9][0-9]*$"
     },
     "lifecycle_state": {
       "type": "string",
@@ -109,7 +110,8 @@
               "LTE_NB2",
               "LTE_CAT_1_BIS"
             ]
-          }
+          },
+          "uniqueItems": true
         },
         "supported_lte_bands": {
           "type": "array",
@@ -117,7 +119,9 @@
           "items": {
             "type": "string",
             "pattern": "^B[0-9]{1,2}$"
-          }
+          },
+          "uniqueItems": true,
+          "maxItems": 32
         },
         "outbound_only_firewall_default": {
           "const": true
@@ -153,7 +157,8 @@
               "SHA256",
               "SHA384"
             ]
-          }
+          },
+          "uniqueItems": true
         },
         "accepted_tpm_ek_root_ca_sha256": {
           "type": "array",
@@ -161,7 +166,9 @@
           "items": {
             "type": "string",
             "pattern": "^[0-9a-f]{64}$"
-          }
+          },
+          "uniqueItems": true,
+          "maxItems": 16
         }
       }
     },
@@ -200,7 +207,7 @@
     },
     "regional_homologation_skus": {
       "type": "array",
-      "minItems": 5,
+      "minItems": 6,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -233,7 +240,8 @@
             "items": {
               "type": "string",
               "pattern": "^B[0-9]{1,2}$"
-            }
+            },
+            "uniqueItems": true
           },
           "regulatory_grant_authority": {
             "type": "string",
@@ -253,8 +261,108 @@
               "PROVISIONAL_BENCH"
             ]
           }
-        }
-      }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "region_code": {
+                  "const": "NA_US_CA"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "regulatory_grant_authority": {
+                  "const": "FCC_ISED_PTCRB"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "region_code": {
+                  "const": "EU_EEA_UK"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "regulatory_grant_authority": {
+                  "const": "CE_RED_UKCA"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "region_code": {
+                  "const": "AU_NZ"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "regulatory_grant_authority": {
+                  "const": "ACMA_RCM"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "region_code": {
+                  "const": "JP"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "regulatory_grant_authority": {
+                  "const": "MIC_TELEC_JATE"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "region_code": {
+                  "const": "IN"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "regulatory_grant_authority": {
+                  "const": "BIS_WPC_TEC"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "region_code": {
+                  "const": "BR"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "regulatory_grant_authority": {
+                  "const": "ANATEL"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "maxItems": 6,
+      "uniqueItems": true
     },
     "statutory_disclaimers": {
       "type": "object",
@@ -272,5 +380,150 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "deployment_mode": {
+            "const": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "fieldbus_and_offline_buffer": {
+            "properties": {
+              "dual_homed_ot_it_airlock": {
+                "const": true
+              },
+              "deterministic_reflex_budget_ms_max": {
+                "exclusiveMinimum": 0.0,
+                "maximum": 5.0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "deployment_mode": {
+            "const": "DEPLOYMENT_MODE_MODE_A_SIDECAR"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "fieldbus_and_offline_buffer": {
+            "properties": {
+              "dual_homed_ot_it_airlock": {
+                "const": false
+              },
+              "deterministic_reflex_budget_ms_max": {
+                "const": 0.0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "regional_homologation_skus": {
+          "contains": {
+            "properties": {
+              "region_code": {
+                "const": "NA_US_CA"
+              }
+            },
+            "required": [
+              "region_code"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "regional_homologation_skus": {
+          "contains": {
+            "properties": {
+              "region_code": {
+                "const": "EU_EEA_UK"
+              }
+            },
+            "required": [
+              "region_code"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "regional_homologation_skus": {
+          "contains": {
+            "properties": {
+              "region_code": {
+                "const": "AU_NZ"
+              }
+            },
+            "required": [
+              "region_code"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "regional_homologation_skus": {
+          "contains": {
+            "properties": {
+              "region_code": {
+                "const": "JP"
+              }
+            },
+            "required": [
+              "region_code"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "regional_homologation_skus": {
+          "contains": {
+            "properties": {
+              "region_code": {
+                "const": "IN"
+              }
+            },
+            "required": [
+              "region_code"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "regional_homologation_skus": {
+          "contains": {
+            "properties": {
+              "region_code": {
+                "const": "BR"
+              }
+            },
+            "required": [
+              "region_code"
+            ]
+          }
+        }
+      }
+    }
+  ]
 }

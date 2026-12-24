@@ -1,0 +1,1144 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Adversarial Red-Team & Security Regression Vectors (Gate 10 \u2014 v0.1.0-rc.2)",
+  "spec_version": "0.1.0-rc.2",
+  "schema_rejection_cases": [
+    {
+      "id": "ADV-01-odd-129-hex-signature",
+      "schema": "schemas/json/v1/envelope.schema.json",
+      "description": "Rejects 129-char odd-length hex signature that crashes hex decoders",
+      "payload": {
+        "header": {
+          "schema_version": {
+            "major": 0,
+            "minor": 1,
+            "patch": 0,
+            "prerelease": "rc.2"
+          },
+          "envelope_id": "019400a0-0000-7000-8000-000000000001",
+          "monotonic_seq": 42,
+          "observed_unix_ms": 1798156800000,
+          "time_uncertainty_ms": 4,
+          "source_asset": {
+            "asset_urn": "urn:sigil:synthetic:bay-01:cnc-mill-01",
+            "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+            "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+            "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+            "hardware_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "hcl_profile_id": "hcl:meter:synthetic-3ph-600v:v1"
+          },
+          "prev_envelope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "offline_state": {
+            "replayed_from_offline_buffer": false,
+            "boot_generation": 1,
+            "buffered_duration_ms": 0
+          }
+        },
+        "payload_kind": "ENVELOPE_PAYLOAD_KIND_POMW_TELEMETRY_FRAME",
+        "payload_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "hardware_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "signature_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "ADV-02-oversized-p256-signature",
+      "schema": "schemas/json/v1/envelope.schema.json",
+      "description": "Rejects 512-hex RSA-sized signature when scheme is ECDSA_P256_EIP7951",
+      "payload": {
+        "header": {
+          "schema_version": {
+            "major": 0,
+            "minor": 1,
+            "patch": 0,
+            "prerelease": "rc.2"
+          },
+          "envelope_id": "019400a0-0000-7000-8000-000000000001",
+          "monotonic_seq": 42,
+          "observed_unix_ms": 1798156800000,
+          "time_uncertainty_ms": 4,
+          "source_asset": {
+            "asset_urn": "urn:sigil:synthetic:bay-01:cnc-mill-01",
+            "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+            "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+            "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+            "hardware_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "hcl_profile_id": "hcl:meter:synthetic-3ph-600v:v1"
+          },
+          "prev_envelope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "offline_state": {
+            "replayed_from_offline_buffer": false,
+            "boot_generation": 1,
+            "buffered_duration_ms": 0
+          }
+        },
+        "payload_kind": "ENVELOPE_PAYLOAD_KIND_POMW_TELEMETRY_FRAME",
+        "payload_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "hardware_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "signature_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    },
+    {
+      "id": "ADV-03-corrupt-non-base64-payload",
+      "schema": "schemas/json/v1/envelope.schema.json",
+      "description": "Rejects malformed non-RFC-4648 payload_base64 string",
+      "payload": {
+        "header": {
+          "schema_version": {
+            "major": 0,
+            "minor": 1,
+            "patch": 0,
+            "prerelease": "rc.2"
+          },
+          "envelope_id": "019400a0-0000-7000-8000-000000000001",
+          "monotonic_seq": 42,
+          "observed_unix_ms": 1798156800000,
+          "time_uncertainty_ms": 4,
+          "source_asset": {
+            "asset_urn": "urn:sigil:synthetic:bay-01:cnc-mill-01",
+            "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+            "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+            "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+            "hardware_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "hcl_profile_id": "hcl:meter:synthetic-3ph-600v:v1"
+          },
+          "prev_envelope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "offline_state": {
+            "replayed_from_offline_buffer": false,
+            "boot_generation": 1,
+            "buffered_duration_ms": 0
+          }
+        },
+        "payload_kind": "ENVELOPE_PAYLOAD_KIND_POMW_TELEMETRY_FRAME",
+        "payload_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "hardware_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+        },
+        "payload_base64": "%%%NOT_VALID_BASE64%%%"
+      }
+    },
+    {
+      "id": "ADV-04-offline-buffer-contradiction-live-with-delay",
+      "schema": "schemas/json/v1/envelope.schema.json",
+      "description": "Rejects live frame (replayed_from_offline_buffer=false) claiming non-zero buffered_duration_ms",
+      "payload": {
+        "header": {
+          "schema_version": {
+            "major": 0,
+            "minor": 1,
+            "patch": 0,
+            "prerelease": "rc.2"
+          },
+          "envelope_id": "019400a0-0000-7000-8000-000000000001",
+          "monotonic_seq": 42,
+          "observed_unix_ms": 1798156800000,
+          "time_uncertainty_ms": 4,
+          "source_asset": {
+            "asset_urn": "urn:sigil:synthetic:bay-01:cnc-mill-01",
+            "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+            "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+            "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+            "hardware_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "hcl_profile_id": "hcl:meter:synthetic-3ph-600v:v1"
+          },
+          "prev_envelope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "offline_state": {
+            "replayed_from_offline_buffer": false,
+            "boot_generation": 1,
+            "buffered_duration_ms": 5000
+          }
+        },
+        "payload_kind": "ENVELOPE_PAYLOAD_KIND_POMW_TELEMETRY_FRAME",
+        "payload_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "hardware_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+        }
+      }
+    },
+    {
+      "id": "ADV-05-offline-buffer-exceeds-72h-ceiling",
+      "schema": "schemas/json/v1/envelope.schema.json",
+      "description": "Rejects offline replay frame exceeding 72-hour (259,200,000 ms) Island Mode cap",
+      "payload": {
+        "header": {
+          "schema_version": {
+            "major": 0,
+            "minor": 1,
+            "patch": 0,
+            "prerelease": "rc.2"
+          },
+          "envelope_id": "019400a0-0000-7000-8000-000000000001",
+          "monotonic_seq": 42,
+          "observed_unix_ms": 1798156800000,
+          "time_uncertainty_ms": 4,
+          "source_asset": {
+            "asset_urn": "urn:sigil:synthetic:bay-01:cnc-mill-01",
+            "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+            "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+            "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+            "hardware_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "hcl_profile_id": "hcl:meter:synthetic-3ph-600v:v1"
+          },
+          "prev_envelope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "offline_state": {
+            "replayed_from_offline_buffer": true,
+            "boot_generation": 1,
+            "buffered_duration_ms": 259200001
+          }
+        },
+        "payload_kind": "ENVELOPE_PAYLOAD_KIND_POMW_TELEMETRY_FRAME",
+        "payload_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "hardware_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+        }
+      }
+    },
+    {
+      "id": "ADV-06-urn-injection-invalid-chars",
+      "schema": "schemas/json/v1/envelope.schema.json",
+      "description": "Rejects log/path-traversal injection inside source_asset.asset_urn",
+      "payload": {
+        "header": {
+          "schema_version": {
+            "major": 0,
+            "minor": 1,
+            "patch": 0,
+            "prerelease": "rc.2"
+          },
+          "envelope_id": "019400a0-0000-7000-8000-000000000001",
+          "monotonic_seq": 42,
+          "observed_unix_ms": 1798156800000,
+          "time_uncertainty_ms": 4,
+          "source_asset": {
+            "asset_urn": "urn:sigil:../../etc/passwd\nFAKE",
+            "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+            "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+            "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+            "hardware_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "hcl_profile_id": "hcl:meter:synthetic-3ph-600v:v1"
+          },
+          "prev_envelope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "offline_state": {
+            "replayed_from_offline_buffer": false,
+            "boot_generation": 1,
+            "buffered_duration_ms": 0
+          }
+        },
+        "payload_kind": "ENVELOPE_PAYLOAD_KIND_POMW_TELEMETRY_FRAME",
+        "payload_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "hardware_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+        }
+      }
+    },
+    {
+      "id": "ADV-07-js-unsafe-uint64-precision-overflow",
+      "schema": "schemas/json/v1/envelope.schema.json",
+      "description": "Rejects JSON integer exceeding IEEE-754 MAX_SAFE_INTEGER (2^53 - 1)",
+      "payload": {
+        "header": {
+          "schema_version": {
+            "major": 0,
+            "minor": 1,
+            "patch": 0,
+            "prerelease": "rc.2"
+          },
+          "envelope_id": "019400a0-0000-7000-8000-000000000001",
+          "monotonic_seq": 9007199254740992,
+          "observed_unix_ms": 1798156800000,
+          "time_uncertainty_ms": 4,
+          "source_asset": {
+            "asset_urn": "urn:sigil:synthetic:bay-01:cnc-mill-01",
+            "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+            "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+            "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+            "hardware_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "hcl_profile_id": "hcl:meter:synthetic-3ph-600v:v1"
+          },
+          "prev_envelope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "offline_state": {
+            "replayed_from_offline_buffer": false,
+            "boot_generation": 1,
+            "buffered_duration_ms": 0
+          }
+        },
+        "payload_kind": "ENVELOPE_PAYLOAD_KIND_POMW_TELEMETRY_FRAME",
+        "payload_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "hardware_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+        }
+      }
+    },
+    {
+      "id": "ADV-08-pomw-missing-required-archetype-metrics",
+      "schema": "schemas/json/v1/pomw_archetypes.schema.json",
+      "description": "Rejects ROTARY_SUBTRACTIVE PoMW frame omitting rotary_subtractive metrics",
+      "payload": {
+        "asset": {
+          "asset_urn": "urn:sigil:synthetic:bay-01:cnc-5axis-01",
+          "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+          "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+          "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+          "hardware_key_fingerprint": "1111111111111111111111111111111111111111111111111111111111111111",
+          "hcl_profile_id": "hcl:meter:synthetic-600v-ca:v1"
+        },
+        "epoch_time": {
+          "observed_unix_ms": 1798156800000,
+          "monotonic_uptime_ms": 86400000,
+          "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+          "last_authenticated_sync_unix_ms": 1798156795000,
+          "holdover_elapsed_ms": 5000,
+          "oscillator_drift_ppm": 2.0,
+          "time_uncertainty_ms": 4,
+          "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+          "configured_max_uncertainty_ms": 250,
+          "replayed_during_offline_catchup": false,
+          "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+          "time_authority_cert_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        },
+        "submeter_metrology": {
+          "legal_class": "METER_LEGAL_CLASS_OPERATIONAL_SUBMETER",
+          "authority": "LEGAL_METROLOGY_AUTHORITY_NONE_OPERATIONAL",
+          "accuracy_tier": "METER_ACCURACY_TIER_IEC_CLASS_1_0",
+          "calibration_status": "CALIBRATION_STATUS_VALID",
+          "calibration_expiry_unix_ms": 1893456000000
+        },
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "display_unit_hint": "DISPLAY_UNIT_SYSTEM_SI_METRIC",
+        "integration_window_s": 0.16666667,
+        "electrical": {
+          "rms_line_voltage_v": 600.0,
+          "phase_a_current_a": 18.4,
+          "phase_b_current_a": 18.5,
+          "phase_c_current_a": 18.3,
+          "fundamental_grid_freq_hz": 60.0,
+          "active_power_w": 18500.0,
+          "reactive_power_var": 4850.0,
+          "apparent_power_va": 19125.0,
+          "true_power_factor": 0.9673,
+          "total_harmonic_distortion_ratio": 0.27326544,
+          "window_energy_j": 3083.333,
+          "normalized_harmonic_bins": [
+            {
+              "order_ratio_f_over_f0": 1.0,
+              "magnitude_ratio": 1.0,
+              "phase_rad": 0.0
+            },
+            {
+              "order_ratio_f_over_f0": 2.4,
+              "magnitude_ratio": 0.035,
+              "phase_rad": 0.41
+            },
+            {
+              "order_ratio_f_over_f0": 5.0,
+              "magnitude_ratio": 0.215,
+              "phase_rad": -1.12
+            },
+            {
+              "order_ratio_f_over_f0": 7.0,
+              "magnitude_ratio": 0.138,
+              "phase_rad": 0.85
+            },
+            {
+              "order_ratio_f_over_f0": 11.0,
+              "magnitude_ratio": 0.074,
+              "phase_rad": -0.63
+            },
+            {
+              "order_ratio_f_over_f0": 13.0,
+              "magnitude_ratio": 0.052,
+              "phase_rad": 1.24
+            }
+          ]
+        },
+        "vibration": {
+          "accel_rms_x_m_per_s2": 3.42,
+          "accel_rms_y_m_per_s2": 3.18,
+          "accel_rms_z_m_per_s2": 4.05,
+          "velocity_rms_m_per_s": 0.0024,
+          "peak_dominant_freq_hz": 1200.0,
+          "chassis_temp_k": 308.15
+        },
+        "physics_consistency_ratio": 0.84
+      }
+    },
+    {
+      "id": "ADV-09-pomw-multi-archetype-smuggling",
+      "schema": "schemas/json/v1/pomw_archetypes.schema.json",
+      "description": "Rejects PoMW frame smuggling both rotary_subtractive and thermal_batch blocks simultaneously",
+      "payload": {
+        "asset": {
+          "asset_urn": "urn:sigil:synthetic:bay-01:cnc-5axis-01",
+          "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+          "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+          "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+          "hardware_key_fingerprint": "1111111111111111111111111111111111111111111111111111111111111111",
+          "hcl_profile_id": "hcl:meter:synthetic-600v-ca:v1"
+        },
+        "epoch_time": {
+          "observed_unix_ms": 1798156800000,
+          "monotonic_uptime_ms": 86400000,
+          "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+          "last_authenticated_sync_unix_ms": 1798156795000,
+          "holdover_elapsed_ms": 5000,
+          "oscillator_drift_ppm": 2.0,
+          "time_uncertainty_ms": 4,
+          "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+          "configured_max_uncertainty_ms": 250,
+          "replayed_during_offline_catchup": false,
+          "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+          "time_authority_cert_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        },
+        "submeter_metrology": {
+          "legal_class": "METER_LEGAL_CLASS_OPERATIONAL_SUBMETER",
+          "authority": "LEGAL_METROLOGY_AUTHORITY_NONE_OPERATIONAL",
+          "accuracy_tier": "METER_ACCURACY_TIER_IEC_CLASS_1_0",
+          "calibration_status": "CALIBRATION_STATUS_VALID",
+          "calibration_expiry_unix_ms": 1893456000000
+        },
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "display_unit_hint": "DISPLAY_UNIT_SYSTEM_SI_METRIC",
+        "integration_window_s": 0.16666667,
+        "electrical": {
+          "rms_line_voltage_v": 600.0,
+          "phase_a_current_a": 18.4,
+          "phase_b_current_a": 18.5,
+          "phase_c_current_a": 18.3,
+          "fundamental_grid_freq_hz": 60.0,
+          "active_power_w": 18500.0,
+          "reactive_power_var": 4850.0,
+          "apparent_power_va": 19125.0,
+          "true_power_factor": 0.9673,
+          "total_harmonic_distortion_ratio": 0.27326544,
+          "window_energy_j": 3083.333,
+          "normalized_harmonic_bins": [
+            {
+              "order_ratio_f_over_f0": 1.0,
+              "magnitude_ratio": 1.0,
+              "phase_rad": 0.0
+            },
+            {
+              "order_ratio_f_over_f0": 2.4,
+              "magnitude_ratio": 0.035,
+              "phase_rad": 0.41
+            },
+            {
+              "order_ratio_f_over_f0": 5.0,
+              "magnitude_ratio": 0.215,
+              "phase_rad": -1.12
+            },
+            {
+              "order_ratio_f_over_f0": 7.0,
+              "magnitude_ratio": 0.138,
+              "phase_rad": 0.85
+            },
+            {
+              "order_ratio_f_over_f0": 11.0,
+              "magnitude_ratio": 0.074,
+              "phase_rad": -0.63
+            },
+            {
+              "order_ratio_f_over_f0": 13.0,
+              "magnitude_ratio": 0.052,
+              "phase_rad": 1.24
+            }
+          ]
+        },
+        "vibration": {
+          "accel_rms_x_m_per_s2": 3.42,
+          "accel_rms_y_m_per_s2": 3.18,
+          "accel_rms_z_m_per_s2": 4.05,
+          "velocity_rms_m_per_s": 0.0024,
+          "peak_dominant_freq_hz": 1200.0,
+          "chassis_temp_k": 308.15
+        },
+        "physics_consistency_ratio": 0.84,
+        "rotary_subtractive": {
+          "spindle_angular_velocity_rad_per_s": 1884.9556,
+          "spindle_torque_n_m": 8.25,
+          "feed_velocity_m_per_s": 0.085,
+          "material_removal_rate_m3_per_s": 1.55e-05,
+          "specific_cutting_energy_j_per_m3": 1003000000.0,
+          "acoustic_emission_rms_pa": 14.2,
+          "coolant_flow_m3_per_s": 0.00042,
+          "coolant_temp_k": 295.65
+        },
+        "thermal_batch": {
+          "chamber_zone_temps_k": [
+            1192.85,
+            1193.45,
+            1193.15,
+            1192.95
+          ],
+          "setpoint_temp_k": 1193.15,
+          "thermal_uniformity_spread_k": 0.6,
+          "chamber_pressure_pa": 0.15,
+          "heating_rate_k_per_s": 0.001,
+          "soak_elapsed_s": 5400.0,
+          "protective_gas_flow_m3_per_s": 0.00012
+        }
+      }
+    },
+    {
+      "id": "ADV-10-pomw-tamper-broken-meter-seal",
+      "schema": "schemas/json/v1/pomw_archetypes.schema.json",
+      "description": "Rejects PoMW frame emitted from a sub-meter with CALIBRATION_STATUS_TAMPER_SEAL_BROKEN",
+      "payload": {
+        "asset": {
+          "asset_urn": "urn:sigil:synthetic:bay-01:cnc-5axis-01",
+          "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+          "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+          "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+          "hardware_key_fingerprint": "1111111111111111111111111111111111111111111111111111111111111111",
+          "hcl_profile_id": "hcl:meter:synthetic-600v-ca:v1"
+        },
+        "epoch_time": {
+          "observed_unix_ms": 1798156800000,
+          "monotonic_uptime_ms": 86400000,
+          "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+          "last_authenticated_sync_unix_ms": 1798156795000,
+          "holdover_elapsed_ms": 5000,
+          "oscillator_drift_ppm": 2.0,
+          "time_uncertainty_ms": 4,
+          "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+          "configured_max_uncertainty_ms": 250,
+          "replayed_during_offline_catchup": false,
+          "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+          "time_authority_cert_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        },
+        "submeter_metrology": {
+          "legal_class": "METER_LEGAL_CLASS_OPERATIONAL_SUBMETER",
+          "authority": "LEGAL_METROLOGY_AUTHORITY_NONE_OPERATIONAL",
+          "accuracy_tier": "METER_ACCURACY_TIER_IEC_CLASS_1_0",
+          "calibration_status": "CALIBRATION_STATUS_TAMPER_SEAL_BROKEN",
+          "calibration_expiry_unix_ms": 1893456000000
+        },
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "display_unit_hint": "DISPLAY_UNIT_SYSTEM_SI_METRIC",
+        "integration_window_s": 0.16666667,
+        "electrical": {
+          "rms_line_voltage_v": 600.0,
+          "phase_a_current_a": 18.4,
+          "phase_b_current_a": 18.5,
+          "phase_c_current_a": 18.3,
+          "fundamental_grid_freq_hz": 60.0,
+          "active_power_w": 18500.0,
+          "reactive_power_var": 4850.0,
+          "apparent_power_va": 19125.0,
+          "true_power_factor": 0.9673,
+          "total_harmonic_distortion_ratio": 0.27326544,
+          "window_energy_j": 3083.333,
+          "normalized_harmonic_bins": [
+            {
+              "order_ratio_f_over_f0": 1.0,
+              "magnitude_ratio": 1.0,
+              "phase_rad": 0.0
+            },
+            {
+              "order_ratio_f_over_f0": 2.4,
+              "magnitude_ratio": 0.035,
+              "phase_rad": 0.41
+            },
+            {
+              "order_ratio_f_over_f0": 5.0,
+              "magnitude_ratio": 0.215,
+              "phase_rad": -1.12
+            },
+            {
+              "order_ratio_f_over_f0": 7.0,
+              "magnitude_ratio": 0.138,
+              "phase_rad": 0.85
+            },
+            {
+              "order_ratio_f_over_f0": 11.0,
+              "magnitude_ratio": 0.074,
+              "phase_rad": -0.63
+            },
+            {
+              "order_ratio_f_over_f0": 13.0,
+              "magnitude_ratio": 0.052,
+              "phase_rad": 1.24
+            }
+          ]
+        },
+        "vibration": {
+          "accel_rms_x_m_per_s2": 3.42,
+          "accel_rms_y_m_per_s2": 3.18,
+          "accel_rms_z_m_per_s2": 4.05,
+          "velocity_rms_m_per_s": 0.0024,
+          "peak_dominant_freq_hz": 1200.0,
+          "chassis_temp_k": 308.15
+        },
+        "physics_consistency_ratio": 0.84,
+        "rotary_subtractive": {
+          "spindle_angular_velocity_rad_per_s": 1884.9556,
+          "spindle_torque_n_m": 8.25,
+          "feed_velocity_m_per_s": 0.085,
+          "material_removal_rate_m3_per_s": 1.55e-05,
+          "specific_cutting_energy_j_per_m3": 1003000000.0,
+          "acoustic_emission_rms_pa": 14.2,
+          "coolant_flow_m3_per_s": 0.00042,
+          "coolant_temp_k": 295.65
+        }
+      }
+    },
+    {
+      "id": "ADV-11-pomw-negative-active-power-spoof",
+      "schema": "schemas/json/v1/pomw_archetypes.schema.json",
+      "description": "Rejects negative active_power_w (-25,000 W) spoofing energy balance",
+      "payload": {
+        "asset": {
+          "asset_urn": "urn:sigil:synthetic:bay-01:cnc-5axis-01",
+          "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+          "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+          "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+          "hardware_key_fingerprint": "1111111111111111111111111111111111111111111111111111111111111111",
+          "hcl_profile_id": "hcl:meter:synthetic-600v-ca:v1"
+        },
+        "epoch_time": {
+          "observed_unix_ms": 1798156800000,
+          "monotonic_uptime_ms": 86400000,
+          "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+          "last_authenticated_sync_unix_ms": 1798156795000,
+          "holdover_elapsed_ms": 5000,
+          "oscillator_drift_ppm": 2.0,
+          "time_uncertainty_ms": 4,
+          "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+          "configured_max_uncertainty_ms": 250,
+          "replayed_during_offline_catchup": false,
+          "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+          "time_authority_cert_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        },
+        "submeter_metrology": {
+          "legal_class": "METER_LEGAL_CLASS_OPERATIONAL_SUBMETER",
+          "authority": "LEGAL_METROLOGY_AUTHORITY_NONE_OPERATIONAL",
+          "accuracy_tier": "METER_ACCURACY_TIER_IEC_CLASS_1_0",
+          "calibration_status": "CALIBRATION_STATUS_VALID",
+          "calibration_expiry_unix_ms": 1893456000000
+        },
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "display_unit_hint": "DISPLAY_UNIT_SYSTEM_SI_METRIC",
+        "integration_window_s": 0.16666667,
+        "electrical": {
+          "rms_line_voltage_v": 600.0,
+          "phase_a_current_a": 18.4,
+          "phase_b_current_a": 18.5,
+          "phase_c_current_a": 18.3,
+          "fundamental_grid_freq_hz": 60.0,
+          "active_power_w": -25000.0,
+          "reactive_power_var": 4850.0,
+          "apparent_power_va": 19125.0,
+          "true_power_factor": 0.9673,
+          "total_harmonic_distortion_ratio": 0.27326544,
+          "window_energy_j": 3083.333,
+          "normalized_harmonic_bins": [
+            {
+              "order_ratio_f_over_f0": 1.0,
+              "magnitude_ratio": 1.0,
+              "phase_rad": 0.0
+            },
+            {
+              "order_ratio_f_over_f0": 2.4,
+              "magnitude_ratio": 0.035,
+              "phase_rad": 0.41
+            },
+            {
+              "order_ratio_f_over_f0": 5.0,
+              "magnitude_ratio": 0.215,
+              "phase_rad": -1.12
+            },
+            {
+              "order_ratio_f_over_f0": 7.0,
+              "magnitude_ratio": 0.138,
+              "phase_rad": 0.85
+            },
+            {
+              "order_ratio_f_over_f0": 11.0,
+              "magnitude_ratio": 0.074,
+              "phase_rad": -0.63
+            },
+            {
+              "order_ratio_f_over_f0": 13.0,
+              "magnitude_ratio": 0.052,
+              "phase_rad": 1.24
+            }
+          ]
+        },
+        "vibration": {
+          "accel_rms_x_m_per_s2": 3.42,
+          "accel_rms_y_m_per_s2": 3.18,
+          "accel_rms_z_m_per_s2": 4.05,
+          "velocity_rms_m_per_s": 0.0024,
+          "peak_dominant_freq_hz": 1200.0,
+          "chassis_temp_k": 308.15
+        },
+        "physics_consistency_ratio": 0.84,
+        "rotary_subtractive": {
+          "spindle_angular_velocity_rad_per_s": 1884.9556,
+          "spindle_torque_n_m": 8.25,
+          "feed_velocity_m_per_s": 0.085,
+          "material_removal_rate_m3_per_s": 1.55e-05,
+          "specific_cutting_energy_j_per_m3": 1003000000.0,
+          "acoustic_emission_rms_pa": 14.2,
+          "coolant_flow_m3_per_s": 0.00042,
+          "coolant_temp_k": 295.65
+        }
+      }
+    },
+    {
+      "id": "ADV-12-epoch-time-untrusted-rtc-claiming-accepted",
+      "schema": "schemas/json/v1/epoch_time.schema.json",
+      "description": "Rejects UNTRUSTED_RTC clock claiming ACCEPTED_LIVE settlement verdict",
+      "payload": {
+        "observed_unix_ms": 1798156800000,
+        "monotonic_uptime_ms": 86400000,
+        "sync_source": "TIME_SYNC_SOURCE_UNTRUSTED_RTC",
+        "last_authenticated_sync_unix_ms": 1798156795000,
+        "holdover_elapsed_ms": 5000,
+        "oscillator_drift_ppm": 2.0,
+        "time_uncertainty_ms": 4,
+        "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+        "configured_max_uncertainty_ms": 250,
+        "replayed_during_offline_catchup": false,
+        "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE"
+      }
+    },
+    {
+      "id": "ADV-13-hcl-mode-b-missing-airlock-and-reflex",
+      "schema": "hcl/schema/gateway.json",
+      "description": "Rejects Mode B Inline Vault gateway lacking dual-homed OT/IT airlock or <5ms reflex",
+      "payload": {
+        "hcl_profile_id": "hcl:gateway:bad-mode-b:v1",
+        "schema_version": "0.1.0-rc.2",
+        "lifecycle_state": "PROVISIONAL",
+        "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+        "manufacturer": "Bad Gateway Co",
+        "model_family": "NO-AIRLOCK-1",
+        "hardware_revision": "Rev1",
+        "verified_firmware": {
+          "version": "1.0.0",
+          "sha256_digest": "5555555555555555555555555555555555555555555555555555555555555555"
+        },
+        "cellular_sgp32_esim": {
+          "gsma_spec": "GSMA_SGP_32_V1_2",
+          "euicc_form_factor": "MFF2_INDUSTRIAL_SON8",
+          "supports_eim_remote_provisioning": true,
+          "radio_access_technologies": [
+            "LTE_CAT_M1"
+          ],
+          "supported_lte_bands": [
+            "B1",
+            "B3",
+            "B4",
+            "B5",
+            "B12",
+            "B28"
+          ],
+          "outbound_only_firewall_default": true
+        },
+        "tpm2_hardware_root_of_trust": {
+          "iso_standard": "ISO_IEC_11889_TPM_2_0",
+          "discrete_chip_required": true,
+          "p256_eip7951_signing_supported": true,
+          "measured_boot_pcr_banks": [
+            "SHA256"
+          ],
+          "accepted_tpm_ek_root_ca_sha256": [
+            "6666666666666666666666666666666666666666666666666666666666666666"
+          ]
+        },
+        "fieldbus_and_offline_buffer": {
+          "rs485_modbus_master_channels": 1,
+          "max_submeters_per_gateway": 8,
+          "non_volatile_offline_buffer_hours_min": 72,
+          "dual_homed_ot_it_airlock": false,
+          "deterministic_reflex_budget_ms_max": 0.0
+        },
+        "regional_homologation_skus": [
+          {
+            "region_code": "NA_US_CA",
+            "regional_sku": "SKU-1",
+            "active_bands": [
+              "B4",
+              "B12"
+            ],
+            "regulatory_grant_authority": "FCC_ISED_PTCRB",
+            "certification_status": "OEM_CERTIFIED"
+          },
+          {
+            "region_code": "EU_EEA_UK",
+            "regional_sku": "SKU-2",
+            "active_bands": [
+              "B3",
+              "B28"
+            ],
+            "regulatory_grant_authority": "CE_RED_UKCA",
+            "certification_status": "OEM_CERTIFIED"
+          },
+          {
+            "region_code": "AU_NZ",
+            "regional_sku": "SKU-3",
+            "active_bands": [
+              "B3",
+              "B28"
+            ],
+            "regulatory_grant_authority": "ACMA_RCM",
+            "certification_status": "OEM_CERTIFIED"
+          },
+          {
+            "region_code": "JP",
+            "regional_sku": "SKU-4",
+            "active_bands": [
+              "B1",
+              "B3"
+            ],
+            "regulatory_grant_authority": "MIC_TELEC_JATE",
+            "certification_status": "OEM_CERTIFIED"
+          },
+          {
+            "region_code": "IN",
+            "regional_sku": "SKU-5",
+            "active_bands": [
+              "B3",
+              "B28"
+            ],
+            "regulatory_grant_authority": "BIS_WPC_TEC",
+            "certification_status": "OEM_CERTIFIED"
+          },
+          {
+            "region_code": "BR",
+            "regional_sku": "SKU-6",
+            "active_bands": [
+              "B3",
+              "B28"
+            ],
+            "regulatory_grant_authority": "ANATEL",
+            "certification_status": "OEM_CERTIFIED"
+          }
+        ],
+        "statutory_disclaimers": {
+          "utility_revenue_billing_substitute": false,
+          "operates_behind_certified_safety_relays": true
+        }
+      }
+    },
+    {
+      "id": "ADV-14-hcl-meter-false-690v-claim",
+      "schema": "hcl/schema/meter.json",
+      "description": "Rejects 600V meter falsely claiming supports_690v_heavy_industrial=true",
+      "payload": {
+        "hcl_profile_id": "hcl:meter:bad-690v:v1",
+        "schema_version": "0.1.0-rc.2",
+        "lifecycle_state": "PROVISIONAL",
+        "device_category": "THREE_PHASE_OPERATIONAL_SUBMETER",
+        "manufacturer": "Bad Meter Co",
+        "exact_sku": "BM-600",
+        "hardware_revision": "RevA",
+        "verified_firmware": {
+          "version": "1.0",
+          "sha256_digest": "7777777777777777777777777777777777777777777777777777777777777777"
+        },
+        "metrology_classification": {
+          "legal_class": "METER_LEGAL_CLASS_OPERATIONAL_SUBMETER",
+          "accuracy_tier": "METER_ACCURACY_TIER_IEC_CLASS_1_0",
+          "harmonic_order_capability_max": 31
+        },
+        "electrical_envelope": {
+          "wiring_topologies": [
+            "3P4W_WYE"
+          ],
+          "min_line_to_line_voltage_v": 200.0,
+          "max_line_to_line_voltage_v": 600.0,
+          "supported_nominal_frequencies_hz": [
+            50,
+            60
+          ],
+          "frequency_tracking_min_hz": 47.0,
+          "frequency_tracking_max_hz": 63.0,
+          "supports_600v_canadian_industrial": true,
+          "supports_690v_heavy_industrial": true,
+          "overvoltage_installation_category": "CAT_III"
+        },
+        "ct_sensor_interface": {
+          "installation_side": "LINE_SIDE_SUPPLY_FEEDER",
+          "supported_ct_types": [
+            "SPLIT_CORE_333MV"
+          ],
+          "primary_current_max_a": 400.0,
+          "non_invasive_clamp_supported": true
+        },
+        "rs485_modbus_fanout": {
+          "physical_layer": "RS485_2WIRE_HALF_DUPLEX",
+          "protocol": "MODBUS_RTU",
+          "min_supported_baud_bps": 9600,
+          "max_supported_baud_bps": 38400,
+          "max_meters_per_bay_bus": 8,
+          "supports_1_to_8_bay_fanout": true,
+          "galvanic_isolation_vrms": 3000.0
+        },
+        "environmental_rating": {
+          "ingress_protection_rating": "IP65",
+          "operating_temp_min_k": 253.15,
+          "operating_temp_max_k": 338.15
+        },
+        "regional_certifications": {
+          "north_america_safety": [
+            "cULus_UL61010_1"
+          ],
+          "eu_ce_directives": [
+            "LVD_2014_35_EU",
+            "EMC_2014_30_EU"
+          ],
+          "au_nz_rcm_compliant": true,
+          "approved_regions": [
+            "NA_US_CA",
+            "EU_EEA_UK"
+          ]
+        },
+        "conformance_verification": {
+          "conformance_suite_tag": "v0.1.0-rc.2",
+          "synthetic_replay_pass": true
+        },
+        "statutory_disclaimers": {
+          "utility_revenue_billing_substitute": false,
+          "human_functional_safety_rated": false
+        }
+      }
+    },
+    {
+      "id": "ADV-15-sovereignty-impossible-5-of-2-quorum",
+      "schema": "schemas/json/v1/key_sovereignty.schema.json",
+      "description": "Rejects impossible M-of-N threshold quorum where threshold_m (5) > total_guardians_n (2)",
+      "payload": {
+        "$comment": "SPDX-License-Identifier: Apache-2.0 | Reference Owner-Key Sovereignty Envelope (SPEC-04.2 \u2014 Born-Clean Synthetic)",
+        "schema_version": {
+          "major": 0,
+          "minor": 1,
+          "patch": 0,
+          "prerelease": "rc.2"
+        },
+        "facility_urn": "urn:sigil:synthetic:facility:plant-alpha-01",
+        "custody_model": "OWNER_KEY_CUSTODY_MODEL_THRESHOLD_M_OF_N",
+        "threshold_m": 5,
+        "total_guardians_n": 2,
+        "master_signature_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "owner_master_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+        "policy_sequence": 3,
+        "external_vendor_key_escrow_prohibited": true,
+        "delegated_device_grants": [
+          {
+            "grant_id": "grant-bay01-gateway-active-001",
+            "target_device": {
+              "asset_urn": "urn:sigil:synthetic:facility:plant-alpha-01:bay-01:gw-01",
+              "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_CENTER",
+              "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+              "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+              "hardware_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+              "hcl_profile_id": "hcl:gateway:mode-a-cellular-sidecar-sgp32:v1"
+            },
+            "device_signature_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+            "device_public_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "valid_from_unix_ms": 1798156800000,
+            "valid_until_unix_ms": 1829692800000,
+            "status": "DELEGATED_KEY_STATUS_ACTIVE",
+            "owner_authorization_signature": {
+              "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+              "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+              "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+            }
+          },
+          {
+            "grant_id": "grant-bay02-vault-revoked-002",
+            "target_device": {
+              "asset_urn": "urn:sigil:synthetic:facility:plant-alpha-01:bay-02:vault-01",
+              "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+              "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+              "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+              "hardware_key_fingerprint": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+              "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
+            },
+            "device_signature_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+            "device_public_key_fingerprint": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+            "valid_from_unix_ms": 1790000000000,
+            "valid_until_unix_ms": 1821536000000,
+            "status": "DELEGATED_KEY_STATUS_REVOKED_BY_OWNER",
+            "owner_authorization_signature": {
+              "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+              "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+              "signature_hex": "22222222222222222222222222222222222222222222222222222222222222222a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a"
+            }
+          }
+        ],
+        "active_revocations": [
+          {
+            "revocation_id": "rev-bay02-tamper-001",
+            "facility_owner_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+            "revoked_device_key_fingerprint": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+            "reason": "KEY_REVOCATION_REASON_CHASSIS_TAMPER_ZEROIZED",
+            "revocation_time": {
+              "observed_unix_ms": 1798156800000,
+              "monotonic_uptime_ms": 86400000,
+              "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+              "last_authenticated_sync_unix_ms": 1798156795000,
+              "holdover_elapsed_ms": 5000,
+              "oscillator_drift_ppm": 2.0,
+              "time_uncertainty_ms": 4,
+              "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+              "configured_max_uncertainty_ms": 250,
+              "replayed_during_offline_catchup": false,
+              "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE"
+            },
+            "policy_sequence": 3,
+            "owner_revocation_signature": {
+              "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+              "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+              "signature_hex": "23232323232323232323232323232323232323232323232323232323232323233b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b"
+            }
+          }
+        ],
+        "owner_envelope_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+          "signature_hex": "24242424242424242424242424242424242424242424242424242424242424244c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c"
+        }
+      }
+    },
+    {
+      "id": "ADV-16-commitment-unpadded-leaf-count-leak",
+      "schema": "schemas/json/v1/commitment.schema.json",
+      "description": "Rejects depth-10 commitment declaring 17 leaves instead of 2^10 = 1024",
+      "payload": {
+        "schema_version": {
+          "major": 0,
+          "minor": 1,
+          "patch": 0,
+          "prerelease": "rc.2"
+        },
+        "facility_owner_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+        "epoch_index": 100,
+        "epoch_window_start_unix_ms": 1798156800000,
+        "epoch_cadence_s": 3600,
+        "fixed_tree_depth": 10,
+        "fixed_padded_leaf_count": 17,
+        "merkle_hash_algorithm": "HASH_ALGORITHM_SHA256",
+        "blinded_merkle_root": "5151515151515151515151515151515151515151515151515151515151515151",
+        "blinded_leaf_count_commitment": "6161616161616161616161616161616161616161616161616161616161616161",
+        "prev_epoch_merkle_root": "5050505050505050505050505050505050505050505050505050505050505050",
+        "gateway_hardware_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "signature_hex": "22222222222222222222222222222222222222222222222222222222222222222a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a"
+        },
+        "target_chain_id": 1
+      }
+    },
+    {
+      "id": "ADV-17-genealogy-root-lot-without-pmi",
+      "schema": "schemas/json/v1/genealogy_dag.schema.json",
+      "description": "Rejects RAW_MILL_HEAT_LOT root vertex omitting alloy_pmi chemistry attestation",
+      "payload": {
+        "node_digest": "1010101010101010101010101010101010101010101010101010101010101010",
+        "node_kind": "GENEALOGY_NODE_KIND_RAW_MILL_HEAT_LOT",
+        "blinded_serial_or_lot_commitment": "1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+        "parent_edges": [],
+        "dag_depth": 0,
+        "executing_asset": {
+          "asset_urn": "urn:sigil:synthetic:facility:plant-alpha-01:bay-01:gw-01",
+          "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_CENTER",
+          "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+          "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+          "hardware_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "hcl_profile_id": "hcl:gateway:mode-a-cellular-sidecar-sgp32:v1"
+        },
+        "event_time": {
+          "observed_unix_ms": 1798156800000,
+          "monotonic_uptime_ms": 86400000,
+          "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+          "last_authenticated_sync_unix_ms": 1798156795000,
+          "holdover_elapsed_ms": 5000,
+          "oscillator_drift_ppm": 2.0,
+          "time_uncertainty_ms": 4,
+          "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+          "configured_max_uncertainty_ms": 250,
+          "replayed_during_offline_catchup": false,
+          "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE"
+        },
+        "output_mass_kg": 100.0,
+        "bound_pomw_envelope_digests": [],
+        "node_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+        }
+      }
+    },
+    {
+      "id": "ADV-18-genealogy-merge-with-only-one-parent",
+      "schema": "schemas/json/v1/genealogy_dag.schema.json",
+      "description": "Rejects LOT_MERGE_ASSEMBLY vertex with fewer than 2 parent edges",
+      "payload": {
+        "node_digest": "2020202020202020202020202020202020202020202020202020202020202020",
+        "node_kind": "GENEALOGY_NODE_KIND_LOT_MERGE_ASSEMBLY",
+        "blinded_serial_or_lot_commitment": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a",
+        "parent_edges": [
+          {
+            "parent_node_digest": "1010101010101010101010101010101010101010101010101010101010101010",
+            "allocated_parent_mass_ratio": 0.4,
+            "allocated_mass_kg": 40.0,
+            "kerf_or_scrap_loss_kg": 0.5
+          }
+        ],
+        "dag_depth": 1,
+        "executing_asset": {
+          "asset_urn": "urn:sigil:synthetic:facility:plant-alpha-01:bay-01:gw-01",
+          "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_CENTER",
+          "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+          "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+          "hardware_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "hcl_profile_id": "hcl:gateway:mode-a-cellular-sidecar-sgp32:v1"
+        },
+        "event_time": {
+          "observed_unix_ms": 1798156800000,
+          "monotonic_uptime_ms": 86400000,
+          "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+          "last_authenticated_sync_unix_ms": 1798156795000,
+          "holdover_elapsed_ms": 5000,
+          "oscillator_drift_ppm": 2.0,
+          "time_uncertainty_ms": 4,
+          "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+          "configured_max_uncertainty_ms": 250,
+          "replayed_during_offline_catchup": false,
+          "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE"
+        },
+        "output_mass_kg": 39.5,
+        "bound_pomw_envelope_digests": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ],
+        "node_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+          "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+        }
+      }
+    }
+  ],
+  "crypto_and_semantic_rejection_cases": {
+    "p256_high_s_malleable_hex": "21212121212121212121212121212121212121212121212121212121212121217fffffff800000007fffffffffffffffde737d56d38bcf4279dce5617e3192a9",
+    "p256_zero_r_invalid_hex": "00000000000000000000000000000000000000000000000000000000000000001f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f",
+    "yaml_anchor_bomb_snippet": "# SPDX-License-Identifier: Apache-2.0\na: &anchor [\"x\", \"x\"]\nb: *anchor\n"
+  }
+}

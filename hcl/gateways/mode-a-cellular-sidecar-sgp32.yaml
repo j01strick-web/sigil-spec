@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Mode A Cellular Sidecar Gateway Profile: GSMA SGP.32 eSIM + Discrete TPM 2.0 + 1:8 RS-485 Bay Master (SPEC-05.2)
 hcl_profile_id: "hcl:gateway:mode-a-cellular-sidecar-sgp32:v1"
-schema_version: "0.1.0-rc.1"
+schema_version: "0.1.0-rc.2"
 lifecycle_state: "PROVISIONAL"
 deployment_mode: "DEPLOYMENT_MODE_MODE_A_SIDECAR"
 manufacturer: "Generic Industrial Cellular Gateway OEM (Reference Mode A)"

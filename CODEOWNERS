@@ -24,3 +24,5 @@
 /gen/                    @j01strick-web
 /.github/workflows/      @j01strick-web
 /key_sovereignty.json    @j01strick-web
+/spec/security/          @j01strick-web
+/tests/security/         @j01strick-web

@@ -4,7 +4,19 @@
 
 All notable normative and editorial changes to `sigil-spec` are documented in this file. This project adheres to [Semantic Versioning 2.0.0](VERSIONING.md).
 
-## [0.1.0-rc.1] - 2026-12-24 (`P1-CRYPTO-HCL` Complete)
+## [0.1.0-rc.2] - 2026-12-24 (Security Hardening & Red-Team Bugfix Release)
+
+### Security & Bug Fixes
+- **On-Chain Calldata Privacy Fix (`SEC-01` — `abi/ISigilCommitmentAnchorV1.abi.json`):** Removed `uint32 chaffLeafCount` from `anchorEpochCommitment` calldata and replaced it with `blindedLeafCountCommitment`, `prevEpochMerkleRoot`, `epochWindowStartUnixMs`, `epochCadenceS`, and `fixedTreeDepth` so public EVM transactions leak zero shift-utilization volume; added `SignatureMalleabilityHighS` and `BrokenPreviousEpochChain` custom errors plus additive `target_chain_id` on `FixedCadenceEpochCommitment`.
+- **Cryptographic Canonicalization & EIP-7951 Low-S Enforcement (`SEC-02` — `spec/security/cryptographic_canonicalization.md`, `gen/*`):** Standardized 7 domain-separation byte prefixes (`SIGIL:V1:*` with RFC 6962 `0x00`/`0x01` leaf-node separation), mandatory secp256r1/EIP-7951 `low-S` (`1 <= s <= floor(n/2)`) signature canonicalization, IEEE-754 `-0.0 -> +0.0` normalization and `NaN`/`+-Infinity` rejection, and canonicalized all positive conformance fixtures.
+- **CI Supply-Chain & Multi-Commit DCO Hardening (`SEC-03` — `.github/workflows/codegen.yml`, `scripts/verify_minisign.py`):** Added cryptographic Ed25519 + BLAKE2b-512 Minisign verification of `buf` releases against Buf's official public key prior to binary execution, verified DCO `Signed-off-by` across full multi-commit push ranges, eliminated direct `${{ ... }}` shell interpolation in `run:` steps, set `persist-credentials: false`, and added `timeout-minutes: 10`.
+- **Schema & OPA Rego Exploit Closures (`SEC-04`..`BUG-08` — `schemas/json/v1/*.json`, `hcl/schema/*.json`, `gen/rego/sigil/v1/*.rego`):**
+  - Enforced exact scheme-specific even hex signature lengths (`128` hex for P-256/Ed25519; `512/768/1024` hex for RSA-PSS), strict RFC 4648 base64 `payload_base64`, URN regexes, JS 53-bit `SafeUint64` bounds, and source-device `signer_key_fingerprint` binding in `envelope_guard.rego`.
+  - Enforced strict 1-of-4 archetype block exclusivity, active sub-meter calibration status, non-negative active power, and mandatory fundamental `r = 1.0` harmonic bin in `pomw_archetypes.schema.json`.
+  - Enforced Mode B `dual_homed_ot_it_airlock = true` + `(0, 5.0] ms` reflex budget, all 6 regional homologation SKUs with exact region-to-authority pairing, and 690 V voltage/RS-485 baud consistency in `hcl/schema/{gateway,meter}.json`.
+  - Enforced `2^D` leaf-count invariants in `commitment.schema.json` and `object.keys(input)` checks in `commitment_privacy_guard.rego`, `M <= N` quorum rules in `key_sovereignty.schema.json`, and root PMI / OSP receipt / multi-parent merge rules in `genealogy_dag.schema.json`.
+- **10-Gate Verifier & Adversarial Fuzz Suite (`scripts/ci_verify.py`, `tests/security/adversarial_vectors.json`):** Added Trojan Source bidirectional Unicode (CVE-2021-42574) & NUL-byte scanning, bijective 1-to-1 `SHA256SUMS` verification, anti-YAML-bomb dual-parser differential checking, comment-safe `.proto` AST parsing in `scripts/codegen.py`, and Gate 10 executing 18+ adversarial exploit regression vectors on every build.
+
 
 ### Added
 - **`SPEC-04.1` Cryptographic Genealogy DAG & Serial/Heat-Lot Linking (`proto/sigil/v1/genealogy_dag.proto`, `schemas/json/v1/genealogy_dag.schema.json`):**
