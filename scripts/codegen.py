@@ -15,6 +15,7 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {".git", ".venv", "node_modules", "target", "__pycache__", ".buf", "buf_remote"}
+SKIP_FILENAMES = {"Cargo.lock", "package-lock.json", ".DS_Store", "Thumbs.db"}
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -1867,7 +1868,7 @@ def compute_sha256sums(root: Path, pending_files: dict[str, str] | None = None) 
         if p.is_dir():
             continue
         rel_parts = p.relative_to(root).parts
-        if any(part in SKIP_DIRS for part in rel_parts):
+        if any(part in SKIP_DIRS for part in rel_parts) or p.name in SKIP_FILENAMES or p.suffix == ".tsbuildinfo":
             continue
         rel = p.relative_to(root).as_posix()
         if rel == "SHA256SUMS":

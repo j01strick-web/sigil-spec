@@ -4,7 +4,11 @@
 
 All notable normative and editorial changes to `sigil-spec` are documented in this file. This project adheres to [Semantic Versioning 2.0.0](VERSIONING.md).
 
-## [0.4.0] - 2026-12-24 (Audit Hardening Wave 2 — Heapless `no_std` Rust, TS JSON Parity, JCS Transcripts, Live CI Compilers & `verify_spec.py`)
+## [0.4.1] - 2026-12-24 (CI Transient Cargo.lock Hygiene Patch)
+
+### Fixed
+- **Transient `gen/rust/Cargo.lock` CI & Local Build Hygiene (`.gitignore`, `.github/workflows/codegen.yml`, `scripts/codegen.py`, `scripts/ci_verify.py`):** Cleaned up transient `gen/rust/Cargo.lock` generated during `cargo check` / `cargo test` in GitHub Actions and added `Cargo.lock`, `package-lock.json`, and `*.tsbuildinfo` exclusions across `.gitignore`, `codegen.py`, and `ci_verify.py` so local compiler runs never trip SPDX or bijective `SHA256SUMS` checks.
+
 
 ### Added & Hardened
 - **`AUD-01` Pure Heapless `#![no_std]` Rust Crate & Binary Wire Codec (`gen/rust/src/sigil_v1.rs`, `gen/rust/src/wire.rs`, `scripts/codegen.py`):** Converted `Sha256Digest` and `ZkFieldElement` to stack `[u8; 32]` buffers, removed `alloc` gating from all pure stack-only structs and `oneof` discriminated enums, added a zero-dependency `#![no_std]` Protobuf v3 wire codec (`wire.rs`) with unit tests, and enabled `#![cfg_attr(not(any(feature = "std", test)), no_std)]`.

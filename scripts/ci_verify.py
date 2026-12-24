@@ -14,7 +14,8 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SKIP_DIRS = {".git", ".venv", "node_modules", "target", "__pycache__", ".buf"}
+SKIP_DIRS = {".git", ".venv", "node_modules", "target", "__pycache__", ".buf", "buf_remote"}
+SKIP_FILENAMES = {"Cargo.lock", "package-lock.json", ".DS_Store", "Thumbs.db"}
 
 SPDX_EXEMPT = {
     "LICENSE",
@@ -71,7 +72,7 @@ def iter_tracked_files(root: Path) -> list[Path]:
     for p in root.rglob("*"):
         if p.is_dir():
             continue
-        if any(part in SKIP_DIRS for part in p.relative_to(root).parts):
+        if any(part in SKIP_DIRS for part in p.relative_to(root).parts) or p.name in SKIP_FILENAMES or p.suffix == ".tsbuildinfo":
             continue
         files.append(p)
     return sorted(files, key=lambda x: x.relative_to(root).as_posix())

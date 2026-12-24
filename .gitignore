@@ -6,13 +6,16 @@ Thumbs.db
 .idea/
 .vscode/
 
-# Python / Node / Rust local build caches
+# Python / Node / Rust local build caches & transient package-manager lockfiles
 __pycache__/
 *.py[cod]
 .venv/
 node_modules/
 target/
+Cargo.lock
+package-lock.json
+*.tsbuildinfo
 
-# Local Buf cache
+# Local Buf cache & remote plugin scratch dir
 .buf/
 gen/buf_remote/
