@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic Conformance Vectors Closing Whole-of-Sigil Ecosystem Gaps A-F (v0.3.0)",
-  "spec_version": "0.4.0",
+  "spec_version": "0.4.2",
   "machine_state_bridge_frame": {
     "schema_version": {
       "major": 0,
@@ -66,7 +66,7 @@
     "gateway_signature": {
       "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
       "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
-      "signature_hex": "79d0be33df2802e2eb4e43b344cee4a4a5330f6712a0fe647bcce3c6b40a42a614204c4d2a99d81852a0be2532c71976efb6d99968d8198c4fc6218de7e96fda"
+      "signature_hex": "6812524e4cb7ad87f3a6ebb9fa9d8374bbacf4da79c44a654af614713e3ec810238b6e48ac32b9af3f3b195e874a83ae536c78d2f99661e6b1b157c9c70058a8"
     }
   },
   "edge_reflex_events": [
@@ -294,7 +294,7 @@
     "inspector_or_cmm_signature": {
       "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
       "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
-      "signature_hex": "ffc945c17f6439aaae345428246f7631aaf9051911fcd94d146ad862639994b957f4e36eb0ee68dfdf546638388debf0ffd63186d17213ffebf5e7c42d077b23"
+      "signature_hex": "74ac78746aa5c5aee3084d225e4d3566ca685a275d8fdeec28adb48d7df807153b8ecca8f0e400ce397dfcd7a7cf4ac1285f917811105663763e9725145bddcb"
     },
     "source_data_format": "METROLOGY_DATA_FORMAT_ISO23952_QIF_3_0"
   },

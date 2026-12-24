@@ -10,6 +10,8 @@ pub enum WireError {
     BufferTooSmall,
     UnexpectedEof,
     VarintOverflow,
+    NonCanonicalVarint,
+    TrailingBytes,
     InvalidWireType,
     InvalidLength,
     NonFiniteFloat,
@@ -21,6 +23,8 @@ impl fmt::Display for WireError {
             Self::BufferTooSmall => f.write_str("destination slice too small"),
             Self::UnexpectedEof => f.write_str("unexpected end of wire buffer"),
             Self::VarintOverflow => f.write_str("varint exceeded 64-bit integer range"),
+            Self::NonCanonicalVarint => f.write_str("overlong non-canonical varint prohibited"),
+            Self::TrailingBytes => f.write_str("unconsumed trailing bytes after fixed frame"),
             Self::InvalidWireType => f.write_str("unexpected Protobuf wire type"),
             Self::InvalidLength => f.write_str("invalid fixed-size digest length"),
             Self::NonFiniteFloat => f.write_str("NaN or Infinity prohibited on sigil.v1 wire"),
@@ -54,8 +58,11 @@ pub fn decode_varint(input: &[u8]) -> Result<(u64, usize), WireError> {
     let mut result = 0u64;
     let mut shift = 0u32;
     for (idx, &byte) in input.iter().enumerate() {
-        if shift >= 64 {
+        if idx >= 10 || (idx == 9 && byte > 0x01) {
             return Err(WireError::VarintOverflow);
+        }
+        if (byte & 0x80) == 0 && idx > 0 && byte == 0 {
+            return Err(WireError::NonCanonicalVarint);
         }
         result |= ((byte & 0x7f) as u64) << shift;
         if (byte & 0x80) == 0 {
@@ -130,6 +137,9 @@ impl Sha256Digest {
         if len != 32 || off + 32 > input.len() {
             return Err(WireError::InvalidLength);
         }
+        if off + 32 != input.len() {
+            return Err(WireError::TrailingBytes);
+        }
         let mut raw_bytes = [0u8; 32];
         raw_bytes.copy_from_slice(&input[off..off + 32]);
         Ok(Self { raw_bytes })
@@ -148,6 +158,11 @@ impl ZkFieldElement {
         }
         out[off..off + 32].copy_from_slice(&self.be_bytes_32);
         Ok(off + 32)
+    }
+
+    pub fn decode_proto(input: &[u8]) -> Result<Self, WireError> {
+        let d = Sha256Digest::decode_proto(input)?;
+        Ok(Self { be_bytes_32: d.raw_bytes })
     }
 }
 
@@ -201,5 +216,23 @@ mod tests {
         assert!(is_canonical_p256_low_s(&sig));
         sig[63] = sig[63].wrapping_add(1);
         assert!(!is_canonical_p256_low_s(&sig));
+    }
+
+    #[test]
+    fn test_rejects_10th_byte_overflow_overlong_and_trailing_bytes() {
+        let overflow_2_pow_64 = [0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x02];
+        assert_eq!(decode_varint(&overflow_2_pow_64), Err(WireError::VarintOverflow));
+
+        let valid_u64_max = [0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01];
+        assert_eq!(decode_varint(&valid_u64_max), Ok((u64::MAX, 10)));
+
+        let overlong_zero = [0x80, 0x00];
+        assert_eq!(decode_varint(&overlong_zero), Err(WireError::NonCanonicalVarint));
+
+        let orig = Sha256Digest { raw_bytes: [0x33; 32] };
+        let mut buf = [0u8; 36];
+        let n = orig.encode_proto(&mut buf).expect("encode");
+        buf[n] = 0x99;
+        assert_eq!(Sha256Digest::decode_proto(&buf[..n + 1]), Err(WireError::TrailingBytes));
     }
 }

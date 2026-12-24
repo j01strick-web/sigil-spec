@@ -1,6 +1,6 @@
 {
   "name": "@sigil-protocol/sigil-spec",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "license": "Apache-2.0",
   "protobuf_package": "sigil.v1",
   "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -138,5 +138,5 @@
     "standards_traceability_matrix": "spec/standards/standards_traceability_matrix.json",
     "conformance_runner": "scripts/verify_spec.py"
   },
-  "phase_gate": "v0.4.0 Multi-Compiler, JCS Cryptographic & Whole-Ecosystem Audit Hardened"
+  "phase_gate": "v0.4.2 Penetration-Tested & Cross-Language Differential Parity Verified (PEN-01..PEN-09 Closed)"
 }

@@ -13,10 +13,36 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
+ALPHABET_B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+
+
+def b58btc_decode_z(multibase_str: str) -> bytes:
+    if not multibase_str.startswith("z"):
+        raise ValueError("Expected multibase base58btc `z` prefix")
+    body = multibase_str[1:]
+    n = 0
+    for ch in body:
+        n = n * 58 + ALPHABET_B58.index(ch)
+    pad = len(body) - len(body.lstrip("1"))
+    raw = n.to_bytes((n.bit_length() + 7) // 8, "big") if n > 0 else b""
+    return (b"\x00" * pad) + raw
+
+
+def loads_strict_json(text: str):
+    def _no_dups(pairs):
+        out = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError(f"Duplicate JSON object key prohibited: {k!r}")
+            out[k] = v
+        return out
+    return json.loads(text, object_pairs_hook=_no_dups)
+
+
 
 def verify_ieee1459_three_phase_physics() -> list[str]:
     errs: list[str] = []
-    frames_doc = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_02_1_pomw_archetypes_valid.json").read_text(encoding="utf-8"))
+    frames_doc = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "spec_02_1_pomw_archetypes_valid.json").read_text(encoding="utf-8"))
     for idx, frame in enumerate(frames_doc["frames"]):
         el = frame["electrical"]
         v_ll = float(el["rms_line_voltage_v"])
@@ -64,7 +90,7 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
         jcs_canonicalize_str,
     )
 
-    ks_keys = json.loads((REPO_ROOT / "tests" / "conformance" / "synthetic_test_keystore.json").read_text(encoding="utf-8"))["keys_by_fingerprint"]
+    ks_keys = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "synthetic_test_keystore.json").read_text(encoding="utf-8"))["keys_by_fingerprint"]
 
     def _verify_sig(domain: bytes, obj: dict, sig_field: str, extra_exclude: set[str] | None = None) -> None:
         excl = {sig_field} | (extra_exclude or set())
@@ -87,37 +113,78 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
             raise ValueError(f"Unexpected signature scheme in JCS verifier: {sig['scheme']}")
 
     try:
-        ks = json.loads((REPO_ROOT / "key_sovereignty.json").read_text(encoding="utf-8"))
+        ks = loads_strict_json((REPO_ROOT / "key_sovereignty.json").read_text(encoding="utf-8"))
         for g in ks["delegated_device_grants"]:
             _verify_sig(DOMAIN_OWNER_SOVEREIGNTY_SIG, g, "owner_authorization_signature")
         for r in ks["active_revocations"]:
             _verify_sig(DOMAIN_OWNER_SOVEREIGNTY_SIG, r, "owner_revocation_signature")
         _verify_sig(DOMAIN_OWNER_SOVEREIGNTY_SIG, ks, "owner_envelope_signature", {"$comment"})
 
-        f01 = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_01_1_envelope_valid.json").read_text(encoding="utf-8"))
+        import base64 as _b64
+        revoked_device_fps = {r["revoked_device_key_fingerprint"] for r in ks["active_revocations"]}
+        active_device_grants = {
+            g["device_public_key_fingerprint"]: g
+            for g in ks["delegated_device_grants"]
+            if g["status"] == "DELEGATED_KEY_STATUS_ACTIVE" and g["device_public_key_fingerprint"] not in revoked_device_fps
+        }
+
+        def _assert_active_delegated_device(device_fp: str, at_unix_ms: int, label: str) -> None:
+            if device_fp in revoked_device_fps:
+                raise PermissionError(f"{label} signed by owner-revoked device key {device_fp}")
+            grant = active_device_grants.get(device_fp)
+            if not grant:
+                raise PermissionError(f"{label} signer {device_fp} lacks active DelegatedDeviceKeyGrant")
+            if not (int(grant["valid_from_unix_ms"]) <= at_unix_ms < int(grant["valid_until_unix_ms"])):
+                raise PermissionError(f"{label} timestamp {at_unix_ms} outside grant window")
+
+        # Negative check: ensure revoked key `vault_revoked_bay02` is blocked by _assert_active_delegated_device!
+        for rev_fp in revoked_device_fps:
+            blocked = False
+            try:
+                _assert_active_delegated_device(rev_fp, 1798156800000, "neg-test")
+            except PermissionError:
+                blocked = True
+            if not blocked:
+                raise RuntimeError("Revoked device key bypassed sovereignty revocation check")
+
+        f01 = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "spec_01_1_envelope_valid.json").read_text(encoding="utf-8"))
+        _assert_active_delegated_device(
+            f01["hardware_signature"]["signer_key_fingerprint"],
+            int(f01["header"]["observed_unix_ms"]),
+            "TelemetryEnvelope",
+        )
+        if "payload_base64" in f01:
+            raw_pl = _b64.b64decode(f01["payload_base64"], validate=True)
+            if hashlib.sha256(raw_pl).hexdigest() != f01["payload_digest"]:
+                raise ValueError("TelemetryEnvelope payload_base64 SHA-256 != payload_digest")
         _verify_sig(DOMAIN_ENVELOPE_SIG, f01, "hardware_signature")
 
-        f04 = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_04_crypto_genealogy_and_commitment_vectors.json").read_text(encoding="utf-8"))
+        f04 = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "spec_04_crypto_genealogy_and_commitment_vectors.json").read_text(encoding="utf-8"))
         for gn in f04["genealogy_dag_trace"]:
             _verify_sig(DOMAIN_GENEALOGY_NODE, gn, "node_signature", {"node_digest"})
         for cm in f04["fixed_cadence_commitment_sequence"]:
+            _assert_active_delegated_device(
+                cm["gateway_hardware_signature"]["signer_key_fingerprint"],
+                int(cm["epoch_window_start_unix_ms"]),
+                f"FixedCadenceEpochCommitment[{cm['epoch_index']}]",
+            )
             _verify_sig(DOMAIN_EPOCH_COMMITMENT_SIG, cm, "gateway_hardware_signature")
 
-        pd = json.loads((REPO_ROOT / "tests" / "vault" / "param_drift_1byte_and_ransomware_vectors.json").read_text(encoding="utf-8"))
+        pd = loads_strict_json((REPO_ROOT / "tests" / "vault" / "param_drift_1byte_and_ransomware_vectors.json").read_text(encoding="utf-8"))
         for al in pd["alerts"]:
             _verify_sig(DOMAIN_PARAM_DRIFT_SIG, al, "vault_hardware_signature")
 
-        lock = json.loads((REPO_ROOT / "schemas" / "rulepack" / "lockfile.json").read_text(encoding="utf-8"))
+        lock = loads_strict_json((REPO_ROOT / "schemas" / "rulepack" / "lockfile.json").read_text(encoding="utf-8"))
         for rp in lock["pinned_rulepacks"]:
             _verify_sig(DOMAIN_RULEPACK_SIG, rp, "publisher_signature")
-        f10 = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_10_rulepack_and_evidence_vectors.json").read_text(encoding="utf-8"))
+        f10 = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "spec_10_rulepack_and_evidence_vectors.json").read_text(encoding="utf-8"))
         _verify_sig(DOMAIN_RULEPACK_SIG, f10["rulepack_evidence_attestation"], "evaluator_signature")
 
-        f08 = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_08_zk_pomw_vectors.json").read_text(encoding="utf-8"))
+        f08 = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "spec_08_zk_pomw_vectors.json").read_text(encoding="utf-8"))
         for pe in f08["proof_envelopes"]:
             _verify_sig(DOMAIN_ZK_PROOF_SIG, pe, "prover_signature")
 
-        f09 = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_09_guild_and_recovery_vectors.json").read_text(encoding="utf-8"))
+        f09 = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "spec_09_guild_and_recovery_vectors.json").read_text(encoding="utf-8"))
         for bid in f09["guild_clearing_bids"]:
             _verify_sig(DOMAIN_GUILD_BID_SIG, bid, "bidder_ephemeral_signature")
             if "as9102_dual_qualification" in bid:
@@ -135,7 +202,7 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
         _verify_sig(DOMAIN_CARFAX_TRANSFER, cfx_b, "seller_release_signature", {"buyer_acceptance_signature"})
         _verify_sig(DOMAIN_CARFAX_TRANSFER, cfx_b, "buyer_acceptance_signature", {"seller_release_signature"})
 
-        fv030 = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_v030_ecosystem_gaps_vectors.json").read_text(encoding="utf-8"))
+        fv030 = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "spec_v030_ecosystem_gaps_vectors.json").read_text(encoding="utf-8"))
         _verify_sig(DOMAIN_ENVELOPE_SIG, fv030["machine_state_bridge_frame"], "gateway_signature")
         for rx in fv030["edge_reflex_events"]:
             _verify_sig(DOMAIN_EDGE_REFLEX_SIG, rx, "hardware_signature")
@@ -146,7 +213,7 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
         _verify_sig(DOMAIN_EDGE_OTA_RELEASE, ota, "primary_release_signature", {"secondary_cosigner_signature"})
         _verify_sig(DOMAIN_EDGE_OTA_RELEASE, ota, "secondary_cosigner_signature", {"primary_release_signature"})
 
-        bin_doc = json.loads((REPO_ROOT / "tests" / "conformance" / "binary_wire_vectors.json").read_text(encoding="utf-8"))
+        bin_doc = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "binary_wire_vectors.json").read_text(encoding="utf-8"))
         pb = build_protobuf_classes()
         for bvec in bin_doc["vectors"]:
             cls = pb[bvec["message_type"]]
@@ -157,8 +224,16 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
             inst.ParseFromString(raw_wire)
             if inst.SerializeToString(deterministic=True) != raw_wire:
                 errs.append(f"[Binary Wire] Non-deterministic re-serialization on {bvec['vector_id']}")
+
+        # 10. Cryptographically verify W3C VC v2.0 DataIntegrityProof (eddsa-jcs-2022 base58btc `proofValue` — PEN-07)
+        fv031 = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "spec_v031_standards_crypto_vectors.json").read_text(encoding="utf-8"))
+        vc_doc = fv031["w3c_vc_v2_espr_dpp_credential"]
+        vc_ed_pk = ed25519.Ed25519PublicKey.from_public_bytes(bytes.fromhex(fv031["rfc8032_ed25519_vector"]["public_key"]["ed25519_pk_hex"]))
+        vc_unsigned = {k: v for k, v in vc_doc.items() if k != "proof"}
+        vc_sig_raw = b58btc_decode_z(vc_doc["proof"]["proofValue"])
+        vc_ed_pk.verify(vc_sig_raw, jcs_canonicalize_str(vc_unsigned).encode("utf-8"))
     except Exception as exc:
-        errs.append(f"[VERIFY_SPEC Crypto/Wire] {exc}")
+        errs.append(f"[VERIFY_SPEC Crypto/Wire] {type(exc).__name__}: {exc}")
 
     return errs
 

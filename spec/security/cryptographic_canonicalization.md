@@ -2,7 +2,7 @@
 
 # Cryptographic Canonicalization, Domain Separation & Anti-Malleability Specification
 
-* **Specification Status:** Normative (`v0.4.0` — RFC 8785 JCS Transcripts, EIP-7951, ISO/IEC 11889 TPM 2.0 & W3C WebAuthn Verified)
+* **Specification Status:** Normative (`v0.4.2` — RFC 8785 JCS Transcripts, EIP-7951, ISO/IEC 11889 TPM 2.0 & W3C WebAuthn Verified)
 * **Applies To:** `proto/sigil/v1/*.proto`, `schemas/**/*.json`, `abi/*.abi.json`, `gen/*`
 * **Adversarial Conformance Vectors:** `tests/security/adversarial_vectors.json`
 
@@ -62,3 +62,11 @@ Every cryptographic hash and signing preimage in `sigil.v1` `MUST` prepend its f
 1. **Non-Finite Float Rejection & `-0.0` Normalization:** Every `float` and `double` `MUST` be finite (`isfinite(x) == true`), and `-0.0` `MUST` normalize to `+0.0` (`0` in RFC 8785 JCS) prior to serialization.
 2. **Exact Prime-Field Reduction (`AUD-08`):** Every 32-byte ZK field element `MUST` satisfy strict integer reduction `< p_BN254` (`0x30644e72e131a029b85045b68181585d2833e84879b9709143e1f593f0000001`) or `< p_Pallas` (`0x40000000000000000000000000000000224698fc0994a8dd8c46eb2100000001`).
 3. **JSON 53-Bit Safe Integer Ceiling:** Integer counters and timestamps in JSON `MUST` remain within `[0, 9007199254740991]` (`2^53 - 1`).
+
+## 5. RFC 6962 Section 2.1 Variable-Leaf Merkle Tree Construction (`PEN-01`)
+
+For variable-length ordered artifact lists `D[n] = {d(0), ..., d(n-1)}` (`n >= 1`, used in `VaultGoldenImageManifest` and `RulepackSignatureEnvelope`), implementations `MUST` compute the Merkle Tree Hash `MTH(D[n])` strictly per **IETF RFC 6962 Section 2.1** (never duplicating odd trailing nodes, which causes CVE-2012-2459 `[A, B, C] == [A, B, C, C]` second-preimage collisions):
+
+* `MTH({d(0)}) = SHA-256(leaf_prefix || d(0))`
+* For `n > 1`, let `k` be the largest power of two strictly less than `n` (`k < n <= 2k`):
+  `MTH(D[n]) = SHA-256(node_prefix || MTH(D[0:k]) || MTH(D[k:n]))`

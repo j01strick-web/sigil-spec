@@ -3,7 +3,7 @@
     "schema_version": {
       "major": 0,
       "minor": 4,
-      "patch": 0
+      "patch": 2
     },
     "envelope_id": "019400a0-0000-7000-8000-000000000001",
     "monotonic_seq": 42,
@@ -26,10 +26,11 @@
     "w3c_traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
   },
   "payload_kind": "ENVELOPE_PAYLOAD_KIND_POMW_TELEMETRY_FRAME",
-  "payload_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "payload_digest": "a81940220cf6f23a41bb0e9781882ae18871784b702597adf1707b372193e52b",
   "hardware_signature": {
     "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
     "signer_key_fingerprint": "35709516bb50c3690e1ffe5ac4df69ec7886f8174d0a9fd998dc567b8a4356fd",
-    "signature_hex": "7c2491a383676936401098b489bb7acd4dbe076beedb77638cc2ef951f1c80542b86a0642ea9a0b03e19c2037b1e8901cdd9303cb7e7e8649737cfefe7cda317"
-  }
+    "signature_hex": "c89755d0f77175a2c4a007570a8ead495ada3649b9c1d655041928635998a69c1df5bf3ccab1e6b049df22a73c33f12571d566075174dab6ba617b15a0adbc13"
+  },
+  "payload_base64": "c2lnaWwtdjAuNC4yLXN5bnRoZXRpYy1wb213LWZyYW1l"
 }

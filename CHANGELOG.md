@@ -4,7 +4,16 @@
 
 All notable normative and editorial changes to `sigil-spec` are documented in this file. This project adheres to [Semantic Versioning 2.0.0](VERSIONING.md).
 
-## [0.4.1] - 2026-12-24 (CI Transient Cargo.lock Hygiene Patch)
+## [0.4.2] - 2026-12-24 (Red-Team Penetration & Cross-Language Differential Parity Release — Closes `PEN-01`..`PEN-09`)
+
+### Security & Cross-Language Bug Fixes
+- **`PEN-01` True RFC 6962 Section 2.1 Variable-Leaf Merkle Construction (`scripts/ci_verify.py`, `tests/vault/*.json`, `spec/security/cryptographic_canonicalization.md`):** Replaced odd-leaf self-duplication with RFC 6962 Section 2.1 recursive `k`-split subtree promotion, eliminating CVE-2012-2459 `[A, B, C] == [A, B, C, C]` second-preimage collisions and adding a 3-artifact Haas NGC odd-leaf Golden-Image vector.
+- **`PEN-02` Exact ECMA-262 / RFC 8785 (JCS) Float Formatting, Lone-Surrogate Rejection & Live Node.js-vs-Python Differential CI (`scripts/codegen.py`, `scripts/compile_ts_and_sol.mjs`, `spec_v030_ecosystem_gaps_vectors.json`, `spec_v031_standards_crypto_vectors.json`):** Implemented exact ECMA-262 `Number::toString` formatting (`[1e-6, 1e21)` fixed-point, `9e-7` below `1e-6`, `1e+21` at/above `1e21`), blocked unpaired UTF-16 surrogates in both Python and TypeScript, re-signed `DimensionalInspectionSummary`, and added a live V8-vs-Python JCS SHA-256 parity check in CI.
+- **`PEN-03` 1-to-1 TypeScript `*Json` Wire Interface Parity (`scripts/codegen.py`, `gen/ts/src/sigil_v1.ts`, `scripts/ci_verify.py`):** Aligned field names across `TelemetryEnvelopeJson`, `CryptographicSignatureJson`, `PublicKeyMaterialJson`, `TpmAttestationBindingJson`, and `Fido2HumanApprovalAssertionJson` with `schemas/json/v1/*.schema.json`, enforced automatically in Gate 15.
+- **`PEN-04` Rust `#![no_std]` Varint 10th-Byte Overflow, Overlong Malleability & Trailing-Byte Guards (`gen/rust/src/wire.rs`):** Rejected 10th-byte `> 0x01` `u64` overflows (`2^64`), rejected overlong trailing-zero varints (`[0x80, 0x00]`), and rejected unconsumed trailing bytes in `Sha256Digest::decode_proto` / `ZkFieldElement::decode_proto` with unit tests.
+- **`PEN-05` & `PEN-06` Hardened ZK Linter (`camelCase` / Fanuc / Base64 G-Code) & Strict Duplicate-Key JSON/YAML Rejection (`scripts/zk_schema_lint.py`, `scripts/ci_verify.py`, `scripts/verify_spec.py`):** Normalized `camelCase`/`PascalCase` identifiers before key-leak matching, added Fanuc/Siemens/Heidenhain and recursive Base64 G-code payload scanners, and enforced duplicate-key rejection across JSON (`object_pairs_hook`) and YAML loaders.
+- **`PEN-07`, `PEN-08` & `PEN-09` Sovereignty Revocation Enforcement, W3C VC `proofValue` Verification & OPA Ed25519 `S < L` Guards (`scripts/verify_spec.py`, `gen/rego/sigil/v1/*.rego`, `README.md`):** Enforced active non-revoked `key_sovereignty.json` device grants, verified `payload_base64` SHA-256 binding and base58btc `eddsa-jcs-2022` `proofValue` signatures, added pure-Rego Ed25519 `S < L` scalar and UUIDv7/AS9102/traceparent guards, and documented `protoc -I proto` invocation rules.
+
 
 ### Fixed
 - **Transient `gen/rust/Cargo.lock` CI & Local Build Hygiene (`.gitignore`, `.github/workflows/codegen.yml`, `scripts/codegen.py`, `scripts/ci_verify.py`):** Cleaned up transient `gen/rust/Cargo.lock` generated during `cargo check` / `cargo test` in GitHub Actions and added `Cargo.lock`, `package-lock.json`, and `*.tsbuildinfo` exclusions across `.gitignore`, `codegen.py`, and `ci_verify.py` so local compiler runs never trip SPDX or bijective `SHA256SUMS` checks.

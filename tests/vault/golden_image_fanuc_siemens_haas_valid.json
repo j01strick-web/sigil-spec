@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic Mode-B Controller Golden-Image Manifests Across Fanuc, Siemens, Haas & PLC (SPEC-07.1)",
-  "spec_version": "0.4.0",
+  "spec_version": "0.4.2",
   "snapshots": [
     {
       "schema_version": {
@@ -206,10 +206,17 @@
           "size_bytes": 4096,
           "artifact_sha256": "c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2",
           "parameter_register_count": 96
+        },
+        {
+          "relative_artifact_path": "haas/ngc/tool_offset_geometry.tbl",
+          "artifact_category": "CONTROLLER_ARTIFACT_CATEGORY_TOOL_OFFSET_GEOMETRY_TABLE",
+          "size_bytes": 8192,
+          "artifact_sha256": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+          "parameter_register_count": 400
         }
       ],
-      "total_snapshot_bytes": 36864,
-      "tree_merkle_root": "64674af23b036ad16dc034bf4e54573861e8ca679d95af010831e199f156ec2b",
+      "total_snapshot_bytes": 45056,
+      "tree_merkle_root": "4f7f5c9e5a3ec5b0e20f5b13b641d860f4d60bbae5d6f49c649d99660034d780",
       "prev_golden_image_root": "0000000000000000000000000000000000000000000000000000000000000000",
       "retention": {
         "retention_class": "VAULT_RETENTION_CLASS_ANNUAL_CALIBRATION_3Y",
@@ -227,9 +234,9 @@
         "tpm_quote_signature": {
           "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
           "signer_key_fingerprint": "c166cc02deba45a1a52332142bee1423e55d0cad2ce57514e8a71e866ff6f7eb",
-          "signature_hex": "de4961236c8c4b6c281357f1a9bb67a6587b51931c45d48cf790ee53d222273f76684b00b46bdb0062ca6a12070d45b964e4d41dd70d866b8e665d20703e4fe3"
+          "signature_hex": "47d8317638cf453307a9319549bab5f2c106b04b00e432020cb2d605ad80a7247a0d41d714c7e996ae5b872ba7bb454f1ed5d28192dce343157a05176f52657e"
         },
-        "tpms_attest_quote_hex": "ff54434780180022000bc166cc02deba45a1a52332142bee1423e55d0cad2ce57514e8a71e866ff6f7eb00208b5e7a1f7d6a5d1bcc7b27408e42a4ee5e45380c7f84e0796d741da74f6665980000000005265c000000000c0000000401000200280000015900000001000b03ff000000208686868686868686868686868686868686868686868686868686868686868686"
+        "tpms_attest_quote_hex": "ff54434780180022000bc166cc02deba45a1a52332142bee1423e55d0cad2ce57514e8a71e866ff6f7eb002041bff683a5a6e5b014b3c6355680c4c44ee0de92fdd2f37c2bfa1cce52e140250000000005265c000000000c0000000401000200280000015900000001000b03ff000000208686868686868686868686868686868686868686868686868686868686868686"
       }
     },
     {

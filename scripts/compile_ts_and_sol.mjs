@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// Compiles gen/ts under TypeScript strict mode and gen/solidity/*.sol under solc 0.8.28 with zero warnings (AUD-06).
+// Compiles gen/ts under TypeScript strict mode, executes a live Node.js V8 vs. Python RFC 8785 JCS
+// differential SHA-256 parity test (PEN-02), and compiles gen/solidity/*.sol under solc 0.8.28 (AUD-06).
 
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import vm from "node:vm";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
@@ -36,7 +39,43 @@ if (diagnostics.length > 0) {
 }
 console.log(`[TSC OK] Type-checked ${parsed.fileNames.length} TypeScript file(s) under strict ES2022 mode.`);
 
-// 2. Solidity ^0.8.24 compilation check across all gen/solidity/*.sol files
+// 2. Live Node.js V8 vs. Python RFC 8785 (JCS) Differential SHA-256 Parity Gate (PEN-02)
+const tsSrc = fs.readFileSync(path.join(repoRoot, "gen", "ts", "src", "sigil_v1.ts"), "utf8");
+const transpiled = ts.transpileModule(tsSrc, {
+  compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+});
+const cjsExports = {};
+const cjsModule = { exports: cjsExports };
+vm.runInNewContext(transpiled.outputText, { exports: cjsExports, module: cjsModule, BigInt, JSON, Object, Array, Number, RangeError, TypeError });
+const { jcsCanonicalize } = cjsModule.exports;
+
+const stdVecs = JSON.parse(
+  fs.readFileSync(path.join(repoRoot, "tests", "conformance", "spec_v031_standards_crypto_vectors.json"), "utf8")
+);
+const jcsVec = stdVecs.rfc8785_jcs_vector;
+const nodeJcsOut = jcsCanonicalize(jcsVec.unnormalized_input);
+const nodeJcsSha = crypto.createHash("sha256").update(Buffer.from(nodeJcsOut, "utf8")).digest("hex");
+if (nodeJcsOut !== jcsVec.expected_jcs_utf8 || nodeJcsSha !== jcsVec.expected_jcs_sha256) {
+  console.error("[JCS DIFFERENTIAL FAIL] Node.js V8 vs Python JCS mismatch:", {
+    nodeJcsOut,
+    expected: jcsVec.expected_jcs_utf8,
+  });
+  process.exit(1);
+}
+// Verify lone UTF-16 surrogate throws RangeError in TypeScript/Node.js
+let loneRejected = false;
+try {
+  jcsCanonicalize({ bad: "lone\uD800surrogate" });
+} catch {
+  loneRejected = true;
+}
+if (!loneRejected) {
+  console.error("[JCS SURROGATE FAIL] Lone UTF-16 surrogate was not rejected by TS jcsCanonicalize");
+  process.exit(1);
+}
+console.log(`[JCS DIFFERENTIAL OK] Node.js V8 and Python RFC 8785 JCS SHA-256 matched (${nodeJcsSha.slice(0, 16)}...).`);
+
+// 3. Solidity ^0.8.24 compilation check across all gen/solidity/*.sol files
 const solDir = path.join(repoRoot, "gen", "solidity");
 const solFiles = fs.readdirSync(solDir).filter((f) => f.endsWith(".sol")).sort();
 const sources = {};

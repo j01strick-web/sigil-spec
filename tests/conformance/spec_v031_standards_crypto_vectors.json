@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Real Cryptographic & Standards Conformance Test Suite (STD-01..STD-10 \u2014 v0.3.1)",
-  "spec_version": "0.3.1",
+  "spec_version": "0.4.2",
   "eip7951_p256verify_vector": {
     "precompile_address": "0x0000000000000000000000000000000000000100",
     "public_key": {
@@ -56,6 +56,13 @@
   "rfc8785_jcs_vector": {
     "unnormalized_input": {
       "z_metric": -0.0,
+      "u95_metres": 3.048e-06,
+      "lower_fixed_1e_minus_6": 1e-06,
+      "sci_9e_minus_7": 9e-07,
+      "upper_fixed_1_5e20": 1.5e+20,
+      "sci_1e_plus_21": 1e+21,
+      "\ue000_bmp_private": "after_astral_in_utf16",
+      "\ud83d\ude00_astral_emoji": "before_ue000_in_utf16",
       "a_array": [
         1.0,
         2.5,
@@ -65,8 +72,8 @@
       "facility": "urn:sigil:synthetic:facility:plant-alpha-01",
       "integer_exact": 42.0
     },
-    "expected_jcs_utf8": "{\"a_array\":[1,2.5,false,null],\"facility\":\"urn:sigil:synthetic:facility:plant-alpha-01\",\"integer_exact\":42,\"z_metric\":0}",
-    "expected_jcs_sha256": "5424cfa1d3164c43db11fe58da50ab2a300713c502617ac2abf4eaeaad96f476"
+    "expected_jcs_utf8": "{\"a_array\":[1,2.5,false,null],\"facility\":\"urn:sigil:synthetic:facility:plant-alpha-01\",\"integer_exact\":42,\"lower_fixed_1e_minus_6\":0.000001,\"sci_1e_plus_21\":1e+21,\"sci_9e_minus_7\":9e-7,\"u95_metres\":0.000003048,\"upper_fixed_1_5e20\":150000000000000000000,\"z_metric\":0,\"\ud83d\ude00_astral_emoji\":\"before_ue000_in_utf16\",\"\ue000_bmp_private\":\"after_astral_in_utf16\"}",
+    "expected_jcs_sha256": "c9eacd9d5f3c45ddc80407066c8d4d37ac12f73f966a6aa7ce68cac0ed5f19e9"
   },
   "w3c_vc_v2_espr_dpp_credential": {
     "@context": [

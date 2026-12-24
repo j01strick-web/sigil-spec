@@ -160,6 +160,18 @@ def check_gate_3_hygiene_and_secrets(files: list[Path]) -> list[str]:
             for rpat in INTERNAL_REDACTION_PATTERNS:
                 if rpat.search(txt):
                     errs.append(f"[Gate 3 Redaction] Prohibited internal enclave/entity identifier in {rel}")
+        if p.suffix.lower() in (".json", ".jsonld"):
+            def _check_dup_pairs(pairs, _rel=rel):
+                seen_k = set()
+                for k, v in pairs:
+                    if k in seen_k:
+                        raise ValueError(f"Duplicate JSON key `{k}` in {_rel}")
+                    seen_k.add(k)
+                return dict(pairs)
+            try:
+                json.loads(txt, object_pairs_hook=_check_dup_pairs)
+            except Exception as exc:
+                errs.append(f"[Gate 3 JSON-DupKey] {exc}")
     return errs
 
 
@@ -580,12 +592,29 @@ def parse_strict_hcl_yaml(text: str) -> dict:
             return float(val_str)
         return val_str
 
+    def _strip_inline_comment(s: str) -> str:
+        in_q = False
+        esc = False
+        for idx, ch in enumerate(s):
+            if esc:
+                esc = False
+                continue
+            if ch == "\\":
+                esc = True
+                continue
+            if ch == '"':
+                in_q = not in_q
+            elif ch == "#" and not in_q and (idx == 0 or s[idx - 1].isspace()):
+                return s[:idx].rstrip()
+        return s
+
     clean_lines: list[tuple[int, str]] = []
     for raw_line in text.splitlines():
-        stripped = raw_line.strip()
+        no_ic = _strip_inline_comment(raw_line)
+        stripped = no_ic.strip()
         if not stripped or stripped.startswith("#"):
             continue
-        indent = len(raw_line) - len(raw_line.lstrip(" "))
+        indent = len(no_ic) - len(no_ic.lstrip(" "))
         clean_lines.append((indent, stripped))
 
     def _parse_block(idx: int, expected_indent: int):
@@ -637,13 +666,16 @@ def parse_strict_hcl_yaml(text: str) -> dict:
                 if ind > expected_indent:
                     raise ValueError(f"Unexpected mapping indentation at: {content}")
                 k, v_rest = content.split(":", 1)
+                k_clean = k.strip()
+                if k_clean in mapping:
+                    raise ValueError(f"Duplicate YAML mapping key prohibited: {k_clean!r}")
                 v_rest = v_rest.strip()
                 idx += 1
                 if v_rest:
-                    mapping[k.strip()] = _parse_scalar(v_rest)
+                    mapping[k_clean] = _parse_scalar(v_rest)
                 else:
                     sub_val, idx = _parse_block(idx, expected_indent + 2)
-                    mapping[k.strip()] = sub_val
+                    mapping[k_clean] = sub_val
             return mapping, idx
 
     parsed, final_idx = _parse_block(0, 0)
@@ -984,6 +1016,20 @@ def check_gate_10_adversarial_and_crypto_security() -> list[str]:
     node_h = hashlib.sha256(DOMAIN_MERKLE_NODE + fake_64).digest()
     if leaf_h == node_h or DOMAIN_MERKLE_LEAF[-1] == DOMAIN_MERKLE_NODE[-1]:
         errs.append("[Gate 10 Merkle] Domain-separation failure between Merkle leaf and internal node")
+    # PEN-01 regression: CVE-2012-2459 3-leaf [A,B,C] vs 4-leaf [A,B,C,C] MUST NOT collide!
+    r3_hex = compute_rfc6962_merkle_hex([b"A", b"B", b"C"], DOMAIN_MERKLE_LEAF, DOMAIN_MERKLE_NODE)
+    r4_hex = compute_rfc6962_merkle_hex([b"A", b"B", b"C", b"C"], DOMAIN_MERKLE_LEAF, DOMAIN_MERKLE_NODE)
+    if r3_hex == r4_hex:
+        errs.append("[Gate 10 PEN-01] CVE-2012-2459 odd-leaf Merkle collision regression detected!")
+    # PEN-06 regression: Duplicate YAML key MUST fail parse_strict_hcl_yaml!
+    dup_yaml_ok = False
+    try:
+        parse_strict_hcl_yaml("# SPDX-License-Identifier: Apache-2.0\na: 1\na: 2\n")
+        dup_yaml_ok = True
+    except ValueError:
+        pass
+    if dup_yaml_ok:
+        errs.append("[Gate 10 PEN-06] Duplicate YAML mapping key was not rejected")
 
     # YAML anchor bomb rejection check
     bomb_accepted = False
@@ -1056,17 +1102,18 @@ def check_gate_10_adversarial_and_crypto_security() -> list[str]:
 
 
 def compute_rfc6962_merkle_hex(leaves: list[bytes], leaf_domain: bytes, node_domain: bytes) -> str:
+    """IETF RFC 6962 Section 2.1 MTH(D[n]) Merkle Tree Hash (promotes odd subtrees without self-duplication — PEN-01)."""
     if not leaves:
         raise ValueError("Merkle tree requires at least 1 leaf")
-    level = [hashlib.sha256(leaf_domain + lf).digest() for lf in leaves]
-    while len(level) > 1:
-        nxt = []
-        for i in range(0, len(level), 2):
-            left = level[i]
-            right = level[i + 1] if i + 1 < len(level) else level[i]
-            nxt.append(hashlib.sha256(node_domain + left + right).digest())
-        level = nxt
-    return level[0].hex()
+
+    def _mth(seq: list[bytes]) -> bytes:
+        n = len(seq)
+        if n == 1:
+            return hashlib.sha256(leaf_domain + seq[0]).digest()
+        k = 1 << ((n - 1).bit_length() - 1)
+        return hashlib.sha256(node_domain + _mth(seq[:k]) + _mth(seq[k:])).digest()
+
+    return _mth(leaves).hex()
 
 
 def validate_rulepack_lockfile_semantics(lock_doc: dict, expected_ctx_sha: str) -> list[str]:
@@ -1460,6 +1507,16 @@ def check_gate_12_zk_witnesses_and_guilds_recovery() -> list[str]:
         errs.append("[Gate 12 SPEC-08.1] zk_schema_lint failed to reject unreduced value == BN254_FR_MODULUS")
     if not lint_json_object({"rotary_witness": {}}, is_public_proof=True):
         errs.append("[Gate 12 SPEC-08.2] zk_schema_lint failed to reject private rotary_witness inside public proof")
+    # PEN-05 regressions: camelCase keys, Fanuc % O-number headers & Base64-encoded G-code MUST all be caught!
+    for pen5_payload in (
+        {"partCycleTimeMs": 14.2},
+        {"rawGcodeProgram": "O1001"},
+        {"cutterToolpathXyz": [1, 2, 3]},
+        {"note": "%\nO0421 (IMPELLER 5AX)\nG90 G54 G17"},
+        {"blob": "RzAxIFgxMi40IFktNC4xIFotMC41IEY0MDA="},
+    ):
+        if not lint_json_object(pen5_payload, is_public_proof=True):
+            errs.append(f"[Gate 12 PEN-05] zk_schema_lint failed to catch evasion payload: {pen5_payload}")
 
     # 12B. Load all JSON Schemas (including schemas/zk/pomw_witness_v1.json) and validate SPEC-08 & SPEC-09 vectors
     schemas = {}
@@ -1972,6 +2029,32 @@ def check_gate_15_cross_vendor_verify_spec_and_compiler_hygiene() -> list[str]:
     ts_txt = (REPO_ROOT / "gen" / "ts" / "src" / "sigil_v1.ts").read_text(encoding="utf-8")
     if "export interface TelemetryEnvelopeJson" not in ts_txt or "export function jcsCanonicalize" not in ts_txt:
         errs.append("[Gate 15 AUD-02] Missing TelemetryEnvelopeJson or jcsCanonicalize in gen/ts/src/sigil_v1.ts")
+
+    # PEN-03: Enforce 1-to-1 property-set equality between generated TypeScript *Json interfaces and JSON Schemas!
+    ts_ifaces: dict[str, set[str]] = {}
+    for m in re.finditer(r"export interface ([A-Za-z0-9_]+Json) \{([^}]+)\}", ts_txt):
+        ts_ifaces[m.group(1)] = set(re.findall(r"readonly\s+([a-zA-Z0-9_]+)\??:", m.group(2)))
+
+    common_defs = json.loads((REPO_ROOT / "schemas/json/v1/common.schema.json").read_text(encoding="utf-8"))["$defs"]
+    vgi_props = json.loads((REPO_ROOT / "schemas/json/v1/vault_golden_image.schema.json").read_text(encoding="utf-8"))["properties"]
+    vci_defs = json.loads((REPO_ROOT / "schemas/json/v1/verifiable_credentials_infra.schema.json").read_text(encoding="utf-8"))["$defs"]
+    pda_props = json.loads((REPO_ROOT / "schemas/json/v1/param_drift_alert.schema.json").read_text(encoding="utf-8"))["properties"]
+    env_props = json.loads((REPO_ROOT / "schemas/json/v1/envelope.schema.json").read_text(encoding="utf-8"))["properties"]
+    zkp_props = json.loads((REPO_ROOT / "schemas/json/v1/zk_proof_envelope.schema.json").read_text(encoding="utf-8"))["properties"]
+
+    parity_targets = [
+        ("TelemetryEnvelopeJson", set(env_props.keys())),
+        ("PublicKeyMaterialJson", set(common_defs["PublicKeyMaterial"]["properties"].keys())),
+        ("CryptographicSignatureJson", set(common_defs["CryptographicSignature"]["properties"].keys())),
+        ("TpmAttestationBindingJson", set(vgi_props["tpm_binding"]["properties"].keys())),
+        ("Fido2HumanApprovalAssertionJson", set(vci_defs["Fido2HumanApprovalAssertion"]["properties"].keys())),
+        ("ZkPomwProofEnvelopeJson", set(zkp_props.keys())),
+        ("ByteRangeDiffHunkJson", set(pda_props["diff_hunks"]["items"]["properties"].keys())),
+    ]
+    for iname, expected_keys in parity_targets:
+        got_keys = ts_ifaces.get(iname, set())
+        if got_keys != expected_keys:
+            errs.append(f"[Gate 15 PEN-03] TS {iname} drift vs JSON Schema: extra={got_keys - expected_keys}, missing={expected_keys - got_keys}")
 
     for rf in sorted((REPO_ROOT / "gen" / "rego").rglob("*.rego")):
         rtxt = rf.read_text(encoding="utf-8")

@@ -171,6 +171,8 @@ pub enum WireError {
     BufferTooSmall,
     UnexpectedEof,
     VarintOverflow,
+    NonCanonicalVarint,
+    TrailingBytes,
     InvalidWireType,
     InvalidLength,
     NonFiniteFloat,
@@ -182,6 +184,8 @@ impl fmt::Display for WireError {
             Self::BufferTooSmall => f.write_str("destination slice too small"),
             Self::UnexpectedEof => f.write_str("unexpected end of wire buffer"),
             Self::VarintOverflow => f.write_str("varint exceeded 64-bit integer range"),
+            Self::NonCanonicalVarint => f.write_str("overlong non-canonical varint prohibited"),
+            Self::TrailingBytes => f.write_str("unconsumed trailing bytes after fixed frame"),
             Self::InvalidWireType => f.write_str("unexpected Protobuf wire type"),
             Self::InvalidLength => f.write_str("invalid fixed-size digest length"),
             Self::NonFiniteFloat => f.write_str("NaN or Infinity prohibited on sigil.v1 wire"),
@@ -215,8 +219,11 @@ pub fn decode_varint(input: &[u8]) -> Result<(u64, usize), WireError> {
     let mut result = 0u64;
     let mut shift = 0u32;
     for (idx, &byte) in input.iter().enumerate() {
-        if shift >= 64 {
+        if idx >= 10 || (idx == 9 && byte > 0x01) {
             return Err(WireError::VarintOverflow);
+        }
+        if (byte & 0x80) == 0 && idx > 0 && byte == 0 {
+            return Err(WireError::NonCanonicalVarint);
         }
         result |= ((byte & 0x7f) as u64) << shift;
         if (byte & 0x80) == 0 {
@@ -291,6 +298,9 @@ impl Sha256Digest {
         if len != 32 || off + 32 > input.len() {
             return Err(WireError::InvalidLength);
         }
+        if off + 32 != input.len() {
+            return Err(WireError::TrailingBytes);
+        }
         let mut raw_bytes = [0u8; 32];
         raw_bytes.copy_from_slice(&input[off..off + 32]);
         Ok(Self { raw_bytes })
@@ -309,6 +319,11 @@ impl ZkFieldElement {
         }
         out[off..off + 32].copy_from_slice(&self.be_bytes_32);
         Ok(off + 32)
+    }
+
+    pub fn decode_proto(input: &[u8]) -> Result<Self, WireError> {
+        let d = Sha256Digest::decode_proto(input)?;
+        Ok(Self { be_bytes_32: d.raw_bytes })
     }
 }
 
@@ -362,6 +377,24 @@ mod tests {
         assert!(is_canonical_p256_low_s(&sig));
         sig[63] = sig[63].wrapping_add(1);
         assert!(!is_canonical_p256_low_s(&sig));
+    }
+
+    #[test]
+    fn test_rejects_10th_byte_overflow_overlong_and_trailing_bytes() {
+        let overflow_2_pow_64 = [0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x02];
+        assert_eq!(decode_varint(&overflow_2_pow_64), Err(WireError::VarintOverflow));
+
+        let valid_u64_max = [0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01];
+        assert_eq!(decode_varint(&valid_u64_max), Ok((u64::MAX, 10)));
+
+        let overlong_zero = [0x80, 0x00];
+        assert_eq!(decode_varint(&overlong_zero), Err(WireError::NonCanonicalVarint));
+
+        let orig = Sha256Digest { raw_bytes: [0x33; 32] };
+        let mut buf = [0u8; 36];
+        let n = orig.encode_proto(&mut buf).expect("encode");
+        buf[n] = 0x99;
+        assert_eq!(Sha256Digest::decode_proto(&buf[..n + 1]), Err(WireError::TrailingBytes));
     }
 }
 """
@@ -678,6 +711,17 @@ def generate_ts(version: str, protos: list[dict[str, Any]], abis: dict[str, Any]
             lines.append("}")
             lines.append("")
 
+            json_field_overrides: dict[tuple[str, str], tuple[str, bool]] = {
+                ("TelemetryEnvelope", "payload_bytes"): ("payload_base64", True),
+                ("CryptographicSignature", "signature_bytes"): ("signature_hex", False),
+                ("PublicKeyMaterial", "p256_qx_be_32"): ("p256_qx_hex", True),
+                ("PublicKeyMaterial", "p256_qy_be_32"): ("p256_qy_hex", True),
+                ("PublicKeyMaterial", "ed25519_pk_32"): ("ed25519_pk_hex", True),
+                ("PublicKeyMaterial", "rsa_spki_der"): ("rsa_spki_der_hex", True),
+                ("TpmAttestationBinding", "tpms_attest_quote_bytes"): ("tpms_attest_quote_hex", True),
+                ("Fido2HumanApprovalAssertion", "authenticator_data_bytes"): ("authenticator_data_hex", True),
+                ("Fido2HumanApprovalAssertion", "client_data_json_bytes"): ("client_data_json_utf8", True),
+            }
             if m["name"] not in ("Sha256Digest", "ZkFieldElement"):
                 lines.append(f"export interface {m['name']}Json {{")
                 for f in m["fields"]:
@@ -688,13 +732,17 @@ def generate_ts(version: str, protos: list[dict[str, Any]], abis: dict[str, Any]
                         j_base = ft
                     else:
                         j_base = f"{ft}Json"
-                    is_opt = (f.get("oneof_index") is not None) or (ft not in ts_json_map and ft not in enum_names and not f["repeated"])
+                    ov_key = (m["name"], f["name"])
+                    if ov_key in json_field_overrides:
+                        j_name, is_opt = json_field_overrides[ov_key]
+                    else:
+                        is_opt = (f.get("oneof_index") is not None) or (ft not in ts_json_map and ft not in enum_names and not f["repeated"])
+                        j_name = f["name"]
+                        if ft == "bytes" and not j_name.endswith(("_hex", "_base64", "_utf8")):
+                            j_name = f"{j_name}_hex"
                     opt = "?" if is_opt else ""
                     arr = "readonly " if f["repeated"] else ""
                     suffix = "[]" if f["repeated"] else ""
-                    j_name = f["name"]
-                    if ft == "bytes" and not j_name.endswith(("_hex", "_base64", "_utf8")):
-                        j_name = f"{j_name}_hex"
                     lines.append(f"  readonly {j_name}{opt}: {arr}{j_base}{suffix};")
                 lines.append("}")
                 lines.append("")
@@ -750,6 +798,21 @@ export function isCanonicalP256LowSHex(sigHex: string): boolean {
   return r >= 1n && r < P256_ORDER && s >= 1n && s <= P256_HALF_ORDER;
 }
 
+export function assertNoLoneSurrogates(s: string): void {
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    if (c >= 0xd800 && c <= 0xdbff) {
+      const nxt = i + 1 < s.length ? s.charCodeAt(i + 1) : 0;
+      if (nxt < 0xdc00 || nxt > 0xdfff) {
+        throw new RangeError("Lone high UTF-16 surrogate prohibited in RFC 8785 JCS");
+      }
+      i++;
+    } else if (c >= 0xdc00 && c <= 0xdfff) {
+      throw new RangeError("Lone low UTF-16 surrogate prohibited in RFC 8785 JCS");
+    }
+  }
+}
+
 export function jcsCanonicalize(val: unknown): string {
   if (val === null) return "null";
   if (typeof val === "boolean") return val ? "true" : "false";
@@ -757,7 +820,10 @@ export function jcsCanonicalize(val: unknown): string {
     const f = canonicalizeF64(val);
     return JSON.stringify(f);
   }
-  if (typeof val === "string") return JSON.stringify(val);
+  if (typeof val === "string") {
+    assertNoLoneSurrogates(val);
+    return JSON.stringify(val);
+  }
   if (Array.isArray(val)) {
     return "[" + val.map((item) => jcsCanonicalize(item)).join(",") + "]";
   }
@@ -766,6 +832,9 @@ export function jcsCanonicalize(val: unknown): string {
     const keys = Object.keys(rec)
       .filter((k) => rec[k] !== undefined)
       .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+    for (const k of keys) {
+      assertNoLoneSurrogates(k);
+    }
     return "{" + keys.map((k) => JSON.stringify(k) + ":" + jcsCanonicalize(rec[k])).join(",") + "}";
   }
   throw new TypeError("Unsupported value in RFC 8785 JCS serializer");
@@ -1013,6 +1082,44 @@ def is_valid_p256_public_key_point(qx: int, qy: int) -> bool:
     return lhs == rhs
 
 
+def format_rfc8785_float(val: float) -> str:
+    f = canonicalize_f64(val)
+    if f == 0.0:
+        return "0"
+    sign = "-" if f < 0.0 else ""
+    s_repr = repr(abs(f)).lower()
+    mant_str, exp_10 = (s_repr.split("e", 1)[0], int(s_repr.split("e", 1)[1])) if "e" in s_repr else (s_repr, 0)
+    if "." in mant_str:
+        ip, fp = mant_str.split(".", 1)
+        digits, dec_shift = ip + fp, len(fp)
+    else:
+        digits, dec_shift = mant_str, 0
+    p10 = exp_10 - dec_shift
+    digits = digits.lstrip("0")
+    while len(digits) > 1 and digits.endswith("0"):
+        digits = digits[:-1]
+        p10 += 1
+    k = len(digits)
+    n = p10 + k
+    if k <= n <= 21:
+        body = digits + ("0" * (n - k))
+    elif 0 < n < k:
+        body = digits[:n] + "." + digits[n:]
+    elif -5 <= n <= 0:
+        body = "0." + ("0" * (-n)) + digits
+    else:
+        mant = digits[0] if k == 1 else (digits[0] + "." + digits[1:])
+        e_val = n - 1
+        body = f"{mant}e{'+' if e_val > 0 else '-'}{abs(e_val)}"
+    return sign + body
+
+
+def _assert_no_lone_surrogates(s: str) -> None:
+    for ch in s:
+        if 0xD800 <= ord(ch) <= 0xDFFF:
+            raise ValueError("Lone UTF-16 surrogate prohibited in RFC 8785 JCS")
+
+
 def jcs_canonicalize_str(val: Any) -> str:
     if val is None:
         return "null"
@@ -1023,18 +1130,15 @@ def jcs_canonicalize_str(val: Any) -> str:
             raise ValueError("Integer exceeds RFC 8785 safe range")
         return str(val)
     if isinstance(val, float):
-        f = canonicalize_f64(val)
-        if f == 0.0:
-            return "0"
-        if f.is_integer() and abs(f) < 1e21:
-            return str(int(f))
-        return _j.dumps(f).replace("e+", "e")
+        return format_rfc8785_float(val)
     if isinstance(val, str):
+        _assert_no_lone_surrogates(val)
         return _j.dumps(val, ensure_ascii=False)
     if isinstance(val, list):
         return "[" + ",".join(jcs_canonicalize_str(x) for x in val) + "]"
     if isinstance(val, dict):
         def _u16(k: str) -> list[int]:
+            _assert_no_lone_surrogates(k)
             b = k.encode("utf-16-be")
             return [int.from_bytes(b[i:i+2], "big") for i in range(0, len(b), 2)]
         items = sorted(val.items(), key=lambda kv: _u16(kv[0]))
@@ -1166,10 +1270,16 @@ valid_canonical_signature(sig) if {{
   s_hex <= p256_half_order_hex
 }}
 
+ed25519_l_order_be_hex := "1000000000000000000000000000000014def9dea2f79cd65812631a5cf5d3ed"
+
+reverse_hex32_bytes(h) := concat("", [substring(h, 62 - (i * 2), 2) | some i in numbers.range(0, 31)])
+
 valid_canonical_signature(sig) if {{
   sig.scheme == "SIGNATURE_SCHEME_ED25519"
   regex.match("^[0-9a-f]{{64}}$", sig.signer_key_fingerprint)
   regex.match("^[0-9a-f]{{128}}$", sig.signature_hex)
+  s_le_hex := substring(sig.signature_hex, 64, 64)
+  reverse_hex32_bytes(s_le_hex) < ed25519_l_order_be_hex
 }}
 
 valid_canonical_signature(sig) if {{
@@ -1233,6 +1343,24 @@ valid_header if {{
 valid_payload if {{
   input.payload_kind in valid_payload_kinds
   regex.match("^[0-9a-f]{{64}}$", input.payload_digest)
+  valid_optional_payload_base64
+  valid_optional_traceparent
+}}
+
+valid_optional_payload_base64 if {{
+  not crypto_primitives.has_field(input, "payload_base64")
+}}
+
+valid_optional_payload_base64 if {{
+  regex.match("^(?:[A-Za-z0-9+/]{{4}})*(?:[A-Za-z0-9+/]{{2}}==|[A-Za-z0-9+/]{{3}}=)?$", input.payload_base64)
+}}
+
+valid_optional_traceparent if {{
+  not crypto_primitives.has_field(input.header, "w3c_traceparent")
+}}
+
+valid_optional_traceparent if {{
+  regex.match("^00-(?!0{{32}})[0-9a-f]{{32}}-(?!0{{16}})[0-9a-f]{{16}}-[0-9a-f]{{2}}$", input.header.w3c_traceparent)
 }}
 
 valid_hardware_signature if {{
@@ -1514,6 +1642,7 @@ min_recovery_timelock_s := 86400
 default allow_guild_clearing_bid := false
 
 allow_guild_clearing_bid if {{
+  not regex.match("^[0-9a-fA-F]{{8}}-[0-9a-fA-F]{{4}}-7[0-9a-fA-F]{{3}}-", input.bid_id)
   input.k_anonymity_cohort.anonymity_set_size_k >= min_k_anonymity
   regex.match("^[0-9bcdefghjkmnpqrstuvwxyz]{{2,4}}$", input.k_anonymity_cohort.coarse_region_geohash_prefix)
   input.window_latest_completion_unix_ms > input.window_earliest_start_unix_ms
@@ -1529,6 +1658,17 @@ valid_tier_a_dual_qualification if {{
   input.trust_tier == "GUILD_TRUST_TIER_TIER_A_AEROSPACE_AS9102_AUDITED"
   input.as9102_dual_qualification.qualification_status == "AS9102_QUALIFICATION_STATUS_ACTIVE_DUAL_QUALIFIED"
   input.as9102_dual_qualification.qualification_expiry_unix_ms > input.window_latest_completion_unix_ms
+  crypto_primitives.valid_canonical_signature(input.as9102_dual_qualification.quality_authority_signature)
+  valid_optional_independent_reviewer(input.as9102_dual_qualification)
+}}
+
+valid_optional_independent_reviewer(dq) if {{
+  not crypto_primitives.has_field(dq, "independent_reviewer_signature")
+}}
+
+valid_optional_independent_reviewer(dq) if {{
+  dq.independent_reviewer_signature.signer_key_fingerprint != dq.quality_authority_signature.signer_key_fingerprint
+  crypto_primitives.valid_canonical_signature(dq.independent_reviewer_signature)
 }}
 
 default allow_carfax_transfer := false
@@ -1550,6 +1690,12 @@ allow_owner_recovery if {{
   input.threshold_m <= input.total_guardians_n
   input.contestation_timelock_s >= min_recovery_timelock_s
   count(input.guardian_approvals) >= input.threshold_m
+  unique_valid_guardian_fps := {{ga.guardian_public_key_fingerprint |
+    some ga in input.guardian_approvals
+    ga.guardian_signature.signer_key_fingerprint == ga.guardian_public_key_fingerprint
+    crypto_primitives.valid_canonical_signature(ga.guardian_signature)
+  }}
+  count(unique_valid_guardian_fps) >= input.threshold_m
   input.lost_or_rotating_owner_key_fingerprint != input.replacement_owner_key_fingerprint
 }}
 """
@@ -1655,6 +1801,16 @@ test_crypto_low_s_accepted_and_high_s_rejected if {{
   crypto_primitives.valid_bn254_fe("30644e72e131a029b85045b68181585d2833e84879b9709143e1f593f0000000")
   not crypto_primitives.valid_bn254_fe("3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff")
   crypto_primitives.valid_pallas_fe("4000000000000000000000000000000011111111111111111111111111111111")
+  crypto_primitives.valid_canonical_signature({{
+    "scheme": "SIGNATURE_SCHEME_ED25519",
+    "signer_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "signature_hex": "33333333333333333333333333333333333333333333333333333333333333330101010101010101010101010101010101010101010101010101010101010100",
+  }})
+  not crypto_primitives.valid_canonical_signature({{
+    "scheme": "SIGNATURE_SCHEME_ED25519",
+    "signer_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "signature_hex": "3333333333333333333333333333333333333333333333333333333333333333ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  }})
 }}
 
 test_envelope_guard_binds_device_key_and_low_s if {{

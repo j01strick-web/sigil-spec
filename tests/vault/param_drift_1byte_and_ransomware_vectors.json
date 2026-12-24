@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic 1-Byte Parameter-Drift & Ransomware Diff Alerts (SPEC-07.2 \u2014 NRV-V3-09)",
-  "spec_version": "0.4.0",
+  "spec_version": "0.4.2",
   "alerts": [
     {
       "schema_version": {
@@ -151,7 +151,7 @@
         "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
       },
       "baseline_snapshot_id": "vault-snap-haas-ngc-0003",
-      "baseline_tree_merkle_root": "64674af23b036ad16dc034bf4e54573861e8ca679d95af010831e199f156ec2b",
+      "baseline_tree_merkle_root": "4f7f5c9e5a3ec5b0e20f5b13b641d860f4d60bbae5d6f49c649d99660034d780",
       "observed_tree_merkle_root": "f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3",
       "authorized_maintenance_window_active": true,
       "fido2_maintenance_approval_digest": "9999999999999999999999999999999999999999999999999999999999999999",
@@ -177,7 +177,7 @@
       "vault_hardware_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
         "signer_key_fingerprint": "c166cc02deba45a1a52332142bee1423e55d0cad2ce57514e8a71e866ff6f7eb",
-        "signature_hex": "322bb5e8c1da1308709471dbb22aba8156190944125b926ff8ba4958ae95d7135bab303c81995489434ba80b8e1f67d9201deb785869679ea954318534aea4bc"
+        "signature_hex": "4fccc1d67790437329cd21cbc9ed1f50ce0e3453bafbe0e9be2ba0ed74d6035362ba3a461bf63d86d3af00349042b7d661df390d3e85512191c636909c5e1d15"
       }
     }
   ]
