@@ -1,6 +1,6 @@
 {
   "name": "@sigil-protocol/sigil-spec",
-  "version": "0.1.0-alpha.2",
+  "version": "0.1.0-beta.1",
   "license": "Apache-2.0",
   "protobuf_package": "sigil.v1",
   "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -10,11 +10,17 @@
     "proto_root": "proto",
     "proto_files": [
       "proto/sigil/v1/common.proto",
-      "proto/sigil/v1/envelope.proto"
+      "proto/sigil/v1/envelope.proto",
+      "proto/sigil/v1/metrology.proto",
+      "proto/sigil/v1/epoch_time.proto",
+      "proto/sigil/v1/pomw_archetypes.proto"
     ],
     "json_schemas": [
       "schemas/json/v1/common.schema.json",
-      "schemas/json/v1/envelope.schema.json"
+      "schemas/json/v1/envelope.schema.json",
+      "schemas/json/v1/metrology.schema.json",
+      "schemas/json/v1/epoch_time.schema.json",
+      "schemas/json/v1/pomw_archetypes.schema.json"
     ],
     "solidity_abis": [
       "abi/ISigilCommitmentAnchorV1.abi.json",
@@ -31,7 +37,14 @@
         "gen/solidity/ISigilCommitmentAnchorV1.sol",
         "gen/solidity/ISigilZkPomwVerifierV1.sol"
       ],
-      "rego": "gen/rego/sigil/v1/envelope_guard.rego"
-    }
-  }
+      "rego": [
+        "gen/rego/sigil/v1/envelope_guard.rego",
+        "gen/rego/sigil/v1/settlement_time_guard.rego"
+      ]
+    },
+    "normative_specs": [
+      "spec/pomw/harmonic_normalization.md"
+    ]
+  },
+  "phase_gate": "P1-SPINE"
 }

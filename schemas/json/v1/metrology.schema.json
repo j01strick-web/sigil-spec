@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/v1/metrology.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Global Legal-Metrology Split & Uncertainty Schema (SPEC-03.1)",
+  "title": "Sigil Spec v1 MetrologyTag and Reconciliation",
+  "type": "object",
+  "$defs": {
+    "MeterLegalClass": {
+      "type": "string",
+      "enum": [
+        "METER_LEGAL_CLASS_OPERATIONAL_SUBMETER",
+        "METER_LEGAL_CLASS_TRADE_APPROVED_REVENUE"
+      ]
+    },
+    "LegalMetrologyAuthority": {
+      "type": "string",
+      "enum": [
+        "LEGAL_METROLOGY_AUTHORITY_NONE_OPERATIONAL",
+        "LEGAL_METROLOGY_AUTHORITY_OIML_R46",
+        "LEGAL_METROLOGY_AUTHORITY_EU_MID",
+        "LEGAL_METROLOGY_AUTHORITY_ANSI",
+        "LEGAL_METROLOGY_AUTHORITY_CA_MC",
+        "LEGAL_METROLOGY_AUTHORITY_AU_NMI",
+        "LEGAL_METROLOGY_AUTHORITY_JP_JEMIC",
+        "LEGAL_METROLOGY_AUTHORITY_EXTENSIBLE_CUSTOM"
+      ]
+    },
+    "MeterAccuracyTier": {
+      "type": "string",
+      "enum": [
+        "METER_ACCURACY_TIER_IEC_CLASS_0_2S",
+        "METER_ACCURACY_TIER_IEC_CLASS_0_5S",
+        "METER_ACCURACY_TIER_IEC_CLASS_1_0",
+        "METER_ACCURACY_TIER_IEC_CLASS_2_0",
+        "METER_ACCURACY_TIER_ANSI_CLASS_0_2",
+        "METER_ACCURACY_TIER_ANSI_CLASS_0_5"
+      ]
+    },
+    "CalibrationStatus": {
+      "type": "string",
+      "enum": [
+        "CALIBRATION_STATUS_VALID",
+        "CALIBRATION_STATUS_EXPIRING_WARNING",
+        "CALIBRATION_STATUS_EXPIRED_LOCKOUT",
+        "CALIBRATION_STATUS_TAMPER_SEAL_BROKEN"
+      ]
+    },
+    "MetrologyTag": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "legal_class",
+        "authority",
+        "accuracy_tier",
+        "calibration_status"
+      ],
+      "properties": {
+        "legal_class": {
+          "$ref": "#/$defs/MeterLegalClass"
+        },
+        "authority": {
+          "$ref": "#/$defs/LegalMetrologyAuthority"
+        },
+        "extensible_authority_code": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}_[A-Z0-9_]{2,32}$"
+        },
+        "accuracy_tier": {
+          "$ref": "#/$defs/MeterAccuracyTier"
+        },
+        "calibration_status": {
+          "$ref": "#/$defs/CalibrationStatus"
+        },
+        "pattern_approval_id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 128
+        },
+        "calibration_expiry_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "legal_class": {
+                "const": "METER_LEGAL_CLASS_TRADE_APPROVED_REVENUE"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "pattern_approval_id"
+            ],
+            "properties": {
+              "authority": {
+                "not": {
+                  "const": "LEGAL_METROLOGY_AUTHORITY_NONE_OPERATIONAL"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "authority": {
+                "const": "LEGAL_METROLOGY_AUTHORITY_EXTENSIBLE_CUSTOM"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "extensible_authority_code"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

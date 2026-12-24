@@ -1,0 +1,122 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic Metrology Split & Offline Catch-Up Settlement Vectors (SPEC-03.1 & SPEC-03.2)",
+  "spec_version": "0.1.0-beta.1",
+  "metrology_cases": [
+    {
+      "case_id": "metrology-valid-submeter-operational",
+      "expect_valid": true,
+      "tag": {
+        "legal_class": "METER_LEGAL_CLASS_OPERATIONAL_SUBMETER",
+        "authority": "LEGAL_METROLOGY_AUTHORITY_NONE_OPERATIONAL",
+        "accuracy_tier": "METER_ACCURACY_TIER_IEC_CLASS_1_0",
+        "calibration_status": "CALIBRATION_STATUS_VALID",
+        "calibration_expiry_unix_ms": 1893456000000
+      }
+    },
+    {
+      "case_id": "metrology-valid-revenue-measurement-canada",
+      "expect_valid": true,
+      "tag": {
+        "legal_class": "METER_LEGAL_CLASS_TRADE_APPROVED_REVENUE",
+        "authority": "LEGAL_METROLOGY_AUTHORITY_CA_MC",
+        "accuracy_tier": "METER_ACCURACY_TIER_ANSI_CLASS_0_2",
+        "calibration_status": "CALIBRATION_STATUS_VALID",
+        "pattern_approval_id": "MC-AE-2491-REV2",
+        "calibration_expiry_unix_ms": 1956528000000
+      }
+    },
+    {
+      "case_id": "metrology-valid-extensible-inmetro",
+      "expect_valid": true,
+      "tag": {
+        "legal_class": "METER_LEGAL_CLASS_TRADE_APPROVED_REVENUE",
+        "authority": "LEGAL_METROLOGY_AUTHORITY_EXTENSIBLE_CUSTOM",
+        "extensible_authority_code": "BR_INMETRO_587",
+        "accuracy_tier": "METER_ACCURACY_TIER_IEC_CLASS_0_5S",
+        "calibration_status": "CALIBRATION_STATUS_VALID",
+        "pattern_approval_id": "INMETRO-DIMEL-2026-088"
+      }
+    },
+    {
+      "case_id": "metrology-invalid-revenue-without-authority-or-seal",
+      "expect_valid": false,
+      "tag": {
+        "legal_class": "METER_LEGAL_CLASS_TRADE_APPROVED_REVENUE",
+        "authority": "LEGAL_METROLOGY_AUTHORITY_NONE_OPERATIONAL",
+        "accuracy_tier": "METER_ACCURACY_TIER_IEC_CLASS_1_0",
+        "calibration_status": "CALIBRATION_STATUS_VALID"
+      }
+    }
+  ],
+  "epoch_time_settlement_cases": [
+    {
+      "case_id": "time-accept-live-nts-sync",
+      "expect_settlement_accepted": true,
+      "envelope": {
+        "observed_unix_ms": 1798156800000,
+        "monotonic_uptime_ms": 86400000,
+        "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+        "last_authenticated_sync_unix_ms": 1798156795000,
+        "holdover_elapsed_ms": 5000,
+        "oscillator_drift_ppm": 2.0,
+        "time_uncertainty_ms": 4,
+        "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+        "configured_max_uncertainty_ms": 250,
+        "replayed_during_offline_catchup": false,
+        "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+        "time_authority_cert_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      }
+    },
+    {
+      "case_id": "time-accept-offline-catchup-tcxo-within-tolerance",
+      "expect_settlement_accepted": true,
+      "envelope": {
+        "observed_unix_ms": 1798200000000,
+        "monotonic_uptime_ms": 129600000,
+        "sync_source": "TIME_SYNC_SOURCE_HOLDOVER_TCXO",
+        "last_authenticated_sync_unix_ms": 1798156800000,
+        "holdover_elapsed_ms": 43200000,
+        "oscillator_drift_ppm": 2.0,
+        "time_uncertainty_ms": 92,
+        "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+        "configured_max_uncertainty_ms": 250,
+        "replayed_during_offline_catchup": true,
+        "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_CATCHUP_WITHIN_TOLERANCE"
+      }
+    },
+    {
+      "case_id": "time-reject-offline-catchup-uncertainty-exceeds-tolerance",
+      "expect_settlement_accepted": false,
+      "envelope": {
+        "observed_unix_ms": 1798329600000,
+        "monotonic_uptime_ms": 259200000,
+        "sync_source": "TIME_SYNC_SOURCE_HOLDOVER_TCXO",
+        "last_authenticated_sync_unix_ms": 1798156800000,
+        "holdover_elapsed_ms": 172800000,
+        "oscillator_drift_ppm": 25.0,
+        "time_uncertainty_ms": 4325,
+        "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+        "configured_max_uncertainty_ms": 250,
+        "replayed_during_offline_catchup": true,
+        "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_REJECTED_UNCERTAINTY_EXCEEDED"
+      }
+    },
+    {
+      "case_id": "time-reject-untrusted-rtc-clock",
+      "expect_settlement_accepted": false,
+      "envelope": {
+        "observed_unix_ms": 1798156900000,
+        "monotonic_uptime_ms": 90000,
+        "sync_source": "TIME_SYNC_SOURCE_UNTRUSTED_RTC",
+        "last_authenticated_sync_unix_ms": 0,
+        "holdover_elapsed_ms": 90000,
+        "oscillator_drift_ppm": 50.0,
+        "time_uncertainty_ms": 100,
+        "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+        "configured_max_uncertainty_ms": 250,
+        "replayed_during_offline_catchup": true,
+        "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_REJECTED_UNTRUSTED_CLOCK"
+      }
+    }
+  ]
+}

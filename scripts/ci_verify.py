@@ -272,6 +272,181 @@ def check_gate_7_sha256sums_and_wire_roundtrip() -> list[str]:
     return errs
 
 
+
+def evaluate_settlement_catchup(env_dict: dict) -> str:
+    """Reference normative evaluator for SPEC-03.2 offline catch-up time_uncertainty_ms gating."""
+    max_holdover_ms = 259_200_000  # 72 hours
+    if env_dict["sync_source"] in ("TIME_SYNC_SOURCE_UNSPECIFIED", "TIME_SYNC_SOURCE_UNTRUSTED_RTC"):
+        return "SETTLEMENT_CATCH_UP_DECISION_REJECTED_UNTRUSTED_CLOCK"
+    if env_dict["holdover_elapsed_ms"] > max_holdover_ms:
+        return "SETTLEMENT_CATCH_UP_DECISION_REJECTED_HOLDOVER_WINDOW_EXCEEDED"
+    if env_dict["time_uncertainty_ms"] > env_dict["configured_max_uncertainty_ms"]:
+        return "SETTLEMENT_CATCH_UP_DECISION_REJECTED_UNCERTAINTY_EXCEEDED"
+    if env_dict["replayed_during_offline_catchup"]:
+        return "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_CATCHUP_WITHIN_TOLERANCE"
+    return "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE"
+
+
+def check_gate_8_pomw_fft_and_metrology_time() -> list[str]:
+    errs: list[str] = []
+    import math
+    from jsonschema import Draft202012Validator, ValidationError
+    from referencing import Registry, Resource
+
+    schemas = {}
+    resources = []
+    for sp in sorted((REPO_ROOT / "schemas").rglob("*.schema.json")):
+        rel = sp.relative_to(REPO_ROOT).as_posix()
+        data = json.loads(sp.read_text(encoding="utf-8"))
+        schemas[rel] = data
+        if "$id" in data:
+            resources.append((data["$id"], Resource.from_contents(data)))
+    registry = Registry().with_resources(resources)
+
+    # 8A. Validate all 4 SI-unit PoMW archetype frames against pomw_archetypes.schema.json (SPEC-02.1)
+    pomw_s = schemas.get("schemas/json/v1/pomw_archetypes.schema.json")
+    pomw_vec_path = REPO_ROOT / "tests" / "conformance" / "spec_02_1_pomw_archetypes_valid.json"
+    if not pomw_s or not pomw_vec_path.exists():
+        return ["[Gate 8 SPEC-02.1] Missing pomw_archetypes.schema.json or spec_02_1_pomw_archetypes_valid.json"]
+
+    pomw_val = Draft202012Validator(pomw_s, registry=registry)
+    frames_doc = json.loads(pomw_vec_path.read_text(encoding="utf-8"))
+    seen_archetypes = set()
+    for idx, frame in enumerate(frames_doc["frames"]):
+        pomw_val.validate(frame)
+        seen_archetypes.add(frame["process_archetype"])
+    if len(seen_archetypes) != 4:
+        errs.append(f"[Gate 8 SPEC-02.1] Expected all 4 PoMW archetypes covered, found {seen_archetypes}")
+
+    # 8B. Verify 50 Hz vs. 60 Hz dimensionless f/f0 FFT invariance using pure math DFT (zero numpy req in CI!)
+    fft_path = REPO_ROOT / "tests" / "conformance" / "pomw_fft_50hz_60hz_vectors.json"
+    if not fft_path.exists():
+        return ["[Gate 8 SPEC-02.2] Missing tests/conformance/pomw_fft_50hz_60hz_vectors.json"]
+    fft_doc = json.loads(fft_path.read_text(encoding="utf-8"))
+    tol = float(fft_doc["max_allowed_magnitude_tolerance"])
+
+    for vec in fft_doc["vectors"]:
+        n_cyc = int(vec["sampling_contract"]["n_cycles"])
+        spc = int(vec["sampling_contract"]["samples_per_cycle"])
+        n_samp = int(vec["sampling_contract"]["n_samples"])
+        grid_bins = {}
+        for gk, t_off in (("grid_50hz", 0.0027), ("grid_60hz", 0.0013)):
+            f0 = float(vec[gk]["f0_hz"])
+            i1 = float(vec[gk]["i1_peak_a"])
+            fs = spc * f0
+            samples = [0.0] * n_samp
+            for n in range(n_samp):
+                t = (n / fs) + t_off
+                s_val = 0.0
+                for comp in vec["harmonic_recipe"]:
+                    s_val += (i1 * float(comp["amp_ratio"])) * math.cos(
+                        2.0 * math.pi * (float(comp["r"]) * f0) * t + float(comp["phase_rad"])
+                    )
+                samples[n] = s_val
+
+            # Compute exact DFT at target harmonic indices (fundamental m=n_cyc plus active recipe bins)
+            target_ms = sorted({n_cyc} | {int(round(float(c["r"]) * n_cyc)) for c in vec["harmonic_recipe"]})
+            dft = {}
+            for m in target_ms:
+                re_sum = 0.0
+                im_sum = 0.0
+                ang_step = -2.0 * math.pi * m / n_samp
+                for n, x_n in enumerate(samples):
+                    ang = ang_step * n
+                    re_sum += x_n * math.cos(ang)
+                    im_sum += x_n * math.sin(ang)
+                dft[m] = (re_sum / (n_samp / 2.0), im_sum / (n_samp / 2.0))
+
+            fund_re, fund_im = dft[n_cyc]
+            fund_mag = math.hypot(fund_re, fund_im)
+            fund_phase = math.atan2(fund_im, fund_re)
+            out_b = []
+            for m in target_ms:
+                re_v, im_v = dft[m]
+                mag_r = math.hypot(re_v, im_v) / fund_mag
+                r_ord = round(m / n_cyc, 4)
+                rel_p = math.atan2(im_v, re_v) - r_ord * fund_phase
+                rel_p = (rel_p + math.pi) % (2.0 * math.pi) - math.pi
+                out_b.append((r_ord, mag_r, rel_p))
+            grid_bins[gk] = out_b
+
+        for (r50, m50, p50), (r60, m60, p60), exp in zip(
+            grid_bins["grid_50hz"], grid_bins["grid_60hz"], vec["expected_invariant_normalized_bins"]
+        ):
+            if r50 != r60 or r50 != exp["order_ratio_f_over_f0"]:
+                errs.append(f"[Gate 8 SPEC-02.2] Harmonic order mismatch in {vec['vector_id']}: {r50} vs {r60}")
+            if abs(m50 - m60) > tol or abs(m50 - exp["magnitude_ratio"]) > tol:
+                errs.append(f"[Gate 8 SPEC-02.2] 50/60 Hz magnitude drift in {vec['vector_id']}: {m50} vs {m60}")
+            if abs(p50 - p60) > 1e-5:
+                errs.append(f"[Gate 8 SPEC-02.2] 50/60 Hz phase drift in {vec['vector_id']}: {p50} vs {p60}")
+
+    # 8C. Verify SPEC-03.1 Legal-Metrology class split & SPEC-03.2 offline catch-up uncertainty rejection
+    met_s = schemas["schemas/json/v1/metrology.schema.json"]
+    met_tag_schema = {
+        "$schema": met_s["$schema"],
+        "$defs": met_s["$defs"],
+        "$ref": "#/$defs/MetrologyTag",
+    }
+    met_val = Draft202012Validator(met_tag_schema, registry=registry)
+    time_val = Draft202012Validator(schemas["schemas/json/v1/epoch_time.schema.json"], registry=registry)
+
+    s03_doc = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_03_metrology_and_time_vectors.json").read_text(encoding="utf-8"))
+    for mc in s03_doc["metrology_cases"]:
+        ok = True
+        try:
+            met_val.validate(mc["tag"])
+        except ValidationError:
+            ok = False
+        if ok != mc["expect_valid"]:
+            errs.append(f"[Gate 8 SPEC-03.1] Metrology case {mc['case_id']} expected valid={mc['expect_valid']}, got {ok}")
+
+    for tc in s03_doc["epoch_time_settlement_cases"]:
+        env_d = tc["envelope"]
+        time_val.validate(env_d)
+        verdict = evaluate_settlement_catchup(env_d)
+        if verdict != env_d["catch_up_decision"]:
+            errs.append(f"[Gate 8 SPEC-03.2] Decision mismatch in {tc['case_id']}: {verdict} != {env_d['catch_up_decision']}")
+        accepted = verdict in (
+            "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+            "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_CATCHUP_WITHIN_TOLERANCE",
+        )
+        if accepted != tc["expect_settlement_accepted"]:
+            errs.append(f"[Gate 8 SPEC-03.2] Settlement gate failed on {tc['case_id']}: accepted={accepted}")
+
+    # 8D. Binary Protobuf v3 wire serialization roundtrip on PomwTelemetryFrame!
+    sys.path.insert(0, str(REPO_ROOT / "gen" / "python"))
+    from sigil_spec.v1.types import build_protobuf_classes
+    pb = build_protobuf_classes()
+    pf = pb["PomwTelemetryFrame"]()
+    pf.asset.asset_urn = "urn:sigil:synthetic:bay-01:cnc-01"
+    pf.asset.process_archetype = 1
+    pf.epoch_time.observed_unix_ms = 1798156800000
+    pf.epoch_time.sync_source = 3
+    pf.epoch_time.time_uncertainty_ms = 4
+    pf.epoch_time.configured_max_uncertainty_ms = 250
+    pf.submeter_metrology.legal_class = 1
+    pf.submeter_metrology.authority = 1
+    pf.process_archetype = 1
+    pf.integration_window_s = 0.2
+    pf.electrical.rms_line_voltage_v = 600.0
+    pf.electrical.fundamental_grid_freq_hz = 60.0
+    pf.electrical.active_power_w = 18500.0
+    pf.electrical.window_energy_j = 3700.0
+    b0 = pf.electrical.normalized_harmonic_bins.add()
+    b0.order_ratio_f_over_f0 = 5.0
+    b0.magnitude_ratio = 0.215
+    b0.phase_rad = -1.12
+    pf.rotary_subtractive.spindle_angular_velocity_rad_per_s = 2513.274
+    pf.rotary_subtractive.spindle_torque_n_m = 9.5
+    wire = pf.SerializeToString(deterministic=True)
+    pf2 = pb["PomwTelemetryFrame"]()
+    pf2.ParseFromString(wire)
+    if pf2.SerializeToString(deterministic=True) != wire:
+        errs.append("[Gate 8 Wire] Non-deterministic PomwTelemetryFrame binary roundtrip")
+
+    return errs
+
+
 def main() -> int:
     files = iter_tracked_files(REPO_ROOT)
     all_errors: list[str] = []
@@ -282,6 +457,7 @@ def main() -> int:
     all_errors.extend(check_gate_5_json_schemas_and_abis())
     all_errors.extend(check_gate_6_codegen_lock())
     all_errors.extend(check_gate_7_sha256sums_and_wire_roundtrip())
+    all_errors.extend(check_gate_8_pomw_fft_and_metrology_time())
 
     if all_errors:
         print(f"[CI FAIL] {len(all_errors)} issue(s) detected:", file=sys.stderr)
@@ -289,7 +465,7 @@ def main() -> int:
             print(f"  - {e}", file=sys.stderr)
         return 1
 
-    print(f"[CI PASS] All 7 gates green across {len(files)} tracked repository files.")
+    print(f"[CI PASS] All 8 gates green across {len(files)} tracked repository files.")
     return 0
 
 

@@ -75,7 +75,7 @@ jobs:
             echo "[INFO] Base branch has no buf.yaml yet (initial spine bootstrap); skipping breaking diff."
           fi
 
-      - name: Run 7-Gate Governance, Codegen Lockfile & SHA256SUMS Verification (SPEC-01.2)
+      - name: Run 8-Gate Governance, 50/60 Hz FFT, Codegen Lockfile & SHA256SUMS Verification (SPEC-01.2)
         run: |
           set -euo pipefail
           python3 -m venv "$RUNNER_TEMP/venv"

@@ -1,0 +1,85 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
+//
+// Layer 0 GNSS/NTS Time-Sync & Explicit time_uncertainty_ms Envelope (SPEC-03.2 — v0.1.0-beta.1).
+// Enforces deterministic rejection of time-critical settlement proofs exceeding configured
+// uncertainty bounds during 72-hour offline "Island Mode" catch-up replay.
+
+syntax = "proto3";
+
+package sigil.v1;
+
+import "sigil/v1/common.proto";
+
+option csharp_namespace = "SigilProtocol.Spec.V1";
+option go_package = "github.com/sigil-protocol/sigil-spec/gen/go/sigil/v1;sigilv1";
+option java_multiple_files = true;
+option java_outer_classname = "EpochTimeProto";
+option java_package = "org.sigilprotocol.spec.v1";
+
+// Upstream clock synchronization discipline active at observation capture.
+enum TimeSyncSource {
+  TIME_SYNC_SOURCE_UNSPECIFIED = 0;
+  // Hardware GNSS receiver with 1-pulse-per-second (1PPS) disciplined oscillator.
+  TIME_SYNC_SOURCE_GNSS_PPS = 1;
+  // IEEE 1588v2 Precision Time Protocol (PTP) with hardware MAC timestamping.
+  TIME_SYNC_SOURCE_PTP_IEEE1588 = 2;
+  // Network Time Security (IETF RFC 8915) authenticated NTP over TLS 1.3.
+  TIME_SYNC_SOURCE_NTS_RFC8915 = 3;
+  // LTE-M / NB-IoT cellular base-station NITZ / SIB16 time synchronization.
+  TIME_SYNC_SOURCE_CELLULAR_NITZ = 4;
+  // Local temperature-compensated crystal oscillator (TCXO) holdover during WAN outage.
+  TIME_SYNC_SOURCE_HOLDOVER_TCXO = 5;
+  // Unauthenticated battery RTC; MUST be rejected for time-critical settlement proofs.
+  TIME_SYNC_SOURCE_UNTRUSTED_RTC = 6;
+}
+
+// Operational criticality tier governing allowable time_uncertainty_ms tolerance.
+enum SettlementTimeClass {
+  SETTLEMENT_TIME_CLASS_UNSPECIFIED = 0;
+  // Time-critical milestone escrow, grid demand-response curtailment, or thermal quench window.
+  SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT = 1;
+  // Standard shift-level PoMW batch attestation and Genealogy DAG event ordering.
+  SETTLEMENT_TIME_CLASS_SHIFT_ATTESTATION = 2;
+  // Non-settlement diagnostic and predictive-maintenance telemetry.
+  SETTLEMENT_TIME_CLASS_DIAGNOSTIC_TELEMETRY = 3;
+}
+
+// Deterministic verifier verdict evaluated on live ingestion and offline catch-up replay.
+enum SettlementCatchUpDecision {
+  SETTLEMENT_CATCH_UP_DECISION_UNSPECIFIED = 0;
+  SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE = 1;
+  SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_CATCHUP_WITHIN_TOLERANCE = 2;
+  // Hard rejection: time_uncertainty_ms > configured_max_uncertainty_ms during offline catch-up.
+  SETTLEMENT_CATCH_UP_DECISION_REJECTED_UNCERTAINTY_EXCEEDED = 3;
+  // Hard rejection: sync_source is UNSPECIFIED or UNTRUSTED_RTC for a settlement proof.
+  SETTLEMENT_CATCH_UP_DECISION_REJECTED_UNTRUSTED_CLOCK = 4;
+  // Hard rejection: holdover_elapsed_ms exceeds 72-hour (259,200,000 ms) Island Mode ceiling.
+  SETTLEMENT_CATCH_UP_DECISION_REJECTED_HOLDOVER_WINDOW_EXCEEDED = 5;
+}
+
+// Explicit time-synchronization and uncertainty envelope bound to PoMW and settlement frames.
+message EpochTimeEnvelope {
+  // Captured UTC timestamp in Unix epoch milliseconds.
+  uint64 observed_unix_ms = 1;
+  // Strictly monotonic local kernel/hardware uptime in milliseconds at capture.
+  uint64 monotonic_uptime_ms = 2;
+  TimeSyncSource sync_source = 3;
+  // UTC timestamp of the last cryptographic/GNSS clock discipline lock in Unix epoch milliseconds.
+  uint64 last_authenticated_sync_unix_ms = 4;
+  // Elapsed milliseconds in free-running oscillator holdover since last_authenticated_sync_unix_ms.
+  uint64 holdover_elapsed_ms = 5;
+  // Rated maximum oscillator frequency drift in parts per million (e.g., 2.0 ppm for industrial TCXO).
+  double oscillator_drift_ppm = 6;
+  // Explicit upper bound on clock error at capture time in milliseconds:
+  // ceil(base_sync_jitter_ms + oscillator_drift_ppm * 1e-6 * holdover_elapsed_ms).
+  uint32 time_uncertainty_ms = 7;
+  SettlementTimeClass settlement_class = 8;
+  // Configured policy ceiling in milliseconds for settlement_class (e.g., 250 ms for CRITICAL_SETTLEMENT).
+  uint32 configured_max_uncertainty_ms = 9;
+  // True when frame was buffered locally during WAN outage and flushed during online catch-up.
+  bool replayed_during_offline_catchup = 10;
+  SettlementCatchUpDecision catch_up_decision = 11;
+  // Optional SHA-256 digest of the RFC 8915 NTS-KE TLS server certificate or GNSS receiver identity.
+  Sha256Digest time_authority_cert_digest = 12;
+}

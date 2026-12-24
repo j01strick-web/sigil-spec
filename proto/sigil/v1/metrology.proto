@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
+//
+// Layer 0 Global Legal-Metrology Authority, Class Split & Dimensional Uncertainty (SPEC-03.1 — v0.1.0-beta.1).
+// Enforces a hard normative boundary between operational machine sub-meters and sealed utility revenue meters.
+
+syntax = "proto3";
+
+package sigil.v1;
+
+import "sigil/v1/common.proto";
+
+option csharp_namespace = "SigilProtocol.Spec.V1";
+option go_package = "github.com/sigil-protocol/sigil-spec/gen/go/sigil/v1;sigilv1";
+option java_multiple_files = true;
+option java_outer_classname = "MetrologyProto";
+option java_package = "org.sigilprotocol.spec.v1";
+
+// Hard statutory split separating internal PoMW sub-metering from utility billing meters.
+enum MeterLegalClass {
+  METER_LEGAL_CLASS_UNSPECIFIED = 0;
+  // Machine-level or bay-level sub-meter for PoMW physics and internal cost/carbon allocation ONLY.
+  // NEVER valid as a standalone utility revenue-billing instrument.
+  METER_LEGAL_CLASS_OPERATIONAL_SUBMETER = 1;
+  // Pattern-approved, utility-sealed revenue meter certified under national legal-metrology law.
+  METER_LEGAL_CLASS_TRADE_APPROVED_REVENUE = 2;
+}
+
+// Competent statutory or international legal-metrology authority governing meter pattern approval.
+enum LegalMetrologyAuthority {
+  LEGAL_METROLOGY_AUTHORITY_UNSPECIFIED = 0;
+  // Required when MeterLegalClass == METER_LEGAL_CLASS_OPERATIONAL_SUBMETER without statutory sealing.
+  LEGAL_METROLOGY_AUTHORITY_NONE_OPERATIONAL = 1;
+  // International Organization of Legal Metrology Recommendation R 46 (active electrical energy meters).
+  LEGAL_METROLOGY_AUTHORITY_OIML_R46 = 2;
+  // European Union Measuring Instruments Directive 2014/32/EU (Annex V MI-003).
+  LEGAL_METROLOGY_AUTHORITY_EU_MID = 3;
+  // North American ANSI C12.1 / ANSI C12.20 Code for Electricity Metering.
+  LEGAL_METROLOGY_AUTHORITY_ANSI = 4;
+  // Measurement Canada — Electricity and Gas Inspection Act (R.S.C., 1985, c. E-4).
+  LEGAL_METROLOGY_AUTHORITY_CA_MC = 5;
+  // Australia National Measurement Institute — National Measurement Act 1960 / NMI M 6.
+  LEGAL_METROLOGY_AUTHORITY_AU_NMI = 6;
+  // Japan Electric Meters Inspection Corporation — Measurement Act (JEMIC).
+  LEGAL_METROLOGY_AUTHORITY_JP_JEMIC = 7;
+  // Extensible national authority; MUST populate MetrologyTag.extensible_authority_code.
+  LEGAL_METROLOGY_AUTHORITY_EXTENSIBLE_CUSTOM = 8;
+}
+
+// Electrical active-energy accuracy tier per IEC 62053-21/22 or ANSI C12.20.
+enum MeterAccuracyTier {
+  METER_ACCURACY_TIER_UNSPECIFIED = 0;
+  METER_ACCURACY_TIER_IEC_CLASS_0_2S = 1;
+  METER_ACCURACY_TIER_IEC_CLASS_0_5S = 2;
+  METER_ACCURACY_TIER_IEC_CLASS_1_0 = 3;
+  METER_ACCURACY_TIER_IEC_CLASS_2_0 = 4;
+  METER_ACCURACY_TIER_ANSI_CLASS_0_2 = 5;
+  METER_ACCURACY_TIER_ANSI_CLASS_0_5 = 6;
+}
+
+// Instrument calibration and physical tamper-seal state.
+enum CalibrationStatus {
+  CALIBRATION_STATUS_UNSPECIFIED = 0;
+  CALIBRATION_STATUS_VALID = 1;
+  CALIBRATION_STATUS_EXPIRING_WARNING = 2;
+  // Expired calibration MUST trigger measurement lockout for regulated quality or revenue reconciliation.
+  CALIBRATION_STATUS_EXPIRED_LOCKOUT = 3;
+  CALIBRATION_STATUS_TAMPER_SEAL_BROKEN = 4;
+}
+
+// ASME B89.7.3.1 guardband decision rule for dimensional conformance evaluation.
+enum GuardbandDecisionRule {
+  GUARDBAND_DECISION_RULE_UNSPECIFIED = 0;
+  GUARDBAND_DECISION_RULE_SIMPLE_ACCEPTANCE = 1;
+  GUARDBAND_DECISION_RULE_STRINGENT_ACCEPTANCE_U95 = 2;
+  GUARDBAND_DECISION_RULE_RELAXED_REJECTION_U95 = 3;
+}
+
+// Dimensional inspection uncertainty metadata in strict SI units (ASME B89.7.3.1 / ISO 14253-1).
+message DimensionalUncertaintyEnvelope {
+  // Expanded measurement uncertainty U95 in metres (m) at coverage factor k (typically k = 2.0).
+  double expanded_uncertainty_u95_m = 1;
+  // Dimensionless coverage factor k (e.g., 2.0 for ~95% confidence).
+  double coverage_factor_k = 2;
+  GuardbandDecisionRule decision_rule = 3;
+  // Ambient inspection temperature in kelvin (K); ISO 1 standard reference is 293.15 K (20 deg C).
+  double ambient_inspection_temp_k = 4;
+  // SHA-256 digest of the ISO/IEC 17025 accredited calibration certificate.
+  Sha256Digest calibration_certificate_digest = 5;
+}
+
+// Legal-metrology classification tag attached to electrical sub-meters, revenue meters, and CMMs.
+message MetrologyTag {
+  MeterLegalClass legal_class = 1;
+  LegalMetrologyAuthority authority = 2;
+  // Mandatory when authority == LEGAL_METROLOGY_AUTHORITY_EXTENSIBLE_CUSTOM (e.g., "BR_INMETRO_587").
+  string extensible_authority_code = 3;
+  MeterAccuracyTier accuracy_tier = 4;
+  CalibrationStatus calibration_status = 5;
+  // Pattern-approval or utility seal identifier (populated for TRADE_APPROVED_REVENUE meters).
+  string pattern_approval_id = 6;
+  // UTC expiration timestamp of calibration or statutory seal in Unix epoch milliseconds.
+  uint64 calibration_expiry_unix_ms = 7;
+  // Optional dimensional uncertainty block when tagging coordinate metrology or gages.
+  DimensionalUncertaintyEnvelope dimensional_uncertainty = 8;
+}
+
+// Reconciles aggregate operational sub-meter energy against a facility trade-approved revenue meter.
+message MetrologyReconciliationFrame {
+  string facility_urn = 1;
+  uint64 period_start_unix_ms = 2;
+  uint64 period_end_unix_ms = 3;
+  // Must carry legal_class == METER_LEGAL_CLASS_TRADE_APPROVED_REVENUE and a non-NONE authority.
+  MetrologyTag revenue_meter_tag = 4;
+  // Total facility electrical energy recorded by the sealed revenue meter in joules (J).
+  double revenue_meter_energy_j = 5;
+  // Sum of operational sub-meter electrical energy across monitored bays in joules (J).
+  double summed_submeter_energy_j = 6;
+  // Unmetered auxiliary/HVAC balance-of-plant energy delta in joules (J).
+  double unmetered_balance_energy_j = 7;
+  // Dimensionless residual ratio: (revenue_meter_energy_j - summed_submeter_energy_j) / revenue_meter_energy_j.
+  double reconciliation_residual_ratio = 8;
+  uint32 submeter_channel_count = 9;
+}

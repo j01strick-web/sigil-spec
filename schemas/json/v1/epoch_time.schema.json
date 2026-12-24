@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/v1/epoch_time.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | GNSS/NTS Time-Sync & time_uncertainty_ms Envelope (SPEC-03.2)",
+  "title": "Sigil Spec v1 EpochTimeEnvelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "observed_unix_ms",
+    "monotonic_uptime_ms",
+    "sync_source",
+    "last_authenticated_sync_unix_ms",
+    "holdover_elapsed_ms",
+    "oscillator_drift_ppm",
+    "time_uncertainty_ms",
+    "settlement_class",
+    "configured_max_uncertainty_ms",
+    "replayed_during_offline_catchup",
+    "catch_up_decision"
+  ],
+  "properties": {
+    "observed_unix_ms": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "monotonic_uptime_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sync_source": {
+      "type": "string",
+      "enum": [
+        "TIME_SYNC_SOURCE_GNSS_PPS",
+        "TIME_SYNC_SOURCE_PTP_IEEE1588",
+        "TIME_SYNC_SOURCE_NTS_RFC8915",
+        "TIME_SYNC_SOURCE_CELLULAR_NITZ",
+        "TIME_SYNC_SOURCE_HOLDOVER_TCXO",
+        "TIME_SYNC_SOURCE_UNTRUSTED_RTC"
+      ]
+    },
+    "last_authenticated_sync_unix_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "holdover_elapsed_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "oscillator_drift_ppm": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 500.0
+    },
+    "time_uncertainty_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "settlement_class": {
+      "type": "string",
+      "enum": [
+        "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+        "SETTLEMENT_TIME_CLASS_SHIFT_ATTESTATION",
+        "SETTLEMENT_TIME_CLASS_DIAGNOSTIC_TELEMETRY"
+      ]
+    },
+    "configured_max_uncertainty_ms": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "replayed_during_offline_catchup": {
+      "type": "boolean"
+    },
+    "catch_up_decision": {
+      "type": "string",
+      "enum": [
+        "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+        "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_CATCHUP_WITHIN_TOLERANCE",
+        "SETTLEMENT_CATCH_UP_DECISION_REJECTED_UNCERTAINTY_EXCEEDED",
+        "SETTLEMENT_CATCH_UP_DECISION_REJECTED_UNTRUSTED_CLOCK",
+        "SETTLEMENT_CATCH_UP_DECISION_REJECTED_HOLDOVER_WINDOW_EXCEEDED"
+      ]
+    },
+    "time_authority_cert_digest": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    }
+  }
+}

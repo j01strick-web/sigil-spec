@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/v1/pomw_archetypes.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | ISO 80000 SI-Unit 4-Archetype PoMW Frame Schema (SPEC-02.1)",
+  "title": "Sigil Spec v1 PomwTelemetryFrame",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "asset",
+    "epoch_time",
+    "submeter_metrology",
+    "process_archetype",
+    "integration_window_s",
+    "electrical",
+    "vibration",
+    "physics_consistency_ratio"
+  ],
+  "properties": {
+    "asset": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/AssetIdentifier"
+    },
+    "epoch_time": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/epoch_time.schema.json"
+    },
+    "submeter_metrology": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/metrology.schema.json#/$defs/MetrologyTag"
+    },
+    "process_archetype": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/ProcessArchetype"
+    },
+    "display_unit_hint": {
+      "type": "string",
+      "enum": [
+        "DISPLAY_UNIT_SYSTEM_SI_METRIC",
+        "DISPLAY_UNIT_SYSTEM_US_CUSTOMARY_IMPERIAL",
+        "DISPLAY_UNIT_SYSTEM_DUAL_SI_AND_IMPERIAL"
+      ]
+    },
+    "integration_window_s": {
+      "type": "number",
+      "exclusiveMinimum": 0.0,
+      "maximum": 3600.0
+    },
+    "electrical": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rms_line_voltage_v",
+        "phase_a_current_a",
+        "phase_b_current_a",
+        "phase_c_current_a",
+        "fundamental_grid_freq_hz",
+        "active_power_w",
+        "apparent_power_va",
+        "true_power_factor",
+        "total_harmonic_distortion_ratio",
+        "window_energy_j",
+        "normalized_harmonic_bins"
+      ],
+      "properties": {
+        "rms_line_voltage_v": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1500.0
+        },
+        "phase_a_current_a": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "phase_b_current_a": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "phase_c_current_a": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "fundamental_grid_freq_hz": {
+          "type": "number",
+          "minimum": 47.0,
+          "maximum": 63.0
+        },
+        "active_power_w": {
+          "type": "number"
+        },
+        "reactive_power_var": {
+          "type": "number"
+        },
+        "apparent_power_va": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "true_power_factor": {
+          "type": "number",
+          "minimum": -1.0,
+          "maximum": 1.0
+        },
+        "total_harmonic_distortion_ratio": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "window_energy_j": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "normalized_harmonic_bins": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "order_ratio_f_over_f0",
+              "magnitude_ratio",
+              "phase_rad"
+            ],
+            "properties": {
+              "order_ratio_f_over_f0": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 64.0
+              },
+              "magnitude_ratio": {
+                "type": "number",
+                "minimum": 0.0
+              },
+              "phase_rad": {
+                "type": "number",
+                "minimum": -3.1415927,
+                "maximum": 3.1415927
+              }
+            }
+          }
+        }
+      }
+    },
+    "vibration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accel_rms_x_m_per_s2",
+        "accel_rms_y_m_per_s2",
+        "accel_rms_z_m_per_s2",
+        "velocity_rms_m_per_s",
+        "peak_dominant_freq_hz",
+        "chassis_temp_k"
+      ],
+      "properties": {
+        "accel_rms_x_m_per_s2": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "accel_rms_y_m_per_s2": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "accel_rms_z_m_per_s2": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "velocity_rms_m_per_s": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "peak_dominant_freq_hz": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "chassis_temp_k": {
+          "type": "number",
+          "minimum": 150.0,
+          "maximum": 500.0
+        }
+      }
+    },
+    "physics_consistency_ratio": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.25
+    },
+    "rotary_subtractive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "spindle_angular_velocity_rad_per_s",
+        "spindle_torque_n_m",
+        "feed_velocity_m_per_s",
+        "material_removal_rate_m3_per_s",
+        "specific_cutting_energy_j_per_m3"
+      ],
+      "properties": {
+        "spindle_angular_velocity_rad_per_s": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "spindle_torque_n_m": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "feed_velocity_m_per_s": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "material_removal_rate_m3_per_s": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "specific_cutting_energy_j_per_m3": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "acoustic_emission_rms_pa": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "coolant_flow_m3_per_s": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "coolant_temp_k": {
+          "type": "number",
+          "minimum": 250.0,
+          "maximum": 380.0
+        }
+      }
+    },
+    "thermal_batch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "chamber_zone_temps_k",
+        "setpoint_temp_k",
+        "thermal_uniformity_spread_k",
+        "chamber_pressure_pa",
+        "heating_rate_k_per_s",
+        "soak_elapsed_s"
+      ],
+      "properties": {
+        "chamber_zone_temps_k": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "number",
+            "minimum": 1.0
+          }
+        },
+        "setpoint_temp_k": {
+          "type": "number",
+          "minimum": 1.0
+        },
+        "thermal_uniformity_spread_k": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "chamber_pressure_pa": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "heating_rate_k_per_s": {
+          "type": "number"
+        },
+        "soak_elapsed_s": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "protective_gas_flow_m3_per_s": {
+          "type": "number",
+          "minimum": 0.0
+        }
+      }
+    },
+    "arc_deposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "arc_or_beam_voltage_v",
+        "arc_or_beam_current_a",
+        "travel_scan_velocity_m_per_s",
+        "linear_heat_input_j_per_m",
+        "duty_cycle_ratio"
+      ],
+      "properties": {
+        "arc_or_beam_voltage_v": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "arc_or_beam_current_a": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "travel_scan_velocity_m_per_s": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "linear_heat_input_j_per_m": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "wire_or_powder_feed_kg_per_s": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "shielding_gas_flow_m3_per_s": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "pulse_frequency_hz": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "duty_cycle_ratio": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        }
+      }
+    },
+    "cyclic_mechanical": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "peak_cycle_force_n",
+        "stroke_displacement_m",
+        "mechanical_work_per_cycle_j",
+        "cycle_period_s",
+        "completed_cycle_count"
+      ],
+      "properties": {
+        "peak_cycle_force_n": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "stroke_displacement_m": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "mechanical_work_per_cycle_j": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "cycle_period_s": {
+          "type": "number",
+          "exclusiveMinimum": 0.0
+        },
+        "hydraulic_manifold_pressure_pa": {
+          "type": "number",
+          "minimum": 0.0
+        },
+        "completed_cycle_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

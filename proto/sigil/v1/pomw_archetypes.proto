@@ -1,0 +1,179 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
+//
+// Layer 0 ISO 80000 SI-Unit Telemetry Frame & 4 PoMW Archetype Message Definitions (SPEC-02.1 — v0.1.0-beta.1).
+// All physical quantities on the wire MUST be encoded strictly in coherent SI units (ISO 80000 / BIPM SI Brochure):
+//   - Voltage: volt (V)                     - Current: ampere (A)
+//   - Frequency: hertz (Hz)                 - Power: watt (W) / var / VA
+//   - Energy & Work: joule (J)              - Temperature: kelvin (K)
+//   - Pressure & Acoustic: pascal (Pa)      - Force: newton (N)
+//   - Torque: newton metre (N*m)            - Length & Stroke: metre (m)
+//   - Linear Velocity: metre/second (m/s)   - Acceleration: metre/second^2 (m/s^2)
+//   - Angular Velocity: radian/second (rad/s)- Volume Flow / MRR: cubic metre/second (m^3/s)
+//   - Mass Flow: kilogram/second (kg/s)     - Specific Energy: joule/cubic metre (J/m^3)
+
+syntax = "proto3";
+
+package sigil.v1;
+
+import "sigil/v1/common.proto";
+import "sigil/v1/epoch_time.proto";
+import "sigil/v1/metrology.proto";
+
+option csharp_namespace = "SigilProtocol.Spec.V1";
+option go_package = "github.com/sigil-protocol/sigil-spec/gen/go/sigil/v1;sigilv1";
+option java_multiple_files = true;
+option java_outer_classname = "PomwArchetypesProto";
+option java_package = "org.sigilprotocol.spec.v1";
+
+// Non-normative UI presentation hint; wire values in PomwTelemetryFrame NEVER use imperial units.
+enum DisplayUnitSystem {
+  DISPLAY_UNIT_SYSTEM_UNSPECIFIED = 0;
+  DISPLAY_UNIT_SYSTEM_SI_METRIC = 1;
+  DISPLAY_UNIT_SYSTEM_US_CUSTOMARY_IMPERIAL = 2;
+  DISPLAY_UNIT_SYSTEM_DUAL_SI_AND_IMPERIAL = 3;
+}
+
+// Grid-invariant spectral component normalized to fundamental grid frequency f0 (SPEC-02.2).
+message NormalizedHarmonicBin {
+  // Dimensionless harmonic order ratio r = f / f0 (e.g., 1.0, 5.0, 7.0, 11.0, 13.0, or sideband 2.4).
+  double order_ratio_f_over_f0 = 1;
+  // Dimensionless amplitude ratio |I(r)| / |I(1.0)| relative to fundamental line current.
+  double magnitude_ratio = 2;
+  // Phase angle relative to fundamental phase in radians [-pi, pi] (rad).
+  double phase_rad = 3;
+}
+
+// 3-phase supply-side electrical frame supporting 200 V - 690 V global industrial grids (50 Hz & 60 Hz).
+message ThreePhaseElectricalFrame {
+  // RMS line-to-line supply voltage in volts (V) — covers 208/400/415/480/600/690 V mains.
+  double rms_line_voltage_v = 1;
+  // Per-phase RMS line currents in amperes (A).
+  double phase_a_current_a = 2;
+  double phase_b_current_a = 3;
+  double phase_c_current_a = 4;
+  // Measured fundamental mains frequency f0 in hertz (Hz), nominally 50.0 Hz or 60.0 Hz.
+  double fundamental_grid_freq_hz = 5;
+  // Total 3-phase active power in watts (W).
+  double active_power_w = 6;
+  // Total 3-phase fundamental reactive power in volt-amperes reactive (var).
+  double reactive_power_var = 7;
+  // Total 3-phase apparent power in volt-amperes (VA).
+  double apparent_power_va = 8;
+  // Dimensionless true power factor P / S in [-1.0, 1.0].
+  double true_power_factor = 9;
+  // Dimensionless total harmonic current distortion ratio THD_I (>= 0.0).
+  double total_harmonic_distortion_ratio = 10;
+  // Active electrical energy accumulated over this telemetry window in joules (J).
+  double window_energy_j = 11;
+  // Dimensionless f/f0 harmonic spectrum yielding identical bins on 50 Hz and 60 Hz grids.
+  repeated NormalizedHarmonicBin normalized_harmonic_bins = 12;
+}
+
+// Tri-axial mechanical vibration and chassis thermal baseline in coherent SI units.
+message MechanicalVibrationFrame {
+  // Tri-axial RMS vibration acceleration in metres per second squared (m/s^2).
+  double accel_rms_x_m_per_s2 = 1;
+  double accel_rms_y_m_per_s2 = 2;
+  double accel_rms_z_m_per_s2 = 3;
+  // Broadband RMS vibration velocity in metres per second (m/s) per ISO 20816.
+  double velocity_rms_m_per_s = 4;
+  // Dominant mechanical excitation frequency in hertz (Hz).
+  double peak_dominant_freq_hz = 5;
+  // Sensor mounting surface thermodynamic temperature in kelvin (K).
+  double chassis_temp_k = 6;
+}
+
+// Archetype 1: Rotary / Subtractive equipment (CNC mills, lathes, 5-axis centers, grinders).
+message RotarySubtractiveMetrics {
+  // Spindle angular velocity in radians per second (rad/s); 24,000 RPM = 2513.274 rad/s.
+  double spindle_angular_velocity_rad_per_s = 1;
+  // Estimated or drive-reported spindle cutting torque in newton metres (N*m).
+  double spindle_torque_n_m = 2;
+  // Resultant tool-center-point feed velocity in metres per second (m/s).
+  double feed_velocity_m_per_s = 3;
+  // Volumetric material removal rate (MRR) in cubic metres per second (m^3/s).
+  double material_removal_rate_m3_per_s = 4;
+  // Specific cutting energy kc in joules per cubic metre (J/m^3) for Kienzle P_cut = MRR * kc check.
+  double specific_cutting_energy_j_per_m3 = 5;
+  // High-frequency acoustic emission RMS pressure in pascals (Pa).
+  double acoustic_emission_rms_pa = 6;
+  // Coolant volumetric flow rate in cubic metres per second (m^3/s).
+  double coolant_flow_m3_per_s = 7;
+  // Coolant sump thermodynamic temperature in kelvin (K).
+  double coolant_temp_k = 8;
+}
+
+// Archetype 2: Thermal / Batch equipment (heat-treat furnaces, ovens, autoclaves, AMS 2750 pyrometry).
+message ThermalBatchMetrics {
+  // Individual thermocouple zone temperatures in kelvin (K).
+  repeated double chamber_zone_temps_k = 1;
+  // Active controller setpoint temperature in kelvin (K).
+  double setpoint_temp_k = 2;
+  // Measured max-minus-min thermal uniformity spread across active zones in kelvin (K).
+  double thermal_uniformity_spread_k = 3;
+  // Absolute chamber pressure in pascals (Pa) — spans high-vacuum furnaces to pressurized autoclaves.
+  double chamber_pressure_pa = 4;
+  // Instantaneous temperature ramp rate dT/dt in kelvin per second (K/s).
+  double heating_rate_k_per_s = 5;
+  // Continuous elapsed time within target soak tolerance band in seconds (s).
+  double soak_elapsed_s = 6;
+  // Inert or quench gas volumetric flow rate in cubic metres per second (m^3/s).
+  double protective_gas_flow_m3_per_s = 7;
+}
+
+// Archetype 3: Arc / Deposition equipment (heavy welders, plasma/laser tables, cladding, metal LPBF).
+message ArcDepositionMetrics {
+  // Mean arc or laser/electron-beam acceleration potential in volts (V).
+  double arc_or_beam_voltage_v = 1;
+  // Mean welding arc or beam current in amperes (A).
+  double arc_or_beam_current_a = 2;
+  // Torch, print-head, or optical scan travel speed in metres per second (m/s).
+  double travel_scan_velocity_m_per_s = 3;
+  // Process-efficiency-weighted linear heat input in joules per metre (J/m).
+  double linear_heat_input_j_per_m = 4;
+  // Consumable wire or metal powder mass deposition rate in kilograms per second (kg/s).
+  double wire_or_powder_feed_kg_per_s = 5;
+  // Shielding gas volumetric flow rate in cubic metres per second (m^3/s).
+  double shielding_gas_flow_m3_per_s = 6;
+  // Waveform pulse modulation frequency in hertz (Hz).
+  double pulse_frequency_hz = 7;
+  // Dimensionless arc-on or beam-gate duty cycle ratio in [0.0, 1.0].
+  double duty_cycle_ratio = 8;
+}
+
+// Archetype 4: Cyclic / Mechanical equipment (stamping presses, press brakes, cranes, hydraulic rigs).
+message CyclicMechanicalMetrics {
+  // Peak ram, tonnage, or hoist load force over the cycle in newtons (N).
+  double peak_cycle_force_n = 1;
+  // Active working stroke displacement in metres (m).
+  double stroke_displacement_m = 2;
+  // Integrated mechanical work delivered per stroke/cycle in joules (J).
+  double mechanical_work_per_cycle_j = 3;
+  // Complete stroke or lift cycle period in seconds (s).
+  double cycle_period_s = 4;
+  // Primary hydraulic manifold or pneumatic cushion pressure in pascals (Pa).
+  double hydraulic_manifold_pressure_pa = 5;
+  // Monotonic count of completed mechanical strokes in the current job run.
+  uint64 completed_cycle_count = 6;
+}
+
+// Canonical Layer 0 Proof of Mechanical Work (PoMW) SI-unit telemetry frame (SPEC-02.1).
+message PomwTelemetryFrame {
+  AssetIdentifier asset = 1;
+  EpochTimeEnvelope epoch_time = 2;
+  MetrologyTag submeter_metrology = 3;
+  ProcessArchetype process_archetype = 4;
+  DisplayUnitSystem display_unit_hint = 5;
+  // Observation integration window duration in seconds (s), e.g., 0.200 s (10 cycles @ 50 Hz).
+  double integration_window_s = 6;
+  ThreePhaseElectricalFrame electrical = 7;
+  MechanicalVibrationFrame vibration = 8;
+  // Dimensionless ratio of modeled mechanical/thermal work to net electrical input energy (anti-air-cut bound).
+  double physics_consistency_ratio = 9;
+  // Exactly one archetype metrics block matching process_archetype SHOULD be populated.
+  RotarySubtractiveMetrics rotary_subtractive = 10;
+  ThermalBatchMetrics thermal_batch = 11;
+  ArcDepositionMetrics arc_deposition = 12;
+  CyclicMechanicalMetrics cyclic_mechanical = 13;
+}
