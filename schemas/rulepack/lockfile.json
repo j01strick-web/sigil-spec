@@ -1,7 +1,7 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Reference Rulepack Cryptographic Lockfile (SPEC-10.2 \u2014 Born-Clean Synthetic)",
   "lockfile_format_version": 1,
-  "spec_version": "0.3.1",
+  "spec_version": "0.4.0",
   "evidence_graph_context_sha256": "65bb8e0eb36c6c23146ab1a264d3195fa7e85ea6b3c43f98c4f71ad0e20c9810",
   "zero_hardcoded_jurisdiction_branching": true,
   "trusted_publishers": [
@@ -9,20 +9,20 @@
       "publisher_urn": "urn:sigil:publisher:sigil-protocol-reference",
       "role": "RULEPACK_SIGNING_KEY_ROLE_FIRST_PARTY_STEWARD",
       "allowed_scheme": "SIGNATURE_SCHEME_ED25519",
-      "public_key_fingerprint": "7171717171717171717171717171717171717171717171717171717171717171"
+      "public_key_fingerprint": "8d0a1c7d8075651a44b9fd34dd7733d43e6ef511cc75f68c3073c13b8e42f571"
     },
     {
       "publisher_urn": "urn:sigil:publisher:accredited-carbon-partner",
       "role": "RULEPACK_SIGNING_KEY_ROLE_CERTIFIED_PARTNER_PUBLISHER",
       "allowed_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-      "public_key_fingerprint": "7272727272727272727272727272727272727272727272727272727272727272"
+      "public_key_fingerprint": "3a4df123b6f1430a7d2c8799a33d2c1e1d1fc55b6b5438593f4422cd3d919f1e"
     }
   ],
   "pinned_rulepacks": [
     {
       "schema_version": {
         "major": 0,
-        "minor": 2,
+        "minor": 4,
         "patch": 0
       },
       "pack_id": "pack:intl-first-article-inspection-baseline:v1",
@@ -59,14 +59,14 @@
       "publisher_urn": "urn:sigil:publisher:sigil-protocol-reference",
       "publisher_signature": {
         "scheme": "SIGNATURE_SCHEME_ED25519",
-        "signer_key_fingerprint": "7171717171717171717171717171717171717171717171717171717171717171",
-        "signature_hex": "31313131313131313131313131313131313131313131313131313131313131310101010101010101010101010101010101010101010101010101010101010100"
+        "signer_key_fingerprint": "8d0a1c7d8075651a44b9fd34dd7733d43e6ef511cc75f68c3073c13b8e42f571",
+        "signature_hex": "e4c9f7718e7e966873201dc1f8d7e92226a5fa50395c8a41763cd68a5e7d2bc6fb43e81a2883961bdb6f79874da81bd72e8c0132cd54b1a93df5aa3db1772c01"
       }
     },
     {
       "schema_version": {
         "major": 0,
-        "minor": 2,
+        "minor": 4,
         "patch": 0
       },
       "pack_id": "pack:eu-cbam-embedded-emissions:v1",
@@ -104,14 +104,14 @@
       "publisher_urn": "urn:sigil:publisher:accredited-carbon-partner",
       "publisher_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-        "signer_key_fingerprint": "7272727272727272727272727272727272727272727272727272727272727272",
-        "signature_hex": "25252525252525252525252525252525252525252525252525252525252525251a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a"
+        "signer_key_fingerprint": "3a4df123b6f1430a7d2c8799a33d2c1e1d1fc55b6b5438593f4422cd3d919f1e",
+        "signature_hex": "bc2f6020c90d6d3f7cba93bc6ce13f6f9892339e8ab4247f7d80054cbadae31c43ae66e1c3e1ff81007b6a6485d1923c0dec1cc4f66d6922f08dfca10a271513"
       }
     },
     {
       "schema_version": {
         "major": 0,
-        "minor": 2,
+        "minor": 4,
         "patch": 0
       },
       "pack_id": "pack:eu-cbam-embedded-emissions:v2",
@@ -148,8 +148,8 @@
       "publisher_urn": "urn:sigil:publisher:accredited-carbon-partner",
       "publisher_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-        "signer_key_fingerprint": "7272727272727272727272727272727272727272727272727272727272727272",
-        "signature_hex": "26262626262626262626262626262626262626262626262626262626262626261b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b"
+        "signer_key_fingerprint": "3a4df123b6f1430a7d2c8799a33d2c1e1d1fc55b6b5438593f4422cd3d919f1e",
+        "signature_hex": "6ffb46003355a1e800bb06b12e55c27deae5caab18b10534b8421395584bf19412ade04e234a9e02c1f0a353a74509a15d56e4f874e320bc7f80fd80161aa29a"
       }
     }
   ]

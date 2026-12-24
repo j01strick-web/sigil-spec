@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic 4-Archetype ISO 80000 SI-Unit PoMW Frames (SPEC-02.1)",
-  "spec_version": "0.1.0-beta.1",
+  "spec_version": "0.4.0",
   "frames": [
     {
       "asset": {
@@ -78,7 +78,9 @@
             "magnitude_ratio": 0.052,
             "phase_rad": 1.24
           }
-        ]
+        ],
+        "harmonic_window_standard": "HARMONIC_WINDOW_STANDARD_PLL_10_CYCLE_SYNCHRONOUS",
+        "nonfundamental_distortion_power_va": 0.0
       },
       "vibration": {
         "accel_rms_x_m_per_s2": 3.42,
@@ -171,7 +173,9 @@
             "magnitude_ratio": 0.025,
             "phase_rad": 0.33
           }
-        ]
+        ],
+        "harmonic_window_standard": "HARMONIC_WINDOW_STANDARD_PLL_10_CYCLE_SYNCHRONOUS",
+        "nonfundamental_distortion_power_va": 0.0
       },
       "vibration": {
         "accel_rms_x_m_per_s2": 0.35,
@@ -194,7 +198,11 @@
         "chamber_pressure_pa": 0.15,
         "heating_rate_k_per_s": 0.001,
         "soak_elapsed_s": 5400.0,
-        "protective_gas_flow_m3_per_s": 0.00012
+        "protective_gas_flow_m3_per_s": 0.00012,
+        "ams2750h_furnace_class": "AMS2750_FURNACE_CLASS_2",
+        "ams2750h_instrument_type": "AMS2750_INSTRUMENT_TYPE_B",
+        "tus_expiry_unix_ms": 1810000000000,
+        "sat_expiry_unix_ms": 1802000000000
       }
     },
     {
@@ -268,7 +276,9 @@
             "magnitude_ratio": 0.028,
             "phase_rad": 0.47
           }
-        ]
+        ],
+        "harmonic_window_standard": "HARMONIC_WINDOW_STANDARD_PLL_10_CYCLE_SYNCHRONOUS",
+        "nonfundamental_distortion_power_va": 0.0
       },
       "vibration": {
         "accel_rms_x_m_per_s2": 1.15,
@@ -361,7 +371,9 @@
             "magnitude_ratio": 0.049,
             "phase_rad": 0.61
           }
-        ]
+        ],
+        "harmonic_window_standard": "HARMONIC_WINDOW_STANDARD_PLL_10_CYCLE_SYNCHRONOUS",
+        "nonfundamental_distortion_power_va": 111.31
       },
       "vibration": {
         "accel_rms_x_m_per_s2": 6.8,

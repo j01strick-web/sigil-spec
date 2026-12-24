@@ -1,10 +1,10 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic Conformance Vectors Closing Whole-of-Sigil Ecosystem Gaps A-F (v0.3.0)",
-  "spec_version": "0.3.0",
+  "spec_version": "0.4.0",
   "machine_state_bridge_frame": {
     "schema_version": {
       "major": 0,
-      "minor": 3,
+      "minor": 4,
       "patch": 0
     },
     "asset": {
@@ -12,7 +12,7 @@
       "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
       "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
       "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-      "hardware_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+      "hardware_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
       "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
     },
     "event_time": {
@@ -65,15 +65,15 @@
     ],
     "gateway_signature": {
       "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-      "signer_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
-      "signature_hex": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a1111111111111111111111111111111111111111111111111111111111111111"
+      "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
+      "signature_hex": "79d0be33df2802e2eb4e43b344cee4a4a5330f6712a0fe647bcce3c6b40a42a614204c4d2a99d81852a0be2532c71976efb6d99968d8198c4fc6218de7e96fda"
     }
   },
   "edge_reflex_events": [
     {
       "schema_version": {
         "major": 0,
-        "minor": 3,
+        "minor": 4,
         "patch": 0
       },
       "interrupt_id": "reflex-spindle-24krpm-hold-0001",
@@ -82,7 +82,7 @@
         "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
         "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
         "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-        "hardware_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+        "hardware_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
         "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
       },
       "triggered_time": {
@@ -108,14 +108,14 @@
       "behind_certified_physical_safety_relays": true,
       "hardware_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-        "signer_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
-        "signature_hex": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a1111111111111111111111111111111111111111111111111111111111111111"
+        "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
+        "signature_hex": "6890a2d80c3ff2e82b6ca94029d5ae85ddcc99332c7825660e93933d953f62d45af1a4a8a35ee672d13b69b5286985cdf24f4939b514c445e4e47834af9f6c89"
       }
     },
     {
       "schema_version": {
         "major": 0,
-        "minor": 3,
+        "minor": 4,
         "patch": 0
       },
       "interrupt_id": "reflex-kers-blackout-retract-0002",
@@ -124,7 +124,7 @@
         "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
         "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
         "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-        "hardware_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+        "hardware_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
         "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
       },
       "triggered_time": {
@@ -157,14 +157,14 @@
       },
       "hardware_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-        "signer_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
-        "signature_hex": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a1111111111111111111111111111111111111111111111111111111111111111"
+        "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
+        "signature_hex": "9dca141671fe42cce2f00bbf2214a40e097cf88e19930ee16bd8a3e83b482c596b681f022aee422e560150d8df32def9fd73855a7a38abe0a149951ffe18ee4f"
       }
     },
     {
       "schema_version": {
         "major": 0,
-        "minor": 3,
+        "minor": 4,
         "patch": 0
       },
       "interrupt_id": "reflex-iso10218-25785-pose-collapse-0003",
@@ -173,7 +173,7 @@
         "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
         "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
         "process_archetype": "PROCESS_ARCHETYPE_CYCLIC_MECHANICAL",
-        "hardware_key_fingerprint": "8787878787878787878787878787878787878787878787878787878787878787",
+        "hardware_key_fingerprint": "5457156eb301875e627c53a99a1116a2394054bc37a5f6d233065b76a7177498",
         "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
       },
       "triggered_time": {
@@ -207,15 +207,15 @@
       },
       "hardware_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-        "signer_key_fingerprint": "8787878787878787878787878787878787878787878787878787878787878787",
-        "signature_hex": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b1212121212121212121212121212121212121212121212121212121212121212"
+        "signer_key_fingerprint": "5457156eb301875e627c53a99a1116a2394054bc37a5f6d233065b76a7177498",
+        "signature_hex": "a80cf86fb49c017ac815c2c2df9ab39370825608d10ac3956e1adea620c0af9f5ba474456f15315f800b881bdea1f2c47e60fbe32d4813eb53d258fd79684ee6"
       }
     }
   ],
   "dimensional_inspection_summary": {
     "schema_version": {
       "major": 0,
-      "minor": 3,
+      "minor": 4,
       "patch": 0
     },
     "inspection_id": "cmm-calypso-fair-form3-0001",
@@ -224,7 +224,7 @@
       "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
       "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
       "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-      "hardware_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+      "hardware_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
       "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
     },
     "equipment_source": "INSPECTION_EQUIPMENT_SOURCE_BRIDGE_OR_GANTRY_CMM",
@@ -256,7 +256,7 @@
       "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
       "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
     },
-    "genealogy_node_digest": "2020202020202020202020202020202020202020202020202020202020202020",
+    "genealogy_node_digest": "375098176581f4348ec816b09058c8637d779cfbb11e0200feb5ff36cf6aec78",
     "blinded_drawing_revision_commitment": "c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8",
     "total_characteristics_inspected": 3,
     "accepted_within_guardband_count": 2,
@@ -270,41 +270,45 @@
         "characteristic_disposition": "INSPECTION_LOT_DISPOSITION_ACCEPTED_WITHIN_GUARDBAND",
         "absolute_deviation_from_nominal_m": 2.54e-06,
         "remaining_guardband_margin_m": 7.112e-06,
-        "gage_resolution_ratio_satisfied": true
+        "gage_resolution_ratio_satisfied": true,
+        "qif_characteristic_qpid_commitment": "e0dde0f2a86c134f887e508dee5c892084602b49c7624792c1f52d1b63a06db6"
       },
       {
         "balloon_number": 2,
         "characteristic_disposition": "INSPECTION_LOT_DISPOSITION_ACCEPTED_WITHIN_GUARDBAND",
         "absolute_deviation_from_nominal_m": 1.27e-06,
         "remaining_guardband_margin_m": 8.382e-06,
-        "gage_resolution_ratio_satisfied": true
+        "gage_resolution_ratio_satisfied": true,
+        "qif_characteristic_qpid_commitment": "629eb4910e5813b10f030bbfb784c519aa2de7b3e4fe417700f3eeb9707e26bd"
       },
       {
         "balloon_number": 3,
         "characteristic_disposition": "INSPECTION_LOT_DISPOSITION_OPTICAL_REFEREE_GUARDBAND_HOLD",
         "absolute_deviation_from_nominal_m": 1.0922e-05,
         "remaining_guardband_margin_m": -1.27e-06,
-        "gage_resolution_ratio_satisfied": true
+        "gage_resolution_ratio_satisfied": true,
+        "qif_characteristic_qpid_commitment": "74cc1138bb07b8bee37323e48eb05d5b9cd4c6e2ed5fd1f08df9a52a8fb7ee0e"
       }
     ],
     "zero_raw_cad_coordinates_exposed": true,
     "inspector_or_cmm_signature": {
       "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-      "signer_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
-      "signature_hex": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a1111111111111111111111111111111111111111111111111111111111111111"
-    }
+      "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
+      "signature_hex": "ffc945c17f6439aaae345428246f7631aaf9051911fcd94d146ad862639994b957f4e36eb0ee68dfdf546638388debf0ffd63186d17213ffebf5e7c42d077b23"
+    },
+    "source_data_format": "METROLOGY_DATA_FORMAT_ISO23952_QIF_3_0"
   },
   "vc_and_infra_envelopes": [
     {
       "schema_version": {
         "major": 0,
-        "minor": 3,
+        "minor": 4,
         "patch": 0
       },
       "external_oracle": {
         "schema_version": {
           "major": 0,
-          "minor": 3,
+          "minor": 4,
           "patch": 0
         },
         "attestation_id": "cre-mill-cert-en10204-0001",
@@ -329,21 +333,21 @@
         },
         "oracle_quorum_signature": {
           "scheme": "SIGNATURE_SCHEME_ED25519",
-          "signer_key_fingerprint": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
-          "signature_hex": "34343434343434343434343434343434343434343434343434343434343434340404040404040404040404040404040404040404040404040404040404040400"
+          "signer_key_fingerprint": "0341bf0bc092ebc2b895ddcc88cd604da213edb887184d691e0bec2fec43c971",
+          "signature_hex": "01e46ce8c71edc6bcad7fca1df1c1969460fb68f43c89d893ea61d40b4ac89fea83738ee02a79fe2bab074c9964f4c21f7d0bad979a3b0f5509d7ef9fd6a000d"
         }
       }
     },
     {
       "schema_version": {
         "major": 0,
-        "minor": 3,
+        "minor": 4,
         "patch": 0
       },
       "dpp_credential": {
         "schema_version": {
           "major": 0,
-          "minor": 3,
+          "minor": 4,
           "patch": 0
         },
         "credential_id": "urn:sigil:vc:espr-dpp-2027-0001",
@@ -351,7 +355,7 @@
         "disclosure_tier": "DPP_DISCLOSURE_TIER_REGULATOR_OR_CUSTOMS_AUDITOR",
         "issuer_urn": "urn:sigil:synthetic:facility:plant-alpha-01",
         "subject_blinded_commitment": "4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a",
-        "genealogy_root_digest": "4040404040404040404040404040404040404040404040404040404040404040",
+        "genealogy_root_digest": "a01618ae69c083936a5504b42bf9fb64f5260351229aa89b7afc583c77b6d9dd",
         "zk_pomw_proof_digest": "9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a",
         "embedded_carbon_kg_co2e": 14.82,
         "recycled_content_ratio": 0.42,
@@ -373,55 +377,60 @@
         },
         "issuer_signature": {
           "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-          "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
-          "signature_hex": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a1111111111111111111111111111111111111111111111111111111111111111"
-        }
+          "signer_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
+          "signature_hex": "55196c533f3dd1b6cab60098375d698fffd570658493f3e78611c588631806e54c0168046e1338bcd21077f0359338d6eaed78dab94c0de57327f7256d6fc1fc"
+        },
+        "granularity_level": "DPP_GRANULARITY_LEVEL_ITEM",
+        "persistent_product_id_uri": "https://id.sigilprotocol.org/01/09506000134352/21/SN0042"
       }
     },
     {
       "schema_version": {
         "major": 0,
-        "minor": 3,
+        "minor": 4,
         "patch": 0
       },
       "fido2_approval": {
         "schema_version": {
           "major": 0,
-          "minor": 3,
+          "minor": 4,
           "patch": 0
         },
         "assertion_id": "fido2-hitl-mcp-traveler-0001",
         "action_kind": "MCP_DRAFT_ACTION_KIND_RELEASE_PRODUCTION_TRAVELER",
         "mcp_draft_proposal_sha256": "e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2",
-        "fido2_authenticator_key_fingerprint": "e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3",
-        "webauthn_authenticator_data_sha256": "e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4",
+        "fido2_authenticator_key_fingerprint": "0e2bd55e154a4c3f01f2d07ceec1bf1e0173cd63e1b6b098110431cdb7a88990",
+        "webauthn_authenticator_data_sha256": "5b51226d58a77e3b4f0e3ccc1692ef69ff44180fcae213afcf9672ded3832670",
         "shift_session_binding_digest": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
         "approved_at_unix_ms": 1798156800000,
         "shift_bound_expires_unix_ms": 1798185600000,
         "autonomous_unapproved_write_prohibited": true,
         "fido2_hardware_signature": {
           "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-          "signer_key_fingerprint": "e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3",
-          "signature_hex": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b1212121212121212121212121212121212121212121212121212121212121212"
-        }
+          "signer_key_fingerprint": "0e2bd55e154a4c3f01f2d07ceec1bf1e0173cd63e1b6b098110431cdb7a88990",
+          "signature_hex": "0f3fe2bb7d8fd79bcae5a361f6544a732a66fdebae8003f3ec099c3746f387f15af0de8b61fb26b9b66593017a88d32043f06fdb5895e706fe82d44e57709f77"
+        },
+        "authenticator_data_hex": "9a565e963a3f90155be0619522784241e7a26695e179562767129739af4083050500000007",
+        "client_data_json_utf8": "{\"type\":\"webauthn.get\",\"challenge\":\"H4LKXpJsOGRvTy7l3xgaOy7FTtCD2oa2LhV_jRJy_NA\",\"origin\":\"https://mrp.sigilprotocol.org\",\"crossOrigin\":false}",
+        "fido2_sign_count": 7
       }
     },
     {
       "schema_version": {
         "major": 0,
-        "minor": 3,
+        "minor": 4,
         "patch": 0
       },
       "ota_residency_manifest": {
         "schema_version": {
           "major": 0,
-          "minor": 3,
+          "minor": 4,
           "patch": 0
         },
         "release_id": "ota-sigil-nerve-rt-0.3.0-ca",
         "target_firmware_version": {
           "major": 0,
-          "minor": 3,
+          "minor": 4,
           "patch": 0
         },
         "target_hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1",
@@ -447,13 +456,13 @@
         },
         "primary_release_signature": {
           "scheme": "SIGNATURE_SCHEME_ED25519",
-          "signer_key_fingerprint": "7171717171717171717171717171717171717171717171717171717171717171",
-          "signature_hex": "34343434343434343434343434343434343434343434343434343434343434340404040404040404040404040404040404040404040404040404040404040400"
+          "signer_key_fingerprint": "8d0a1c7d8075651a44b9fd34dd7733d43e6ef511cc75f68c3073c13b8e42f571",
+          "signature_hex": "64870e47304fabb87ce61cd473ffb41d60262538d91840bd939e0fc6c3d01b1f84cabc9b843868a1a142b7ed3a10401c0b1ca07351968a2d7b9cdf4d14b40404"
         },
         "secondary_cosigner_signature": {
           "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-          "signer_key_fingerprint": "7272727272727272727272727272727272727272727272727272727272727272",
-          "signature_hex": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a1111111111111111111111111111111111111111111111111111111111111111"
+          "signer_key_fingerprint": "3a4df123b6f1430a7d2c8799a33d2c1e1d1fc55b6b5438593f4422cd3d919f1e",
+          "signature_hex": "6ef2245267f95d20ba19a61517b143e9f1d4624b6e0f435cf165024c8398396b6f73b417a6d97e62ff33015b8148a6c62d74f101c370b96df66e84c0806f9e21"
         }
       }
     }

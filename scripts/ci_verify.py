@@ -1950,6 +1950,38 @@ def check_gate_14_standards_and_cryptographic_compliance() -> list[str]:
     return errs
 
 
+
+def check_gate_15_cross_vendor_verify_spec_and_compiler_hygiene() -> list[str]:
+    """Gate 15: Executes scripts/verify_spec.py (SPEC-06.2) and audits generated Rust/TS/Solidity/Rego hygiene (AUD-01..12)."""
+    errs: list[str] = []
+    proc = subprocess.run(
+        [sys.executable, str(REPO_ROOT / "scripts" / "verify_spec.py")],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0:
+        errs.append(f"[Gate 15 verify_spec.py] {proc.stderr.strip() or proc.stdout.strip()}")
+
+    rs_txt = (REPO_ROOT / "gen" / "rust" / "src" / "sigil_v1.rs").read_text(encoding="utf-8")
+    unconditional_structs = re.findall(r'(?<!#\[cfg\(feature = "alloc"\)\]\n)#\[derive[^\]]+\]\npub struct ([A-Za-z0-9_]+)', rs_txt)
+    if len(unconditional_structs) < 20:
+        errs.append(f"[Gate 15 AUD-01] Expected >= 20 pure stack-only no_std Rust structs, found {len(unconditional_structs)}")
+
+    ts_txt = (REPO_ROOT / "gen" / "ts" / "src" / "sigil_v1.ts").read_text(encoding="utf-8")
+    if "export interface TelemetryEnvelopeJson" not in ts_txt or "export function jcsCanonicalize" not in ts_txt:
+        errs.append("[Gate 15 AUD-02] Missing TelemetryEnvelopeJson or jcsCanonicalize in gen/ts/src/sigil_v1.ts")
+
+    for rf in sorted((REPO_ROOT / "gen" / "rego").rglob("*.rego")):
+        rtxt = rf.read_text(encoding="utf-8")
+        if "object.keys(" in rtxt:
+            errs.append(f"[Gate 15 AUD-11] Undefined OPA function `object.keys` in {rf.name}")
+        if "import rego.v1" in rtxt:
+            errs.append(f"[Gate 15 AUD-11] Redundant `import rego.v1` under OPA 1.x `--strict` in {rf.name}")
+
+    return errs
+
+
 def main() -> int:
     files = iter_tracked_files(REPO_ROOT)
     all_errors: list[str] = []
@@ -1967,6 +1999,7 @@ def main() -> int:
     all_errors.extend(check_gate_12_zk_witnesses_and_guilds_recovery())
     all_errors.extend(check_gate_13_whole_ecosystem_gaps_a_through_f())
     all_errors.extend(check_gate_14_standards_and_cryptographic_compliance())
+    all_errors.extend(check_gate_15_cross_vendor_verify_spec_and_compiler_hygiene())
 
     if all_errors:
         print(f"[CI FAIL] {len(all_errors)} issue(s) detected:", file=sys.stderr)
@@ -1974,7 +2007,7 @@ def main() -> int:
             print(f"  - {e}", file=sys.stderr)
         return 1
 
-    print(f"[CI PASS] All 14 gates green across {len(files)} tracked repository files.")
+    print(f"[CI PASS] All 15 gates green across {len(files)} tracked repository files.")
     return 0
 
 

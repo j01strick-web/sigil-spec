@@ -1,11 +1,11 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic Universal Evidence-Graph & Statutory Effectivity Window Vectors (SPEC-10.1 & SPEC-10.2)",
-  "spec_version": "0.3.1",
+  "spec_version": "0.4.0",
   "evidence_graph_bundle": {
     "@context": "https://sigilprotocol.org/schemas/rulepack/evidence_graph.jsonld",
     "type": "EvidenceGraphBundle",
     "bundle_id": "urn:sigil:evidence:plant-alpha-01:fair-lot-0001",
-    "schema_version": "0.3.1",
+    "schema_version": "0.4.0",
     "facility_urn": "urn:sigil:synthetic:facility:plant-alpha-01",
     "evaluation_context": {
       "reference_unix_ms": 1798156800000,
@@ -110,5 +110,43 @@
       "expected_active_pack_id": null,
       "expected_status": "EFFECTIVITY_WINDOW_STATUS_NOT_YET_EFFECTIVE"
     }
-  ]
+  ],
+  "rulepack_evidence_attestation": {
+    "schema_version": {
+      "major": 0,
+      "minor": 4,
+      "patch": 0
+    },
+    "attestation_id": "rulepack-attest-fair-0001",
+    "pack_id": "pack:intl-first-article-inspection-baseline:v1",
+    "pack_version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    },
+    "pack_bundle_merkle_root": "7c01522761413573501e1afa6875f8a06c600f0bfd83bb5097600a3feeef7138",
+    "evidence_graph_sha256": "76ecdbd8dfe2f81c277d0215fe3cf3e662c8f128b153f635c6a82ad619d7e6b2",
+    "evaluated_time": {
+      "observed_unix_ms": 1798156800000,
+      "monotonic_uptime_ms": 86400000,
+      "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+      "last_authenticated_sync_unix_ms": 1798156795000,
+      "holdover_elapsed_ms": 5000,
+      "oscillator_drift_ppm": 2.0,
+      "time_uncertainty_ms": 4,
+      "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+      "configured_max_uncertainty_ms": 250,
+      "replayed_during_offline_catchup": false,
+      "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE"
+    },
+    "effectivity_status": "EFFECTIVITY_WINDOW_STATUS_ACTIVE_IN_FORCE",
+    "compliant": true,
+    "evaluated_vertex_count": 4,
+    "violation_count": 0,
+    "evaluator_signature": {
+      "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+      "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
+      "signature_hex": "1609c14b46497ae8388185d4ae60727c26ea8eb9aa43aa34158a06edbf7001941e626b018f852a502adee96f92b8dc4c4660143fcfe7240c9524a37e0c50a0be"
+    }
+  }
 }

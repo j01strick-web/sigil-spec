@@ -1,6 +1,6 @@
 {
   "name": "@sigil-protocol/sigil-spec",
-  "version": "0.4.0-rc.1",
+  "version": "0.4.0",
   "license": "Apache-2.0",
   "protobuf_package": "sigil.v1",
   "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -71,7 +71,10 @@
     "codegen_lockfile": "codegen.lock.json",
     "sha256_manifest": "SHA256SUMS",
     "generated_targets": {
-      "rust": "gen/rust/src/sigil_v1.rs",
+      "rust": [
+        "gen/rust/src/sigil_v1.rs",
+        "gen/rust/src/wire.rs"
+      ],
       "typescript": "gen/ts/src/sigil_v1.ts",
       "python": "gen/python/sigil_spec/v1/types.py",
       "solidity": [
@@ -83,14 +86,16 @@
         "gen/solidity/SigilTypesV1.sol"
       ],
       "rego": [
-        "gen/rego/sigil/v1/commitment_privacy_guard.rego",
+        "gen/rego/sigil/v1/crypto_primitives.rego",
         "gen/rego/sigil/v1/envelope_guard.rego",
-        "gen/rego/sigil/v1/guild_and_recovery_guard.rego",
-        "gen/rego/sigil/v1/rulepack_lockfile_guard.rego",
-        "gen/rego/sigil/v1/safety_hitl_and_ota_guard.rego",
         "gen/rego/sigil/v1/settlement_time_guard.rego",
+        "gen/rego/sigil/v1/commitment_privacy_guard.rego",
         "gen/rego/sigil/v1/vault_drift_guard.rego",
-        "gen/rego/sigil/v1/zk_witness_privacy_guard.rego"
+        "gen/rego/sigil/v1/rulepack_lockfile_guard.rego",
+        "gen/rego/sigil/v1/zk_witness_privacy_guard.rego",
+        "gen/rego/sigil/v1/guild_and_recovery_guard.rego",
+        "gen/rego/sigil/v1/safety_hitl_and_ota_guard.rego",
+        "gen/rego/sigil/v1/policies_test.rego"
       ]
     },
     "normative_specs": [
@@ -130,7 +135,8 @@
     "zk_schema_linter": "scripts/zk_schema_lint.py",
     "unit_catalog": "schemas/units/si_unit_catalog.json",
     "verifiable_credentials_jsonld": "schemas/credentials/sigil_vc_v2_dpp.jsonld",
-    "standards_traceability_matrix": "spec/standards/standards_traceability_matrix.json"
+    "standards_traceability_matrix": "spec/standards/standards_traceability_matrix.json",
+    "conformance_runner": "scripts/verify_spec.py"
   },
-  "phase_gate": "Wave 1 Audit Hardening Complete (Native Protobuf oneof, Authenticated ABIs, Vacuous-Root Closure, Exact BN254/Pallas & IEEE 1459)"
+  "phase_gate": "v0.4.0 Multi-Compiler, JCS Cryptographic & Whole-Ecosystem Audit Hardened"
 }

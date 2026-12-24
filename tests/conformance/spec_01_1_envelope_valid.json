@@ -2,9 +2,8 @@
   "header": {
     "schema_version": {
       "major": 0,
-      "minor": 1,
-      "patch": 0,
-      "prerelease": "rc.2"
+      "minor": 4,
+      "patch": 0
     },
     "envelope_id": "019400a0-0000-7000-8000-000000000001",
     "monotonic_seq": 42,
@@ -15,7 +14,7 @@
       "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
       "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
       "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-      "hardware_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "hardware_key_fingerprint": "35709516bb50c3690e1ffe5ac4df69ec7886f8174d0a9fd998dc567b8a4356fd",
       "hcl_profile_id": "hcl:meter:synthetic-3ph-600v:v1"
     },
     "prev_envelope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
@@ -23,13 +22,14 @@
       "replayed_from_offline_buffer": false,
       "boot_generation": 1,
       "buffered_duration_ms": 0
-    }
+    },
+    "w3c_traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
   },
   "payload_kind": "ENVELOPE_PAYLOAD_KIND_POMW_TELEMETRY_FRAME",
   "payload_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
   "hardware_signature": {
     "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-    "signer_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+    "signer_key_fingerprint": "35709516bb50c3690e1ffe5ac4df69ec7886f8174d0a9fd998dc567b8a4356fd",
+    "signature_hex": "7c2491a383676936401098b489bb7acd4dbe076beedb77638cc2ef951f1c80542b86a0642ea9a0b03e19c2037b1e8901cdd9303cb7e7e8649737cfefe7cda317"
   }
 }

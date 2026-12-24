@@ -2,16 +2,15 @@
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Reference Owner-Key Sovereignty Envelope (SPEC-04.2 \u2014 Born-Clean Synthetic)",
   "schema_version": {
     "major": 0,
-    "minor": 1,
-    "patch": 0,
-    "prerelease": "rc.2"
+    "minor": 4,
+    "patch": 0
   },
   "facility_urn": "urn:sigil:synthetic:facility:plant-alpha-01",
   "custody_model": "OWNER_KEY_CUSTODY_MODEL_THRESHOLD_M_OF_N",
   "threshold_m": 2,
   "total_guardians_n": 3,
   "master_signature_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-  "owner_master_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+  "owner_master_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
   "policy_sequence": 3,
   "external_vendor_key_escrow_prohibited": true,
   "delegated_device_grants": [
@@ -22,18 +21,23 @@
         "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_CENTER",
         "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
         "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-        "hardware_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "hardware_key_fingerprint": "35709516bb50c3690e1ffe5ac4df69ec7886f8174d0a9fd998dc567b8a4356fd",
         "hcl_profile_id": "hcl:gateway:mode-a-cellular-sidecar-sgp32:v1"
       },
       "device_signature_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-      "device_public_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "device_public_key_fingerprint": "35709516bb50c3690e1ffe5ac4df69ec7886f8174d0a9fd998dc567b8a4356fd",
       "valid_from_unix_ms": 1798156800000,
       "valid_until_unix_ms": 1829692800000,
       "status": "DELEGATED_KEY_STATUS_ACTIVE",
       "owner_authorization_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-        "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
-        "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+        "signer_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
+        "signature_hex": "4925bdde205f9741651297725dd19a9ffa1efea60696c8b70600c5facdfac9676ac71dcaae728b3f13612a12497d4058436d05b8d53ed594add08919bd8f3817"
+      },
+      "device_public_key": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "p256_qx_hex": "ae99541a27e92c80326298123e17d6eaa91e6c063354a92a1f2653aa42112ed1",
+        "p256_qy_hex": "93ff04542c31f1e95bd370393a19462d7a5c4bd01268dfedee89460a703550e5"
       }
     },
     {
@@ -43,26 +47,31 @@
         "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
         "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
         "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-        "hardware_key_fingerprint": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+        "hardware_key_fingerprint": "9ce840a2ade3b5a3928a2da936440dd3052875de448a7ff6a0bb09c9b20046a6",
         "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
       },
       "device_signature_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-      "device_public_key_fingerprint": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+      "device_public_key_fingerprint": "9ce840a2ade3b5a3928a2da936440dd3052875de448a7ff6a0bb09c9b20046a6",
       "valid_from_unix_ms": 1790000000000,
       "valid_until_unix_ms": 1821536000000,
       "status": "DELEGATED_KEY_STATUS_REVOKED_BY_OWNER",
       "owner_authorization_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-        "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
-        "signature_hex": "22222222222222222222222222222222222222222222222222222222222222222a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a"
+        "signer_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
+        "signature_hex": "0a7eaa2b14221696dd16640c709f0e20082ce76694053a21ea6c89bf0567e2357b15054ae52915bbfd4a18f75570ed022209d85ef625f2309cd22bf21b3c2d30"
+      },
+      "device_public_key": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "p256_qx_hex": "f05b9d0d79d45c82dcc7dc18845706556c045185a9d728220986e3070d45f85a",
+        "p256_qy_hex": "3b9b244985507f3500ef7159dea6e47b2bf7ebc62b6d75c3e31208c0b8e21ade"
       }
     }
   ],
   "active_revocations": [
     {
       "revocation_id": "rev-bay02-tamper-001",
-      "facility_owner_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
-      "revoked_device_key_fingerprint": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+      "facility_owner_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
+      "revoked_device_key_fingerprint": "9ce840a2ade3b5a3928a2da936440dd3052875de448a7ff6a0bb09c9b20046a6",
       "reason": "KEY_REVOCATION_REASON_CHASSIS_TAMPER_ZEROIZED",
       "revocation_time": {
         "observed_unix_ms": 1798156800000,
@@ -80,14 +89,19 @@
       "policy_sequence": 3,
       "owner_revocation_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-        "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
-        "signature_hex": "23232323232323232323232323232323232323232323232323232323232323233b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b"
+        "signer_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
+        "signature_hex": "9591c5096a3a5facd90028875e9c80de1000c641f29c0bca0aa88ca5fbbb14d2379c9f761b671cc05861720db079354f317a299c072b43836874ae9766116f78"
       }
     }
   ],
   "owner_envelope_signature": {
     "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-    "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
-    "signature_hex": "24242424242424242424242424242424242424242424242424242424242424244c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c"
+    "signer_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
+    "signature_hex": "abb313a1da4af129c053f8db6ab5ff38473f6cab14f07fa0af2d6634a825a16a42ee72515889195ac9af241a1291fcf6f0109b153be45b8339cda5a7351520c9"
+  },
+  "owner_master_public_key": {
+    "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+    "p256_qx_hex": "e260a98c8cd5d98fc2ccb388faeb01b7010b1187ccff23fffd6cb4609c2fe637",
+    "p256_qy_hex": "0b5dc69f09c1302bf72b568949c5ec2d2d00614377969ba0124aa7cf20be564e"
   }
 }

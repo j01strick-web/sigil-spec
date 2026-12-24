@@ -1,0 +1,27 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Deterministic Binary Protobuf v3 Wire Vectors (SPEC-06.2 \u2014 v0.4.0)",
+  "spec_version": "0.4.0",
+  "vectors": [
+    {
+      "vector_id": "bin-01-telemetry-envelope",
+      "message_type": "TelemetryEnvelope",
+      "byte_length": 349,
+      "expected_sha256": "964587c12720a4e98df405f34edf50680da8b47db9bc1ebf85095f0c8122ec7f",
+      "canonical_protobuf_hex": "0aad010a021004122430313934303061302d303030302d373030302d383030302d303030303030303030303031182a2080a0fdd3aa34280432520a2675726e3a736967696c3a73796e7468657469633a6261792d30313a636e632d6d696c6c2d30311005180120012a220a20aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa3a220a20bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb10011a1b736967696c2d76302e342e302d63616e6f6e6963616c2d706f6d7722220a20f53bba019b42616dbd0fbca4bd95a4855c71a645a16da91f2b76700fb876c69a2a68080112220a20aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1a4021212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+    },
+    {
+      "vector_id": "bin-02-pomw-rotary-oneof-frame",
+      "message_type": "PomwTelemetryFrame",
+      "byte_length": 78,
+      "expected_sha256": "af4ced1ee34d91bd6660a6ec51888c45c6f6349a51b348d5871e7aab7d98a346",
+      "canonical_protobuf_hex": "2001319a9999999999c93f3a2d090000000000c08240290000000000004e4031000000000011d240410000000040add240590000000000e8ac405212093b43d5598ca2a340110000000000802040"
+    },
+    {
+      "vector_id": "bin-03-fixed-cadence-epoch-commitment",
+      "message_type": "FixedCadenceEpochCommitment",
+      "byte_length": 129,
+      "expected_sha256": "ff8c05c3859f07ce1d8d70893693fe176ef997f50dba71d047c080e4c23d6fdc",
+      "canonical_protobuf_hex": "18642080a0fdd3aa3428901c300a38800840014a220a20515151515151515151515151515151515151515151515151515151515151515152220a2061616161616161616161616161616161616161616161616161616161616161615a220a2050505050505050505050505050505050505050505050505050505050505050506801"
+    }
+  ]
+}

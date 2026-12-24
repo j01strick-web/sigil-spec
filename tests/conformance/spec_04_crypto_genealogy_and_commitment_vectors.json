@@ -1,9 +1,9 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic Genealogy DAG & Fixed-Cadence Chaffed Commitment Vectors (SPEC-04.1 & SPEC-04.2)",
-  "spec_version": "0.1.0-rc.2",
+  "spec_version": "0.4.0",
   "genealogy_dag_trace": [
     {
-      "node_digest": "1010101010101010101010101010101010101010101010101010101010101010",
+      "node_digest": "4b3b6acd8b8fca60d469d400a22e0c7a5e92d70a0a51e5d7ba2652d2de64fb67",
       "node_kind": "GENEALOGY_NODE_KIND_RAW_MILL_HEAT_LOT",
       "blinded_serial_or_lot_commitment": "1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
       "parent_edges": [],
@@ -13,7 +13,7 @@
         "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_CENTER",
         "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
         "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-        "hardware_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "hardware_key_fingerprint": "35709516bb50c3690e1ffe5ac4df69ec7886f8174d0a9fd998dc567b8a4356fd",
         "hcl_profile_id": "hcl:gateway:mode-a-cellular-sidecar-sgp32:v1"
       },
       "event_time": {
@@ -49,17 +49,17 @@
       "bound_pomw_envelope_digests": [],
       "node_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-        "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
-        "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+        "signer_key_fingerprint": "35709516bb50c3690e1ffe5ac4df69ec7886f8174d0a9fd998dc567b8a4356fd",
+        "signature_hex": "e8238c161214f55b5e93482ad2303e2b39d85a8ae4983ae65069d4fff1db92d643587a03f6926e4ea0bed75b86f28ecbc3fa59977a7eb12702b9994932dce7ef"
       }
     },
     {
-      "node_digest": "2020202020202020202020202020202020202020202020202020202020202020",
+      "node_digest": "375098176581f4348ec816b09058c8637d779cfbb11e0200feb5ff36cf6aec78",
       "node_kind": "GENEALOGY_NODE_KIND_LOT_SPLIT_OFFCUT",
       "blinded_serial_or_lot_commitment": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a",
       "parent_edges": [
         {
-          "parent_node_digest": "1010101010101010101010101010101010101010101010101010101010101010",
+          "parent_node_digest": "4b3b6acd8b8fca60d469d400a22e0c7a5e92d70a0a51e5d7ba2652d2de64fb67",
           "allocated_parent_mass_ratio": 0.4,
           "allocated_mass_kg": 40.0,
           "kerf_or_scrap_loss_kg": 0.5
@@ -71,7 +71,7 @@
         "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_CENTER",
         "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
         "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-        "hardware_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "hardware_key_fingerprint": "35709516bb50c3690e1ffe5ac4df69ec7886f8174d0a9fd998dc567b8a4356fd",
         "hcl_profile_id": "hcl:gateway:mode-a-cellular-sidecar-sgp32:v1"
       },
       "event_time": {
@@ -93,17 +93,17 @@
       ],
       "node_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-        "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
-        "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+        "signer_key_fingerprint": "35709516bb50c3690e1ffe5ac4df69ec7886f8174d0a9fd998dc567b8a4356fd",
+        "signature_hex": "4fb68a6763b9746a6e13c53358bf5d0dfc55b55f29854c92c1ddc468f7cd3fa21e389e62bcd97fe7d406621ac3b89a6df18455b01bd2ddcf5db1d7e760ba93d4"
       }
     },
     {
-      "node_digest": "2121212121212121212121212121212121212121212121212121212121212121",
+      "node_digest": "cdca50bcaa82d69337a58032edd6de94f148ad732f0a2528f6507ea529dffeb1",
       "node_kind": "GENEALOGY_NODE_KIND_LOT_SPLIT_OFFCUT",
       "blinded_serial_or_lot_commitment": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b",
       "parent_edges": [
         {
-          "parent_node_digest": "1010101010101010101010101010101010101010101010101010101010101010",
+          "parent_node_digest": "4b3b6acd8b8fca60d469d400a22e0c7a5e92d70a0a51e5d7ba2652d2de64fb67",
           "allocated_parent_mass_ratio": 0.6,
           "allocated_mass_kg": 60.0,
           "kerf_or_scrap_loss_kg": 0.5
@@ -115,7 +115,7 @@
         "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_CENTER",
         "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
         "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-        "hardware_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "hardware_key_fingerprint": "35709516bb50c3690e1ffe5ac4df69ec7886f8174d0a9fd998dc567b8a4356fd",
         "hcl_profile_id": "hcl:gateway:mode-a-cellular-sidecar-sgp32:v1"
       },
       "event_time": {
@@ -137,17 +137,17 @@
       ],
       "node_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-        "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
-        "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+        "signer_key_fingerprint": "35709516bb50c3690e1ffe5ac4df69ec7886f8174d0a9fd998dc567b8a4356fd",
+        "signature_hex": "8abaecccb115d8d1a091703fe7e6168db2206ff8d3f86fce21fe02451456f82242bf58f3dfad3c31fdaa260ec03fa5f55352c5dbb0d58567b9ef6333742a1851"
       }
     },
     {
-      "node_digest": "3030303030303030303030303030303030303030303030303030303030303030",
+      "node_digest": "56d8d269d91b9f6153e2c5a0465a8937ee506586c495557890280fb3736fd538",
       "node_kind": "GENEALOGY_NODE_KIND_OSP_OUTBOUND_DISPATCH",
       "blinded_serial_or_lot_commitment": "3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a",
       "parent_edges": [
         {
-          "parent_node_digest": "2020202020202020202020202020202020202020202020202020202020202020",
+          "parent_node_digest": "375098176581f4348ec816b09058c8637d779cfbb11e0200feb5ff36cf6aec78",
           "allocated_parent_mass_ratio": 1.0,
           "allocated_mass_kg": 39.5,
           "kerf_or_scrap_loss_kg": 18.2
@@ -159,7 +159,7 @@
         "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_CENTER",
         "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
         "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-        "hardware_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "hardware_key_fingerprint": "35709516bb50c3690e1ffe5ac4df69ec7886f8174d0a9fd998dc567b8a4356fd",
         "hcl_profile_id": "hcl:gateway:mode-a-cellular-sidecar-sgp32:v1"
       },
       "event_time": {
@@ -177,7 +177,7 @@
       },
       "osp_hop": {
         "osp_process_class": "OSP_PROCESS_CLASS_HEAT_TREAT_AMS2750",
-        "origin_facility_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+        "origin_facility_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
         "processor_facility_key_fingerprint": "9191919191919191919191919191919191919191919191919191919191919191",
         "outbound_dispatch_unix_ms": 1798156800000,
         "transit_seal_manifest_digest": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c"
@@ -188,17 +188,17 @@
       ],
       "node_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-        "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
-        "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+        "signer_key_fingerprint": "35709516bb50c3690e1ffe5ac4df69ec7886f8174d0a9fd998dc567b8a4356fd",
+        "signature_hex": "1c35dbf682cad5bf3c70be6fdda4a1c005dbe96a681d2ff357dbdae7630311594d4efce75e9de44b90fd1e8a0ec13d31dc5819c77747a9faad4a35942e3c59c2"
       }
     },
     {
-      "node_digest": "4040404040404040404040404040404040404040404040404040404040404040",
+      "node_digest": "a01618ae69c083936a5504b42bf9fb64f5260351229aa89b7afc583c77b6d9dd",
       "node_kind": "GENEALOGY_NODE_KIND_OSP_INBOUND_RECEIPT",
       "blinded_serial_or_lot_commitment": "4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a",
       "parent_edges": [
         {
-          "parent_node_digest": "3030303030303030303030303030303030303030303030303030303030303030",
+          "parent_node_digest": "56d8d269d91b9f6153e2c5a0465a8937ee506586c495557890280fb3736fd538",
           "allocated_parent_mass_ratio": 1.0,
           "allocated_mass_kg": 21.3,
           "kerf_or_scrap_loss_kg": 0.0
@@ -210,7 +210,7 @@
         "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_CENTER",
         "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
         "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-        "hardware_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "hardware_key_fingerprint": "35709516bb50c3690e1ffe5ac4df69ec7886f8174d0a9fd998dc567b8a4356fd",
         "hcl_profile_id": "hcl:gateway:mode-a-cellular-sidecar-sgp32:v1"
       },
       "event_time": {
@@ -228,7 +228,7 @@
       },
       "osp_hop": {
         "osp_process_class": "OSP_PROCESS_CLASS_HEAT_TREAT_AMS2750",
-        "origin_facility_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+        "origin_facility_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
         "processor_facility_key_fingerprint": "9191919191919191919191919191919191919191919191919191919191919191",
         "outbound_dispatch_unix_ms": 1798156800000,
         "inbound_receipt_unix_ms": 1798243200000,
@@ -241,8 +241,8 @@
       "bound_pomw_envelope_digests": [],
       "node_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-        "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
-        "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+        "signer_key_fingerprint": "35709516bb50c3690e1ffe5ac4df69ec7886f8174d0a9fd998dc567b8a4356fd",
+        "signature_hex": "197a4a8b8c41b60b6b6ba6f6123dfde040d61888e0d20c4cb7ae61f07706695121d7dbe68927ae4d82f1d25b3ad0fb895014480651c6f3cf5a3615322f6307de"
       }
     }
   ],
@@ -250,11 +250,10 @@
     {
       "schema_version": {
         "major": 0,
-        "minor": 1,
-        "patch": 0,
-        "prerelease": "rc.2"
+        "minor": 4,
+        "patch": 0
       },
-      "facility_owner_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+      "facility_owner_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
       "epoch_index": 100,
       "epoch_window_start_unix_ms": 1798156800000,
       "epoch_cadence_s": 3600,
@@ -266,19 +265,18 @@
       "prev_epoch_merkle_root": "5050505050505050505050505050505050505050505050505050505050505050",
       "gateway_hardware_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-        "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
-        "signature_hex": "22222222222222222222222222222222222222222222222222222222222222222a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a"
+        "signer_key_fingerprint": "35709516bb50c3690e1ffe5ac4df69ec7886f8174d0a9fd998dc567b8a4356fd",
+        "signature_hex": "6e93ea1d29d02055eac2048e8d9c04622edf5c9714745641d727ff99900547d44f9a67aa46237a0f743062165e066e3950083592a0e6c5bd4aedb8b13a5fb841"
       },
       "target_chain_id": 1
     },
     {
       "schema_version": {
         "major": 0,
-        "minor": 1,
-        "patch": 0,
-        "prerelease": "rc.2"
+        "minor": 4,
+        "patch": 0
       },
-      "facility_owner_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+      "facility_owner_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
       "epoch_index": 101,
       "epoch_window_start_unix_ms": 1798160400000,
       "epoch_cadence_s": 3600,
@@ -290,19 +288,18 @@
       "prev_epoch_merkle_root": "5151515151515151515151515151515151515151515151515151515151515151",
       "gateway_hardware_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-        "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
-        "signature_hex": "22222222222222222222222222222222222222222222222222222222222222222a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a"
+        "signer_key_fingerprint": "35709516bb50c3690e1ffe5ac4df69ec7886f8174d0a9fd998dc567b8a4356fd",
+        "signature_hex": "036aa5602bda93334898be6f5fb60b44d1fab79b2d93ec0d0f48c8066b1c761c7651be41b01b7ba02f1a11f73336b2dd6dcec070b5999eabecaa5645c2ffac9f"
       },
       "target_chain_id": 1
     },
     {
       "schema_version": {
         "major": 0,
-        "minor": 1,
-        "patch": 0,
-        "prerelease": "rc.2"
+        "minor": 4,
+        "patch": 0
       },
-      "facility_owner_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+      "facility_owner_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
       "epoch_index": 102,
       "epoch_window_start_unix_ms": 1798164000000,
       "epoch_cadence_s": 3600,
@@ -314,8 +311,8 @@
       "prev_epoch_merkle_root": "5252525252525252525252525252525252525252525252525252525252525252",
       "gateway_hardware_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-        "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
-        "signature_hex": "22222222222222222222222222222222222222222222222222222222222222222a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a"
+        "signer_key_fingerprint": "35709516bb50c3690e1ffe5ac4df69ec7886f8174d0a9fd998dc567b8a4356fd",
+        "signature_hex": "213d83a9c8c118a3f42380798402c9d95e1eacf6c0b3287752a179c08f66de38175b5d117f4c626034ec540467cc5a58228d764163d5542e9c5d330c3d8816fb"
       },
       "target_chain_id": 1
     }

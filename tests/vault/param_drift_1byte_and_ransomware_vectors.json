@@ -1,11 +1,11 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic 1-Byte Parameter-Drift & Ransomware Diff Alerts (SPEC-07.2 \u2014 NRV-V3-09)",
-  "spec_version": "0.2.0",
+  "spec_version": "0.4.0",
   "alerts": [
     {
       "schema_version": {
         "major": 0,
-        "minor": 2,
+        "minor": 4,
         "patch": 0
       },
       "alert_id": "drift-alert-fanuc-1byte-backlash-0001",
@@ -14,7 +14,7 @@
         "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
         "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
         "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-        "hardware_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+        "hardware_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
         "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
       },
       "controller_family": "CONTROLLER_VENDOR_FAMILY_FANUC_FOCAS",
@@ -57,14 +57,14 @@
       ],
       "vault_hardware_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-        "signer_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
-        "signature_hex": "25252525252525252525252525252525252525252525252525252525252525251a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a"
+        "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
+        "signature_hex": "474c7d85c0eef78794c89c5ace706eb035ef1825062563df5ef4dfe53764ca6407b147035a33f7f22503dce610c94d77e842d33c831595cdfabf03f7b91e527d"
       }
     },
     {
       "schema_version": {
         "major": 0,
-        "minor": 2,
+        "minor": 4,
         "patch": 0
       },
       "alert_id": "drift-alert-siemens-ransomware-0002",
@@ -73,7 +73,7 @@
         "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
         "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
         "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-        "hardware_key_fingerprint": "8383838383838383838383838383838383838383838383838383838383838383",
+        "hardware_key_fingerprint": "7c5f14bfa21ecc54bb07f27f6a8b4a5da8ea882256e48745f7d7f063ea897f39",
         "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
       },
       "controller_family": "CONTROLLER_VENDOR_FAMILY_SIEMENS_SINUMERIK",
@@ -116,14 +116,14 @@
       ],
       "vault_hardware_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-        "signer_key_fingerprint": "8383838383838383838383838383838383838383838383838383838383838383",
-        "signature_hex": "26262626262626262626262626262626262626262626262626262626262626261b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b"
+        "signer_key_fingerprint": "7c5f14bfa21ecc54bb07f27f6a8b4a5da8ea882256e48745f7d7f063ea897f39",
+        "signature_hex": "8cc586ce5a96b030b8c62b2523c972c5533d1da72e26fd2d1fa37f1b992b88a12ff61806e2a2742356a55f4f759eee67486473b14ce5137ac5c1b0fbc393c7f6"
       }
     },
     {
       "schema_version": {
         "major": 0,
-        "minor": 2,
+        "minor": 4,
         "patch": 0
       },
       "alert_id": "drift-alert-haas-fido2-approved-ecn-0003",
@@ -132,7 +132,7 @@
         "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
         "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
         "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-        "hardware_key_fingerprint": "8585858585858585858585858585858585858585858585858585858585858585",
+        "hardware_key_fingerprint": "c166cc02deba45a1a52332142bee1423e55d0cad2ce57514e8a71e866ff6f7eb",
         "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
       },
       "controller_family": "CONTROLLER_VENDOR_FAMILY_HAAS_NGC",
@@ -176,8 +176,8 @@
       ],
       "vault_hardware_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-        "signer_key_fingerprint": "8585858585858585858585858585858585858585858585858585858585858585",
-        "signature_hex": "25252525252525252525252525252525252525252525252525252525252525251a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a"
+        "signer_key_fingerprint": "c166cc02deba45a1a52332142bee1423e55d0cad2ce57514e8a71e866ff6f7eb",
+        "signature_hex": "322bb5e8c1da1308709471dbb22aba8156190944125b926ff8ba4958ae95d7135bab303c81995489434ba80b8e1f67d9201deb785869679ea954318534aea4bc"
       }
     }
   ]

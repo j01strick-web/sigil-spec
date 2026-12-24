@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Layer 0 Contract Spine CI: Minisign-Verified Buf Lint/Breaking, 14-Gate Security & Fuzz Suite, SPDX/DCO & SHA256SUMS
+# Layer 0 Contract Spine CI: Buf, Rust (no_std + alloc), TypeScript, Solidity, OPA v1.23.3 & 15-Gate Python Verifier
 
 name: sigil-spec-ci-and-codegen
 
@@ -18,22 +18,23 @@ permissions:
   contents: read
 
 jobs:
-  verify-spine-and-codegen:
-    name: Buf Lint/Breaking, 14-Gate Security & Adversarial Suite, DCO & SHA-256 Integrity
+  verify-spine-compilers-and-security:
+    name: Buf, Rust no_std, TypeScript, Solidity, OPA v1.23.3 & 15-Gate Conformance
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     env:
       BUF_VERSION: "v1.47.2"
-      # Official Buf CLI Ed25519 Minisign public key (https://buf.build/docs/cli/installation/)
       BUF_MINISIGN_PUBKEY: "RWQ/i9xseZwBVE7pEniCNjlNOeeyp4BQgdZDLQcAohxEAH5Uj5DEKjv6"
+      OPA_VERSION: "v1.23.3"
+      OPA_LINUX_AMD64_SHA256: "eb9f15fa31dcef64b0becae753dbd3e27ec6fe7641748614d4ea7903af50bd1c"
     steps:
-      - name: Checkout repository (SHA-pinned, least-privilege, non-persisted token)
+      - name: Checkout repository (SHA-pinned, non-persisted token)
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Verify DCO 1.1 Signed-off-by trailer across all pushed or PR commits
+      - name: Verify DCO 1.1 Signed-off-by trailer across pushed or PR commits
         env:
           EVENT_NAME: ${{ github.event_name }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -49,25 +50,25 @@ jobs:
           else
             COMMITS="$(git rev-list --no-merges -n 1 "${PUSH_HEAD_SHA}")"
           fi
-          COUNT=0
           for sha in ${COMMITS}; do
             msg="$(git log -1 --format=%B "$sha")"
             if ! printf '%s\n' "$msg" | grep -qE '^Signed-off-by: .+ <.+@.+>$'; then
               echo "::error::Commit $sha is missing a valid DCO 1.1 Signed-off-by trailer (use git commit -s)."
               exit 1
             fi
-            COUNT=$((COUNT + 1))
           done
-          echo "[OK] DCO 1.1 Signed-off-by verified across ${COUNT} commit(s)."
 
-      - name: Provision isolated Python verification environment
+      - name: Provision Python verification environment
         run: |
           set -euo pipefail
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet --disable-pip-version-check \
             "jsonschema==4.23.0" "protobuf==5.28.3" "PyYAML==6.0.2" "cryptography==43.0.3"
 
-      - name: Install Buf CLI (Ed25519 Minisign + SHA-256 verified before execution)
+      - name: Install Buf CLI (Ed25519 Minisign + SHA-256 verified) & Run Buf Lint/Breaking
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/bin"
@@ -80,37 +81,48 @@ jobs:
             --sig "$RUNNER_TEMP/buf_sha256.txt.minisig"
           curl -fsSL "${BASE_URL}/buf-Linux-x86_64" -o "$RUNNER_TEMP/bin/buf"
           EXPECTED_SHA="$(awk '/buf-Linux-x86_64$/ {print $1}' "$RUNNER_TEMP/buf_sha256.txt")"
-          if ! printf '%s' "${EXPECTED_SHA}" | grep -qE '^[0-9a-f]{64}$'; then
-            echo "::error::Failed to extract valid 64-hex SHA-256 for buf-Linux-x86_64"
-            exit 1
-          fi
           echo "${EXPECTED_SHA}  $RUNNER_TEMP/bin/buf" | sha256sum -c -
           chmod +x "$RUNNER_TEMP/bin/buf"
-          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-
-      - name: Run Buf build & STANDARD lint (SPEC-01.1)
-        run: |
-          set -euo pipefail
-          buf --version
-          buf build
-          buf lint
-
-      - name: Run Buf breaking-change check on Pull Requests
-        if: github.event_name == 'pull_request'
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: |
-          set -euo pipefail
-          if git cat-file -e "origin/${BASE_REF}:buf.yaml" 2>/dev/null; then
-            buf breaking --against ".git#branch=origin/${BASE_REF}"
-          else
-            echo "[INFO] Base branch has no buf.yaml yet; skipping breaking diff."
+          "$RUNNER_TEMP/bin/buf" build
+          "$RUNNER_TEMP/bin/buf" lint
+          if [ "${EVENT_NAME}" = "pull_request" ] && git cat-file -e "origin/${BASE_REF}:buf.yaml" 2>/dev/null; then
+            "$RUNNER_TEMP/bin/buf" breaking --against ".git#branch=origin/${BASE_REF}"
           fi
 
-      - name: Run 14-Gate Governance, Security, Adversarial Fuzz, Codegen Lockfile & SHA256SUMS Suite
+      - name: Compile & Test Generated Rust Crate (Pure heapless no_std + alloc + wire unit tests)
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/cargo_target
+          RUSTFLAGS: "-D warnings"
+        run: |
+          set -euo pipefail
+          cargo check --manifest-path gen/rust/Cargo.toml --no-default-features
+          cargo check --manifest-path gen/rust/Cargo.toml --all-targets
+          cargo test --manifest-path gen/rust/Cargo.toml
+
+      - name: Compile Generated TypeScript (tsc --strict) & Solidity Interfaces (solc 0.8.28)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/js_tools"
+          npm install --prefix "$RUNNER_TEMP/js_tools" --no-save --silent \
+            "typescript@5.7.2" "solc@0.8.28"
+          NODE_PATH="$RUNNER_TEMP/js_tools/node_modules" node scripts/compile_ts_and_sol.mjs
+
+      - name: Verify & Test Generated OPA Rego v1 Guards (OPA v1.23.3 --strict + opa test)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/opa"
+          curl -fsSL "https://github.com/open-policy-agent/opa/releases/download/${OPA_VERSION}/opa_linux_amd64_static" \
+            -o "$RUNNER_TEMP/opa/opa"
+          echo "${OPA_LINUX_AMD64_SHA256}  $RUNNER_TEMP/opa/opa" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/opa/opa"
+          "$RUNNER_TEMP/opa/opa" check --strict gen/rego/
+          "$RUNNER_TEMP/opa/opa" test --fail-on-empty -v gen/rego/
+
+      - name: Run Cross-Vendor Conformance, ZK Linter, 15-Gate Security Suite & SHA256SUMS
         run: |
           set -euo pipefail
           "$RUNNER_TEMP/venv/bin/python" scripts/zk_schema_lint.py --check
+          "$RUNNER_TEMP/venv/bin/python" scripts/verify_spec.py
           "$RUNNER_TEMP/venv/bin/python" scripts/ci_verify.py
           sha256sum -c SHA256SUMS
           git diff --exit-code

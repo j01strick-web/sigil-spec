@@ -1,12 +1,12 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic 4-Archetype Noir/Halo2 ZK-PoMW Witness & Proof Vectors (SPEC-08.1 & SPEC-08.2)",
-  "spec_version": "0.2.5",
+  "spec_version": "0.4.0",
   "witness_inputs": [
     {
       "schema_version": {
         "major": 0,
-        "minor": 2,
-        "patch": 5
+        "minor": 4,
+        "patch": 0
       },
       "proof_system": "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
       "scalar_field": "ZK_SCALAR_FIELD_BN254_FR",
@@ -56,8 +56,8 @@
     {
       "schema_version": {
         "major": 0,
-        "minor": 2,
-        "patch": 5
+        "minor": 4,
+        "patch": 0
       },
       "proof_system": "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
       "scalar_field": "ZK_SCALAR_FIELD_BN254_FR",
@@ -107,8 +107,8 @@
     {
       "schema_version": {
         "major": 0,
-        "minor": 2,
-        "patch": 5
+        "minor": 4,
+        "patch": 0
       },
       "proof_system": "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
       "scalar_field": "ZK_SCALAR_FIELD_BN254_FR",
@@ -158,8 +158,8 @@
     {
       "schema_version": {
         "major": 0,
-        "minor": 2,
-        "patch": 5
+        "minor": 4,
+        "patch": 0
       },
       "proof_system": "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
       "scalar_field": "ZK_SCALAR_FIELD_BN254_FR",
@@ -209,8 +209,8 @@
     {
       "schema_version": {
         "major": 0,
-        "minor": 2,
-        "patch": 5
+        "minor": 4,
+        "patch": 0
       },
       "proof_system": "ZK_PROOF_SYSTEM_HALO2_IPA_PALLAS",
       "scalar_field": "ZK_SCALAR_FIELD_PALLAS_FP",
@@ -262,8 +262,8 @@
     {
       "schema_version": {
         "major": 0,
-        "minor": 2,
-        "patch": 5
+        "minor": 4,
+        "patch": 0
       },
       "proof_id": "zk-pomw-proof-0001",
       "proof_system": "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
@@ -308,15 +308,15 @@
       "zero_gcode_and_cycle_time_leakage_verified": true,
       "prover_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-        "signer_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
-        "signature_hex": "27272727272727272727272727272727272727272727272727272727272727271c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c"
+        "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
+        "signature_hex": "04d30c695826c97cd7b70aeed02a3c0141065345ef315fd0a151a58d1670498973a1b5ea1c806ff246712c1ee3032e1e520b3ab23ef09e7854e06327118047a7"
       }
     },
     {
       "schema_version": {
         "major": 0,
-        "minor": 2,
-        "patch": 5
+        "minor": 4,
+        "patch": 0
       },
       "proof_id": "zk-pomw-proof-0002",
       "proof_system": "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
@@ -361,15 +361,15 @@
       "zero_gcode_and_cycle_time_leakage_verified": true,
       "prover_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-        "signer_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
-        "signature_hex": "27272727272727272727272727272727272727272727272727272727272727271c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c"
+        "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
+        "signature_hex": "3bb3e01b57562b385af1deec5a0da80a62b771746e672d3a02436d9fee4ffdd600501aa25b4118bd982f3b27c24255905a87e6fc4b6a63d98bcb95a5e4ad196c"
       }
     },
     {
       "schema_version": {
         "major": 0,
-        "minor": 2,
-        "patch": 5
+        "minor": 4,
+        "patch": 0
       },
       "proof_id": "zk-pomw-proof-0003",
       "proof_system": "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
@@ -414,15 +414,15 @@
       "zero_gcode_and_cycle_time_leakage_verified": true,
       "prover_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-        "signer_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
-        "signature_hex": "27272727272727272727272727272727272727272727272727272727272727271c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c"
+        "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
+        "signature_hex": "587435970b74573df33a89bb67b53653a9cb1a02ddb9860f8099d6cd07be324f442b014dd68d9abb9650baabf4828464b56628859251fc0583591488bdbc6b16"
       }
     },
     {
       "schema_version": {
         "major": 0,
-        "minor": 2,
-        "patch": 5
+        "minor": 4,
+        "patch": 0
       },
       "proof_id": "zk-pomw-proof-0004",
       "proof_system": "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
@@ -467,8 +467,8 @@
       "zero_gcode_and_cycle_time_leakage_verified": true,
       "prover_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-        "signer_key_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
-        "signature_hex": "27272727272727272727272727272727272727272727272727272727272727271c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c"
+        "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
+        "signature_hex": "02aeff65d3f2db7f04d9e3bbe64d8c8758bf8d1310313019ac07b260d28b774a73704f6953cab65626b69104779690015d2cb2803481ce0fdab19bcf0d39dff4"
       }
     }
   ]
