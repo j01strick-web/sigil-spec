@@ -25,6 +25,7 @@ SPDX_EXEMPT = {
     "abi/ISigilZkPomwVerifierV1.abi.json",
     "abi/ISigilGuildAndRecoveryV1.abi.json",
     "abi/ISigilMilestoneEscrowV1.abi.json",
+    "abi/ISigilDeviceKeyRegistryV1.abi.json",
     "gen/ts/package.json",
     "gen/ts/tsconfig.json",
     "tests/conformance/spec_01_1_envelope_valid.json",
@@ -191,7 +192,30 @@ def check_gate_4_protobuf_lint() -> list[str]:
             for vname, _ in vals:
                 if not vname.startswith(prefix):
                     errs.append(f"[Gate 4 Proto] Enum value {vname} in {rel} missing prefix {prefix}")
-        for msg_name, msg_body in re.findall(r"message\s+([A-Za-z0-9_]+)\s*\{([^}]+)\}", txt):
+        def _extract_msgs(src: str) -> list[tuple[str, str]]:
+            no_c = re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", "", src, flags=re.DOTALL))
+            out_m = []
+            pat = re.compile(r"\bmessage\s+([A-Za-z0-9_]+)\s*\{")
+            pos = 0
+            while True:
+                mm = pat.search(no_c, pos)
+                if not mm:
+                    break
+                bstart = mm.end() - 1
+                depth, k = 0, bstart
+                while k < len(no_c):
+                    if no_c[k] == "{":
+                        depth += 1
+                    elif no_c[k] == "}":
+                        depth -= 1
+                        if depth == 0:
+                            out_m.append((mm.group(1), no_c[bstart + 1 : k]))
+                            pos = k + 1
+                            break
+                    k += 1
+            return out_m
+
+        for msg_name, msg_body in _extract_msgs(txt):
             seen_tags: set[int] = set()
             for line in msg_body.splitlines():
                 s = line.strip()
@@ -377,8 +401,13 @@ def check_gate_8_pomw_fft_and_metrology_time() -> list[str]:
         pomw_val.validate(frame)
         seen_archetypes.add(frame["process_archetype"])
         el = frame["electrical"]
-        if el["active_power_w"] > el["apparent_power_va"] * (1.0 + 1e-4):
-            errs.append(f"[Gate 8 Physics] Frame {idx}: active_power_w exceeds apparent_power_va")
+        v_ll = float(el["rms_line_voltage_v"])
+        i_sum = float(el["phase_a_current_a"]) + float(el["phase_b_current_a"]) + float(el["phase_c_current_a"])
+        p_w, q_var, d_va, s_va = float(el["active_power_w"]), float(el.get("reactive_power_var", 0.0)), float(el.get("nonfundamental_distortion_power_va", 0.0)), float(el["apparent_power_va"])
+        if s_va * s_va + 1.0 < (p_w * p_w + q_var * q_var + d_va * d_va) * 0.999:
+            errs.append(f"[Gate 8 IEEE-1459] Frame {idx}: S^2 < P^2 + Q1^2 + D^2 power-triangle breach")
+        if s_va > (v_ll / math.sqrt(3.0)) * i_sum * 1.08:
+            errs.append(f"[Gate 8 IEEE-1459] Frame {idx}: apparent_power_va exceeds physical 3-phase V_LL * I ceiling")
         expected_e = el["active_power_w"] * frame["integration_window_s"]
         if abs(el["window_energy_j"] - expected_e) > max(1.0, 0.05 * expected_e):
             errs.append(f"[Gate 8 Physics] Frame {idx}: window_energy_j inconsistent with active_power_w * integration_window_s")
@@ -513,6 +542,9 @@ def check_gate_8_pomw_fft_and_metrology_time() -> list[str]:
     pf2.ParseFromString(wire)
     if pf2.SerializeToString(deterministic=True) != wire:
         errs.append("[Gate 8 Wire] Non-deterministic PomwTelemetryFrame binary roundtrip")
+    pf2.thermal_batch.setpoint_temp_k = 1200.0
+    if pf2.WhichOneof("archetype_metrics") != "thermal_batch" or pf2.HasField("rotary_subtractive"):
+        errs.append("[Gate 8 Oneof] Native Protobuf oneof archetype_metrics failed mutual exclusion")
 
     return errs
 

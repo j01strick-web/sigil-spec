@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://sigilprotocol.org/schemas/v1/common.schema.json",
-  "$comment": "SPDX-License-Identifier: Apache-2.0 | Layer 0 Shared Primitives (SPEC-01.1 \u2014 Standards-Verified v0.3.1)",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Layer 0 Shared Primitives (SPEC-01.1 \u2014 Hardened v0.4.0-rc.1)",
   "title": "Sigil Spec v1 Common Primitives",
   "type": "object",
   "$defs": {
@@ -315,6 +315,28 @@
           }
         }
       ]
+    },
+    "HashAlgorithm": {
+      "type": "string",
+      "enum": [
+        "HASH_ALGORITHM_SHA256",
+        "HASH_ALGORITHM_KECCAK256",
+        "HASH_ALGORITHM_POSEIDON2"
+      ]
     }
-  }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/SemVer"
+    },
+    {
+      "$ref": "#/$defs/AssetIdentifier"
+    },
+    {
+      "$ref": "#/$defs/CryptographicSignature"
+    },
+    {
+      "$ref": "#/$defs/PublicKeyMaterial"
+    }
+  ]
 }

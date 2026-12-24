@@ -187,6 +187,95 @@
           ]
         }
       }
+    },
+    "RulepackEvidenceAttestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "attestation_id",
+        "pack_id",
+        "pack_version",
+        "pack_bundle_merkle_root",
+        "evidence_graph_sha256",
+        "evaluated_time",
+        "effectivity_status",
+        "compliant",
+        "evaluated_vertex_count",
+        "violation_count",
+        "evaluator_signature"
+      ],
+      "properties": {
+        "schema_version": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SemVer"
+        },
+        "attestation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+        },
+        "pack_id": {
+          "type": "string",
+          "pattern": "^pack:[a-z0-9-]+:v[0-9]+$"
+        },
+        "pack_version": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SemVer"
+        },
+        "pack_bundle_merkle_root": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "evidence_graph_sha256": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "evaluated_time": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/epoch_time.schema.json"
+        },
+        "effectivity_status": {
+          "type": "string",
+          "enum": [
+            "EFFECTIVITY_WINDOW_STATUS_ACTIVE_IN_FORCE",
+            "EFFECTIVITY_WINDOW_STATUS_NOT_YET_EFFECTIVE",
+            "EFFECTIVITY_WINDOW_STATUS_SUNSET_SUPERSEDED",
+            "EFFECTIVITY_WINDOW_STATUS_REVOKED_EMERGENCY"
+          ]
+        },
+        "compliant": {
+          "type": "boolean"
+        },
+        "evaluated_vertex_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        },
+        "violation_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16384
+        },
+        "evaluator_signature": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "compliant": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "effectivity_status": {
+                "const": "EFFECTIVITY_WINDOW_STATUS_ACTIVE_IN_FORCE"
+              },
+              "violation_count": {
+                "const": 0
+              }
+            }
+          }
+        }
+      ]
     }
   },
   "$ref": "#/$defs/RulepackSignatureEnvelope"

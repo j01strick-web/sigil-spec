@@ -149,9 +149,11 @@ message ZkPomwWitnessInput {
   repeated ZkHarmonicWitnessBin normalized_harmonic_bins = 11;
   // Hardware TPM 2.0 digest of the edge telemetry frame leaf committed inside the epoch tree.
   Sha256Digest committed_telemetry_leaf_digest = 12;
-  // Exactly one archetype private witness block matching public_inputs.process_archetype MUST be populated.
-  RotaryZkPrivateWitness rotary_witness = 13;
-  ThermalZkPrivateWitness thermal_witness = 14;
-  ArcZkPrivateWitness arc_witness = 15;
-  CyclicZkPrivateWitness cyclic_witness = 16;
+  // Native oneof union locking mutual exclusion across the 4 private archetype witnesses.
+  oneof archetype_private_witness {
+    RotaryZkPrivateWitness rotary_witness = 13;
+    ThermalZkPrivateWitness thermal_witness = 14;
+    ArcZkPrivateWitness arc_witness = 15;
+    CyclicZkPrivateWitness cyclic_witness = 16;
+  }
 }

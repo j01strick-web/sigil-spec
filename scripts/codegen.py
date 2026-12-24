@@ -30,6 +30,33 @@ def strip_proto_comments(text: str) -> str:
     return re.sub(r"//[^\n]*", "", no_block)
 
 
+def extract_named_blocks(text: str, keyword: str) -> list[tuple[str, str]]:
+    results: list[tuple[str, str]] = []
+    pattern = re.compile(rf"\b{keyword}\s+([A-Za-z0-9_]+)\s*\{{")
+    pos = 0
+    while True:
+        m = pattern.search(text, pos)
+        if not m:
+            break
+        name = m.group(1)
+        bstart = m.end() - 1
+        depth = 0
+        i = bstart
+        while i < len(text):
+            if text[i] == "{":
+                depth += 1
+            elif text[i] == "}":
+                depth -= 1
+                if depth == 0:
+                    results.append((name, text[bstart + 1 : i]))
+                    pos = i + 1
+                    break
+            i += 1
+        else:
+            raise ValueError(f"Unclosed {keyword} {name}")
+    return results
+
+
 def parse_proto_file(rel_path: str, raw_text: str) -> dict[str, Any]:
     text = strip_proto_comments(raw_text)
     pkg_m = re.search(r"^package\s+([a-zA-Z0-9_.]+)\s*;", text, flags=re.MULTILINE)
@@ -37,37 +64,45 @@ def parse_proto_file(rel_path: str, raw_text: str) -> dict[str, Any]:
     imports = re.findall(r'^import\s+"([^"]+)"\s*;', text, flags=re.MULTILINE)
 
     enums: list[dict[str, Any]] = []
-    for em in re.finditer(r"enum\s+([A-Za-z0-9_]+)\s*\{([^}]+)\}", text):
-        ename = em.group(1)
-        ebody = em.group(2)
+    for ename, ebody in extract_named_blocks(text, "enum"):
         values = []
         for line in ebody.splitlines():
-            line = line.strip()
-            if not line or line.startswith("//"):
-                continue
-            vm = re.match(r"^([A-Z0-9_]+)\s*=\s*(\d+)\s*;", line)
+            s = line.strip()
+            vm = re.match(r"^([A-Z0-9_]+)\s*=\s*(\d+)\s*;", s)
             if vm:
                 values.append({"name": vm.group(1), "number": int(vm.group(2))})
         enums.append({"name": ename, "values": values})
 
     messages: list[dict[str, Any]] = []
-    for mm in re.finditer(r"message\s+([A-Za-z0-9_]+)\s*\{([^}]+)\}", text):
-        mname = mm.group(1)
-        mbody = mm.group(2)
-        fields = []
+    for mname, mbody in extract_named_blocks(text, "message"):
+        oneofs: list[dict[str, Any]] = []
+        fields: list[dict[str, Any]] = []
+        cur_oneof_idx: int | None = None
         for line in mbody.splitlines():
-            line = line.strip()
-            if not line or line.startswith("//"):
+            s = line.strip()
+            if not s or s.startswith("reserved "):
                 continue
-            fm = re.match(r"^(repeated\s+)?([A-Za-z0-9_.]+)\s+([a-z0-9_]+)\s*=\s*(\d+)\s*;", line)
+            om = re.match(r"^oneof\s+([a-z0-9_]+)\s*\{\s*$", s)
+            if om:
+                cur_oneof_idx = len(oneofs)
+                oneofs.append({"name": om.group(1), "fields": []})
+                continue
+            if cur_oneof_idx is not None and s == "}":
+                cur_oneof_idx = None
+                continue
+            fm = re.match(r"^(repeated\s+)?([A-Za-z0-9_.]+)\s+([a-z0-9_]+)\s*=\s*(\d+)\s*;", s)
             if fm:
-                fields.append({
+                fld = {
                     "repeated": bool(fm.group(1)),
                     "type": fm.group(2),
                     "name": fm.group(3),
                     "number": int(fm.group(4)),
-                })
-        messages.append({"name": mname, "fields": fields})
+                    "oneof_index": cur_oneof_idx,
+                }
+                fields.append(fld)
+                if cur_oneof_idx is not None:
+                    oneofs[cur_oneof_idx]["fields"].append(fld)
+        messages.append({"name": mname, "fields": fields, "oneofs": oneofs})
 
     return {
         "path": rel_path,
@@ -432,6 +467,9 @@ def generate_python(version: str, protos: list[dict[str, Any]], abis: dict[str, 
         '        for mspec in fspec["messages"]:',
         "            mdp = fdp.message_type.add()",
         '            mdp.name = mspec["name"]',
+        '            for ospec in mspec.get("oneofs", []):',
+        "                odp = mdp.oneof_decl.add()",
+        '                odp.name = ospec["name"]',
         '            for fld in mspec["fields"]:',
         "                fp = mdp.field.add()",
         '                fp.name = fld["name"]',
@@ -450,6 +488,8 @@ def generate_python(version: str, protos: list[dict[str, Any]], abis: dict[str, 
         "                else:",
         '                    fp.type = pb_types["message"]',
         "                    fp.type_name = f\".{fspec['package']}.{ft}\"",
+        '                if fld.get("oneof_index") is not None:',
+        '                    fp.oneof_index = fld["oneof_index"]',
         "        pool.Add(fdp)",
         "    classes: dict[str, Any] = {}",
         "    for fspec in PROTO_AST_SPECS:",

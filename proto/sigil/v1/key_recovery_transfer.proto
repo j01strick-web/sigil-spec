@@ -137,8 +137,10 @@ message KeyRecoveryOrTransferEnvelope {
   LifecycleContinuityKind continuity_kind = 3;
   uint64 target_chain_id = 4;
   EpochTimeEnvelope initiated_time = 5;
-  // Exactly one workflow block matching continuity_kind MUST be populated.
-  OwnerMOfNKeyRecoveryBundle owner_key_recovery = 6;
-  DeadTpmHardwareRotationAttestation dead_tpm_rotation = 7;
-  AssetSaleCarfaxTransfer asset_sale_transfer = 8;
+  // Native oneof union locking mutual exclusion across key-recovery, dead-TPM swap, and Carfax transfer.
+  oneof continuity_payload {
+    OwnerMOfNKeyRecoveryBundle owner_key_recovery = 6;
+    DeadTpmHardwareRotationAttestation dead_tpm_rotation = 7;
+    AssetSaleCarfaxTransfer asset_sale_transfer = 8;
+  }
 }

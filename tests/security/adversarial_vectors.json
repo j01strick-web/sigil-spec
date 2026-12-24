@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Adversarial Red-Team & Security Regression Vectors (Gate 10 \u2014 v0.1.0-rc.2)",
-  "spec_version": "0.3.1",
+  "spec_version": "0.4.0-rc.1",
   "schema_rejection_cases": [
     {
       "id": "ADV-01-odd-129-hex-signature",
@@ -3331,6 +3331,342 @@
           "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
           "signer_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+        }
+      }
+    },
+    {
+      "id": "ADV-55-vacuous-root-common-schema-garbage-object",
+      "schema": "schemas/json/v1/common.schema.json",
+      "description": "Rejects arbitrary unvalidated object submitted directly against common.schema.json root (AUD-03)",
+      "payload": {
+        "totally_invalid_garbage": 12345,
+        "secret_gcode": "G01 X10 Y20 Z-5 F100"
+      }
+    },
+    {
+      "id": "ADV-56-vacuous-root-metrology-schema-garbage-object",
+      "schema": "schemas/json/v1/metrology.schema.json",
+      "description": "Rejects arbitrary unvalidated object submitted directly against metrology.schema.json root (AUD-03)",
+      "payload": {
+        "totally_invalid_garbage": 12345,
+        "fake_meter": true
+      }
+    },
+    {
+      "id": "ADV-57-zk-bn254-nibble3-prime-overflow-0x3fff",
+      "schema": "schemas/zk/pomw_witness_v1.json",
+      "description": "Rejects 0x3fff...ffff (> BN254 prime 0x30644e72...) that previously bypassed coarse ^[0-3] nibble regex (AUD-08)",
+      "payload": {
+        "schema_version": {
+          "major": 0,
+          "minor": 2,
+          "patch": 5
+        },
+        "proof_system": "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
+        "scalar_field": "ZK_SCALAR_FIELD_BN254_FR",
+        "public_inputs": {
+          "blinded_epoch_root_fe": "1635dc5e785feb676cede9a2b7c41ced30eb0920251e93d1a11edd45784dc3a4",
+          "nullifier_hash_fe": "2ea38c21d6bc6b16efc2625dc1261bb980c798d1abf2a86ed6278a92f60fe7a3",
+          "circuit_vk_hash_fe": "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
+          "policy_or_alloy_commitment_fe": "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
+          "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+          "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ"
+        },
+        "secret_nullifier_trapdoor_fe": "3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "witness_blinding_salt_fe": "1ae1329ba1a5290e62733e47339fb74da3bed6644905b973a7ac0d0989d41be3",
+        "merkle_leaf_index": 7,
+        "merkle_authentication_path": [
+          "1195d12233991d426bc2009c75ea6dbfb3890bb2f09bd65cdc120e58be65ce38",
+          "09fc2609544acfe4075c143c138c2b4d3eff7d74e88ebdbfc0bdace61ac5c257",
+          "1a7d57a7068e1633dcd74c33d9745578790e1ecf001d0628e1a4a0b50739ef7c",
+          "0703f2fbc82cf1d5d2c53dd763de7b79cfa4cc4a5f8394a9f529051cf22a4ebe",
+          "028ad029a1d8473e8dd9681df83964cd7b98bf74cbc855cb81a0d920bab05203",
+          "1fe3350e5697c253a0a99fa9251ba8b5a52c1103fd158ebd41aa09657cccb927",
+          "049a87a5bfff1b6fbbd3ad7f674b8cdfbb5831859d2c0936a9f2c9f03409dbe3",
+          "10fcb8a074497e78813174f1123749eaac3fc8f2158487572873fdf4346cf931",
+          "1e7728a37be5db88ed871463842b417b4d9e98c40dfe95b5190e28a9e9a133de",
+          "225fc7d23b51606d02c9e4db37755fa4a6419ed69d23cc28b943c2d15d88b740"
+        ],
+        "electrical_input_energy_mj": 18500000000,
+        "physics_consistency_ppm": 837838,
+        "normalized_harmonic_bins": [
+          {
+            "order_ratio_ppm": 1000000,
+            "magnitude_ratio_ppm": 1000000
+          },
+          {
+            "order_ratio_ppm": 5000000,
+            "magnitude_ratio_ppm": 215000
+          }
+        ],
+        "committed_telemetry_leaf_digest": "0101010101010101010101010101010101010101010101010101010101010101",
+        "rotary_witness": {
+          "removed_volume_mm3": 15500,
+          "specific_cutting_energy_mj_per_mm3": 1000000,
+          "spindle_mechanical_work_mj": 15500000000,
+          "drive_thd_ppm": 273265
+        }
+      }
+    },
+    {
+      "id": "ADV-58-zk-pallas-exact-modulus-boundary-overflow",
+      "schema": "schemas/zk/pomw_witness_v1.json",
+      "description": "Rejects value equal to Pallas modulus p_Pallas (0x4000...eb2100000001 >= p_Pallas) (AUD-08)",
+      "payload": {
+        "schema_version": {
+          "major": 0,
+          "minor": 2,
+          "patch": 5
+        },
+        "proof_system": "ZK_PROOF_SYSTEM_HALO2_IPA_PALLAS",
+        "scalar_field": "ZK_SCALAR_FIELD_PALLAS_FP",
+        "public_inputs": {
+          "blinded_epoch_root_fe": "1635dc5e785feb676cede9a2b7c41ced30eb0920251e93d1a11edd45784dc3a4",
+          "nullifier_hash_fe": "2ea38c21d6bc6b16efc2625dc1261bb980c798d1abf2a86ed6278a92f60fe7a3",
+          "circuit_vk_hash_fe": "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
+          "policy_or_alloy_commitment_fe": "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
+          "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+          "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ"
+        },
+        "secret_nullifier_trapdoor_fe": "0c800d6d7ee7c66aea7a1154c5809cea11f36ce008ed4e1c01dfc8ec2fbf7cf4",
+        "witness_blinding_salt_fe": "40000000000000000000000000000000224698fc0994a8dd8c46eb2100000001",
+        "merkle_leaf_index": 7,
+        "merkle_authentication_path": [
+          "1195d12233991d426bc2009c75ea6dbfb3890bb2f09bd65cdc120e58be65ce38",
+          "09fc2609544acfe4075c143c138c2b4d3eff7d74e88ebdbfc0bdace61ac5c257",
+          "1a7d57a7068e1633dcd74c33d9745578790e1ecf001d0628e1a4a0b50739ef7c",
+          "0703f2fbc82cf1d5d2c53dd763de7b79cfa4cc4a5f8394a9f529051cf22a4ebe",
+          "028ad029a1d8473e8dd9681df83964cd7b98bf74cbc855cb81a0d920bab05203",
+          "1fe3350e5697c253a0a99fa9251ba8b5a52c1103fd158ebd41aa09657cccb927",
+          "049a87a5bfff1b6fbbd3ad7f674b8cdfbb5831859d2c0936a9f2c9f03409dbe3",
+          "10fcb8a074497e78813174f1123749eaac3fc8f2158487572873fdf4346cf931",
+          "1e7728a37be5db88ed871463842b417b4d9e98c40dfe95b5190e28a9e9a133de",
+          "225fc7d23b51606d02c9e4db37755fa4a6419ed69d23cc28b943c2d15d88b740"
+        ],
+        "electrical_input_energy_mj": 18500000000,
+        "physics_consistency_ppm": 837838,
+        "normalized_harmonic_bins": [
+          {
+            "order_ratio_ppm": 1000000,
+            "magnitude_ratio_ppm": 1000000
+          },
+          {
+            "order_ratio_ppm": 5000000,
+            "magnitude_ratio_ppm": 215000
+          }
+        ],
+        "committed_telemetry_leaf_digest": "0101010101010101010101010101010101010101010101010101010101010101",
+        "rotary_witness": {
+          "removed_volume_mm3": 15500,
+          "specific_cutting_energy_mj_per_mm3": 1000000,
+          "spindle_mechanical_work_mj": 15500000000,
+          "drive_thd_ppm": 273265
+        }
+      }
+    },
+    {
+      "id": "ADV-59-pomw-zero-voltage-zero-current-18kw-phantom-power-spoof",
+      "schema": "schemas/json/v1/pomw_archetypes.schema.json",
+      "description": "Rejects 0V / 0A frame claiming 18.5 kW cutting power and 3.08 kJ energy (AUD-09)",
+      "payload": {
+        "asset": {
+          "asset_urn": "urn:sigil:synthetic:bay-01:cnc-5axis-01",
+          "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+          "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+          "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+          "hardware_key_fingerprint": "1111111111111111111111111111111111111111111111111111111111111111",
+          "hcl_profile_id": "hcl:meter:synthetic-600v-ca:v1"
+        },
+        "epoch_time": {
+          "observed_unix_ms": 1798156800000,
+          "monotonic_uptime_ms": 86400000,
+          "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+          "last_authenticated_sync_unix_ms": 1798156795000,
+          "holdover_elapsed_ms": 5000,
+          "oscillator_drift_ppm": 2.0,
+          "time_uncertainty_ms": 4,
+          "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+          "configured_max_uncertainty_ms": 250,
+          "replayed_during_offline_catchup": false,
+          "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+          "time_authority_cert_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        },
+        "submeter_metrology": {
+          "legal_class": "METER_LEGAL_CLASS_OPERATIONAL_SUBMETER",
+          "authority": "LEGAL_METROLOGY_AUTHORITY_NONE_OPERATIONAL",
+          "accuracy_tier": "METER_ACCURACY_TIER_IEC_CLASS_1_0",
+          "calibration_status": "CALIBRATION_STATUS_VALID",
+          "calibration_expiry_unix_ms": 1893456000000
+        },
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "display_unit_hint": "DISPLAY_UNIT_SYSTEM_SI_METRIC",
+        "integration_window_s": 0.16666667,
+        "electrical": {
+          "rms_line_voltage_v": 0.0,
+          "phase_a_current_a": 0.0,
+          "phase_b_current_a": 0.0,
+          "phase_c_current_a": 0.0,
+          "fundamental_grid_freq_hz": 60.0,
+          "active_power_w": 18500.0,
+          "reactive_power_var": 4850.0,
+          "apparent_power_va": 19125.0,
+          "true_power_factor": 0.9673,
+          "total_harmonic_distortion_ratio": 0.27326544,
+          "window_energy_j": 3083.333,
+          "normalized_harmonic_bins": [
+            {
+              "order_ratio_f_over_f0": 1.0,
+              "magnitude_ratio": 1.0,
+              "phase_rad": 0.0
+            },
+            {
+              "order_ratio_f_over_f0": 2.4,
+              "magnitude_ratio": 0.035,
+              "phase_rad": 0.41
+            },
+            {
+              "order_ratio_f_over_f0": 5.0,
+              "magnitude_ratio": 0.215,
+              "phase_rad": -1.12
+            },
+            {
+              "order_ratio_f_over_f0": 7.0,
+              "magnitude_ratio": 0.138,
+              "phase_rad": 0.85
+            },
+            {
+              "order_ratio_f_over_f0": 11.0,
+              "magnitude_ratio": 0.074,
+              "phase_rad": -0.63
+            },
+            {
+              "order_ratio_f_over_f0": 13.0,
+              "magnitude_ratio": 0.052,
+              "phase_rad": 1.24
+            }
+          ]
+        },
+        "vibration": {
+          "accel_rms_x_m_per_s2": 3.42,
+          "accel_rms_y_m_per_s2": 3.18,
+          "accel_rms_z_m_per_s2": 4.05,
+          "velocity_rms_m_per_s": 0.0024,
+          "peak_dominant_freq_hz": 1200.0,
+          "chassis_temp_k": 308.15
+        },
+        "physics_consistency_ratio": 0.84,
+        "rotary_subtractive": {
+          "spindle_angular_velocity_rad_per_s": 1884.9556,
+          "spindle_torque_n_m": 8.25,
+          "feed_velocity_m_per_s": 0.085,
+          "material_removal_rate_m3_per_s": 1.55e-05,
+          "specific_cutting_energy_j_per_m3": 1003000000.0,
+          "acoustic_emission_rms_pa": 14.2,
+          "coolant_flow_m3_per_s": 0.00042,
+          "coolant_temp_k": 295.65
+        }
+      }
+    },
+    {
+      "id": "ADV-60-pomw-positive-power-factor-with-negative-active-power",
+      "schema": "schemas/json/v1/pomw_archetypes.schema.json",
+      "description": "Rejects contradictory electrical frame with positive power factor (+0.96) and negative active power (-18.5 kW) (AUD-09)",
+      "payload": {
+        "asset": {
+          "asset_urn": "urn:sigil:synthetic:bay-01:cnc-5axis-01",
+          "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+          "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+          "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+          "hardware_key_fingerprint": "1111111111111111111111111111111111111111111111111111111111111111",
+          "hcl_profile_id": "hcl:meter:synthetic-600v-ca:v1"
+        },
+        "epoch_time": {
+          "observed_unix_ms": 1798156800000,
+          "monotonic_uptime_ms": 86400000,
+          "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+          "last_authenticated_sync_unix_ms": 1798156795000,
+          "holdover_elapsed_ms": 5000,
+          "oscillator_drift_ppm": 2.0,
+          "time_uncertainty_ms": 4,
+          "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+          "configured_max_uncertainty_ms": 250,
+          "replayed_during_offline_catchup": false,
+          "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+          "time_authority_cert_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        },
+        "submeter_metrology": {
+          "legal_class": "METER_LEGAL_CLASS_OPERATIONAL_SUBMETER",
+          "authority": "LEGAL_METROLOGY_AUTHORITY_NONE_OPERATIONAL",
+          "accuracy_tier": "METER_ACCURACY_TIER_IEC_CLASS_1_0",
+          "calibration_status": "CALIBRATION_STATUS_VALID",
+          "calibration_expiry_unix_ms": 1893456000000
+        },
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "display_unit_hint": "DISPLAY_UNIT_SYSTEM_SI_METRIC",
+        "integration_window_s": 0.16666667,
+        "electrical": {
+          "rms_line_voltage_v": 600.0,
+          "phase_a_current_a": 18.4,
+          "phase_b_current_a": 18.5,
+          "phase_c_current_a": 18.3,
+          "fundamental_grid_freq_hz": 60.0,
+          "active_power_w": -18500.0,
+          "reactive_power_var": 4850.0,
+          "apparent_power_va": 19125.0,
+          "true_power_factor": 0.9673,
+          "total_harmonic_distortion_ratio": 0.27326544,
+          "window_energy_j": 3083.333,
+          "normalized_harmonic_bins": [
+            {
+              "order_ratio_f_over_f0": 1.0,
+              "magnitude_ratio": 1.0,
+              "phase_rad": 0.0
+            },
+            {
+              "order_ratio_f_over_f0": 2.4,
+              "magnitude_ratio": 0.035,
+              "phase_rad": 0.41
+            },
+            {
+              "order_ratio_f_over_f0": 5.0,
+              "magnitude_ratio": 0.215,
+              "phase_rad": -1.12
+            },
+            {
+              "order_ratio_f_over_f0": 7.0,
+              "magnitude_ratio": 0.138,
+              "phase_rad": 0.85
+            },
+            {
+              "order_ratio_f_over_f0": 11.0,
+              "magnitude_ratio": 0.074,
+              "phase_rad": -0.63
+            },
+            {
+              "order_ratio_f_over_f0": 13.0,
+              "magnitude_ratio": 0.052,
+              "phase_rad": 1.24
+            }
+          ]
+        },
+        "vibration": {
+          "accel_rms_x_m_per_s2": 3.42,
+          "accel_rms_y_m_per_s2": 3.18,
+          "accel_rms_z_m_per_s2": 4.05,
+          "velocity_rms_m_per_s": 0.0024,
+          "peak_dominant_freq_hz": 1200.0,
+          "chassis_temp_k": 308.15
+        },
+        "physics_consistency_ratio": 0.84,
+        "rotary_subtractive": {
+          "spindle_angular_velocity_rad_per_s": 1884.9556,
+          "spindle_torque_n_m": 8.25,
+          "feed_velocity_m_per_s": 0.085,
+          "material_removal_rate_m3_per_s": 1.55e-05,
+          "specific_cutting_energy_j_per_m3": 1003000000.0,
+          "acoustic_emission_rms_pa": 14.2,
+          "coolant_flow_m3_per_s": 0.00042,
+          "coolant_temp_k": 295.65
         }
       }
     }

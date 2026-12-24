@@ -210,9 +210,11 @@ message PomwTelemetryFrame {
   MechanicalVibrationFrame vibration = 8;
   // Dimensionless ratio of modeled mechanical/thermal work to net electrical input energy (anti-air-cut bound).
   double physics_consistency_ratio = 9;
-  // Exactly one archetype metrics block matching process_archetype SHOULD be populated.
-  RotarySubtractiveMetrics rotary_subtractive = 10;
-  ThermalBatchMetrics thermal_batch = 11;
-  ArcDepositionMetrics arc_deposition = 12;
-  CyclicMechanicalMetrics cyclic_mechanical = 13;
+  // Native oneof union enforcing mutual exclusion across the 4 industrial archetypes on binary & JSON wires.
+  oneof archetype_metrics {
+    RotarySubtractiveMetrics rotary_subtractive = 10;
+    ThermalBatchMetrics thermal_batch = 11;
+    ArcDepositionMetrics arc_deposition = 12;
+    CyclicMechanicalMetrics cyclic_mechanical = 13;
+  }
 }

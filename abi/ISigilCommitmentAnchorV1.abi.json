@@ -10,6 +10,11 @@
         "internalType": "bytes32"
       },
       {
+        "name": "deviceKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
         "name": "epochIndex",
         "type": "uint64",
         "internalType": "uint64"
@@ -250,6 +255,22 @@
         "name": "epochIndex",
         "type": "uint64",
         "internalType": "uint64"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "RevokedOrUnauthorizedDeviceKey",
+    "inputs": [
+      {
+        "name": "facilityKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "deviceKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
       }
     ]
   }

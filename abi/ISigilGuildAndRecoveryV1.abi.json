@@ -38,6 +38,16 @@
         "name": "as9102DualQualDigest",
         "type": "bytes32",
         "internalType": "bytes32"
+      },
+      {
+        "name": "bidderSigR",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "bidderSigS",
+        "type": "bytes32",
+        "internalType": "bytes32"
       }
     ],
     "outputs": [
@@ -64,6 +74,16 @@
         "internalType": "bytes32"
       },
       {
+        "name": "newOwnerPubKeyX",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "newOwnerPubKeyY",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
         "name": "newPolicySequence",
         "type": "uint64",
         "internalType": "uint64"
@@ -75,6 +95,16 @@
       },
       {
         "name": "guardianSignerHashes",
+        "type": "bytes32[]",
+        "internalType": "bytes32[]"
+      },
+      {
+        "name": "guardianSigRs",
+        "type": "bytes32[]",
+        "internalType": "bytes32[]"
+      },
+      {
+        "name": "guardianSigSs",
         "type": "bytes32[]",
         "internalType": "bytes32[]"
       }
@@ -108,7 +138,27 @@
         "internalType": "bytes32"
       },
       {
+        "name": "replacementPubKeyX",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "replacementPubKeyY",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
         "name": "lastValidPreFaultEpochRoot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "replacementTpmSigR",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "replacementTpmSigS",
         "type": "bytes32",
         "internalType": "bytes32"
       },
@@ -163,6 +213,26 @@
       },
       {
         "name": "zkLifetimePedigreeDigest",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "sellerSigR",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "sellerSigS",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "buyerSigR",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "buyerSigS",
         "type": "bytes32",
         "internalType": "bytes32"
       }
@@ -267,6 +337,28 @@
         "name": "providedTimelockS",
         "type": "uint32",
         "internalType": "uint32"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "InvalidGuardianQuorumSignature",
+    "inputs": [
+      {
+        "name": "guardianKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "InvalidBilateralTransferSignature",
+    "inputs": [
+      {
+        "name": "signerKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
       }
     ]
   },

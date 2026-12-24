@@ -122,6 +122,78 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "scalar_field": {
+            "const": "ZK_SCALAR_FIELD_BN254_FR"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "nullifier_hash_fe": {
+            "$ref": "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json#/$defs/Bn254FrHex"
+          },
+          "structured_public_inputs": {
+            "properties": {
+              "blinded_epoch_root_fe": {
+                "$ref": "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json#/$defs/Bn254FrHex"
+              },
+              "nullifier_hash_fe": {
+                "$ref": "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json#/$defs/Bn254FrHex"
+              },
+              "circuit_vk_hash_fe": {
+                "$ref": "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json#/$defs/Bn254FrHex"
+              },
+              "policy_or_alloy_commitment_fe": {
+                "$ref": "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json#/$defs/Bn254FrHex"
+              }
+            }
+          },
+          "solidity_public_inputs": {
+            "items": {
+              "$ref": "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json#/$defs/Bn254FrHex"
+            }
+          }
+        }
+      }
     }
-  ]
+  ],
+  "$defs": {
+    "ZkNullifierRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nullifier_hash_fe",
+        "nullifier_scope",
+        "epoch_commitment_id",
+        "target_chain_id",
+        "consumed_time"
+      ],
+      "properties": {
+        "nullifier_hash_fe": {
+          "$ref": "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json#/$defs/FieldElementHex32"
+        },
+        "nullifier_scope": {
+          "type": "string",
+          "enum": [
+            "ZK_NULLIFIER_SCOPE_MILESTONE_OR_FACTORING_SETTLEMENT",
+            "ZK_NULLIFIER_SCOPE_FEDERATED_GUILD_CAPACITY_PROOF",
+            "ZK_NULLIFIER_SCOPE_REGULATORY_RULEPACK_ATTESTATION"
+          ]
+        },
+        "epoch_commitment_id": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "target_chain_id": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SafeUint64"
+        },
+        "consumed_time": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/epoch_time.schema.json"
+        }
+      }
+    }
+  }
 }

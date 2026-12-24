@@ -98,6 +98,11 @@
         "internalType": "bytes32"
       },
       {
+        "name": "processArchetype",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
         "name": "epochCommitmentId",
         "type": "bytes32",
         "internalType": "bytes32"
@@ -228,6 +233,17 @@
     "inputs": [
       {
         "name": "deviceKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "UnverifiedZkPomwNullifier",
+    "inputs": [
+      {
+        "name": "pomwNullifierHash",
         "type": "bytes32",
         "internalType": "bytes32"
       }

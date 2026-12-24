@@ -248,5 +248,39 @@
         }
       }
     }
-  ]
+  ],
+  "$defs": {
+    "PrivateEpochChaffOpeningWitness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "epoch_index",
+        "real_leaf_count",
+        "chaff_leaf_count",
+        "count_blinding_salt",
+        "epoch_chaff_prf_seed"
+      ],
+      "properties": {
+        "epoch_index": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SafeUint64"
+        },
+        "real_leaf_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1048576
+        },
+        "chaff_leaf_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1048576
+        },
+        "count_blinding_salt": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "epoch_chaff_prf_seed": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        }
+      }
+    }
+  }
 }

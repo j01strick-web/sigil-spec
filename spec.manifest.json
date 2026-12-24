@@ -1,6 +1,6 @@
 {
   "name": "@sigil-protocol/sigil-spec",
-  "version": "0.3.1",
+  "version": "0.4.0-rc.1",
   "license": "Apache-2.0",
   "protobuf_package": "sigil.v1",
   "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -63,6 +63,7 @@
     ],
     "solidity_abis": [
       "abi/ISigilCommitmentAnchorV1.abi.json",
+      "abi/ISigilDeviceKeyRegistryV1.abi.json",
       "abi/ISigilGuildAndRecoveryV1.abi.json",
       "abi/ISigilMilestoneEscrowV1.abi.json",
       "abi/ISigilZkPomwVerifierV1.abi.json"
@@ -75,6 +76,7 @@
       "python": "gen/python/sigil_spec/v1/types.py",
       "solidity": [
         "gen/solidity/ISigilCommitmentAnchorV1.sol",
+        "gen/solidity/ISigilDeviceKeyRegistryV1.sol",
         "gen/solidity/ISigilGuildAndRecoveryV1.sol",
         "gen/solidity/ISigilMilestoneEscrowV1.sol",
         "gen/solidity/ISigilZkPomwVerifierV1.sol",
@@ -130,5 +132,5 @@
     "verifiable_credentials_jsonld": "schemas/credentials/sigil_vc_v2_dpp.jsonld",
     "standards_traceability_matrix": "spec/standards/standards_traceability_matrix.json"
   },
-  "phase_gate": "Standards & Cryptographic Compliance Verified (STD-01..STD-10 Closed \u2014 28 Traced Standards)"
+  "phase_gate": "Wave 1 Audit Hardening Complete (Native Protobuf oneof, Authenticated ABIs, Vacuous-Root Closure, Exact BN254/Pallas & IEEE 1459)"
 }

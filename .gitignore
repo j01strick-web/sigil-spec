@@ -15,3 +15,4 @@ target/
 
 # Local Buf cache
 .buf/
+gen/buf_remote/

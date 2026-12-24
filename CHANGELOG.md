@@ -4,7 +4,16 @@
 
 All notable normative and editorial changes to `sigil-spec` are documented in this file. This project adheres to [Semantic Versioning 2.0.0](VERSIONING.md).
 
-## [0.3.1] - 2026-12-24 (Standards & Cryptographic Compliance Patch — Closes `STD-01` through `STD-10`)
+## [0.4.0-rc.1] - 2026-12-24 (Audit Hardening Wave 1 — Native `oneof`, Authenticated ABIs, Exact Prime Fields & IEEE 1459)
+
+### Fixed & Hardened
+- **`AUD-07` Native Protobuf v3 `oneof` Unions & Brace-Safe AST Parser (`pomw_archetypes.proto`, `zk_witness.proto`, `key_recovery_transfer.proto`, `verifiable_credentials_infra.proto`, `scripts/codegen.py`):** Wrapped all 4 discriminated unions in native `oneof` blocks while preserving exact field tag numbers for `buf breaking` (`FILE`) compatibility, and wired `oneof_decl` into runtime `google.protobuf` descriptor generation.
+- **`AUD-05` Authenticated Solidity ABIs & Sub-Second CRL Device Registry (`abi/ISigilDeviceKeyRegistryV1.abi.json`, `ISigilCommitmentAnchorV1.abi.json`, `ISigilGuildAndRecoveryV1.abi.json`, `ISigilMilestoneEscrowV1.abi.json`):** Added on-chain `(pubKeyX, pubKeyY)` device delegation and revocation (`ISigilDeviceKeyRegistryV1`), bound `deviceKeyHash` in `anchorEpochCommitment`, and added explicit `(r, s)` signature parameters across guardian recovery, dead-TPM rotation, and bilateral Carfax transfers.
+- **`AUD-03` Vacuous Root JSON Schema Closure & Missing Sub-Schemas (`common.schema.json`, `metrology.schema.json`, `commitment.schema.json`, `pack_signature.schema.json`, `zk_proof_envelope.schema.json`):** Added strict root `oneOf` constraints to `common.schema.json` and `metrology.schema.json` so unvalidated objects fail closed (`ADV-55`, `ADV-56`), plus `$defs` for `RulepackEvidenceAttestation`, `ZkNullifierRecord`, and `PrivateEpochChaffOpeningWitness`.
+- **`AUD-08` Exact BN254 & Pallas Prime-Field Hex Regexes (`schemas/zk/pomw_witness_v1.json`, `zk_proof_envelope.schema.json`):** Replaced coarse `^[0-3]` nibble pattern with exact 256-bit hex prefix-alternation regexes (`Bn254FrHex` $< p_{\text{BN254}}$ and `PallasFpHex` $< p_{\text{Pallas}}$), blocking `0x3fff..ff` BN254 aliasing (`ADV-57`) while accepting valid `0x4000..` Pallas elements.
+- **`AUD-09` IEEE Std 1459 3-Phase V-I-P-S Power Conservation (`pomw_archetypes.schema.json`, `scripts/ci_verify.py`):** Blocked `0V / 0A` phantom-power spoofs (`ADV-59`), bound `active_power_w` sign to `true_power_factor` (`ADV-60`), and enforced $S^2 \ge P^2 + Q_1^2 + D^2$ and $S \le \frac{1}{\sqrt{3}} V_{\text{LL}}(I_a + I_b + I_c) \cdot 1.08$.
+- **`AUD-02` (Part 1) `buf.gen.yaml` Isolation:** Routed remote Buf plugins to `gen/buf_remote/` so local `buf generate` cannot clobber lockfile-verified `gen/*` targets.
+
 
 ### Added & Hardened
 - **`STD-01` EIP-7951 (`0x0100`), NIST FIPS 186-5 & RFC 8032 Public Key Material (`proto/sigil/v1/common.proto`, `commitment.proto`, `key_recovery_transfer.proto`):** Added `PublicKeyMaterial` (`p256_qx_be_32`, `p256_qy_be_32`, `ed25519_pk_32`, `rsa_spki_der`), on-curve `secp256r1` validation, domain-separated fingerprint derivation rules, and real 160-byte `P256VERIFY` cryptographic test vectors.
