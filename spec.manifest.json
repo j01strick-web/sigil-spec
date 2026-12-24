@@ -1,6 +1,6 @@
 {
   "name": "@sigil-protocol/sigil-spec",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-rc.1",
   "license": "Apache-2.0",
   "protobuf_package": "sigil.v1",
   "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -13,14 +13,22 @@
       "proto/sigil/v1/envelope.proto",
       "proto/sigil/v1/metrology.proto",
       "proto/sigil/v1/epoch_time.proto",
-      "proto/sigil/v1/pomw_archetypes.proto"
+      "proto/sigil/v1/pomw_archetypes.proto",
+      "proto/sigil/v1/genealogy_dag.proto",
+      "proto/sigil/v1/commitment.proto"
     ],
     "json_schemas": [
       "schemas/json/v1/common.schema.json",
       "schemas/json/v1/envelope.schema.json",
       "schemas/json/v1/metrology.schema.json",
       "schemas/json/v1/epoch_time.schema.json",
-      "schemas/json/v1/pomw_archetypes.schema.json"
+      "schemas/json/v1/pomw_archetypes.schema.json",
+      "schemas/json/v1/genealogy_dag.schema.json",
+      "schemas/json/v1/commitment.schema.json",
+      "schemas/json/v1/key_sovereignty.schema.json",
+      "hcl/schema/meter.json",
+      "hcl/schema/gateway.json",
+      "hcl/schema/regions.json"
     ],
     "solidity_abis": [
       "abi/ISigilCommitmentAnchorV1.abi.json",
@@ -39,12 +47,25 @@
       ],
       "rego": [
         "gen/rego/sigil/v1/envelope_guard.rego",
-        "gen/rego/sigil/v1/settlement_time_guard.rego"
+        "gen/rego/sigil/v1/settlement_time_guard.rego",
+        "gen/rego/sigil/v1/commitment_privacy_guard.rego"
       ]
     },
     "normative_specs": [
       "spec/pomw/harmonic_normalization.md"
-    ]
+    ],
+    "key_sovereignty_reference": "key_sovereignty.json",
+    "hcl_profiles": {
+      "regions": "hcl/regions.yaml",
+      "meters": [
+        "hcl/meters/din-3ph-200-690v-rogowski-global.yaml",
+        "hcl/meters/panel-3ph-200-600v-splitct-na-eu-au.yaml"
+      ],
+      "gateways": [
+        "hcl/gateways/mode-a-cellular-sidecar-sgp32.yaml",
+        "hcl/gateways/mode-b-inline-vault-ipc-tpm2.yaml"
+      ]
+    }
   },
-  "phase_gate": "P1-SPINE"
+  "phase_gate": "P1-CRYPTO-HCL"
 }

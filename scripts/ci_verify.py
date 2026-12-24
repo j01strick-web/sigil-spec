@@ -447,6 +447,255 @@ def check_gate_8_pomw_fft_and_metrology_time() -> list[str]:
     return errs
 
 
+
+def parse_strict_hcl_yaml(text: str) -> dict:
+    """
+    Deterministic zero-dependency block-YAML parser for sigil-hcl profiles (with PyYAML cross-check when installed).
+    Supports comments, nested mappings, lists of scalars, and lists of nested mappings.
+    """
+    try:
+        import yaml  # type: ignore
+        loaded = yaml.safe_load(text)
+        assert isinstance(loaded, dict)
+        return loaded
+    except ImportError:
+        pass
+
+    def _parse_scalar(val_str: str):
+        val_str = val_str.strip()
+        if val_str.startswith('"') and val_str.endswith('"'):
+            return json.loads(val_str)
+        if val_str in ("true", "false"):
+            return val_str == "true"
+        if re.match(r"^-?\d+$", val_str):
+            return int(val_str)
+        if re.match(r"^-?\d+\.\d+$", val_str):
+            return float(val_str)
+        return val_str
+
+    clean_lines: list[tuple[int, str]] = []
+    for raw_line in text.splitlines():
+        stripped = raw_line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        indent = len(raw_line) - len(raw_line.lstrip(" "))
+        clean_lines.append((indent, stripped))
+
+    def _parse_block(idx: int, expected_indent: int):
+        if idx >= len(clean_lines):
+            return {}, idx
+        is_list = clean_lines[idx][1].startswith("- ")
+        if is_list:
+            arr = []
+            while idx < len(clean_lines):
+                ind, content = clean_lines[idx]
+                if ind < expected_indent or not content.startswith("- "):
+                    break
+                if ind > expected_indent:
+                    raise ValueError(f"Unexpected list indentation at: {content}")
+                item_body = content[2:].strip()
+                if ":" in item_body and not item_body.startswith('"'):
+                    # Inline first key of a mapping item inside a list
+                    k, v_rest = item_body.split(":", 1)
+                    item_dict = {}
+                    v_rest = v_rest.strip()
+                    idx += 1
+                    if v_rest:
+                        item_dict[k.strip()] = _parse_scalar(v_rest)
+                    else:
+                        sub_val, idx = _parse_block(idx, expected_indent + 4)
+                        item_dict[k.strip()] = sub_val
+                    # Read remaining keys of this dict item at indent = expected_indent + 2
+                    while idx < len(clean_lines) and clean_lines[idx][0] == expected_indent + 2 and not clean_lines[idx][1].startswith("- "):
+                        sk_line = clean_lines[idx][1]
+                        sk, sv_rest = sk_line.split(":", 1)
+                        sv_rest = sv_rest.strip()
+                        idx += 1
+                        if sv_rest:
+                            item_dict[sk.strip()] = _parse_scalar(sv_rest)
+                        else:
+                            sub_val, idx = _parse_block(idx, expected_indent + 4)
+                            item_dict[sk.strip()] = sub_val
+                    arr.append(item_dict)
+                else:
+                    arr.append(_parse_scalar(item_body))
+                    idx += 1
+            return arr, idx
+        else:
+            mapping = {}
+            while idx < len(clean_lines):
+                ind, content = clean_lines[idx]
+                if ind < expected_indent or content.startswith("- "):
+                    break
+                if ind > expected_indent:
+                    raise ValueError(f"Unexpected mapping indentation at: {content}")
+                k, v_rest = content.split(":", 1)
+                v_rest = v_rest.strip()
+                idx += 1
+                if v_rest:
+                    mapping[k.strip()] = _parse_scalar(v_rest)
+                else:
+                    sub_val, idx = _parse_block(idx, expected_indent + 2)
+                    mapping[k.strip()] = sub_val
+            return mapping, idx
+
+    parsed, final_idx = _parse_block(0, 0)
+    if final_idx != len(clean_lines):
+        raise ValueError(f"Incomplete YAML parse at line index {final_idx}")
+    return parsed
+
+
+def check_gate_9_crypto_privacy_and_hcl() -> list[str]:
+    errs: list[str] = []
+    from jsonschema import Draft202012Validator
+    from referencing import Registry, Resource
+
+    schemas = {}
+    resources = []
+    for sp in list((REPO_ROOT / "schemas").rglob("*.schema.json")) + list((REPO_ROOT / "hcl" / "schema").glob("*.json")):
+        rel = sp.relative_to(REPO_ROOT).as_posix()
+        data = json.loads(sp.read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(data)
+        schemas[rel] = data
+        if "$id" in data:
+            resources.append((data["$id"], Resource.from_contents(data)))
+    registry = Registry().with_resources(resources)
+
+    # 9A. Validate key_sovereignty.json against key_sovereignty.schema.json (SPEC-04.2)
+    ks_path = REPO_ROOT / "key_sovereignty.json"
+    if not ks_path.exists():
+        return ["[Gate 9 SPEC-04.2] Missing root key_sovereignty.json"]
+    ks_doc = json.loads(ks_path.read_text(encoding="utf-8"))
+    Draft202012Validator(schemas["schemas/json/v1/key_sovereignty.schema.json"], registry=registry).validate(ks_doc)
+    revoked_fps = {r["revoked_device_key_fingerprint"] for r in ks_doc["active_revocations"]}
+    for g in ks_doc["delegated_device_grants"]:
+        if g["device_public_key_fingerprint"] in revoked_fps and g["status"] != "DELEGATED_KEY_STATUS_REVOKED_BY_OWNER":
+            errs.append(f"[Gate 9 SPEC-04.2] Revoked device key {g['grant_id']} still marked active")
+
+    # 9B. Validate Genealogy DAG trace (acyclic topological depth + SI mass conservation + OSP delay check) & Fixed-Cadence Commitments
+    s04_doc = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_04_crypto_genealogy_and_commitment_vectors.json").read_text(encoding="utf-8"))
+    dag_val = Draft202012Validator(schemas["schemas/json/v1/genealogy_dag.schema.json"], registry=registry)
+    com_val = Draft202012Validator(schemas["schemas/json/v1/commitment.schema.json"], registry=registry)
+
+    nodes_by_digest: dict[str, dict] = {}
+    child_ratio_sum: dict[str, float] = {}
+    for node in s04_doc["genealogy_dag_trace"]:
+        dag_val.validate(node)
+        nd = node["node_digest"]
+        if nd in nodes_by_digest:
+            errs.append(f"[Gate 9 SPEC-04.1] Duplicate GenealogyDagNode digest {nd}")
+        if node["node_kind"] == "GENEALOGY_NODE_KIND_RAW_MILL_HEAT_LOT":
+            if node["parent_edges"] or node["dag_depth"] != 0:
+                errs.append(f"[Gate 9 SPEC-04.1] Root heat lot {nd} must have 0 parents and dag_depth=0")
+        else:
+            if not node["parent_edges"]:
+                errs.append(f"[Gate 9 SPEC-04.1] Non-root node {nd} missing parent_edges")
+            in_mass = 0.0
+            loss_mass = 0.0
+            max_p_depth = -1
+            for pe in node["parent_edges"]:
+                pd = pe["parent_node_digest"]
+                if pd not in nodes_by_digest:
+                    errs.append(f"[Gate 9 SPEC-04.1] Topological cycle or unknown parent {pd} in {nd}")
+                else:
+                    max_p_depth = max(max_p_depth, nodes_by_digest[pd]["dag_depth"])
+                    expected_alloc = nodes_by_digest[pd]["output_mass_kg"] * pe["allocated_parent_mass_ratio"]
+                    if abs(expected_alloc - pe["allocated_mass_kg"]) > 1e-6:
+                        errs.append(f"[Gate 9 SPEC-04.1] Parent mass allocation mismatch on {nd}")
+                child_ratio_sum[pd] = child_ratio_sum.get(pd, 0.0) + pe["allocated_parent_mass_ratio"]
+                if child_ratio_sum[pd] > 1.0 + 1e-9:
+                    errs.append(f"[Gate 9 SPEC-04.1] Over-allocated parent lot (>100% mass) on parent {pd}")
+                in_mass += pe["allocated_mass_kg"]
+                loss_mass += pe["kerf_or_scrap_loss_kg"]
+            if node["dag_depth"] != max_p_depth + 1:
+                errs.append(f"[Gate 9 SPEC-04.1] Invalid dag_depth on {nd}")
+            if node["output_mass_kg"] > (in_mass - loss_mass) + 1e-6:
+                errs.append(f"[Gate 9 SPEC-04.1] Mass conservation violation on {nd}")
+        nodes_by_digest[nd] = node
+
+    commits = s04_doc["fixed_cadence_commitment_sequence"]
+    for idx, cm in enumerate(commits):
+        com_val.validate(cm)
+        if cm["fixed_padded_leaf_count"] != (1 << cm["fixed_tree_depth"]):
+            errs.append(f"[Gate 9 SPEC-04.2] fixed_padded_leaf_count != 2^fixed_tree_depth in epoch {cm['epoch_index']}")
+        if "real_leaf_count" in cm or "chaff_leaf_count" in cm:
+            errs.append(f"[Gate 9 SPEC-04.2] Shift-timing leakage in public commitment {cm['epoch_index']}")
+        if idx > 0:
+            prev = commits[idx - 1]
+            if cm["epoch_index"] != prev["epoch_index"] + 1:
+                errs.append("[Gate 9 SPEC-04.2] Non-contiguous epoch_index sequence")
+            if cm["epoch_window_start_unix_ms"] - prev["epoch_window_start_unix_ms"] != cm["epoch_cadence_s"] * 1000:
+                errs.append("[Gate 9 SPEC-04.2] Timing jitter / non-constant cadence in epoch commitment sequence")
+            if cm["prev_epoch_merkle_root"] != prev["blinded_merkle_root"]:
+                errs.append("[Gate 9 SPEC-04.2] Broken prev_epoch_merkle_root hash chain")
+
+    # 9C. Validate Global HCL YAML files against hcl/schema/{meter,gateway,regions}.json (SPEC-05.1 & SPEC-05.2)
+    reg_doc = parse_strict_hcl_yaml((REPO_ROOT / "hcl" / "regions.yaml").read_text(encoding="utf-8"))
+    Draft202012Validator(schemas["hcl/schema/regions.json"], registry=registry).validate(reg_doc)
+    reg_codes = {r["region_code"] for r in reg_doc["regions"]}
+    required_regions = {"NA_US_CA", "EU_EEA_UK", "AU_NZ", "JP", "IN", "BR"}
+    if reg_codes != required_regions:
+        errs.append(f"[Gate 9 SPEC-05.2] Missing homologation regions in hcl/regions.yaml: {required_regions - reg_codes}")
+
+    meter_val = Draft202012Validator(schemas["hcl/schema/meter.json"], registry=registry)
+    meter_files = sorted((REPO_ROOT / "hcl" / "meters").glob("*.yaml"))
+    if not meter_files:
+        errs.append("[Gate 9 SPEC-05.1] No sub-meter profiles found in hcl/meters/*.yaml")
+    has_690v_meter = False
+    for mf in meter_files:
+        mdoc = parse_strict_hcl_yaml(mf.read_text(encoding="utf-8"))
+        meter_val.validate(mdoc)
+        if mdoc["electrical_envelope"]["max_line_to_line_voltage_v"] >= 690.0:
+            has_690v_meter = True
+    if not has_690v_meter:
+        errs.append("[Gate 9 SPEC-05.1] At least one sigil-hcl meter profile must cover full 200-690V industrial range")
+
+    gw_val = Draft202012Validator(schemas["hcl/schema/gateway.json"], registry=registry)
+    gw_files = sorted((REPO_ROOT / "hcl" / "gateways").glob("*.yaml"))
+    if len(gw_files) < 2:
+        errs.append("[Gate 9 SPEC-05.2] Expected both Mode A and Mode B gateway profiles in hcl/gateways/*.yaml")
+    for gf in gw_files:
+        gdoc = parse_strict_hcl_yaml(gf.read_text(encoding="utf-8"))
+        gw_val.validate(gdoc)
+        sku_regions = {s["region_code"] for s in gdoc["regional_homologation_skus"]}
+        if sku_regions != required_regions:
+            errs.append(f"[Gate 9 SPEC-05.2] Gateway {gf.name} missing regional SKUs: {required_regions - sku_regions}")
+
+    # 9D. Runtime Protobuf v3 binary wire roundtrip on GenealogyDagNode & FixedCadenceEpochCommitment
+    sys.path.insert(0, str(REPO_ROOT / "gen" / "python"))
+    from sigil_spec.v1.types import build_protobuf_classes
+    pb = build_protobuf_classes()
+    gnode = pb["GenealogyDagNode"]()
+    gnode.node_digest.raw_bytes = b"\x10" * 32
+    gnode.node_kind = 1
+    gnode.blinded_serial_or_lot_commitment.raw_bytes = b"\x1a" * 32
+    gnode.alloy_pmi.method = 3
+    gnode.alloy_pmi.standard_alloy_designation = "UNS A97075"
+    gnode.alloy_pmi.verified_mass_kg = 100.0
+    gnode.alloy_pmi.chemistry_within_spec_limits = True
+    gnode.output_mass_kg = 100.0
+    gwire = gnode.SerializeToString(deterministic=True)
+    gnode2 = pb["GenealogyDagNode"]()
+    gnode2.ParseFromString(gwire)
+    if gnode2.SerializeToString(deterministic=True) != gwire:
+        errs.append("[Gate 9 Wire] Non-deterministic GenealogyDagNode binary roundtrip")
+
+    fcom = pb["FixedCadenceEpochCommitment"]()
+    fcom.epoch_index = 100
+    fcom.epoch_cadence_s = 3600
+    fcom.fixed_tree_depth = 10
+    fcom.fixed_padded_leaf_count = 1024
+    fcom.merkle_hash_algorithm = 1
+    fcom.blinded_merkle_root.raw_bytes = b"\x51" * 32
+    cwire = fcom.SerializeToString(deterministic=True)
+    fcom2 = pb["FixedCadenceEpochCommitment"]()
+    fcom2.ParseFromString(cwire)
+    if fcom2.SerializeToString(deterministic=True) != cwire:
+        errs.append("[Gate 9 Wire] Non-deterministic FixedCadenceEpochCommitment binary roundtrip")
+
+    return errs
+
+
 def main() -> int:
     files = iter_tracked_files(REPO_ROOT)
     all_errors: list[str] = []
@@ -458,6 +707,7 @@ def main() -> int:
     all_errors.extend(check_gate_6_codegen_lock())
     all_errors.extend(check_gate_7_sha256sums_and_wire_roundtrip())
     all_errors.extend(check_gate_8_pomw_fft_and_metrology_time())
+    all_errors.extend(check_gate_9_crypto_privacy_and_hcl())
 
     if all_errors:
         print(f"[CI FAIL] {len(all_errors)} issue(s) detected:", file=sys.stderr)
@@ -465,7 +715,7 @@ def main() -> int:
             print(f"  - {e}", file=sys.stderr)
         return 1
 
-    print(f"[CI PASS] All 8 gates green across {len(files)} tracked repository files.")
+    print(f"[CI PASS] All 9 gates green across {len(files)} tracked repository files.")
     return 0
 
 

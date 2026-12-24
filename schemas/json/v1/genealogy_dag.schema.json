@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/v1/genealogy_dag.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Cryptographic Genealogy DAG Node Schema (SPEC-04.1 \u2014 v0.1.0-rc.1)",
+  "title": "Sigil Spec v1 GenealogyDagNode",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "node_digest",
+    "node_kind",
+    "blinded_serial_or_lot_commitment",
+    "parent_edges",
+    "dag_depth",
+    "executing_asset",
+    "event_time",
+    "output_mass_kg",
+    "node_signature"
+  ],
+  "properties": {
+    "node_digest": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "node_kind": {
+      "type": "string",
+      "enum": [
+        "GENEALOGY_NODE_KIND_RAW_MILL_HEAT_LOT",
+        "GENEALOGY_NODE_KIND_LOT_SPLIT_OFFCUT",
+        "GENEALOGY_NODE_KIND_IN_HOUSE_WORK_STEP",
+        "GENEALOGY_NODE_KIND_OSP_OUTBOUND_DISPATCH",
+        "GENEALOGY_NODE_KIND_OSP_INBOUND_RECEIPT",
+        "GENEALOGY_NODE_KIND_METROLOGY_INSPECTION",
+        "GENEALOGY_NODE_KIND_LOT_MERGE_ASSEMBLY"
+      ]
+    },
+    "blinded_serial_or_lot_commitment": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "parent_edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "parent_node_digest",
+          "allocated_parent_mass_ratio",
+          "allocated_mass_kg",
+          "kerf_or_scrap_loss_kg"
+        ],
+        "properties": {
+          "parent_node_digest": {
+            "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+          },
+          "allocated_parent_mass_ratio": {
+            "type": "number",
+            "exclusiveMinimum": 0.0,
+            "maximum": 1.0
+          },
+          "allocated_mass_kg": {
+            "type": "number",
+            "exclusiveMinimum": 0.0
+          },
+          "kerf_or_scrap_loss_kg": {
+            "type": "number",
+            "minimum": 0.0
+          }
+        }
+      }
+    },
+    "dag_depth": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "executing_asset": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/AssetIdentifier"
+    },
+    "event_time": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/epoch_time.schema.json"
+    },
+    "alloy_pmi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "standard_alloy_designation",
+        "blinded_heat_lot_commitment",
+        "mill_test_report_digest",
+        "verified_mass_kg",
+        "chemistry_within_spec_limits"
+      ],
+      "properties": {
+        "method": {
+          "type": "string",
+          "enum": [
+            "PMI_VERIFICATION_METHOD_MILL_CERT_ONLY",
+            "PMI_VERIFICATION_METHOD_HANDHELD_XRF",
+            "PMI_VERIFICATION_METHOD_SPARK_OES",
+            "PMI_VERIFICATION_METHOD_LIBS",
+            "PMI_VERIFICATION_METHOD_ICP_MS_LAB"
+          ]
+        },
+        "standard_alloy_designation": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "blinded_heat_lot_commitment": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "mill_test_report_digest": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "spectrometer_spectrum_digest": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "analyzer_metrology": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/metrology.schema.json#/$defs/MetrologyTag"
+        },
+        "verified_mass_kg": {
+          "type": "number",
+          "exclusiveMinimum": 0.0
+        },
+        "chemistry_within_spec_limits": {
+          "type": "boolean"
+        }
+      }
+    },
+    "osp_hop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "osp_process_class",
+        "origin_facility_key_fingerprint",
+        "processor_facility_key_fingerprint",
+        "outbound_dispatch_unix_ms",
+        "transit_seal_manifest_digest"
+      ],
+      "properties": {
+        "osp_process_class": {
+          "type": "string",
+          "enum": [
+            "OSP_PROCESS_CLASS_HEAT_TREAT_AMS2750",
+            "OSP_PROCESS_CLASS_SURFACE_ANODIZE_PASSIVATE",
+            "OSP_PROCESS_CLASS_PLATING_HYDROGEN_BAKEOUT",
+            "OSP_PROCESS_CLASS_HIP_HOT_ISOSTATIC_PRESS",
+            "OSP_PROCESS_CLASS_NDT_FPI_RT_UT",
+            "OSP_PROCESS_CLASS_PRECISION_GRIND_EDM"
+          ]
+        },
+        "origin_facility_key_fingerprint": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "processor_facility_key_fingerprint": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "outbound_dispatch_unix_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "inbound_receipt_unix_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_process_delay_window_s": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observed_process_delay_s": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "processor_cert_packet_digest": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "transit_seal_manifest_digest": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        }
+      }
+    },
+    "output_mass_kg": {
+      "type": "number",
+      "minimum": 0.0
+    },
+    "bound_pomw_envelope_digests": {
+      "type": "array",
+      "items": {
+        "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+      }
+    },
+    "node_signature": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+    }
+  }
+}

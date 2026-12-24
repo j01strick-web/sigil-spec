@@ -1,0 +1,106 @@
+# SPDX-License-Identifier: Apache-2.0
+# Mode A Cellular Sidecar Gateway Profile: GSMA SGP.32 eSIM + Discrete TPM 2.0 + 1:8 RS-485 Bay Master (SPEC-05.2)
+hcl_profile_id: "hcl:gateway:mode-a-cellular-sidecar-sgp32:v1"
+schema_version: "0.1.0-rc.1"
+lifecycle_state: "PROVISIONAL"
+deployment_mode: "DEPLOYMENT_MODE_MODE_A_SIDECAR"
+manufacturer: "Generic Industrial Cellular Gateway OEM (Reference Mode A)"
+model_family: "SIG-REF-GW-SGP32-M8"
+hardware_revision: "RevC-2026"
+verified_firmware:
+  version: "0.9.4"
+  sha256_digest: "3333333333333333333333333333333333333333333333333333333333333333"
+cellular_sgp32_esim:
+  gsma_spec: "GSMA_SGP_32_V1_2"
+  euicc_form_factor: "MFF2_INDUSTRIAL_SON8"
+  supports_eim_remote_provisioning: true
+  radio_access_technologies:
+    - "LTE_CAT_M1"
+    - "LTE_NB2"
+  supported_lte_bands:
+    - "B1"
+    - "B2"
+    - "B3"
+    - "B4"
+    - "B5"
+    - "B7"
+    - "B8"
+    - "B12"
+    - "B13"
+    - "B18"
+    - "B19"
+    - "B20"
+    - "B26"
+    - "B28"
+    - "B66"
+  outbound_only_firewall_default: true
+tpm2_hardware_root_of_trust:
+  iso_standard: "ISO_IEC_11889_TPM_2_0"
+  discrete_chip_required: true
+  p256_eip7951_signing_supported: true
+  measured_boot_pcr_banks:
+    - "SHA256"
+    - "SHA384"
+  accepted_tpm_ek_root_ca_sha256:
+    - "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0"
+    - "b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0"
+fieldbus_and_offline_buffer:
+  rs485_modbus_master_channels: 2
+  max_submeters_per_gateway: 8
+  non_volatile_offline_buffer_hours_min: 72
+  dual_homed_ot_it_airlock: false
+  deterministic_reflex_budget_ms_max: 0.0
+regional_homologation_skus:
+  - region_code: "NA_US_CA"
+    regional_sku: "SIG-REF-GW-SGP32-NA"
+    active_bands:
+      - "B4"
+      - "B5"
+      - "B12"
+      - "B13"
+    regulatory_grant_authority: "FCC_ISED_PTCRB"
+    certification_status: "OEM_CERTIFIED"
+  - region_code: "AU_NZ"
+    regional_sku: "SIG-REF-GW-SGP32-APAC"
+    active_bands:
+      - "B3"
+      - "B28"
+    regulatory_grant_authority: "ACMA_RCM"
+    certification_status: "OEM_CERTIFIED"
+  - region_code: "EU_EEA_UK"
+    regional_sku: "SIG-REF-GW-SGP32-EU"
+    active_bands:
+      - "B3"
+      - "B8"
+      - "B20"
+      - "B28"
+    regulatory_grant_authority: "CE_RED_UKCA"
+    certification_status: "OEM_CERTIFIED"
+  - region_code: "JP"
+    regional_sku: "SIG-REF-GW-SGP32-JP"
+    active_bands:
+      - "B1"
+      - "B3"
+      - "B18"
+      - "B19"
+    regulatory_grant_authority: "MIC_TELEC_JATE"
+    certification_status: "OEM_CERTIFIED"
+  - region_code: "IN"
+    regional_sku: "SIG-REF-GW-SGP32-IN"
+    active_bands:
+      - "B3"
+      - "B5"
+      - "B28"
+    regulatory_grant_authority: "BIS_WPC_TEC"
+    certification_status: "OEM_CERTIFIED"
+  - region_code: "BR"
+    regional_sku: "SIG-REF-GW-SGP32-BR"
+    active_bands:
+      - "B3"
+      - "B7"
+      - "B28"
+    regulatory_grant_authority: "ANATEL"
+    certification_status: "OEM_CERTIFIED"
+statutory_disclaimers:
+  utility_revenue_billing_substitute: false
+  operates_behind_certified_safety_relays: true

@@ -1,0 +1,147 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
+//
+// Layer 0 Cryptographic Genealogy DAG Node & Serial/Heat-Lot Linking Schema (SPEC-04.1 — v0.1.0-rc.1).
+// Supports recursive parent-child billet/lot splitting, handheld XRF / spark OES alloy PMI hash links,
+// multi-part assembly merges, and multi-facility Outside Processing (OSP) custody hops with zero CAD leakage.
+
+syntax = "proto3";
+
+package sigil.v1;
+
+import "sigil/v1/common.proto";
+import "sigil/v1/epoch_time.proto";
+import "sigil/v1/metrology.proto";
+
+option csharp_namespace = "SigilProtocol.Spec.V1";
+option go_package = "github.com/sigil-protocol/sigil-spec/gen/go/sigil/v1;sigilv1";
+option java_multiple_files = true;
+option java_outer_classname = "GenealogyDagProto";
+option java_package = "org.sigilprotocol.spec.v1";
+
+// Structural role of a vertex within the material and part Genealogy Directed Acyclic Graph (DAG).
+enum GenealogyNodeKind {
+  GENEALOGY_NODE_KIND_UNSPECIFIED = 0;
+  // Root material vertex anchored to an issuing mill heat/melt lot and positive material identification.
+  GENEALOGY_NODE_KIND_RAW_MILL_HEAT_LOT = 1;
+  // Recursive child lot or certified remnant offcut split from a parent billet, bar, plate, or powder lot.
+  GENEALOGY_NODE_KIND_LOT_SPLIT_OFFCUT = 2;
+  // Internal value-add manufacturing operation bound to one or more hardware-signed PoMW telemetry frames.
+  GENEALOGY_NODE_KIND_IN_HOUSE_WORK_STEP = 3;
+  // Outbound custody handoff to an external heat-treater, plater, coater, or NDT laboratory.
+  GENEALOGY_NODE_KIND_OSP_OUTBOUND_DISPATCH = 4;
+  // Inbound custody return binding third-party processor certificates and time-window compliance checks.
+  GENEALOGY_NODE_KIND_OSP_INBOUND_RECEIPT = 5;
+  // Dimensional CMM, gage, or non-destructive evaluation vertex carrying U95 guardband metadata.
+  GENEALOGY_NODE_KIND_METROLOGY_INSPECTION = 6;
+  // Multi-parent assembly, weldment, or brazed join combining two or more upstream component DAG nodes.
+  GENEALOGY_NODE_KIND_LOT_MERGE_ASSEMBLY = 7;
+}
+
+// Physical Positive Material Identification (PMI) method verifying incoming alloy chemistry at the source.
+enum PmiVerificationMethod {
+  PMI_VERIFICATION_METHOD_UNSPECIFIED = 0;
+  // Digitally hashed EN 10204 3.1 / 3.2 mill certificate without local spectrometer rescan.
+  PMI_VERIFICATION_METHOD_MILL_CERT_ONLY = 1;
+  // Handheld X-Ray Fluorescence (XRF) alloy scan for transition/heavy alloying elements.
+  PMI_VERIFICATION_METHOD_HANDHELD_XRF = 2;
+  // Spark Optical Emission Spectroscopy (OES) capable of verifying C, B, Be, and Li light elements.
+  PMI_VERIFICATION_METHOD_SPARK_OES = 3;
+  // Laser-Induced Breakdown Spectroscopy (LIBS) alloy verification.
+  PMI_VERIFICATION_METHOD_LIBS = 4;
+  // Accredited ISO/IEC 17025 wet-chemistry / ICP-MS destructive coupon assay.
+  PMI_VERIFICATION_METHOD_ICP_MS_LAB = 5;
+}
+
+// Outside Processing (OSP) special-process category for cross-facility provenance hops.
+enum OspProcessClass {
+  OSP_PROCESS_CLASS_UNSPECIFIED = 0;
+  // Vacuum or atmospheric thermal treatment / pyrometry governed by SAE AMS 2750.
+  OSP_PROCESS_CLASS_HEAT_TREAT_AMS2750 = 1;
+  // Anodizing, chemical conversion coating, passivation, or shot peening.
+  OSP_PROCESS_CLASS_SURFACE_ANODIZE_PASSIVATE = 2;
+  // Electroplating requiring time-critical post-plate hydrogen-embrittlement relief bake-out.
+  OSP_PROCESS_CLASS_PLATING_HYDROGEN_BAKEOUT = 3;
+  // Hot Isostatic Pressing (HIP) densification for castings or metal LPBF builds.
+  OSP_PROCESS_CLASS_HIP_HOT_ISOSTATIC_PRESS = 4;
+  // Non-Destructive Testing (fluorescent penetrant, radiographic, ultrasonic, or magnetic particle).
+  OSP_PROCESS_CLASS_NDT_FPI_RT_UT = 5;
+  // Subcontracted precision grinding, wire/sinker EDM, or deep-hole gun drilling.
+  OSP_PROCESS_CLASS_PRECISION_GRIND_EDM = 6;
+}
+
+// Source-verified alloy chemistry link binding raw mill heat certs to physical XRF/OES scans.
+message AlloyPmiAttestation {
+  PmiVerificationMethod method = 1;
+  // Standard public alloy specification code (e.g., "UNS A97075", "UNS R56400", "EN AW-7075").
+  string standard_alloy_designation = 2;
+  // Salted SHA-256 commitment over (facility_salt || mill_name || heat_lot_number) preventing supplier scraping.
+  Sha256Digest blinded_heat_lot_commitment = 3;
+  // SHA-256 digest of the raw EN 10204 3.1/3.2 Mill Test Report document.
+  Sha256Digest mill_test_report_digest = 4;
+  // SHA-256 digest of the exported handheld XRF or spark OES spectral measurement record.
+  Sha256Digest spectrometer_spectrum_digest = 5;
+  // Calibration state and expiry of the PMI spectrometer at scan time.
+  MetrologyTag analyzer_metrology = 6;
+  // Verified lot or billet mass in coherent SI kilograms (kg).
+  double verified_mass_kg = 7;
+  // True when measured elemental weight-percent ranges satisfy the declared alloy specification.
+  bool chemistry_within_spec_limits = 8;
+}
+
+// Cross-facility Outside Processing (OSP) custody hop and special-process time-window attestation.
+message OspHopAttestation {
+  OspProcessClass osp_process_class = 1;
+  // SHA-256 key fingerprint of the originating manufacturing facility.
+  Sha256Digest origin_facility_key_fingerprint = 2;
+  // SHA-256 key fingerprint of the receiving outside processor or accredited lab.
+  Sha256Digest processor_facility_key_fingerprint = 3;
+  uint64 outbound_dispatch_unix_ms = 4;
+  uint64 inbound_receipt_unix_ms = 5;
+  // Optional statutory/spec time-window ceiling in seconds (s), e.g., 14400 s (4 h) post-plate bake-out delay.
+  uint32 max_process_delay_window_s = 6;
+  // Actual measured elapsed delay in seconds (s) verified against max_process_delay_window_s.
+  uint32 observed_process_delay_s = 7;
+  // SHA-256 digest of the processor's signed certificate of conformance / furnace chart packet.
+  Sha256Digest processor_cert_packet_digest = 8;
+  // SHA-256 digest of tamper-evident shipping container seal or chain-of-custody manifest.
+  Sha256Digest transit_seal_manifest_digest = 9;
+}
+
+// Directed parent-to-child edge supporting recursive lot splitting with strict SI mass accounting.
+message GenealogyParentEdge {
+  // 32-byte SHA-256 node_digest of the parent GenealogyDagNode.
+  Sha256Digest parent_node_digest = 1;
+  // Dimensionless fraction of parent lot mass allocated to this child node in (0.0, 1.0].
+  double allocated_parent_mass_ratio = 2;
+  // Allocated input mass entering this child vertex in coherent SI kilograms (kg).
+  double allocated_mass_kg = 3;
+  // Saw-kerf, swarf, trim, or destructive coupon loss removed during the split in kilograms (kg).
+  double kerf_or_scrap_loss_kg = 4;
+}
+
+// Immutable vertex in the part/material Cryptographic Genealogy DAG (SPEC-04.1).
+message GenealogyDagNode {
+  // Canonical SHA-256 content digest over deterministic serialization of fields 2..11.
+  Sha256Digest node_digest = 1;
+  GenealogyNodeKind node_kind = 2;
+  // Salted SHA-256 commitment over (owner_salt || work_order_id || serial_or_sublot_id).
+  Sha256Digest blinded_serial_or_lot_commitment = 3;
+  // Zero parents for RAW_MILL_HEAT_LOT root vertices; >= 1 parent edges for splits, steps, OSP hops, and merges.
+  repeated GenealogyParentEdge parent_edges = 4;
+  // Topological depth from the deepest ancestor root heat lot (0 for RAW_MILL_HEAT_LOT).
+  uint32 dag_depth = 5;
+  // Physical equipment, spectrometer station, or shipping airlock recording this vertex.
+  AssetIdentifier executing_asset = 6;
+  EpochTimeEnvelope event_time = 7;
+  // Populated on RAW_MILL_HEAT_LOT and PMI re-verification vertices.
+  AlloyPmiAttestation alloy_pmi = 8;
+  // Populated on OSP_OUTBOUND_DISPATCH and OSP_INBOUND_RECEIPT vertices.
+  OspHopAttestation osp_hop = 9;
+  // Net output mass exiting this vertex in coherent SI kilograms (kg).
+  double output_mass_kg = 10;
+  // SHA-256 digests of hardware-signed TelemetryEnvelope PoMW frames proving physical work for this step.
+  repeated Sha256Digest bound_pomw_envelope_digests = 11;
+  // Detached TPM 2.0 or facility key signature over node_digest.
+  CryptographicSignature node_signature = 12;
+}

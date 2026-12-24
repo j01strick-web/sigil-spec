@@ -1,0 +1,93 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Reference Owner-Key Sovereignty Envelope (SPEC-04.2 \u2014 Born-Clean Synthetic)",
+  "schema_version": {
+    "major": 0,
+    "minor": 1,
+    "patch": 0,
+    "prerelease": "rc.1"
+  },
+  "facility_urn": "urn:sigil:synthetic:facility:plant-alpha-01",
+  "custody_model": "OWNER_KEY_CUSTODY_MODEL_THRESHOLD_M_OF_N",
+  "threshold_m": 2,
+  "total_guardians_n": 3,
+  "master_signature_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+  "owner_master_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+  "policy_sequence": 3,
+  "external_vendor_key_escrow_prohibited": true,
+  "delegated_device_grants": [
+    {
+      "grant_id": "grant-bay01-gateway-active-001",
+      "target_device": {
+        "asset_urn": "urn:sigil:synthetic:facility:plant-alpha-01:bay-01:gw-01",
+        "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_CENTER",
+        "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "hardware_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "hcl_profile_id": "hcl:gateway:mode-a-cellular-sidecar-sgp32:v1"
+      },
+      "device_signature_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+      "device_public_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "valid_from_unix_ms": 1798156800000,
+      "valid_until_unix_ms": 1829692800000,
+      "status": "DELEGATED_KEY_STATUS_ACTIVE",
+      "owner_authorization_signature": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+        "signature_hex": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+      }
+    },
+    {
+      "grant_id": "grant-bay02-vault-revoked-002",
+      "target_device": {
+        "asset_urn": "urn:sigil:synthetic:facility:plant-alpha-01:bay-02:vault-01",
+        "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+        "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "hardware_key_fingerprint": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+        "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
+      },
+      "device_signature_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+      "device_public_key_fingerprint": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+      "valid_from_unix_ms": 1790000000000,
+      "valid_until_unix_ms": 1821536000000,
+      "status": "DELEGATED_KEY_STATUS_REVOKED_BY_OWNER",
+      "owner_authorization_signature": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+        "signature_hex": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4"
+      }
+    }
+  ],
+  "active_revocations": [
+    {
+      "revocation_id": "rev-bay02-tamper-001",
+      "facility_owner_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+      "revoked_device_key_fingerprint": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+      "reason": "KEY_REVOCATION_REASON_CHASSIS_TAMPER_ZEROIZED",
+      "revocation_time": {
+        "observed_unix_ms": 1798156800000,
+        "monotonic_uptime_ms": 86400000,
+        "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+        "last_authenticated_sync_unix_ms": 1798156795000,
+        "holdover_elapsed_ms": 5000,
+        "oscillator_drift_ppm": 2.0,
+        "time_uncertainty_ms": 4,
+        "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+        "configured_max_uncertainty_ms": 250,
+        "replayed_during_offline_catchup": false,
+        "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE"
+      },
+      "policy_sequence": 3,
+      "owner_revocation_signature": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+        "signature_hex": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5"
+      }
+    }
+  ],
+  "owner_envelope_signature": {
+    "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+    "signer_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+    "signature_hex": "f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6"
+  }
+}

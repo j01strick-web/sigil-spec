@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/v1/key_sovereignty.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Owner-Key Sovereignty Envelope Schema (SPEC-04.2 \u2014 v0.1.0-rc.1)",
+  "title": "Sigil Spec v1 OwnerKeySovereigntyEnvelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$comment",
+    "schema_version",
+    "facility_urn",
+    "custody_model",
+    "threshold_m",
+    "total_guardians_n",
+    "master_signature_scheme",
+    "owner_master_key_fingerprint",
+    "policy_sequence",
+    "external_vendor_key_escrow_prohibited",
+    "delegated_device_grants",
+    "active_revocations",
+    "owner_envelope_signature"
+  ],
+  "properties": {
+    "$comment": {
+      "type": "string"
+    },
+    "schema_version": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SemVer"
+    },
+    "facility_urn": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 256
+    },
+    "custody_model": {
+      "type": "string",
+      "enum": [
+        "OWNER_KEY_CUSTODY_MODEL_SINGLE_HARDWARE_HSM",
+        "OWNER_KEY_CUSTODY_MODEL_THRESHOLD_M_OF_N"
+      ]
+    },
+    "threshold_m": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 15
+    },
+    "total_guardians_n": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 15
+    },
+    "master_signature_scheme": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SignatureScheme"
+    },
+    "owner_master_key_fingerprint": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "policy_sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "external_vendor_key_escrow_prohibited": {
+      "const": true
+    },
+    "delegated_device_grants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "grant_id",
+          "target_device",
+          "device_signature_scheme",
+          "device_public_key_fingerprint",
+          "valid_from_unix_ms",
+          "valid_until_unix_ms",
+          "status",
+          "owner_authorization_signature"
+        ],
+        "properties": {
+          "grant_id": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 128
+          },
+          "target_device": {
+            "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/AssetIdentifier"
+          },
+          "device_signature_scheme": {
+            "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SignatureScheme"
+          },
+          "device_public_key_fingerprint": {
+            "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+          },
+          "valid_from_unix_ms": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "valid_until_unix_ms": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DELEGATED_KEY_STATUS_ACTIVE",
+              "DELEGATED_KEY_STATUS_EXPIRED",
+              "DELEGATED_KEY_STATUS_REVOKED_BY_OWNER"
+            ]
+          },
+          "owner_authorization_signature": {
+            "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+          }
+        }
+      }
+    },
+    "active_revocations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "revocation_id",
+          "facility_owner_key_fingerprint",
+          "revoked_device_key_fingerprint",
+          "reason",
+          "revocation_time",
+          "policy_sequence",
+          "owner_revocation_signature"
+        ],
+        "properties": {
+          "revocation_id": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 128
+          },
+          "facility_owner_key_fingerprint": {
+            "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+          },
+          "revoked_device_key_fingerprint": {
+            "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "KEY_REVOCATION_REASON_ROUTINE_SCHEDULED_ROTATION",
+              "KEY_REVOCATION_REASON_CHASSIS_TAMPER_ZEROIZED",
+              "KEY_REVOCATION_REASON_TPM_HARDWARE_FAILURE",
+              "KEY_REVOCATION_REASON_SUSPECTED_KEY_COMPROMISE",
+              "KEY_REVOCATION_REASON_ASSET_DECOMMISSION_OR_SALE"
+            ]
+          },
+          "revocation_time": {
+            "$ref": "https://sigilprotocol.org/schemas/v1/epoch_time.schema.json"
+          },
+          "policy_sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "owner_revocation_signature": {
+            "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+          }
+        }
+      }
+    },
+    "owner_envelope_signature": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+    }
+  }
+}

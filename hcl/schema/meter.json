@@ -1,0 +1,374 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/v1/hcl_meter.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Global HCL Wide-Range 200-690V 50/60Hz Sub-Meter Schema (SPEC-05.1)",
+  "title": "Sigil Global HCL Operational Sub-Meter Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "hcl_profile_id",
+    "schema_version",
+    "lifecycle_state",
+    "device_category",
+    "manufacturer",
+    "exact_sku",
+    "hardware_revision",
+    "verified_firmware",
+    "metrology_classification",
+    "electrical_envelope",
+    "ct_sensor_interface",
+    "rs485_modbus_fanout",
+    "environmental_rating",
+    "regional_certifications",
+    "conformance_verification",
+    "statutory_disclaimers"
+  ],
+  "properties": {
+    "hcl_profile_id": {
+      "type": "string",
+      "pattern": "^hcl:meter:[a-z0-9-]+:v[0-9]+$"
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "0.1.0-rc.1"
+    },
+    "lifecycle_state": {
+      "type": "string",
+      "enum": [
+        "PROVISIONAL",
+        "ACTIVE",
+        "DEPRECATED",
+        "SUSPENDED"
+      ]
+    },
+    "device_category": {
+      "type": "string",
+      "const": "THREE_PHASE_OPERATIONAL_SUBMETER"
+    },
+    "manufacturer": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 128
+    },
+    "exact_sku": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 128
+    },
+    "hardware_revision": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "verified_firmware": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "sha256_digest"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "metrology_classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "legal_class",
+        "accuracy_tier",
+        "harmonic_order_capability_max"
+      ],
+      "properties": {
+        "legal_class": {
+          "const": "METER_LEGAL_CLASS_OPERATIONAL_SUBMETER"
+        },
+        "accuracy_tier": {
+          "type": "string",
+          "enum": [
+            "METER_ACCURACY_TIER_IEC_CLASS_0_2S",
+            "METER_ACCURACY_TIER_IEC_CLASS_0_5S",
+            "METER_ACCURACY_TIER_IEC_CLASS_1_0",
+            "METER_ACCURACY_TIER_ANSI_CLASS_0_2",
+            "METER_ACCURACY_TIER_ANSI_CLASS_0_5"
+          ]
+        },
+        "harmonic_order_capability_max": {
+          "type": "integer",
+          "minimum": 15,
+          "maximum": 63
+        }
+      }
+    },
+    "electrical_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wiring_topologies",
+        "min_line_to_line_voltage_v",
+        "max_line_to_line_voltage_v",
+        "supported_nominal_frequencies_hz",
+        "frequency_tracking_min_hz",
+        "frequency_tracking_max_hz",
+        "supports_600v_canadian_industrial",
+        "supports_690v_heavy_industrial",
+        "overvoltage_installation_category"
+      ],
+      "properties": {
+        "wiring_topologies": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "3P3W_DELTA",
+              "3P4W_WYE"
+            ]
+          }
+        },
+        "min_line_to_line_voltage_v": {
+          "type": "number",
+          "minimum": 100.0,
+          "maximum": 240.0
+        },
+        "max_line_to_line_voltage_v": {
+          "type": "number",
+          "minimum": 600.0,
+          "maximum": 1000.0
+        },
+        "supported_nominal_frequencies_hz": {
+          "type": "array",
+          "contains": {
+            "const": 50
+          },
+          "minItems": 2,
+          "items": {
+            "type": "integer",
+            "enum": [
+              50,
+              60
+            ]
+          }
+        },
+        "frequency_tracking_min_hz": {
+          "type": "number",
+          "maximum": 47.0
+        },
+        "frequency_tracking_max_hz": {
+          "type": "number",
+          "minimum": 63.0
+        },
+        "supports_600v_canadian_industrial": {
+          "type": "boolean"
+        },
+        "supports_690v_heavy_industrial": {
+          "type": "boolean"
+        },
+        "overvoltage_installation_category": {
+          "type": "string",
+          "enum": [
+            "CAT_III",
+            "CAT_IV"
+          ]
+        }
+      }
+    },
+    "ct_sensor_interface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "installation_side",
+        "supported_ct_types",
+        "primary_current_max_a",
+        "non_invasive_clamp_supported"
+      ],
+      "properties": {
+        "installation_side": {
+          "const": "LINE_SIDE_SUPPLY_FEEDER"
+        },
+        "supported_ct_types": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "ROGOWSKI_COIL_MV",
+              "SPLIT_CORE_333MV",
+              "SPLIT_CORE_1A_5A",
+              "SOLID_CORE_5A"
+            ]
+          }
+        },
+        "primary_current_max_a": {
+          "type": "number",
+          "minimum": 60.0,
+          "maximum": 5000.0
+        },
+        "non_invasive_clamp_supported": {
+          "const": true
+        }
+      }
+    },
+    "rs485_modbus_fanout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "physical_layer",
+        "protocol",
+        "min_supported_baud_bps",
+        "max_supported_baud_bps",
+        "max_meters_per_bay_bus",
+        "supports_1_to_8_bay_fanout",
+        "galvanic_isolation_vrms"
+      ],
+      "properties": {
+        "physical_layer": {
+          "const": "RS485_2WIRE_HALF_DUPLEX"
+        },
+        "protocol": {
+          "const": "MODBUS_RTU"
+        },
+        "min_supported_baud_bps": {
+          "type": "integer",
+          "minimum": 9600
+        },
+        "max_supported_baud_bps": {
+          "type": "integer",
+          "minimum": 38400
+        },
+        "max_meters_per_bay_bus": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 32
+        },
+        "supports_1_to_8_bay_fanout": {
+          "const": true
+        },
+        "galvanic_isolation_vrms": {
+          "type": "number",
+          "minimum": 2500.0
+        }
+      }
+    },
+    "environmental_rating": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ingress_protection_rating",
+        "operating_temp_min_k",
+        "operating_temp_max_k"
+      ],
+      "properties": {
+        "ingress_protection_rating": {
+          "type": "string",
+          "enum": [
+            "IP65",
+            "IP66",
+            "IP67"
+          ]
+        },
+        "operating_temp_min_k": {
+          "type": "number",
+          "maximum": 253.15
+        },
+        "operating_temp_max_k": {
+          "type": "number",
+          "minimum": 338.15
+        }
+      }
+    },
+    "regional_certifications": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "north_america_safety",
+        "eu_ce_directives",
+        "au_nz_rcm_compliant",
+        "approved_regions"
+      ],
+      "properties": {
+        "north_america_safety": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "cULus_UL61010_1",
+              "CSA_C22_2_61010_1"
+            ]
+          }
+        },
+        "eu_ce_directives": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "enum": [
+              "LVD_2014_35_EU",
+              "EMC_2014_30_EU",
+              "ROHS_2011_65_EU"
+            ]
+          }
+        },
+        "au_nz_rcm_compliant": {
+          "type": "boolean"
+        },
+        "approved_regions": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "enum": [
+              "NA_US_CA",
+              "EU_EEA_UK",
+              "AU_NZ",
+              "JP",
+              "IN",
+              "BR"
+            ]
+          }
+        }
+      }
+    },
+    "conformance_verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conformance_suite_tag",
+        "synthetic_replay_pass"
+      ],
+      "properties": {
+        "conformance_suite_tag": {
+          "type": "string",
+          "const": "v0.1.0-rc.1"
+        },
+        "synthetic_replay_pass": {
+          "const": true
+        }
+      }
+    },
+    "statutory_disclaimers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "utility_revenue_billing_substitute",
+        "human_functional_safety_rated"
+      ],
+      "properties": {
+        "utility_revenue_billing_substitute": {
+          "const": false
+        },
+        "human_functional_safety_rated": {
+          "const": false
+        }
+      }
+    }
+  }
+}

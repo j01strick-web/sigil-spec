@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/v1/commitment.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Fixed-Cadence Chaff-Padded Epoch Commitment Schema (SPEC-04.2 \u2014 v0.1.0-rc.1)",
+  "title": "Sigil Spec v1 FixedCadenceEpochCommitment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "facility_owner_key_fingerprint",
+    "epoch_index",
+    "epoch_window_start_unix_ms",
+    "epoch_cadence_s",
+    "fixed_tree_depth",
+    "fixed_padded_leaf_count",
+    "merkle_hash_algorithm",
+    "blinded_merkle_root",
+    "blinded_leaf_count_commitment",
+    "prev_epoch_merkle_root",
+    "gateway_hardware_signature"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SemVer"
+    },
+    "facility_owner_key_fingerprint": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "epoch_index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "epoch_window_start_unix_ms": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "epoch_cadence_s": {
+      "type": "integer",
+      "enum": [
+        300,
+        900,
+        1800,
+        3600
+      ]
+    },
+    "fixed_tree_depth": {
+      "type": "integer",
+      "minimum": 4,
+      "maximum": 20
+    },
+    "fixed_padded_leaf_count": {
+      "type": "integer",
+      "minimum": 16,
+      "maximum": 1048576
+    },
+    "merkle_hash_algorithm": {
+      "type": "string",
+      "enum": [
+        "HASH_ALGORITHM_SHA256",
+        "HASH_ALGORITHM_KECCAK256",
+        "HASH_ALGORITHM_POSEIDON2"
+      ]
+    },
+    "blinded_merkle_root": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "blinded_leaf_count_commitment": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "prev_epoch_merkle_root": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "gateway_hardware_signature": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+    }
+  }
+}

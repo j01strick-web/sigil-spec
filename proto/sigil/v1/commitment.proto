@@ -1,0 +1,140 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
+//
+// Layer 0 Fixed-Cadence Chaff-Padded Epoch Commitment & Owner-Key Sovereignty Envelope (SPEC-04.2 — v0.1.0-rc.1).
+// Eliminates order-book and shift-timing side-channel leakage via constant-rate, fixed-arity blinded Merkle trees,
+// while guaranteeing unilateral factory-owner key custody and device-key revocation sovereignty.
+
+syntax = "proto3";
+
+package sigil.v1;
+
+import "sigil/v1/common.proto";
+import "sigil/v1/epoch_time.proto";
+
+option csharp_namespace = "SigilProtocol.Spec.V1";
+option go_package = "github.com/sigil-protocol/sigil-spec/gen/go/sigil/v1;sigilv1";
+option java_multiple_files = true;
+option java_outer_classname = "CommitmentProto";
+option java_package = "org.sigilprotocol.spec.v1";
+
+// Classification of a leaf inside a private epoch Merkle tree (NEVER exposed in public commitments).
+enum MerkleLeafRole {
+  MERKLE_LEAF_ROLE_UNSPECIFIED = 0;
+  // Domain-separated leaf binding a real PoMW telemetry, Vault diff, or Genealogy DAG digest.
+  MERKLE_LEAF_ROLE_REAL_PRODUCTION_EVENT = 1;
+  // Cryptographically indistinguishable dummy leaf: HMAC-SHA256(chaff_seed, "SIGIL_CHAFF_V1" || slot_index).
+  MERKLE_LEAF_ROLE_DETERMINISTIC_CHAFF_PAD = 2;
+}
+
+// Custody tier of the factory owner's root sovereignty master key.
+enum OwnerKeyCustodyModel {
+  OWNER_KEY_CUSTODY_MODEL_UNSPECIFIED = 0;
+  // Single offline FIDO2 / hardware security module held exclusively by the plant owner.
+  OWNER_KEY_CUSTODY_MODEL_SINGLE_HARDWARE_HSM = 1;
+  // M-of-N threshold multi-signature or Shamir/MPC quorum held across plant officers (SPEC-09.2 linkage).
+  OWNER_KEY_CUSTODY_MODEL_THRESHOLD_M_OF_N = 2;
+}
+
+// Lifecycle status of a delegated shop-floor TPM 2.0 or secure-element operational signing key.
+enum DelegatedKeyStatus {
+  DELEGATED_KEY_STATUS_UNSPECIFIED = 0;
+  DELEGATED_KEY_STATUS_ACTIVE = 1;
+  DELEGATED_KEY_STATUS_EXPIRED = 2;
+  DELEGATED_KEY_STATUS_REVOKED_BY_OWNER = 3;
+}
+
+// Cause code recorded when a factory owner revokes a delegated gateway or TPM 2.0 signing key.
+enum KeyRevocationReason {
+  KEY_REVOCATION_REASON_UNSPECIFIED = 0;
+  KEY_REVOCATION_REASON_ROUTINE_SCHEDULED_ROTATION = 1;
+  KEY_REVOCATION_REASON_CHASSIS_TAMPER_ZEROIZED = 2;
+  KEY_REVOCATION_REASON_TPM_HARDWARE_FAILURE = 3;
+  KEY_REVOCATION_REASON_SUSPECTED_KEY_COMPROMISE = 4;
+  KEY_REVOCATION_REASON_ASSET_DECOMMISSION_OR_SALE = 5;
+}
+
+// Public fixed-cadence epoch commitment anchored on-chain or exchanged across guilds (ZERO timing leakage).
+// INVARIANT: Every epoch emits an identical byte-size commitment over exactly 2^tree_depth leaves on a strict
+// wall-clock schedule (epoch_window_start_unix_ms = genesis_unix_ms + epoch_index * epoch_cadence_s * 1000).
+// Real vs. chaff leaf counts are omitted from the public wire frame and hidden inside leaf_count_commitment.
+message FixedCadenceEpochCommitment {
+  SemVer schema_version = 1;
+  // SHA-256 fingerprint of the facility owner's sovereignty master public key.
+  Sha256Digest facility_owner_key_fingerprint = 2;
+  // Contiguous 0-based epoch counter advancing by +1 every epoch_cadence_s regardless of plant utilization.
+  uint64 epoch_index = 3;
+  // Exact scheduled UTC start of this epoch in Unix milliseconds.
+  uint64 epoch_window_start_unix_ms = 4;
+  // Fixed epoch duration in seconds (s), e.g., 900 s (15 min) or 3600 s (1 h).
+  uint32 epoch_cadence_s = 5;
+  // Fixed binary Merkle tree height D in [4, 20]; total tree capacity is strictly 2^D leaves every epoch.
+  uint32 fixed_tree_depth = 6;
+  // Constant padded leaf count = (1 << fixed_tree_depth); invariant across busy, quiet, and holiday shifts.
+  uint32 fixed_padded_leaf_count = 7;
+  // Hash function used for domain-separated leaf and internal node compression (SHA-256 or Poseidon2).
+  HashAlgorithm merkle_hash_algorithm = 8;
+  // 32-byte blinded Merkle root over the permuted union of real event leaves and deterministic chaff leaves.
+  Sha256Digest blinded_merkle_root = 9;
+  // Salted commitment SHA-256(count_blinding_salt || uint32_be(real_leaf_count)) hiding utilization volume.
+  Sha256Digest blinded_leaf_count_commitment = 10;
+  // Previous epoch's blinded_merkle_root (epoch_index - 1) forming an unbroken cross-epoch chain.
+  Sha256Digest prev_epoch_merkle_root = 11;
+  // Hardware TPM 2.0 signature (EIP-7951 P-256) from an active delegated gateway authorized by the owner key.
+  CryptographicSignature gateway_hardware_signature = 12;
+}
+
+// Private off-chain witness retained strictly inside the factory enclave for selective buyer/auditor opening.
+message PrivateEpochChaffOpeningWitness {
+  uint64 epoch_index = 1;
+  uint32 real_leaf_count = 2;
+  uint32 chaff_leaf_count = 3;
+  // 32-byte secret salt opening FixedCadenceEpochCommitment.blinded_leaf_count_commitment.
+  Sha256Digest count_blinding_salt = 4;
+  // 32-byte secret seed deriving deterministic chaff leaves for auditor completeness proofs if requested.
+  Sha256Digest epoch_chaff_prf_seed = 5;
+}
+
+// Operational certificate delegating signing authority from the owner master key to an edge TPM 2.0 / SE.
+message DelegatedDeviceKeyGrant {
+  string grant_id = 1;
+  AssetIdentifier target_device = 2;
+  SignatureScheme device_signature_scheme = 3;
+  Sha256Digest device_public_key_fingerprint = 4;
+  uint64 valid_from_unix_ms = 5;
+  uint64 valid_until_unix_ms = 6;
+  DelegatedKeyStatus status = 7;
+  // Signature by the facility's Owner Master Key authorizing this edge device key.
+  CryptographicSignature owner_authorization_signature = 8;
+}
+
+// Signed revocation directive unilaterally terminating a delegated device key from revocation_effective_unix_ms.
+message OwnerKeyRevocationDirective {
+  string revocation_id = 1;
+  Sha256Digest facility_owner_key_fingerprint = 2;
+  Sha256Digest revoked_device_key_fingerprint = 3;
+  KeyRevocationReason reason = 4;
+  EpochTimeEnvelope revocation_time = 5;
+  // Monotonic sovereignty policy sequence preventing replay of stale key grants.
+  uint64 policy_sequence = 6;
+  // Unilateral signature by the facility Owner Master Key (requires zero cloud-vendor co-signature).
+  CryptographicSignature owner_revocation_signature = 7;
+}
+
+// Complete self-sovereign factory key hierarchy and revocation state envelope (SPEC-04.2).
+message OwnerKeySovereigntyEnvelope {
+  SemVer schema_version = 1;
+  string facility_urn = 2;
+  OwnerKeyCustodyModel custody_model = 3;
+  // Threshold M and total keyholders N (1-of-1 for SINGLE_HARDWARE_HSM; 2 <= M <= N for THRESHOLD_M_OF_N).
+  uint32 threshold_m = 4;
+  uint32 total_guardians_n = 5;
+  SignatureScheme master_signature_scheme = 6;
+  Sha256Digest owner_master_key_fingerprint = 7;
+  uint64 policy_sequence = 8;
+  // Explicitly affirms zero cloud-operator escrow over factory signing or decryption keys.
+  bool external_vendor_key_escrow_prohibited = 9;
+  repeated DelegatedDeviceKeyGrant delegated_device_grants = 10;
+  repeated OwnerKeyRevocationDirective active_revocations = 11;
+  CryptographicSignature owner_envelope_signature = 12;
+}

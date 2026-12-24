@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sigilprotocol.org/schemas/v1/hcl_gateway.schema.json",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Global HCL Gateway SGP.32 eSIM & TPM 2.0 EK Schema (SPEC-05.2)",
+  "title": "Sigil Global HCL Edge Gateway & Inline Vault Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "hcl_profile_id",
+    "schema_version",
+    "lifecycle_state",
+    "deployment_mode",
+    "manufacturer",
+    "model_family",
+    "hardware_revision",
+    "verified_firmware",
+    "cellular_sgp32_esim",
+    "tpm2_hardware_root_of_trust",
+    "fieldbus_and_offline_buffer",
+    "regional_homologation_skus",
+    "statutory_disclaimers"
+  ],
+  "properties": {
+    "hcl_profile_id": {
+      "type": "string",
+      "pattern": "^hcl:gateway:[a-z0-9-]+:v[0-9]+$"
+    },
+    "schema_version": {
+      "const": "0.1.0-rc.1"
+    },
+    "lifecycle_state": {
+      "type": "string",
+      "enum": [
+        "PROVISIONAL",
+        "ACTIVE",
+        "DEPRECATED",
+        "SUSPENDED"
+      ]
+    },
+    "deployment_mode": {
+      "type": "string",
+      "enum": [
+        "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+        "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT"
+      ]
+    },
+    "manufacturer": {
+      "type": "string",
+      "minLength": 2
+    },
+    "model_family": {
+      "type": "string",
+      "minLength": 2
+    },
+    "hardware_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verified_firmware": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "sha256_digest"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "cellular_sgp32_esim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gsma_spec",
+        "euicc_form_factor",
+        "supports_eim_remote_provisioning",
+        "radio_access_technologies",
+        "supported_lte_bands",
+        "outbound_only_firewall_default"
+      ],
+      "properties": {
+        "gsma_spec": {
+          "const": "GSMA_SGP_32_V1_2"
+        },
+        "euicc_form_factor": {
+          "type": "string",
+          "enum": [
+            "MFF2_INDUSTRIAL_SON8",
+            "WLCSP_INDUSTRIAL"
+          ]
+        },
+        "supports_eim_remote_provisioning": {
+          "const": true
+        },
+        "radio_access_technologies": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "LTE_CAT_M1",
+              "LTE_NB2",
+              "LTE_CAT_1_BIS"
+            ]
+          }
+        },
+        "supported_lte_bands": {
+          "type": "array",
+          "minItems": 6,
+          "items": {
+            "type": "string",
+            "pattern": "^B[0-9]{1,2}$"
+          }
+        },
+        "outbound_only_firewall_default": {
+          "const": true
+        }
+      }
+    },
+    "tpm2_hardware_root_of_trust": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iso_standard",
+        "discrete_chip_required",
+        "p256_eip7951_signing_supported",
+        "measured_boot_pcr_banks",
+        "accepted_tpm_ek_root_ca_sha256"
+      ],
+      "properties": {
+        "iso_standard": {
+          "const": "ISO_IEC_11889_TPM_2_0"
+        },
+        "discrete_chip_required": {
+          "const": true
+        },
+        "p256_eip7951_signing_supported": {
+          "const": true
+        },
+        "measured_boot_pcr_banks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "SHA256",
+              "SHA384"
+            ]
+          }
+        },
+        "accepted_tpm_ek_root_ca_sha256": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "fieldbus_and_offline_buffer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rs485_modbus_master_channels",
+        "max_submeters_per_gateway",
+        "non_volatile_offline_buffer_hours_min",
+        "dual_homed_ot_it_airlock",
+        "deterministic_reflex_budget_ms_max"
+      ],
+      "properties": {
+        "rs485_modbus_master_channels": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_submeters_per_gateway": {
+          "type": "integer",
+          "minimum": 8
+        },
+        "non_volatile_offline_buffer_hours_min": {
+          "type": "integer",
+          "minimum": 72
+        },
+        "dual_homed_ot_it_airlock": {
+          "type": "boolean"
+        },
+        "deterministic_reflex_budget_ms_max": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 5.0
+        }
+      }
+    },
+    "regional_homologation_skus": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "region_code",
+          "regional_sku",
+          "active_bands",
+          "regulatory_grant_authority",
+          "certification_status"
+        ],
+        "properties": {
+          "region_code": {
+            "type": "string",
+            "enum": [
+              "NA_US_CA",
+              "EU_EEA_UK",
+              "AU_NZ",
+              "JP",
+              "IN",
+              "BR"
+            ]
+          },
+          "regional_sku": {
+            "type": "string",
+            "minLength": 3
+          },
+          "active_bands": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string",
+              "pattern": "^B[0-9]{1,2}$"
+            }
+          },
+          "regulatory_grant_authority": {
+            "type": "string",
+            "enum": [
+              "FCC_ISED_PTCRB",
+              "CE_RED_UKCA",
+              "ACMA_RCM",
+              "MIC_TELEC_JATE",
+              "BIS_WPC_TEC",
+              "ANATEL"
+            ]
+          },
+          "certification_status": {
+            "type": "string",
+            "enum": [
+              "OEM_CERTIFIED",
+              "PROVISIONAL_BENCH"
+            ]
+          }
+        }
+      }
+    },
+    "statutory_disclaimers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "utility_revenue_billing_substitute",
+        "operates_behind_certified_safety_relays"
+      ],
+      "properties": {
+        "utility_revenue_billing_substitute": {
+          "const": false
+        },
+        "operates_behind_certified_safety_relays": {
+          "const": true
+        }
+      }
+    }
+  }
+}

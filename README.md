@@ -2,7 +2,7 @@
 
 # `sigil-spec`
 
-> **Maturity Status:** `v0.1.0-beta.1` (`P1-SPINE` Complete — Contract Spine, ISO 80000 4-Archetype PoMW & Legal Metrology/Time). Normative wire schemas, JSON Schemas, and Solidity ABIs are under active `P1-SPINE` development prior to `v1.0.0`. Pilot and downstream builds MUST pin an exact SemVer release tag and verify its SHA-256 digest.
+> **Maturity Status:** `v0.1.0-rc.1` (`P1-SPINE` + `P1-CRYPTO-HCL` Complete — Genealogy DAG, Chaffed Commitments & Global `sigil-hcl`). Normative wire schemas, JSON Schemas, and Solidity ABIs are under active `P1-SPINE` development prior to `v1.0.0`. Pilot and downstream builds MUST pin an exact SemVer release tag and verify its SHA-256 digest.
 
 `sigil-spec` is the open, vendor-neutral Layer 0 contract spine for the **Sigil Protocol**—an industrial telemetry, physics-verification, legal-metrology, and hardware-interoperability standard for manufacturing facilities worldwide.
 

@@ -4,7 +4,20 @@
 
 All notable normative and editorial changes to `sigil-spec` are documented in this file. This project adheres to [Semantic Versioning 2.0.0](VERSIONING.md).
 
-## [0.1.0-beta.1] - 2026-12-24 (`P1-SPINE` Complete)
+## [0.1.0-rc.1] - 2026-12-24 (`P1-CRYPTO-HCL` Complete)
+
+### Added
+- **`SPEC-04.1` Cryptographic Genealogy DAG & Serial/Heat-Lot Linking (`proto/sigil/v1/genealogy_dag.proto`, `schemas/json/v1/genealogy_dag.schema.json`):**
+  - Added `GenealogyDagNode`, `GenealogyParentEdge`, `AlloyPmiAttestation` (handheld XRF, spark OES, LIBS, ICP-MS, EN 10204 3.1/3.2 MTR digests), and `OspHopAttestation` (AMS 2750 heat treat, plating 4-hour hydrogen bake-out windows, HIP, NDT) with strict SI mass conservation (`kg`) across recursive lot splits.
+- **`SPEC-04.2` Fixed-Cadence Chaff-Padded Epoch Commitment & Owner-Key Sovereignty (`proto/sigil/v1/commitment.proto`, `key_sovereignty.json`, `schemas/json/v1/commitment.schema.json`, `schemas/json/v1/key_sovereignty.schema.json`):**
+  - Added constant-interval `2^D`-leaf `FixedCadenceEpochCommitment` omitting public `real_leaf_count`/`chaff_leaf_count` to prevent shift-timing leakage, paired with `PrivateEpochChaffOpeningWitness`, `OwnerKeySovereigntyEnvelope` (1-of-1 HSM or M-of-N guardian threshold, unilateral owner key revocation), `gen/rego/sigil/v1/commitment_privacy_guard.rego`, and conformance vectors (`tests/conformance/spec_04_crypto_genealogy_and_commitment_vectors.json`).
+- **`SPEC-05.1` Global HCL (`sigil-hcl`) Wide-Range 200–690 V Sub-Meters & Line-Side CTs (`hcl/schema/meter.json`, `hcl/meters/*.yaml`):**
+  - Added JSON Schema Draft 2020-12 and provisional reference profiles validating wide-range `200–690 V` (`50/60 Hz`, including `600 V` Canadian industrial supply), line-side Rogowski/split-core CTs, `1:8` RS-485 Modbus RTU bay fan-out, `IP65`/`IP67` enclosures, and `cULus`/`CSA`/`CE`/`RCM` safety/EMC compliance.
+- **`SPEC-05.2` Global HCL Gateway Spec & Regional Homologation Map (`hcl/schema/gateway.json`, `hcl/schema/regions.json`, `hcl/regions.yaml`, `hcl/gateways/*.yaml`):**
+  - Added Mode A Cellular Sidecar and Mode B Inline Vault (`< 5 ms` reflex behind certified safety relays) hardware schemas and profiles covering **GSMA SGP.32 v1.2 eSIM**, discrete **ISO/IEC 11889 TPM 2.0** Endorsement Key (EK) root CAs, and OEM-certified regional SKUs across `NA_US_CA` (`B4/B5/B12/B13`), `AU_NZ` & `EU_EEA_UK` (`B3/B28`), `JP` (`TELEC`), `IN` (`BIS`), and `BR` (`ANATEL`).
+- **Gate 9 CI Verification (`scripts/ci_verify.py`, `.github/workflows/codegen.yml`):**
+  - Added automated DAG mass-conservation/cycle verification, commitment zero-timing-leakage checks, owner key-revocation consistency checks, and Global `sigil-hcl` YAML schema validation.
+
 
 ### Added
 - **`SPEC-02.1` ISO 80000 SI-Unit Telemetry Frame & 4 PoMW Archetypes (`proto/sigil/v1/pomw_archetypes.proto`, `schemas/json/v1/pomw_archetypes.schema.json`):**

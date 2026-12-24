@@ -1,0 +1,142 @@
+# SPDX-License-Identifier: Apache-2.0
+# Global HCL Regional Homologation, LTE-M/NB-IoT Band & Industrial Grid Registry (SPEC-05.2)
+schema_version: "0.1.0-rc.1"
+esim_standard: "GSMA_SGP_32_V1_2"
+regions:
+  - region_code: "NA_US_CA"
+    display_name: "North America (United States & Canada)"
+    iso3166_countries:
+      - "US"
+      - "CA"
+    nominal_grid_voltages_v:
+      - 208
+      - 480
+      - 600
+    nominal_grid_frequencies_hz:
+      - 60
+    lte_m_nb_iot_bands:
+      - "B2"
+      - "B4"
+      - "B5"
+      - "B12"
+      - "B13"
+      - "B66"
+    mandatory_rf_and_safety_marks:
+      - "FCC_PART_15B_22_24_27"
+      - "ISED_RSS_130_132_133_139"
+      - "PTCRB"
+      - "cULus_UL61010_1"
+      - "CSA_C22_2_61010_1"
+    legal_metrology_authorities:
+      - "LEGAL_METROLOGY_AUTHORITY_ANSI"
+      - "LEGAL_METROLOGY_AUTHORITY_CA_MC"
+  - region_code: "EU_EEA_UK"
+    display_name: "European Union, EEA & United Kingdom"
+    iso3166_countries:
+      - "DE"
+      - "FR"
+      - "IT"
+      - "NL"
+      - "SE"
+      - "PL"
+      - "GB"
+    nominal_grid_voltages_v:
+      - 400
+      - 690
+    nominal_grid_frequencies_hz:
+      - 50
+    lte_m_nb_iot_bands:
+      - "B3"
+      - "B8"
+      - "B20"
+      - "B28"
+    mandatory_rf_and_safety_marks:
+      - "CE_RED_2014_53_EU"
+      - "EN_61010_1"
+      - "EN_61326_1"
+      - "UKCA"
+    legal_metrology_authorities:
+      - "LEGAL_METROLOGY_AUTHORITY_EU_MID"
+      - "LEGAL_METROLOGY_AUTHORITY_OIML_R46"
+  - region_code: "AU_NZ"
+    display_name: "Australia & New Zealand"
+    iso3166_countries:
+      - "AU"
+      - "NZ"
+    nominal_grid_voltages_v:
+      - 400
+      - 415
+    nominal_grid_frequencies_hz:
+      - 50
+    lte_m_nb_iot_bands:
+      - "B3"
+      - "B5"
+      - "B8"
+      - "B28"
+    mandatory_rf_and_safety_marks:
+      - "ACMA_RCM"
+      - "AS_CA_S042_1_4"
+      - "AS_NZS_61010_1"
+    legal_metrology_authorities:
+      - "LEGAL_METROLOGY_AUTHORITY_AU_NMI"
+  - region_code: "JP"
+    display_name: "Japan (50 Hz East / 60 Hz West)"
+    iso3166_countries:
+      - "JP"
+    nominal_grid_voltages_v:
+      - 200
+      - 400
+    nominal_grid_frequencies_hz:
+      - 50
+      - 60
+    lte_m_nb_iot_bands:
+      - "B1"
+      - "B3"
+      - "B8"
+      - "B18"
+      - "B19"
+      - "B26"
+    mandatory_rf_and_safety_marks:
+      - "TELEC"
+      - "JATE"
+    legal_metrology_authorities:
+      - "LEGAL_METROLOGY_AUTHORITY_JP_JEMIC"
+  - region_code: "IN"
+    display_name: "India"
+    iso3166_countries:
+      - "IN"
+    nominal_grid_voltages_v:
+      - 415
+    nominal_grid_frequencies_hz:
+      - 50
+    lte_m_nb_iot_bands:
+      - "B1"
+      - "B3"
+      - "B5"
+      - "B8"
+      - "B28"
+    mandatory_rf_and_safety_marks:
+      - "BIS"
+      - "WPC_ETA"
+      - "TEC_MTCTE"
+    legal_metrology_authorities:
+      - "LEGAL_METROLOGY_AUTHORITY_OIML_R46"
+  - region_code: "BR"
+    display_name: "Brazil"
+    iso3166_countries:
+      - "BR"
+    nominal_grid_voltages_v:
+      - 220
+      - 380
+      - 440
+    nominal_grid_frequencies_hz:
+      - 60
+    lte_m_nb_iot_bands:
+      - "B3"
+      - "B7"
+      - "B28"
+    mandatory_rf_and_safety_marks:
+      - "ANATEL"
+      - "INMETRO"
+    legal_metrology_authorities:
+      - "LEGAL_METROLOGY_AUTHORITY_EXTENSIBLE_CUSTOM"

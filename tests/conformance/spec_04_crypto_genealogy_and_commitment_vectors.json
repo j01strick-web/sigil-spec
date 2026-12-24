@@ -1,0 +1,320 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic Genealogy DAG & Fixed-Cadence Chaffed Commitment Vectors (SPEC-04.1 & SPEC-04.2)",
+  "spec_version": "0.1.0-rc.1",
+  "genealogy_dag_trace": [
+    {
+      "node_digest": "1010101010101010101010101010101010101010101010101010101010101010",
+      "node_kind": "GENEALOGY_NODE_KIND_RAW_MILL_HEAT_LOT",
+      "blinded_serial_or_lot_commitment": "1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+      "parent_edges": [],
+      "dag_depth": 0,
+      "executing_asset": {
+        "asset_urn": "urn:sigil:synthetic:facility:plant-alpha-01:bay-01:gw-01",
+        "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_CENTER",
+        "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "hardware_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "hcl_profile_id": "hcl:gateway:mode-a-cellular-sidecar-sgp32:v1"
+      },
+      "event_time": {
+        "observed_unix_ms": 1798156800000,
+        "monotonic_uptime_ms": 86400000,
+        "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+        "last_authenticated_sync_unix_ms": 1798156795000,
+        "holdover_elapsed_ms": 5000,
+        "oscillator_drift_ppm": 2.0,
+        "time_uncertainty_ms": 4,
+        "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+        "configured_max_uncertainty_ms": 250,
+        "replayed_during_offline_catchup": false,
+        "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE"
+      },
+      "alloy_pmi": {
+        "method": "PMI_VERIFICATION_METHOD_SPARK_OES",
+        "standard_alloy_designation": "UNS A97075",
+        "blinded_heat_lot_commitment": "1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b",
+        "mill_test_report_digest": "1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c",
+        "spectrometer_spectrum_digest": "1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d",
+        "analyzer_metrology": {
+          "legal_class": "METER_LEGAL_CLASS_OPERATIONAL_SUBMETER",
+          "authority": "LEGAL_METROLOGY_AUTHORITY_NONE_OPERATIONAL",
+          "accuracy_tier": "METER_ACCURACY_TIER_IEC_CLASS_0_5S",
+          "calibration_status": "CALIBRATION_STATUS_VALID",
+          "calibration_expiry_unix_ms": 1893456000000
+        },
+        "verified_mass_kg": 100.0,
+        "chemistry_within_spec_limits": true
+      },
+      "output_mass_kg": 100.0,
+      "bound_pomw_envelope_digests": [],
+      "node_signature": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "signature_hex": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+      }
+    },
+    {
+      "node_digest": "2020202020202020202020202020202020202020202020202020202020202020",
+      "node_kind": "GENEALOGY_NODE_KIND_LOT_SPLIT_OFFCUT",
+      "blinded_serial_or_lot_commitment": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a",
+      "parent_edges": [
+        {
+          "parent_node_digest": "1010101010101010101010101010101010101010101010101010101010101010",
+          "allocated_parent_mass_ratio": 0.4,
+          "allocated_mass_kg": 40.0,
+          "kerf_or_scrap_loss_kg": 0.5
+        }
+      ],
+      "dag_depth": 1,
+      "executing_asset": {
+        "asset_urn": "urn:sigil:synthetic:facility:plant-alpha-01:bay-01:gw-01",
+        "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_CENTER",
+        "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "hardware_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "hcl_profile_id": "hcl:gateway:mode-a-cellular-sidecar-sgp32:v1"
+      },
+      "event_time": {
+        "observed_unix_ms": 1798156800000,
+        "monotonic_uptime_ms": 86400000,
+        "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+        "last_authenticated_sync_unix_ms": 1798156795000,
+        "holdover_elapsed_ms": 5000,
+        "oscillator_drift_ppm": 2.0,
+        "time_uncertainty_ms": 4,
+        "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+        "configured_max_uncertainty_ms": 250,
+        "replayed_during_offline_catchup": false,
+        "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE"
+      },
+      "output_mass_kg": 39.5,
+      "bound_pomw_envelope_digests": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "node_signature": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "signature_hex": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+      }
+    },
+    {
+      "node_digest": "2121212121212121212121212121212121212121212121212121212121212121",
+      "node_kind": "GENEALOGY_NODE_KIND_LOT_SPLIT_OFFCUT",
+      "blinded_serial_or_lot_commitment": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b",
+      "parent_edges": [
+        {
+          "parent_node_digest": "1010101010101010101010101010101010101010101010101010101010101010",
+          "allocated_parent_mass_ratio": 0.6,
+          "allocated_mass_kg": 60.0,
+          "kerf_or_scrap_loss_kg": 0.5
+        }
+      ],
+      "dag_depth": 1,
+      "executing_asset": {
+        "asset_urn": "urn:sigil:synthetic:facility:plant-alpha-01:bay-01:gw-01",
+        "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_CENTER",
+        "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "hardware_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "hcl_profile_id": "hcl:gateway:mode-a-cellular-sidecar-sgp32:v1"
+      },
+      "event_time": {
+        "observed_unix_ms": 1798156800000,
+        "monotonic_uptime_ms": 86400000,
+        "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+        "last_authenticated_sync_unix_ms": 1798156795000,
+        "holdover_elapsed_ms": 5000,
+        "oscillator_drift_ppm": 2.0,
+        "time_uncertainty_ms": 4,
+        "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+        "configured_max_uncertainty_ms": 250,
+        "replayed_during_offline_catchup": false,
+        "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE"
+      },
+      "output_mass_kg": 59.5,
+      "bound_pomw_envelope_digests": [
+        "abababababababababababababababababababababababababababababababab"
+      ],
+      "node_signature": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "signature_hex": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+      }
+    },
+    {
+      "node_digest": "3030303030303030303030303030303030303030303030303030303030303030",
+      "node_kind": "GENEALOGY_NODE_KIND_OSP_OUTBOUND_DISPATCH",
+      "blinded_serial_or_lot_commitment": "3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a",
+      "parent_edges": [
+        {
+          "parent_node_digest": "2020202020202020202020202020202020202020202020202020202020202020",
+          "allocated_parent_mass_ratio": 1.0,
+          "allocated_mass_kg": 39.5,
+          "kerf_or_scrap_loss_kg": 18.2
+        }
+      ],
+      "dag_depth": 2,
+      "executing_asset": {
+        "asset_urn": "urn:sigil:synthetic:facility:plant-alpha-01:bay-01:gw-01",
+        "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_CENTER",
+        "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "hardware_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "hcl_profile_id": "hcl:gateway:mode-a-cellular-sidecar-sgp32:v1"
+      },
+      "event_time": {
+        "observed_unix_ms": 1798156800000,
+        "monotonic_uptime_ms": 86400000,
+        "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+        "last_authenticated_sync_unix_ms": 1798156795000,
+        "holdover_elapsed_ms": 5000,
+        "oscillator_drift_ppm": 2.0,
+        "time_uncertainty_ms": 4,
+        "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+        "configured_max_uncertainty_ms": 250,
+        "replayed_during_offline_catchup": false,
+        "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE"
+      },
+      "osp_hop": {
+        "osp_process_class": "OSP_PROCESS_CLASS_HEAT_TREAT_AMS2750",
+        "origin_facility_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+        "processor_facility_key_fingerprint": "9191919191919191919191919191919191919191919191919191919191919191",
+        "outbound_dispatch_unix_ms": 1798156800000,
+        "transit_seal_manifest_digest": "3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c"
+      },
+      "output_mass_kg": 21.3,
+      "bound_pomw_envelope_digests": [
+        "acacacacacacacacacacacacacacacacacacacacacacacacacacacacacacacac"
+      ],
+      "node_signature": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "signature_hex": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+      }
+    },
+    {
+      "node_digest": "4040404040404040404040404040404040404040404040404040404040404040",
+      "node_kind": "GENEALOGY_NODE_KIND_OSP_INBOUND_RECEIPT",
+      "blinded_serial_or_lot_commitment": "4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a4a",
+      "parent_edges": [
+        {
+          "parent_node_digest": "3030303030303030303030303030303030303030303030303030303030303030",
+          "allocated_parent_mass_ratio": 1.0,
+          "allocated_mass_kg": 21.3,
+          "kerf_or_scrap_loss_kg": 0.0
+        }
+      ],
+      "dag_depth": 3,
+      "executing_asset": {
+        "asset_urn": "urn:sigil:synthetic:facility:plant-alpha-01:bay-01:gw-01",
+        "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_CENTER",
+        "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "hardware_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "hcl_profile_id": "hcl:gateway:mode-a-cellular-sidecar-sgp32:v1"
+      },
+      "event_time": {
+        "observed_unix_ms": 1798156800000,
+        "monotonic_uptime_ms": 86400000,
+        "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+        "last_authenticated_sync_unix_ms": 1798156795000,
+        "holdover_elapsed_ms": 5000,
+        "oscillator_drift_ppm": 2.0,
+        "time_uncertainty_ms": 4,
+        "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+        "configured_max_uncertainty_ms": 250,
+        "replayed_during_offline_catchup": false,
+        "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE"
+      },
+      "osp_hop": {
+        "osp_process_class": "OSP_PROCESS_CLASS_HEAT_TREAT_AMS2750",
+        "origin_facility_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+        "processor_facility_key_fingerprint": "9191919191919191919191919191919191919191919191919191919191919191",
+        "outbound_dispatch_unix_ms": 1798156800000,
+        "inbound_receipt_unix_ms": 1798243200000,
+        "max_process_delay_window_s": 172800,
+        "observed_process_delay_s": 86400,
+        "processor_cert_packet_digest": "4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b",
+        "transit_seal_manifest_digest": "4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c"
+      },
+      "output_mass_kg": 21.3,
+      "bound_pomw_envelope_digests": [],
+      "node_signature": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "signature_hex": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+      }
+    }
+  ],
+  "fixed_cadence_commitment_sequence": [
+    {
+      "schema_version": {
+        "major": 0,
+        "minor": 1,
+        "patch": 0,
+        "prerelease": "rc.1"
+      },
+      "facility_owner_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+      "epoch_index": 100,
+      "epoch_window_start_unix_ms": 1798156800000,
+      "epoch_cadence_s": 3600,
+      "fixed_tree_depth": 10,
+      "fixed_padded_leaf_count": 1024,
+      "merkle_hash_algorithm": "HASH_ALGORITHM_SHA256",
+      "blinded_merkle_root": "5151515151515151515151515151515151515151515151515151515151515151",
+      "blinded_leaf_count_commitment": "6161616161616161616161616161616161616161616161616161616161616161",
+      "prev_epoch_merkle_root": "5050505050505050505050505050505050505050505050505050505050505050",
+      "gateway_hardware_signature": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "signature_hex": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+      }
+    },
+    {
+      "schema_version": {
+        "major": 0,
+        "minor": 1,
+        "patch": 0,
+        "prerelease": "rc.1"
+      },
+      "facility_owner_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+      "epoch_index": 101,
+      "epoch_window_start_unix_ms": 1798160400000,
+      "epoch_cadence_s": 3600,
+      "fixed_tree_depth": 10,
+      "fixed_padded_leaf_count": 1024,
+      "merkle_hash_algorithm": "HASH_ALGORITHM_SHA256",
+      "blinded_merkle_root": "5252525252525252525252525252525252525252525252525252525252525252",
+      "blinded_leaf_count_commitment": "6262626262626262626262626262626262626262626262626262626262626262",
+      "prev_epoch_merkle_root": "5151515151515151515151515151515151515151515151515151515151515151",
+      "gateway_hardware_signature": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "signature_hex": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+      }
+    },
+    {
+      "schema_version": {
+        "major": 0,
+        "minor": 1,
+        "patch": 0,
+        "prerelease": "rc.1"
+      },
+      "facility_owner_key_fingerprint": "9090909090909090909090909090909090909090909090909090909090909090",
+      "epoch_index": 102,
+      "epoch_window_start_unix_ms": 1798164000000,
+      "epoch_cadence_s": 3600,
+      "fixed_tree_depth": 10,
+      "fixed_padded_leaf_count": 1024,
+      "merkle_hash_algorithm": "HASH_ALGORITHM_SHA256",
+      "blinded_merkle_root": "5353535353535353535353535353535353535353535353535353535353535353",
+      "blinded_leaf_count_commitment": "6363636363636363636363636363636363636363636363636363636363636363",
+      "prev_epoch_merkle_root": "5252525252525252525252525252525252525252525252525252525252525252",
+      "gateway_hardware_signature": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "signer_key_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "signature_hex": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+      }
+    }
+  ]
+}

@@ -75,12 +75,12 @@ jobs:
             echo "[INFO] Base branch has no buf.yaml yet (initial spine bootstrap); skipping breaking diff."
           fi
 
-      - name: Run 8-Gate Governance, 50/60 Hz FFT, Codegen Lockfile & SHA256SUMS Verification (SPEC-01.2)
+      - name: Run 9-Gate Governance, 50/60 Hz FFT, Crypto/Privacy & Global HCL, Codegen Lockfile & SHA256SUMS Verification (SPEC-01.2)
         run: |
           set -euo pipefail
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet --disable-pip-version-check \
-            "jsonschema==4.23.0" "protobuf==5.28.3"
+            "jsonschema==4.23.0" "protobuf==5.28.3" "PyYAML==6.0.2"
           "$RUNNER_TEMP/venv/bin/python" scripts/ci_verify.py
           sha256sum -c SHA256SUMS
           git diff --exit-code

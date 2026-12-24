@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: Apache-2.0
+# Panel-Mount 200-600 V AC (50/60 Hz) Split-Core CT Sub-Meter Profile (SPEC-05.1)
+hcl_profile_id: "hcl:meter:panel-3ph-200-600v-splitct-na-eu-au:v1"
+schema_version: "0.1.0-rc.1"
+lifecycle_state: "PROVISIONAL"
+device_category: "THREE_PHASE_OPERATIONAL_SUBMETER"
+manufacturer: "Generic Industrial Metering OEM (Reference SKU Class B)"
+exact_sku: "GIM-3P600-SCT-IP65-M8"
+hardware_revision: "RevA-2026"
+verified_firmware:
+  version: "1.8.0"
+  sha256_digest: "2222222222222222222222222222222222222222222222222222222222222222"
+metrology_classification:
+  legal_class: "METER_LEGAL_CLASS_OPERATIONAL_SUBMETER"
+  accuracy_tier: "METER_ACCURACY_TIER_ANSI_CLASS_0_5"
+  harmonic_order_capability_max: 31
+electrical_envelope:
+  wiring_topologies:
+    - "3P3W_DELTA"
+    - "3P4W_WYE"
+  min_line_to_line_voltage_v: 200.0
+  max_line_to_line_voltage_v: 600.0
+  supported_nominal_frequencies_hz:
+    - 50
+    - 60
+  frequency_tracking_min_hz: 47.0
+  frequency_tracking_max_hz: 63.0
+  supports_600v_canadian_industrial: true
+  supports_690v_heavy_industrial: false
+  overvoltage_installation_category: "CAT_III"
+ct_sensor_interface:
+  installation_side: "LINE_SIDE_SUPPLY_FEEDER"
+  supported_ct_types:
+    - "SPLIT_CORE_333MV"
+    - "SPLIT_CORE_1A_5A"
+  primary_current_max_a: 800.0
+  non_invasive_clamp_supported: true
+rs485_modbus_fanout:
+  physical_layer: "RS485_2WIRE_HALF_DUPLEX"
+  protocol: "MODBUS_RTU"
+  min_supported_baud_bps: 9600
+  max_supported_baud_bps: 57600
+  max_meters_per_bay_bus: 8
+  supports_1_to_8_bay_fanout: true
+  galvanic_isolation_vrms: 3000.0
+environmental_rating:
+  ingress_protection_rating: "IP65"
+  operating_temp_min_k: 253.15
+  operating_temp_max_k: 338.15
+regional_certifications:
+  north_america_safety:
+    - "cULus_UL61010_1"
+    - "CSA_C22_2_61010_1"
+  eu_ce_directives:
+    - "LVD_2014_35_EU"
+    - "EMC_2014_30_EU"
+  au_nz_rcm_compliant: true
+  approved_regions:
+    - "NA_US_CA"
+    - "EU_EEA_UK"
+    - "AU_NZ"
+conformance_verification:
+  conformance_suite_tag: "v0.1.0-rc.1"
+  synthetic_replay_pass: true
+statutory_disclaimers:
+  utility_revenue_billing_substitute: false
+  human_functional_safety_rated: false
