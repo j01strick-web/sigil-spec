@@ -63,7 +63,7 @@ jobs:
           set -euo pipefail
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet --disable-pip-version-check --only-binary=:all: \
-            "jsonschema==4.23.0" "protobuf==5.28.3" "PyYAML==6.0.2" "cryptography==43.0.3"
+            "jsonschema==4.23.0" "protobuf==5.28.3" "PyYAML==6.0.5" "cryptography==43.0.3"
 
       - name: Install Buf CLI (Ed25519 Minisign + SHA-256 verified) & Run Buf Lint/Breaking
         env:
