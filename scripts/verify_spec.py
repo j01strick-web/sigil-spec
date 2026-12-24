@@ -72,17 +72,29 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
 
     sys.path.insert(0, str(REPO_ROOT / "gen" / "python"))
     from sigil_spec.v1.types import (
-        DOMAIN_CARFAX_TRANSFER,
+        DOMAIN_AS9102_APPROVER_SIG,
+        DOMAIN_AS9102_REVIEWER_SIG,
+        DOMAIN_BRIDGE_FRAME_SIG,
+        DOMAIN_CARFAX_BUYER_SIG,
+        DOMAIN_CARFAX_SELLER_SIG,
         DOMAIN_CMM_INSPECTION_SIG,
-        DOMAIN_EDGE_OTA_RELEASE,
+        DOMAIN_DEAD_TPM_OWNER_SIG,
+        DOMAIN_DEAD_TPM_REPLACEMENT_SIG,
+        DOMAIN_DPP_VC_SIG,
         DOMAIN_EDGE_REFLEX_SIG,
         DOMAIN_ENVELOPE_SIG,
         DOMAIN_EPOCH_COMMITMENT_SIG,
         DOMAIN_GENEALOGY_NODE,
         DOMAIN_GUARDIAN_RECOVERY,
         DOMAIN_GUILD_BID_SIG,
+        DOMAIN_ORACLE_ATTEST_SIG,
+        DOMAIN_OTA_COSIGNER_SIG,
+        DOMAIN_OTA_PRIMARY_SIG,
+        DOMAIN_OWNER_GRANT_SIG,
+        DOMAIN_OWNER_REVOCATION_SIG,
         DOMAIN_OWNER_SOVEREIGNTY_SIG,
         DOMAIN_PARAM_DRIFT_SIG,
+        DOMAIN_RULEPACK_ATTEST_SIG,
         DOMAIN_RULEPACK_SIG,
         DOMAIN_ZK_PROOF_SIG,
         build_protobuf_classes,
@@ -115,9 +127,9 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
     try:
         ks = loads_strict_json((REPO_ROOT / "key_sovereignty.json").read_text(encoding="utf-8"))
         for g in ks["delegated_device_grants"]:
-            _verify_sig(DOMAIN_OWNER_SOVEREIGNTY_SIG, g, "owner_authorization_signature")
+            _verify_sig(DOMAIN_OWNER_GRANT_SIG, g, "owner_authorization_signature")
         for r in ks["active_revocations"]:
-            _verify_sig(DOMAIN_OWNER_SOVEREIGNTY_SIG, r, "owner_revocation_signature")
+            _verify_sig(DOMAIN_OWNER_REVOCATION_SIG, r, "owner_revocation_signature")
         _verify_sig(DOMAIN_OWNER_SOVEREIGNTY_SIG, ks, "owner_envelope_signature", {"$comment"})
 
         import base64 as _b64
@@ -178,7 +190,7 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
         for rp in lock["pinned_rulepacks"]:
             _verify_sig(DOMAIN_RULEPACK_SIG, rp, "publisher_signature")
         f10 = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "spec_10_rulepack_and_evidence_vectors.json").read_text(encoding="utf-8"))
-        _verify_sig(DOMAIN_RULEPACK_SIG, f10["rulepack_evidence_attestation"], "evaluator_signature")
+        _verify_sig(DOMAIN_RULEPACK_ATTEST_SIG, f10["rulepack_evidence_attestation"], "evaluator_signature")
 
         f08 = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "spec_08_zk_pomw_vectors.json").read_text(encoding="utf-8"))
         for pe in f08["proof_envelopes"]:
@@ -189,29 +201,29 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
             _verify_sig(DOMAIN_GUILD_BID_SIG, bid, "bidder_ephemeral_signature")
             if "as9102_dual_qualification" in bid:
                 dq = bid["as9102_dual_qualification"]
-                _verify_sig(DOMAIN_GUILD_BID_SIG, dq, "quality_authority_signature", {"independent_reviewer_signature"})
-                _verify_sig(DOMAIN_GUILD_BID_SIG, dq, "independent_reviewer_signature", {"quality_authority_signature"})
+                _verify_sig(DOMAIN_AS9102_APPROVER_SIG, dq, "quality_authority_signature", {"independent_reviewer_signature"})
+                _verify_sig(DOMAIN_AS9102_REVIEWER_SIG, dq, "independent_reviewer_signature", {"quality_authority_signature"})
         rec_b = f09["continuity_and_transfer_envelopes"][0]["owner_key_recovery"]
         for ga in rec_b["guardian_approvals"]:
             g_wrap = {**{k: v for k, v in rec_b.items() if k != "guardian_approvals"}, "gsig": ga["guardian_signature"]}
             _verify_sig(DOMAIN_GUARDIAN_RECOVERY, g_wrap, "gsig")
         rot_b = f09["continuity_and_transfer_envelopes"][1]["dead_tpm_rotation"]
-        _verify_sig(DOMAIN_OWNER_SOVEREIGNTY_SIG, rot_b, "replacement_tpm_attestation_signature", {"owner_authorization_signature"})
-        _verify_sig(DOMAIN_OWNER_SOVEREIGNTY_SIG, rot_b, "owner_authorization_signature", {"replacement_tpm_attestation_signature"})
+        _verify_sig(DOMAIN_DEAD_TPM_REPLACEMENT_SIG, rot_b, "replacement_tpm_attestation_signature", {"owner_authorization_signature"})
+        _verify_sig(DOMAIN_DEAD_TPM_OWNER_SIG, rot_b, "owner_authorization_signature", {"replacement_tpm_attestation_signature"})
         cfx_b = f09["continuity_and_transfer_envelopes"][2]["asset_sale_transfer"]
-        _verify_sig(DOMAIN_CARFAX_TRANSFER, cfx_b, "seller_release_signature", {"buyer_acceptance_signature"})
-        _verify_sig(DOMAIN_CARFAX_TRANSFER, cfx_b, "buyer_acceptance_signature", {"seller_release_signature"})
+        _verify_sig(DOMAIN_CARFAX_SELLER_SIG, cfx_b, "seller_release_signature", {"buyer_acceptance_signature"})
+        _verify_sig(DOMAIN_CARFAX_BUYER_SIG, cfx_b, "buyer_acceptance_signature", {"seller_release_signature"})
 
         fv030 = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "spec_v030_ecosystem_gaps_vectors.json").read_text(encoding="utf-8"))
-        _verify_sig(DOMAIN_ENVELOPE_SIG, fv030["machine_state_bridge_frame"], "gateway_signature")
+        _verify_sig(DOMAIN_BRIDGE_FRAME_SIG, fv030["machine_state_bridge_frame"], "gateway_signature")
         for rx in fv030["edge_reflex_events"]:
             _verify_sig(DOMAIN_EDGE_REFLEX_SIG, rx, "hardware_signature")
         _verify_sig(DOMAIN_CMM_INSPECTION_SIG, fv030["dimensional_inspection_summary"], "inspector_or_cmm_signature")
-        _verify_sig(DOMAIN_ENVELOPE_SIG, fv030["vc_and_infra_envelopes"][0]["external_oracle"], "oracle_quorum_signature")
-        _verify_sig(DOMAIN_ENVELOPE_SIG, fv030["vc_and_infra_envelopes"][1]["dpp_credential"], "issuer_signature")
+        _verify_sig(DOMAIN_ORACLE_ATTEST_SIG, fv030["vc_and_infra_envelopes"][0]["external_oracle"], "oracle_quorum_signature")
+        _verify_sig(DOMAIN_DPP_VC_SIG, fv030["vc_and_infra_envelopes"][1]["dpp_credential"], "issuer_signature")
         ota = fv030["vc_and_infra_envelopes"][3]["ota_residency_manifest"]
-        _verify_sig(DOMAIN_EDGE_OTA_RELEASE, ota, "primary_release_signature", {"secondary_cosigner_signature"})
-        _verify_sig(DOMAIN_EDGE_OTA_RELEASE, ota, "secondary_cosigner_signature", {"primary_release_signature"})
+        _verify_sig(DOMAIN_OTA_PRIMARY_SIG, ota, "primary_release_signature", {"secondary_cosigner_signature"})
+        _verify_sig(DOMAIN_OTA_COSIGNER_SIG, ota, "secondary_cosigner_signature", {"primary_release_signature"})
 
         bin_doc = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "binary_wire_vectors.json").read_text(encoding="utf-8"))
         pb = build_protobuf_classes()

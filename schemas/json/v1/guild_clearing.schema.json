@@ -28,8 +28,13 @@
     },
     "bid_id": {
       "type": "string",
-      "description": "Opaque or UUIDv4 bid identifier; RFC 9562 timestamp-bearing UUIDv7 is prohibited to prevent timing correlation.",
-      "pattern": "^(?![0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-)[A-Za-z0-9._:-]{8,128}$"
+      "minLength": 8,
+      "maxLength": 128,
+      "description": "Opaque or UUIDv4 identifier; RFC 9562 timestamp-bearing UUIDv7 is prohibited (RE2-portable).",
+      "pattern": "^[A-Za-z0-9._:-]{8,128}$",
+      "not": {
+        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-"
+      }
     },
     "bid_direction": {
       "type": "string",
@@ -100,12 +105,14 @@
     "window_earliest_start_unix_ms": {
       "type": "integer",
       "minimum": 1,
-      "maximum": 9007199254740991
+      "maximum": 9007199254740991,
+      "multipleOf": 3600000
     },
     "window_latest_completion_unix_ms": {
       "type": "integer",
       "minimum": 2,
-      "maximum": 9007199254740991
+      "maximum": 9007199254740991,
+      "multipleOf": 3600000
     },
     "sealed_price_commitment": {
       "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
@@ -191,6 +198,12 @@
     },
     "bidder_ephemeral_signature": {
       "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+    },
+    "work_magnitude_tier": {
+      "$ref": "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json#/$defs/VerifiedWorkMagnitudeTier"
+    },
+    "bid_scoped_nullifier_verified": {
+      "const": true
     }
   },
   "allOf": [

@@ -74,7 +74,7 @@ def normalize_identifier_to_snake(key: str) -> str:
 
 
 def check_field_element_hex(fe_hex: str, scalar_field: str, ctx: str) -> list[str]:
-    if not isinstance(fe_hex, str) or not re.match(r"^[0-9a-f]{64}$", fe_hex):
+    if not isinstance(fe_hex, str) or len(fe_hex) != 64 or not re.fullmatch(r"[0-9a-f]{64}", fe_hex):
         return [f"{ctx}: invalid 64-hex field element `{fe_hex}`"]
     val = int(fe_hex, 16)
     modulus = PALLAS_FP_MODULUS if scalar_field == "ZK_SCALAR_FIELD_PALLAS_FP" else BN254_FR_MODULUS

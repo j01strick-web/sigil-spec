@@ -563,6 +563,20 @@ pub const DOMAIN_EDGE_REFLEX_SIG: &[u8] = b"SIGIL:V1:EDGE_REFLEX_SIG\\x00";
 pub const DOMAIN_CMM_INSPECTION_SIG: &[u8] = b"SIGIL:V1:CMM_INSPECTION_SIG\\x00";
 pub const DOMAIN_FIDO2_MCP_HITL: &[u8] = b"SIGIL:V1:FIDO2_MCP_HITL\\x00";
 pub const DOMAIN_EDGE_OTA_RELEASE: &[u8] = b"SIGIL:V1:EDGE_OTA_RELEASE\\x00";
+pub const DOMAIN_BRIDGE_FRAME_SIG: &[u8] = b"SIGIL:V1:BRIDGE_FRAME_SIG\\x00";
+pub const DOMAIN_ORACLE_ATTEST_SIG: &[u8] = b"SIGIL:V1:ORACLE_ATTEST_SIG\\x00";
+pub const DOMAIN_DPP_VC_SIG: &[u8] = b"SIGIL:V1:DPP_VC_SIG\\x00";
+pub const DOMAIN_OWNER_GRANT_SIG: &[u8] = b"SIGIL:V1:OWNER_GRANT_SIG\\x00";
+pub const DOMAIN_OWNER_REVOCATION_SIG: &[u8] = b"SIGIL:V1:OWNER_REVOCATION_SIG\\x00";
+pub const DOMAIN_DEAD_TPM_REPLACEMENT_SIG: &[u8] = b"SIGIL:V1:DEAD_TPM_REPLACEMENT_SIG\\x00";
+pub const DOMAIN_DEAD_TPM_OWNER_SIG: &[u8] = b"SIGIL:V1:DEAD_TPM_OWNER_SIG\\x00";
+pub const DOMAIN_AS9102_APPROVER_SIG: &[u8] = b"SIGIL:V1:AS9102_APPROVER_SIG\\x00";
+pub const DOMAIN_AS9102_REVIEWER_SIG: &[u8] = b"SIGIL:V1:AS9102_REVIEWER_SIG\\x00";
+pub const DOMAIN_RULEPACK_ATTEST_SIG: &[u8] = b"SIGIL:V1:RULEPACK_ATTEST_SIG\\x00";
+pub const DOMAIN_CARFAX_SELLER_SIG: &[u8] = b"SIGIL:V1:CARFAX_SELLER_SIG\\x00";
+pub const DOMAIN_CARFAX_BUYER_SIG: &[u8] = b"SIGIL:V1:CARFAX_BUYER_SIG\\x00";
+pub const DOMAIN_OTA_PRIMARY_SIG: &[u8] = b"SIGIL:V1:OTA_PRIMARY_SIG\\x00";
+pub const DOMAIN_OTA_COSIGNER_SIG: &[u8] = b"SIGIL:V1:OTA_COSIGNER_SIG\\x00";
 
 pub const P256_ORDER_BE: [u8; 32] = [
     0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00,
@@ -779,6 +793,20 @@ export const SIGIL_DOMAINS = {
   CMM_INSPECTION_SIG: "SIGIL:V1:CMM_INSPECTION_SIG\\x00",
   FIDO2_MCP_HITL: "SIGIL:V1:FIDO2_MCP_HITL\\x00",
   EDGE_OTA_RELEASE: "SIGIL:V1:EDGE_OTA_RELEASE\\x00",
+  BRIDGE_FRAME_SIG: "SIGIL:V1:BRIDGE_FRAME_SIG\\x00",
+  ORACLE_ATTEST_SIG: "SIGIL:V1:ORACLE_ATTEST_SIG\\x00",
+  DPP_VC_SIG: "SIGIL:V1:DPP_VC_SIG\\x00",
+  OWNER_GRANT_SIG: "SIGIL:V1:OWNER_GRANT_SIG\\x00",
+  OWNER_REVOCATION_SIG: "SIGIL:V1:OWNER_REVOCATION_SIG\\x00",
+  DEAD_TPM_REPLACEMENT_SIG: "SIGIL:V1:DEAD_TPM_REPLACEMENT_SIG\\x00",
+  DEAD_TPM_OWNER_SIG: "SIGIL:V1:DEAD_TPM_OWNER_SIG\\x00",
+  AS9102_APPROVER_SIG: "SIGIL:V1:AS9102_APPROVER_SIG\\x00",
+  AS9102_REVIEWER_SIG: "SIGIL:V1:AS9102_REVIEWER_SIG\\x00",
+  RULEPACK_ATTEST_SIG: "SIGIL:V1:RULEPACK_ATTEST_SIG\\x00",
+  CARFAX_SELLER_SIG: "SIGIL:V1:CARFAX_SELLER_SIG\\x00",
+  CARFAX_BUYER_SIG: "SIGIL:V1:CARFAX_BUYER_SIG\\x00",
+  OTA_PRIMARY_SIG: "SIGIL:V1:OTA_PRIMARY_SIG\\x00",
+  OTA_COSIGNER_SIG: "SIGIL:V1:OTA_COSIGNER_SIG\\x00",
 } as const;
 
 export const P256_ORDER = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;
@@ -1038,6 +1066,20 @@ DOMAIN_EDGE_REFLEX_SIG: bytes = b"SIGIL:V1:EDGE_REFLEX_SIG\\x00"
 DOMAIN_CMM_INSPECTION_SIG: bytes = b"SIGIL:V1:CMM_INSPECTION_SIG\\x00"
 DOMAIN_FIDO2_MCP_HITL: bytes = b"SIGIL:V1:FIDO2_MCP_HITL\\x00"
 DOMAIN_EDGE_OTA_RELEASE: bytes = b"SIGIL:V1:EDGE_OTA_RELEASE\\x00"
+DOMAIN_BRIDGE_FRAME_SIG: bytes = b"SIGIL:V1:BRIDGE_FRAME_SIG\\x00"
+DOMAIN_ORACLE_ATTEST_SIG: bytes = b"SIGIL:V1:ORACLE_ATTEST_SIG\\x00"
+DOMAIN_DPP_VC_SIG: bytes = b"SIGIL:V1:DPP_VC_SIG\\x00"
+DOMAIN_OWNER_GRANT_SIG: bytes = b"SIGIL:V1:OWNER_GRANT_SIG\\x00"
+DOMAIN_OWNER_REVOCATION_SIG: bytes = b"SIGIL:V1:OWNER_REVOCATION_SIG\\x00"
+DOMAIN_DEAD_TPM_REPLACEMENT_SIG: bytes = b"SIGIL:V1:DEAD_TPM_REPLACEMENT_SIG\\x00"
+DOMAIN_DEAD_TPM_OWNER_SIG: bytes = b"SIGIL:V1:DEAD_TPM_OWNER_SIG\\x00"
+DOMAIN_AS9102_APPROVER_SIG: bytes = b"SIGIL:V1:AS9102_APPROVER_SIG\\x00"
+DOMAIN_AS9102_REVIEWER_SIG: bytes = b"SIGIL:V1:AS9102_REVIEWER_SIG\\x00"
+DOMAIN_RULEPACK_ATTEST_SIG: bytes = b"SIGIL:V1:RULEPACK_ATTEST_SIG\\x00"
+DOMAIN_CARFAX_SELLER_SIG: bytes = b"SIGIL:V1:CARFAX_SELLER_SIG\\x00"
+DOMAIN_CARFAX_BUYER_SIG: bytes = b"SIGIL:V1:CARFAX_BUYER_SIG\\x00"
+DOMAIN_OTA_PRIMARY_SIG: bytes = b"SIGIL:V1:OTA_PRIMARY_SIG\\x00"
+DOMAIN_OTA_COSIGNER_SIG: bytes = b"SIGIL:V1:OTA_COSIGNER_SIG\\x00"
 DOMAIN_PK_FP_P256: bytes = b"SIGIL:V1:PK_FP_P256\\x00"
 DOMAIN_PK_FP_ED25519: bytes = b"SIGIL:V1:PK_FP_ED25519\\x00"
 DOMAIN_PK_FP_RSAPSS: bytes = b"SIGIL:V1:PK_FP_RSAPSS\\x00"
@@ -1060,7 +1102,7 @@ def canonicalize_f64(val: float) -> float:
 
 
 def is_canonical_p256_low_s_hex(sig_hex: str) -> bool:
-    if not isinstance(sig_hex, str) or not _re.match(r"^[0-9a-f]{128}$", sig_hex):
+    if not isinstance(sig_hex, str) or len(sig_hex) != 128 or not _re.fullmatch(r"[0-9a-f]{128}", sig_hex):
         return False
     r = int(sig_hex[:64], 16)
     s = int(sig_hex[64:], 16)
@@ -1068,7 +1110,7 @@ def is_canonical_p256_low_s_hex(sig_hex: str) -> bool:
 
 
 def is_canonical_ed25519_hex(sig_hex: str) -> bool:
-    if not isinstance(sig_hex, str) or not _re.match(r"^[0-9a-f]{128}$", sig_hex):
+    if not isinstance(sig_hex, str) or len(sig_hex) != 128 or not _re.fullmatch(r"[0-9a-f]{128}", sig_hex):
         return False
     s_le = int.from_bytes(bytes.fromhex(sig_hex[64:]), "little")
     return 0 <= s_le < ED25519_L_ORDER
@@ -1150,9 +1192,25 @@ def jcs_canonicalize_str(val: Any) -> str:
     return out
 
 
+SOL_IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
+SOL_TYPE_RE = re.compile(r"^(?:address|bool|bytes(?:[1-9]|[12][0-9]|3[0-2])?|string|u?int(?:8|16|32|64|128|256)?)(?:\[\])?$")
+
+
+def assert_safe_sol_ident(val: str, ctx: str) -> str:
+    if not SOL_IDENT_RE.fullmatch(val):
+        raise ValueError(f"Unsafe Solidity identifier `{val}` in {ctx}")
+    return val
+
+
+def assert_safe_sol_type(val: str, ctx: str) -> str:
+    if not SOL_TYPE_RE.fullmatch(val):
+        raise ValueError(f"Unsafe Solidity type `{val}` in {ctx}")
+    return val
+
+
 def sol_param_decl(param: dict[str, Any], is_interface_fn: bool = True) -> str:
-    t = param["type"]
-    name = param.get("name", "")
+    t = assert_safe_sol_type(param["type"], "param.type")
+    name = assert_safe_sol_ident(param["name"], "param.name") if param.get("name") else "" 
     needs_loc = is_interface_fn and (t in ("bytes", "string") or t.endswith("[]"))
     loc = " calldata" if needs_loc else ""
     return f"{t}{loc} {name}".strip()
@@ -1200,6 +1258,7 @@ def generate_solidity(version: str, protos: list[dict[str, Any]], abis: dict[str
         ]
         for entry in items:
             etype = entry["type"]
+            assert_safe_sol_ident(entry["name"], f"{abi_path}:{etype}")
             if etype == "event":
                 eparams = []
                 for inp in entry.get("inputs", []):
@@ -1360,7 +1419,11 @@ valid_optional_traceparent if {{
 }}
 
 valid_optional_traceparent if {{
-  regex.match("^00-(?!0{{32}})[0-9a-f]{{32}}-(?!0{{16}})[0-9a-f]{{16}}-[0-9a-f]{{2}}$", input.header.w3c_traceparent)
+  tp := input.header.w3c_traceparent
+  count(tp) == 55
+  regex.match("^00-[0-9a-f]{{32}}-[0-9a-f]{{16}}-[0-9a-f]{{2}}$", tp)
+  substring(tp, 3, 32) != "00000000000000000000000000000000"
+  substring(tp, 36, 16) != "0000000000000000"
 }}
 
 valid_hardware_signature if {{
@@ -1606,7 +1669,7 @@ default allow_public_zk_proof := false
 
 allow_public_zk_proof if {{
   input.zero_gcode_and_cycle_time_leakage_verified == true
-  count(input.solidity_public_inputs) == 6
+  count(input.solidity_public_inputs) == 7
   input.solidity_public_inputs[1] == input.nullifier_hash_fe
   valid_active_scalar_field_nullifier
   not leaked_private_witness_key
@@ -1646,6 +1709,8 @@ allow_guild_clearing_bid if {{
   input.k_anonymity_cohort.anonymity_set_size_k >= min_k_anonymity
   regex.match("^[0-9bcdefghjkmnpqrstuvwxyz]{{2,4}}$", input.k_anonymity_cohort.coarse_region_geohash_prefix)
   input.window_latest_completion_unix_ms > input.window_earliest_start_unix_ms
+  (input.window_earliest_start_unix_ms % 3600000) == 0
+  (input.window_latest_completion_unix_ms % 3600000) == 0
   crypto_primitives.valid_canonical_signature(input.bidder_ephemeral_signature)
   valid_tier_a_dual_qualification
 }}
@@ -1718,6 +1783,15 @@ allow_edge_reflex_event if {{
   input.observed_threshold_ratio >= 1.0
   input.hardware_signature.signer_key_fingerprint == input.vault_or_cell_asset.hardware_key_fingerprint
   crypto_primitives.valid_canonical_signature(input.hardware_signature)
+  valid_optional_kers_energy
+}}
+
+valid_optional_kers_energy if {{
+  not crypto_primitives.has_field(input, "kers_telemetry")
+}}
+
+valid_optional_kers_energy if {{
+  input.kers_telemetry.retract_consumed_energy_j < input.kers_telemetry.supercap_available_energy_j
 }}
 
 default allow_cmm_inspection := false
@@ -1726,7 +1800,24 @@ allow_cmm_inspection if {{
   input.zero_raw_cad_coordinates_exposed == true
   input.instrument_metrology.calibration_status in ["CALIBRATION_STATUS_VALID", "CALIBRATION_STATUS_EXPIRING_WARNING"]
   (input.accepted_within_guardband_count + input.guardband_referee_hold_count + input.out_of_tolerance_count) == input.total_characteristics_inspected
+  valid_cmm_disposition_consistency
   crypto_primitives.valid_canonical_signature(input.inspector_or_cmm_signature)
+}}
+
+valid_cmm_disposition_consistency if {{
+  input.out_of_tolerance_count == 0
+  input.guardband_referee_hold_count == 0
+}}
+
+valid_cmm_disposition_consistency if {{
+  input.out_of_tolerance_count == 0
+  input.guardband_referee_hold_count > 0
+  input.overall_disposition != "INSPECTION_LOT_DISPOSITION_ACCEPTED_WITHIN_GUARDBAND"
+}}
+
+valid_cmm_disposition_consistency if {{
+  input.out_of_tolerance_count > 0
+  input.overall_disposition in ["INSPECTION_LOT_DISPOSITION_MRB_QUARANTINE_REWORK_OR_SCRAP", "INSPECTION_LOT_DISPOSITION_REJECTED_EXPIRED_GAGE_LOCKOUT"]
 }}
 
 default allow_cre_oracle_attestation := false
@@ -1761,6 +1852,7 @@ default allow_edge_ota_install := false
 allow_edge_ota_install if {{
   input.cross_region_plaintext_egress_prohibited == true
   input.ab_rollback_watchdog_timeout_s >= 15
+  input.security_rollback_index >= 1
   input.primary_release_signature.signer_key_fingerprint != input.secondary_cosigner_signature.signer_key_fingerprint
   crypto_primitives.valid_canonical_signature(input.primary_release_signature)
   crypto_primitives.valid_canonical_signature(input.secondary_cosigner_signature)
@@ -1836,6 +1928,10 @@ test_envelope_guard_binds_device_key_and_low_s if {{
   envelope_guard.allow_envelope with input as valid_env
   bad_env := json.patch(valid_env, [{{"op": "replace", "path": "/hardware_signature", "value": malleable_high_s_sig}}])
   not envelope_guard.allow_envelope with input as bad_env
+  traced_env := json.patch(valid_env, [{{"op": "add", "path": "/header/w3c_traceparent", "value": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"}}])
+  envelope_guard.allow_envelope with input as traced_env
+  bad_tp_env := json.patch(valid_env, [{{"op": "add", "path": "/header/w3c_traceparent", "value": "00-00000000000000000000000000000000-00f067aa0ba902b7-01"}}])
+  not envelope_guard.allow_envelope with input as bad_tp_env
 }}
 
 test_commitment_blocks_zero_or_false_leaf_count_leak if {{
@@ -1888,7 +1984,7 @@ test_zk_guild_and_ecosystem_guards if {{
     "scalar_field": "ZK_SCALAR_FIELD_BN254_FR",
     "zero_gcode_and_cycle_time_leakage_verified": true,
     "nullifier_hash_fe": "3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-    "solidity_public_inputs": ["01", "3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "02", "03", "04", "05"],
+    "solidity_public_inputs": ["01", "3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "02", "03", "04", "05", "06"],
     "prover_signature": canon_low_s_sig,
   }}
   not guild_and_recovery_guard.allow_guild_clearing_bid with input as {{
@@ -1929,6 +2025,8 @@ def compute_all_artifacts(root: Path) -> tuple[dict[str, str], str]:
     manifest_path = root / "spec.manifest.json"
     manifest = json.loads(read_lf(manifest_path))
     version = manifest["version"]
+    if not isinstance(version, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?", version):
+        raise ValueError(f"Unsafe or invalid SemVer version in spec.manifest.json: {version!r}")
 
     proto_rel_paths = sorted(
         p.relative_to(root).as_posix()
@@ -2021,6 +2119,8 @@ def compute_sha256sums(root: Path, pending_files: dict[str, str] | None = None) 
     pending = pending_files or {}
     tracked: dict[str, bytes] = {}
     for p in root.rglob("*"):
+        if p.is_symlink():
+            raise ValueError(f"Symlink prohibited inside repository: {p.relative_to(root).as_posix()}")
         if p.is_dir():
             continue
         rel_parts = p.relative_to(root).parts

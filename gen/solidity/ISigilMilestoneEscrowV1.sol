@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// DO NOT EDIT — Deterministically generated from abi/ISigilMilestoneEscrowV1.abi.json (sigil-spec 0.4.2).
+// DO NOT EDIT — Deterministically generated from abi/ISigilMilestoneEscrowV1.abi.json (sigil-spec 0.4.3).
 pragma solidity ^0.8.24;
 
 interface ISigilMilestoneEscrowV1 {
-    function createMilestoneEscrow(bytes32 escrowId, bytes32 supplierFacilityKeyHash, uint8 requiredArchetype, bytes32 blindedPartSpecCommitment, uint256 principalMinorUnits, uint64 deadlineTimestamp) external returns (bool created);
+    function createMilestoneEscrow(bytes32 escrowId, bytes32 supplierFacilityKeyHash, uint8 requiredArchetype, bytes32 blindedPartSpecCommitment, address settlementToken, uint256 principalMinorUnits, uint64 deadlineTimestamp) external returns (bool created);
     function submitCreExternalOracleAttestation(bytes32 attestationId, uint8 oracleSourceKind, bytes32 externalRecordCommitment, uint8 quorumSignersM, uint8 totalOracleNodesN, bytes calldata donAggregateProof) external returns (bool recorded);
     function releaseMilestoneWithZkPomw(bytes32 escrowId, uint8 processArchetype, bytes32 epochCommitmentId, bytes32 pomwNullifierHash, bytes32 creAttestationId) external returns (uint256 releasedMinorUnits);
     function triggerProofOfReserveCircuitBreaker(bytes32 creReserveAttestationId, uint32 observedReserveDriftPpm) external returns (bool vaultPaused);
@@ -13,4 +13,11 @@ interface ISigilMilestoneEscrowV1 {
     error ProofOfReserveDriftExceeded(uint32 observedDriftPpm);
     error RevokedHardwareTpmKey(bytes32 deviceKeyHash);
     error UnverifiedZkPomwNullifier(bytes32 pomwNullifierHash);
+    function refundExpiredEscrow(bytes32 escrowId) external returns (uint256 refundedMinorUnits);
+    function disputeMilestoneEscrow(bytes32 escrowId, bytes32 disputeEvidenceDigest) external returns (bool disputed);
+    function resumeAfterReserveRestored(bytes32 creReserveAttestationId) external returns (bool resumed);
+    event MilestoneEscrowRefunded(bytes32 indexed escrowId, uint256 refundedMinorUnits);
+    event MilestoneEscrowDisputed(bytes32 indexed escrowId, bytes32 disputeEvidenceDigest);
+    event ProofOfReserveCircuitBreakerResumed(bytes32 indexed creReserveAttestationId);
+    error EscrowDeadlineNotReached(uint64 deadlineTimestamp);
 }

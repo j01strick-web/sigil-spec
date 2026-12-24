@@ -40,6 +40,45 @@
   },
   {
     "type": "function",
+    "name": "verifyPomwProofView",
+    "stateMutability": "view",
+    "inputs": [
+      {
+        "name": "processArchetype",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "epochCommitmentId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "nullifierHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "publicInputs",
+        "type": "bytes32[]",
+        "internalType": "bytes32[]"
+      },
+      {
+        "name": "proofBytes",
+        "type": "bytes",
+        "internalType": "bytes"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "valid",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ]
+  },
+  {
+    "type": "function",
     "name": "isNullifierConsumed",
     "stateMutability": "view",
     "inputs": [

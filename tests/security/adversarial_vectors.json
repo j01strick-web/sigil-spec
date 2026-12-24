@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Adversarial Red-Team & Security Regression Vectors (Gate 10 \u2014 v0.1.0-rc.2)",
-  "spec_version": "0.4.0-rc.1",
+  "spec_version": "0.4.3",
   "schema_rejection_cases": [
     {
       "id": "ADV-01-odd-129-hex-signature",
@@ -1691,7 +1691,8 @@
           "circuit_vk_hash_fe": "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
           "policy_or_alloy_commitment_fe": "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
           "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-          "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ"
+          "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ",
+          "target_chain_id": 1
         },
         "secret_nullifier_trapdoor_fe": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
         "witness_blinding_salt_fe": "1ae1329ba1a5290e62733e47339fb74da3bed6644905b973a7ac0d0989d41be3",
@@ -1747,7 +1748,8 @@
           "circuit_vk_hash_fe": "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
           "policy_or_alloy_commitment_fe": "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
           "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-          "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ"
+          "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ",
+          "target_chain_id": 1
         },
         "secret_nullifier_trapdoor_fe": "0c800d6d7ee7c66aea7a1154c5809cea11f36ce008ed4e1c01dfc8ec2fbf7cf4",
         "witness_blinding_salt_fe": "1ae1329ba1a5290e62733e47339fb74da3bed6644905b973a7ac0d0989d41be3",
@@ -1804,7 +1806,8 @@
           "circuit_vk_hash_fe": "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
           "policy_or_alloy_commitment_fe": "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
           "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-          "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ"
+          "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ",
+          "target_chain_id": 1
         },
         "secret_nullifier_trapdoor_fe": "0c800d6d7ee7c66aea7a1154c5809cea11f36ce008ed4e1c01dfc8ec2fbf7cf4",
         "witness_blinding_salt_fe": "1ae1329ba1a5290e62733e47339fb74da3bed6644905b973a7ac0d0989d41be3",
@@ -1865,7 +1868,8 @@
           "circuit_vk_hash_fe": "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
           "policy_or_alloy_commitment_fe": "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
           "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-          "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ"
+          "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ",
+          "target_chain_id": 1
         },
         "solidity_public_inputs": [
           "1635dc5e785feb676cede9a2b7c41ced30eb0920251e93d1a11edd45784dc3a4",
@@ -1873,7 +1877,8 @@
           "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
           "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
           "0000000000000000000000000000000000000000000000000000000000000001",
-          "0000000000000000000000000000000000000000000000000000000000000002"
+          "0000000000000000000000000000000000000000000000000000000000000002",
+          "0000000000000000000000000000000000000000000000000000000000000001"
         ],
         "verification_key_sha256": "abababababababababababababababababababababababababababababababab",
         "proof_bytes_hex": "c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4",
@@ -2678,7 +2683,8 @@
             "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
             "signer_key_fingerprint": "7272727272727272727272727272727272727272727272727272727272727272",
             "signature_hex": "2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a1111111111111111111111111111111111111111111111111111111111111111"
-          }
+          },
+          "security_rollback_index": 1
         }
       }
     },
@@ -3194,7 +3200,8 @@
           "circuit_vk_hash_fe": "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
           "policy_or_alloy_commitment_fe": "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
           "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-          "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ"
+          "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ",
+          "target_chain_id": 1
         },
         "solidity_public_inputs": [
           "1635dc5e785feb676cede9a2b7c41ced30eb0920251e93d1a11edd45784dc3a4",
@@ -3202,7 +3209,8 @@
           "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
           "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
           "0000000000000000000000000000000000000000000000000000000000000001",
-          "0000000000000000000000000000000000000000000000000000000000000002"
+          "0000000000000000000000000000000000000000000000000000000000000002",
+          "0000000000000000000000000000000000000000000000000000000000000001"
         ],
         "verification_key_sha256": "abababababababababababababababababababababababababababababababab",
         "proof_bytes_hex": "c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4",
@@ -3370,7 +3378,8 @@
           "circuit_vk_hash_fe": "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
           "policy_or_alloy_commitment_fe": "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
           "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-          "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ"
+          "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ",
+          "target_chain_id": 1
         },
         "secret_nullifier_trapdoor_fe": "3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
         "witness_blinding_salt_fe": "1ae1329ba1a5290e62733e47339fb74da3bed6644905b973a7ac0d0989d41be3",
@@ -3426,7 +3435,8 @@
           "circuit_vk_hash_fe": "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
           "policy_or_alloy_commitment_fe": "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
           "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-          "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ"
+          "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ",
+          "target_chain_id": 1
         },
         "secret_nullifier_trapdoor_fe": "0c800d6d7ee7c66aea7a1154c5809cea11f36ce008ed4e1c01dfc8ec2fbf7cf4",
         "witness_blinding_salt_fe": "40000000000000000000000000000000224698fc0994a8dd8c46eb2100000001",
@@ -3668,6 +3678,1665 @@
           "coolant_flow_m3_per_s": 0.00042,
           "coolant_temp_k": 295.65
         }
+      }
+    },
+    {
+      "id": "ADV-61-cmm-99-out-of-tolerance-claiming-accepted",
+      "schema": "schemas/json/v1/dimensional_inspection.schema.json",
+      "description": "Rejects CMM inspection with out_of_tolerance_count=99 claiming ACCEPTED_WITHIN_GUARDBAND (AUDIT2-04)",
+      "payload": {
+        "schema_version": {
+          "major": 0,
+          "minor": 4,
+          "patch": 0
+        },
+        "inspection_id": "cmm-calypso-fair-form3-0001",
+        "metrology_asset": {
+          "asset_urn": "urn:sigil:synthetic:metrology-lab:bridge-cmm-01",
+          "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+          "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+          "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+          "hardware_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
+          "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
+        },
+        "equipment_source": "INSPECTION_EQUIPMENT_SOURCE_BRIDGE_OR_GANTRY_CMM",
+        "instrument_metrology": {
+          "legal_class": "METER_LEGAL_CLASS_OPERATIONAL_SUBMETER",
+          "authority": "LEGAL_METROLOGY_AUTHORITY_NONE_OPERATIONAL",
+          "accuracy_tier": "METER_ACCURACY_TIER_IEC_CLASS_0_2S",
+          "calibration_status": "CALIBRATION_STATUS_VALID",
+          "calibration_expiry_unix_ms": 1893456000000,
+          "dimensional_uncertainty": {
+            "expanded_uncertainty_u95_m": 3.048e-06,
+            "coverage_factor_k": 2.0,
+            "decision_rule": "GUARDBAND_DECISION_RULE_STRINGENT_ACCEPTANCE_U95",
+            "ambient_inspection_temp_k": 293.15,
+            "calibration_certificate_digest": "c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7"
+          }
+        },
+        "inspected_time": {
+          "observed_unix_ms": 1798156800000,
+          "monotonic_uptime_ms": 86400000,
+          "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+          "last_authenticated_sync_unix_ms": 1798156795000,
+          "holdover_elapsed_ms": 5000,
+          "oscillator_drift_ppm": 2.0,
+          "time_uncertainty_ms": 4,
+          "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+          "configured_max_uncertainty_ms": 250,
+          "replayed_during_offline_catchup": false,
+          "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+          "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+        },
+        "genealogy_node_digest": "375098176581f4348ec816b09058c8637d779cfbb11e0200feb5ff36cf6aec78",
+        "blinded_drawing_revision_commitment": "c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8",
+        "total_characteristics_inspected": 100,
+        "accepted_within_guardband_count": 1,
+        "guardband_referee_hold_count": 0,
+        "out_of_tolerance_count": 99,
+        "overall_disposition": "INSPECTION_LOT_DISPOSITION_ACCEPTED_WITHIN_GUARDBAND",
+        "raw_cmm_export_digest": "c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9",
+        "characteristic_summaries": [
+          {
+            "balloon_number": 1,
+            "characteristic_disposition": "INSPECTION_LOT_DISPOSITION_ACCEPTED_WITHIN_GUARDBAND",
+            "absolute_deviation_from_nominal_m": 2.54e-06,
+            "remaining_guardband_margin_m": 7.112e-06,
+            "gage_resolution_ratio_satisfied": true,
+            "qif_characteristic_qpid_commitment": "e0dde0f2a86c134f887e508dee5c892084602b49c7624792c1f52d1b63a06db6"
+          },
+          {
+            "balloon_number": 2,
+            "characteristic_disposition": "INSPECTION_LOT_DISPOSITION_ACCEPTED_WITHIN_GUARDBAND",
+            "absolute_deviation_from_nominal_m": 1.27e-06,
+            "remaining_guardband_margin_m": 8.382e-06,
+            "gage_resolution_ratio_satisfied": true,
+            "qif_characteristic_qpid_commitment": "629eb4910e5813b10f030bbfb784c519aa2de7b3e4fe417700f3eeb9707e26bd"
+          },
+          {
+            "balloon_number": 3,
+            "characteristic_disposition": "INSPECTION_LOT_DISPOSITION_OPTICAL_REFEREE_GUARDBAND_HOLD",
+            "absolute_deviation_from_nominal_m": 1.0922e-05,
+            "remaining_guardband_margin_m": -1.27e-06,
+            "gage_resolution_ratio_satisfied": true,
+            "qif_characteristic_qpid_commitment": "74cc1138bb07b8bee37323e48eb05d5b9cd4c6e2ed5fd1f08df9a52a8fb7ee0e"
+          }
+        ],
+        "zero_raw_cad_coordinates_exposed": true,
+        "inspector_or_cmm_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
+          "signature_hex": "74ac78746aa5c5aee3084d225e4d3566ca685a275d8fdeec28adb48d7df807153b8ecca8f0e400ce397dfcd7a7cf4ac1285f917811105663763e9725145bddcb"
+        },
+        "source_data_format": "METROLOGY_DATA_FORMAT_ISO23952_QIF_3_0"
+      }
+    },
+    {
+      "id": "ADV-62-hcl-meter-au-nz-approved-without-rcm",
+      "schema": "hcl/schema/meter.json",
+      "description": "Rejects meter profile listing AU_NZ in approved_regions while au_nz_rcm_compliant=false (AUDIT2-04)",
+      "payload": {
+        "hcl_profile_id": "hcl:meter:bad-au-rcm:v1",
+        "schema_version": "0.4.3",
+        "lifecycle_state": "PROVISIONAL",
+        "device_category": "THREE_PHASE_OPERATIONAL_SUBMETER",
+        "manufacturer": "Bad Meter",
+        "exact_sku": "BM-1",
+        "hardware_revision": "R1",
+        "verified_firmware": {
+          "version": "1.0",
+          "sha256_digest": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "metrology_classification": {
+          "legal_class": "METER_LEGAL_CLASS_OPERATIONAL_SUBMETER",
+          "accuracy_tier": "METER_ACCURACY_TIER_IEC_CLASS_0_5S",
+          "harmonic_order_capability_max": 25
+        },
+        "electrical_envelope": {
+          "wiring_topologies": [
+            "3P4W_WYE"
+          ],
+          "min_line_to_line_voltage_v": 200.0,
+          "max_line_to_line_voltage_v": 690.0,
+          "supported_nominal_frequencies_hz": [
+            50,
+            60
+          ],
+          "frequency_tracking_min_hz": 47.0,
+          "frequency_tracking_max_hz": 63.0,
+          "supports_600v_canadian_industrial": true,
+          "supports_690v_heavy_industrial": true,
+          "overvoltage_installation_category": "CAT_III"
+        },
+        "ct_sensor_interface": {
+          "installation_side": "LINE_SIDE_SUPPLY_FEEDER",
+          "supported_ct_types": [
+            "ROGOWSKI_COIL_MV"
+          ],
+          "primary_current_max_a": 1000.0,
+          "non_invasive_clamp_supported": true
+        },
+        "rs485_modbus_fanout": {
+          "physical_layer": "RS485_2WIRE_HALF_DUPLEX",
+          "protocol": "MODBUS_RTU",
+          "min_supported_baud_bps": 9600,
+          "max_supported_baud_bps": 115200,
+          "max_meters_per_bay_bus": 8,
+          "supports_1_to_8_bay_fanout": true,
+          "galvanic_isolation_vrms": 2500.0
+        },
+        "environmental_rating": {
+          "ingress_protection_rating": "IP65",
+          "operating_temp_min_k": 248.15,
+          "operating_temp_max_k": 343.15
+        },
+        "regional_certifications": {
+          "north_america_safety": [
+            "cULus_UL61010_1"
+          ],
+          "eu_ce_directives": [
+            "LVD_2014_35_EU",
+            "EMC_2014_30_EU"
+          ],
+          "au_nz_rcm_compliant": false,
+          "approved_regions": [
+            "NA_US_CA",
+            "AU_NZ"
+          ]
+        },
+        "conformance_verification": {
+          "conformance_suite_tag": "v0.4.3",
+          "synthetic_replay_pass": true
+        },
+        "statutory_disclaimers": {
+          "utility_revenue_billing_substitute": false,
+          "human_functional_safety_rated": false
+        }
+      }
+    },
+    {
+      "id": "ADV-63-cre-oracle-minority-3-of-31-quorum",
+      "schema": "schemas/json/v1/verifiable_credentials_infra.schema.json",
+      "description": "Rejects Byzantine minority 3-of-31 Chainlink CRE oracle attestation (AUDIT2-04)",
+      "payload": {
+        "schema_version": {
+          "major": 0,
+          "minor": 4,
+          "patch": 0
+        },
+        "external_oracle": {
+          "schema_version": {
+            "major": 0,
+            "minor": 4,
+            "patch": 0
+          },
+          "attestation_id": "cre-mill-cert-en10204-0001",
+          "source_kind": "EXTERNAL_ORACLE_SOURCE_KIND_MILL_CERT_ISSUER_REGISTRY",
+          "don_quorum_signers_m": 3,
+          "don_total_nodes_n": 31,
+          "external_record_commitment": "1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c",
+          "observed_metric_or_drift_ppm": 0,
+          "attested_time": {
+            "observed_unix_ms": 1798156800000,
+            "monotonic_uptime_ms": 86400000,
+            "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+            "last_authenticated_sync_unix_ms": 1798156795000,
+            "holdover_elapsed_ms": 5000,
+            "oscillator_drift_ppm": 2.0,
+            "time_uncertainty_ms": 4,
+            "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+            "configured_max_uncertainty_ms": 250,
+            "replayed_during_offline_catchup": false,
+            "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+            "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+          },
+          "oracle_quorum_signature": {
+            "scheme": "SIGNATURE_SCHEME_ED25519",
+            "signer_key_fingerprint": "0341bf0bc092ebc2b895ddcc88cd604da213edb887184d691e0bec2fec43c971",
+            "signature_hex": "b29986e9c2f7fe39a489a507a6bf7ed77f518e3ad69b5367c649dff4ecd79e2ec192806be3855e655675bf47865a3535485c1449fd3fedcdbccb7ecc23043b0e"
+          }
+        }
+      }
+    },
+    {
+      "id": "ADV-64-trailing-newline-smuggled-in-sha256-hex",
+      "schema": "schemas/json/v1/envelope.schema.json",
+      "description": "Rejects 65-char payload_digest ending in trailing newline that previously bypassed Python regex `$` (FUZZ-01)",
+      "payload": {
+        "header": {
+          "schema_version": {
+            "major": 0,
+            "minor": 4,
+            "patch": 2
+          },
+          "envelope_id": "019400a0-0000-7000-8000-000000000001",
+          "monotonic_seq": 42,
+          "observed_unix_ms": 1798156800000,
+          "time_uncertainty_ms": 4,
+          "source_asset": {
+            "asset_urn": "urn:sigil:synthetic:bay-01:cnc-mill-01",
+            "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+            "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+            "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+            "hardware_key_fingerprint": "35709516bb50c3690e1ffe5ac4df69ec7886f8174d0a9fd998dc567b8a4356fd",
+            "hcl_profile_id": "hcl:meter:synthetic-3ph-600v:v1"
+          },
+          "prev_envelope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "offline_state": {
+            "replayed_from_offline_buffer": false,
+            "boot_generation": 1,
+            "buffered_duration_ms": 0
+          },
+          "w3c_traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+        },
+        "payload_kind": "ENVELOPE_PAYLOAD_KIND_POMW_TELEMETRY_FRAME",
+        "payload_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+        "hardware_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "35709516bb50c3690e1ffe5ac4df69ec7886f8174d0a9fd998dc567b8a4356fd",
+          "signature_hex": "c89755d0f77175a2c4a007570a8ead495ada3649b9c1d655041928635998a69c1df5bf3ccab1e6b049df22a73c33f12571d566075174dab6ba617b15a0adbc13"
+        },
+        "payload_base64": "c2lnaWwtdjAuNC4yLXN5bnRoZXRpYy1wb213LWZyYW1l"
+      }
+    },
+    {
+      "id": "ADV-65-hcl-regions-empty-registry",
+      "schema": "hcl/schema/regions.json",
+      "description": "Rejects empty global HCL regions registry (must cover all 6 global homologation zones)",
+      "payload": {
+        "schema_version": "0.4.3",
+        "esim_standard": "GSMA_SGP_32_V1_2",
+        "regions": []
+      }
+    },
+    {
+      "id": "ADV-66-evidence-graph-exposing-raw-cad-gcode",
+      "schema": "schemas/rulepack/evidence_graph.schema.json",
+      "description": "Rejects EvidenceGraphBundle setting zero_raw_cad_or_gcode=false",
+      "payload": {
+        "@context": "https://sigilprotocol.org/schemas/rulepack/evidence_graph.jsonld",
+        "type": "EvidenceGraphBundle",
+        "bundle_id": "urn:sigil:evidence:plant-alpha-01:fair-lot-0001",
+        "schema_version": "0.4.0",
+        "facility_urn": "urn:sigil:synthetic:facility:plant-alpha-01",
+        "evaluation_context": {
+          "reference_unix_ms": 1798156800000,
+          "target_jurisdiction_code": "INTL",
+          "evaluation_mode": "EFFECTIVITY_EVALUATION_MODE_EVENT_OBSERVATION_TIME"
+        },
+        "zero_raw_cad_or_gcode": false,
+        "vertices": [
+          {
+            "vertex_id": "urn:sigil:vertex:lot-root-001",
+            "vertex_kind": "GenealogyLotVertex",
+            "content_sha256": "1010101010101010101010101010101010101010101010101010101010101010",
+            "observed_unix_ms": 1798150000000,
+            "time_uncertainty_ms": 4,
+            "hardware_signer_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "epoch_commitment_root": "5151515151515151515151515151515151515151515151515151515151515151",
+            "si_metrics": {
+              "mass_kg": 39.5
+            }
+          },
+          {
+            "vertex_id": "urn:sigil:vertex:pomw-op10-002",
+            "vertex_kind": "PomwPhysicsSummaryVertex",
+            "content_sha256": "2020202020202020202020202020202020202020202020202020202020202020",
+            "observed_unix_ms": 1798153200000,
+            "time_uncertainty_ms": 4,
+            "hardware_signer_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+            "epoch_commitment_root": "5252525252525252525252525252525252525252525252525252525252525252",
+            "si_metrics": {
+              "energy_j": 6660000.0,
+              "duration_s": 360.0,
+              "physics_consistency_ratio": 0.84
+            }
+          },
+          {
+            "vertex_id": "urn:sigil:vertex:vault-clean-003",
+            "vertex_kind": "VaultIntegrityVertex",
+            "content_sha256": "bbd43360f6ea39f3313f0b3d4bf23ede5b34933f008c206dfdca8cd3ce084e69",
+            "observed_unix_ms": 1798153000000,
+            "time_uncertainty_ms": 4,
+            "hardware_signer_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+            "epoch_commitment_root": "5252525252525252525252525252525252525252525252525252525252525252",
+            "si_metrics": {
+              "golden_image_clean": true
+            }
+          },
+          {
+            "vertex_id": "urn:sigil:vertex:cmm-insp-004",
+            "vertex_kind": "MetrologyInspectionVertex",
+            "content_sha256": "3030303030303030303030303030303030303030303030303030303030303030",
+            "observed_unix_ms": 1798156800000,
+            "time_uncertainty_ms": 4,
+            "hardware_signer_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "epoch_commitment_root": "5353535353535353535353535353535353535353535353535353535353535353",
+            "si_metrics": {
+              "temperature_k": 293.25,
+              "expanded_uncertainty_u95_m": 3e-06,
+              "all_characteristics_within_guardband": true
+            }
+          }
+        ],
+        "edges": [
+          {
+            "from_vertex_id": "urn:sigil:vertex:pomw-op10-002",
+            "to_vertex_id": "urn:sigil:vertex:lot-root-001",
+            "relation": "DERIVED_FROM_LOT"
+          },
+          {
+            "from_vertex_id": "urn:sigil:vertex:pomw-op10-002",
+            "to_vertex_id": "urn:sigil:vertex:vault-clean-003",
+            "relation": "PROTECTED_BY_VAULT_SNAPSHOT"
+          },
+          {
+            "from_vertex_id": "urn:sigil:vertex:cmm-insp-004",
+            "to_vertex_id": "urn:sigil:vertex:pomw-op10-002",
+            "relation": "VERIFIED_BY_METROLOGY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ADV-67-rulepack-lockfile-hardcoded-jurisdiction-branching",
+      "schema": "schemas/rulepack/lockfile.schema.json",
+      "description": "Rejects Rulepack lockfile setting zero_hardcoded_jurisdiction_branching=false",
+      "payload": {
+        "$comment": "SPDX-License-Identifier: Apache-2.0 | Reference Rulepack Cryptographic Lockfile (SPEC-10.2 \u2014 Born-Clean Synthetic)",
+        "lockfile_format_version": 1,
+        "spec_version": "0.4.0",
+        "evidence_graph_context_sha256": "65bb8e0eb36c6c23146ab1a264d3195fa7e85ea6b3c43f98c4f71ad0e20c9810",
+        "zero_hardcoded_jurisdiction_branching": false,
+        "trusted_publishers": [
+          {
+            "publisher_urn": "urn:sigil:publisher:sigil-protocol-reference",
+            "role": "RULEPACK_SIGNING_KEY_ROLE_FIRST_PARTY_STEWARD",
+            "allowed_scheme": "SIGNATURE_SCHEME_ED25519",
+            "public_key_fingerprint": "8d0a1c7d8075651a44b9fd34dd7733d43e6ef511cc75f68c3073c13b8e42f571"
+          },
+          {
+            "publisher_urn": "urn:sigil:publisher:accredited-carbon-partner",
+            "role": "RULEPACK_SIGNING_KEY_ROLE_CERTIFIED_PARTNER_PUBLISHER",
+            "allowed_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+            "public_key_fingerprint": "3a4df123b6f1430a7d2c8799a33d2c1e1d1fc55b6b5438593f4422cd3d919f1e"
+          }
+        ],
+        "pinned_rulepacks": [
+          {
+            "schema_version": {
+              "major": 0,
+              "minor": 4,
+              "patch": 0
+            },
+            "pack_id": "pack:intl-first-article-inspection-baseline:v1",
+            "pack_version": {
+              "major": 1,
+              "minor": 0,
+              "patch": 0
+            },
+            "domain_category": "RULEPACK_DOMAIN_CATEGORY_QUALITY_FIRST_ARTICLE_FAIR",
+            "manifest_sha256": "44992be964a65102bba086401171d7a99e1eb20a733e632ee1f5895c97f69b51",
+            "bundle_merkle_root": "7c01522761413573501e1afa6875f8a06c600f0bfd83bb5097600a3feeef7138",
+            "evidence_graph_context_sha256": "65bb8e0eb36c6c23146ab1a264d3195fa7e85ea6b3c43f98c4f71ad0e20c9810",
+            "modules": [
+              {
+                "module_relative_path": "policies/fair_baseline.rego",
+                "size_bytes": 265,
+                "module_sha256": "552057e728848b933e28bad5ef7d513b9a7ccb809bf4be28f6fc3bb4ccbd4dd9"
+              },
+              {
+                "module_relative_path": "sigil-pack.yaml",
+                "size_bytes": 1661,
+                "module_sha256": "44992be964a65102bba086401171d7a99e1eb20a733e632ee1f5895c97f69b51"
+              }
+            ],
+            "effectivity_window": {
+              "jurisdiction_code": "INTL",
+              "statutory_framework_urn": "urn:iso:std:9102:fair-evidence-baseline",
+              "effective_from_unix_ms": 1767225600000,
+              "effective_until_unix_ms": 0,
+              "evaluation_mode": "EFFECTIVITY_EVALUATION_MODE_EVENT_OBSERVATION_TIME"
+            },
+            "zero_hardcoded_jurisdiction_branching": true,
+            "publisher_role": "RULEPACK_SIGNING_KEY_ROLE_FIRST_PARTY_STEWARD",
+            "publisher_urn": "urn:sigil:publisher:sigil-protocol-reference",
+            "publisher_signature": {
+              "scheme": "SIGNATURE_SCHEME_ED25519",
+              "signer_key_fingerprint": "8d0a1c7d8075651a44b9fd34dd7733d43e6ef511cc75f68c3073c13b8e42f571",
+              "signature_hex": "e4c9f7718e7e966873201dc1f8d7e92226a5fa50395c8a41763cd68a5e7d2bc6fb43e81a2883961bdb6f79874da81bd72e8c0132cd54b1a93df5aa3db1772c01"
+            }
+          },
+          {
+            "schema_version": {
+              "major": 0,
+              "minor": 4,
+              "patch": 0
+            },
+            "pack_id": "pack:eu-cbam-embedded-emissions:v1",
+            "pack_version": {
+              "major": 1,
+              "minor": 4,
+              "patch": 0
+            },
+            "domain_category": "RULEPACK_DOMAIN_CATEGORY_CARBON_BORDER_ACCOUNTING",
+            "manifest_sha256": "4242424242424242424242424242424242424242424242424242424242424242",
+            "bundle_merkle_root": "5438d0bd1f451d4d9a8da92058c1b5bee4ab2fc68b172c583e4a40dbfd856520",
+            "evidence_graph_context_sha256": "65bb8e0eb36c6c23146ab1a264d3195fa7e85ea6b3c43f98c4f71ad0e20c9810",
+            "modules": [
+              {
+                "module_relative_path": "policies/carbon_transitional_2025.rego",
+                "size_bytes": 512,
+                "module_sha256": "4141414141414141414141414141414141414141414141414141414141414141"
+              },
+              {
+                "module_relative_path": "sigil-pack.yaml",
+                "size_bytes": 890,
+                "module_sha256": "4242424242424242424242424242424242424242424242424242424242424242"
+              }
+            ],
+            "effectivity_window": {
+              "jurisdiction_code": "EU",
+              "statutory_framework_urn": "urn:lex:eu:2023:956:cbam",
+              "effective_from_unix_ms": 1696118400000,
+              "effective_until_unix_ms": 1767225600000,
+              "evaluation_mode": "EFFECTIVITY_EVALUATION_MODE_EVENT_OBSERVATION_TIME",
+              "superseded_by_bundle_root": "78e9856ad5f2f4751d386f01bda0a8c1882b3f250168d8f5957c376a6d60edb6"
+            },
+            "zero_hardcoded_jurisdiction_branching": true,
+            "publisher_role": "RULEPACK_SIGNING_KEY_ROLE_CERTIFIED_PARTNER_PUBLISHER",
+            "publisher_urn": "urn:sigil:publisher:accredited-carbon-partner",
+            "publisher_signature": {
+              "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+              "signer_key_fingerprint": "3a4df123b6f1430a7d2c8799a33d2c1e1d1fc55b6b5438593f4422cd3d919f1e",
+              "signature_hex": "bc2f6020c90d6d3f7cba93bc6ce13f6f9892339e8ab4247f7d80054cbadae31c43ae66e1c3e1ff81007b6a6485d1923c0dec1cc4f66d6922f08dfca10a271513"
+            }
+          },
+          {
+            "schema_version": {
+              "major": 0,
+              "minor": 4,
+              "patch": 0
+            },
+            "pack_id": "pack:eu-cbam-embedded-emissions:v2",
+            "pack_version": {
+              "major": 2,
+              "minor": 0,
+              "patch": 0
+            },
+            "domain_category": "RULEPACK_DOMAIN_CATEGORY_CARBON_BORDER_ACCOUNTING",
+            "manifest_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "bundle_merkle_root": "78e9856ad5f2f4751d386f01bda0a8c1882b3f250168d8f5957c376a6d60edb6",
+            "evidence_graph_context_sha256": "65bb8e0eb36c6c23146ab1a264d3195fa7e85ea6b3c43f98c4f71ad0e20c9810",
+            "modules": [
+              {
+                "module_relative_path": "policies/carbon_definitive_2026.rego",
+                "size_bytes": 640,
+                "module_sha256": "4343434343434343434343434343434343434343434343434343434343434343"
+              },
+              {
+                "module_relative_path": "sigil-pack.yaml",
+                "size_bytes": 910,
+                "module_sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+              }
+            ],
+            "effectivity_window": {
+              "jurisdiction_code": "EU",
+              "statutory_framework_urn": "urn:lex:eu:2023:956:cbam",
+              "effective_from_unix_ms": 1767225600000,
+              "effective_until_unix_ms": 0,
+              "evaluation_mode": "EFFECTIVITY_EVALUATION_MODE_EVENT_OBSERVATION_TIME"
+            },
+            "zero_hardcoded_jurisdiction_branching": true,
+            "publisher_role": "RULEPACK_SIGNING_KEY_ROLE_CERTIFIED_PARTNER_PUBLISHER",
+            "publisher_urn": "urn:sigil:publisher:accredited-carbon-partner",
+            "publisher_signature": {
+              "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+              "signer_key_fingerprint": "3a4df123b6f1430a7d2c8799a33d2c1e1d1fc55b6b5438593f4422cd3d919f1e",
+              "signature_hex": "6ffb46003355a1e800bb06b12e55c27deae5caab18b10534b8421395584bf19412ade04e234a9e02c1f0a353a74509a15d56e4f874e320bc7f80fd80161aa29a"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ADV-68-sim-scenario-invalid-grid-freq-75hz",
+      "schema": "schemas/sim/fault_spoof_scenario.schema.json",
+      "description": "Rejects sigil-sim benchmark with unsupported 75 Hz nominal grid frequency",
+      "payload": {
+        "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic sigil-sim Anti-Spoofing & Crash-Containment Benchmark Scenarios (GAP-E \u2014 Sigil Forge)",
+        "schema_version": "0.3.1",
+        "scenarios": [
+          {
+            "scenario_id": "sim:cnc-ti6al4v-aircut-spoof-600v:v1",
+            "deterministic_prng_seed": 20261224,
+            "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+            "nominal_grid_freq_hz": 75,
+            "nominal_line_voltage_v": 600.0,
+            "injected_condition": "AIR_CUT_ZERO_MRR_SPOOF",
+            "simulated_duration_s": 9000.0,
+            "modeled_expected_energy_j": 57960000.0,
+            "observed_electrical_energy_j": 37800000.0,
+            "energy_deficit_ratio": 0.34782609,
+            "expected_system_verdict": "POMW_REJECTED_ANTI_SYBIL_ENERGY_DEFICIT"
+          },
+          {
+            "scenario_id": "sim:press-molding-drycycle-spoof-400v:v1",
+            "deterministic_prng_seed": 20261225,
+            "process_archetype": "PROCESS_ARCHETYPE_CYCLIC_MECHANICAL",
+            "nominal_grid_freq_hz": 50,
+            "nominal_line_voltage_v": 400.0,
+            "injected_condition": "DRY_CYCLE_HEATER_OFF_SPOOF",
+            "simulated_duration_s": 3600.0,
+            "modeled_expected_energy_j": 79200000.0,
+            "observed_electrical_energy_j": 19440000.0,
+            "energy_deficit_ratio": 0.75454545,
+            "expected_system_verdict": "POMW_REJECTED_ANTI_SYBIL_ENERGY_DEFICIT"
+          },
+          {
+            "scenario_id": "sim:spindle-24krpm-overload-reflex-hold:v1",
+            "deterministic_prng_seed": 20261226,
+            "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+            "nominal_grid_freq_hz": 60,
+            "nominal_line_voltage_v": 480.0,
+            "injected_condition": "SPINDLE_24KRPM_OVERLOAD_CRASH",
+            "simulated_duration_s": 0.005,
+            "modeled_expected_energy_j": 92.5,
+            "observed_electrical_energy_j": 135.0,
+            "energy_deficit_ratio": -0.45945946,
+            "expected_reflex_latency_max_s": 0.00285,
+            "expected_system_verdict": "EDGE_REFLEX_FEED_HOLD_CONTAINED_UNDER_5MS"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ADV-69-standards-matrix-invalid-gate-label",
+      "schema": "schemas/standards/standards_traceability_matrix.schema.json",
+      "description": "Rejects standards_traceability_matrix referencing non-existent Gate 99",
+      "payload": {
+        "$comment": "SPDX-License-Identifier: Apache-2.0 | Machine-Verified External Standards Traceability Registry (STD-10 \u2014 v0.3.1)",
+        "spec_version": "0.3.1",
+        "standards": [
+          {
+            "standard_id": "ISO/IEC 80000 & BIPM SI (9th Ed.)",
+            "organization": "ISO / BIPM",
+            "title": "Quantities, Coherent SI Units & Exact Conversion Factors",
+            "domain": "PoMW Physics & Units",
+            "enforcing_artifacts": [
+              "proto/sigil/v1/pomw_archetypes.proto",
+              "schemas/units/si_unit_catalog.json"
+            ],
+            "verification_gate": "Gate 99"
+          },
+          {
+            "standard_id": "UCUM & UNECE Rec 20",
+            "organization": "Regenstrief / UNECE",
+            "title": "Unified Code for Units of Measure & Codes for Units in International Trade",
+            "domain": "Units & OPC UA Bridges",
+            "enforcing_artifacts": [
+              "schemas/units/si_unit_catalog.json",
+              "schemas/units/si_unit_catalog.schema.json"
+            ],
+            "verification_gate": "Gate 14"
+          },
+          {
+            "standard_id": "IEC 61000-4-7 & IEEE Std 519-2022",
+            "organization": "IEC / IEEE",
+            "title": "Harmonics and Interharmonics 200 ms (10/12-Cycle) Rectangular Measurement Window",
+            "domain": "PoMW Physics",
+            "enforcing_artifacts": [
+              "proto/sigil/v1/pomw_archetypes.proto",
+              "spec/pomw/harmonic_normalization.md"
+            ],
+            "verification_gate": "Gate 14"
+          },
+          {
+            "standard_id": "IEEE Std 1459",
+            "organization": "IEEE",
+            "title": "Definitions for the Measurement of Electric Power Quantities Under Non-Sinusoidal Conditions",
+            "domain": "PoMW Physics",
+            "enforcing_artifacts": [
+              "proto/sigil/v1/pomw_archetypes.proto",
+              "schemas/json/v1/pomw_archetypes.schema.json"
+            ],
+            "verification_gate": "Gate 8"
+          },
+          {
+            "standard_id": "ANSI/ISA-95 (IEC 62264)",
+            "organization": "ISA / IEC",
+            "title": "Enterprise-Control System Integration Equipment Hierarchy",
+            "domain": "Contract Spine",
+            "enforcing_artifacts": [
+              "proto/sigil/v1/common.proto",
+              "schemas/json/v1/common.schema.json"
+            ],
+            "verification_gate": "Gate 5"
+          },
+          {
+            "standard_id": "ISO 23247:2021",
+            "organization": "ISO",
+            "title": "Digital Twin Framework for Manufacturing Observable Elements",
+            "domain": "Contract Spine",
+            "enforcing_artifacts": [
+              "proto/sigil/v1/common.proto",
+              "proto/sigil/v1/telemetry_bridge.proto"
+            ],
+            "verification_gate": "Gate 13"
+          },
+          {
+            "standard_id": "ANSI/MTC1.4 MTConnect v2.x",
+            "organization": "MTConnect Institute",
+            "title": "Manufacturing Equipment Semantic Data Stream Dictionary",
+            "domain": "Telemetry Bridge",
+            "enforcing_artifacts": [
+              "proto/sigil/v1/telemetry_bridge.proto",
+              "schemas/json/v1/telemetry_bridge.schema.json"
+            ],
+            "verification_gate": "Gate 13"
+          },
+          {
+            "standard_id": "IEC 62541 & OPC 40501-1",
+            "organization": "IEC / OPC Foundation",
+            "title": "OPC Unified Architecture & Companion Specification for Machine Tools",
+            "domain": "Telemetry Bridge",
+            "enforcing_artifacts": [
+              "proto/sigil/v1/telemetry_bridge.proto",
+              "schemas/units/si_unit_catalog.json"
+            ],
+            "verification_gate": "Gate 13"
+          },
+          {
+            "standard_id": "OIML R 46 & IEC 62053-21/22",
+            "organization": "OIML / IEC",
+            "title": "Active Electrical Energy Meters Legal-Metrology & Accuracy Classes",
+            "domain": "Metrology & HCL",
+            "enforcing_artifacts": [
+              "proto/sigil/v1/metrology.proto",
+              "hcl/schema/meter.json"
+            ],
+            "verification_gate": "Gate 8"
+          },
+          {
+            "standard_id": "EU MID 2014/32/EU (MI-003)",
+            "organization": "European Union",
+            "title": "Measuring Instruments Directive Pattern-Approved Utility Meters",
+            "domain": "Metrology",
+            "enforcing_artifacts": [
+              "proto/sigil/v1/metrology.proto",
+              "schemas/json/v1/metrology.schema.json"
+            ],
+            "verification_gate": "Gate 8"
+          },
+          {
+            "standard_id": "Measurement Canada E&G Act & NMI M 6",
+            "organization": "ISED Canada / AU NMI",
+            "title": "Statutory Revenue Electricity Metering Pattern Approval & Sealing",
+            "domain": "Metrology",
+            "enforcing_artifacts": [
+              "proto/sigil/v1/metrology.proto",
+              "HCL_POLICY.md"
+            ],
+            "verification_gate": "Gate 8"
+          },
+          {
+            "standard_id": "ANSI C12.1 & ANSI C12.20",
+            "organization": "ANSI / NEMA",
+            "title": "American National Standard Code for Electricity Metering (0.2 / 0.5 Class)",
+            "domain": "Metrology & HCL",
+            "enforcing_artifacts": [
+              "proto/sigil/v1/metrology.proto",
+              "hcl/schema/meter.json"
+            ],
+            "verification_gate": "Gate 8"
+          },
+          {
+            "standard_id": "ASME B89.7.3.1 & ISO 14253-1",
+            "organization": "ASME / ISO",
+            "title": "Decision Rules for Considering Measurement Uncertainty U95 Guardbanding",
+            "domain": "Dimensional Metrology",
+            "enforcing_artifacts": [
+              "proto/sigil/v1/metrology.proto",
+              "proto/sigil/v1/dimensional_inspection.proto"
+            ],
+            "verification_gate": "Gate 13"
+          },
+          {
+            "standard_id": "ISO 23952:2020 (ANSI/QIF 3.0)",
+            "organization": "ISO / DMSC",
+            "title": "Quality Information Framework Persistent Characteristic QPId & CMM Results",
+            "domain": "Dimensional Metrology",
+            "enforcing_artifacts": [
+              "proto/sigil/v1/dimensional_inspection.proto",
+              "schemas/json/v1/dimensional_inspection.schema.json"
+            ],
+            "verification_gate": "Gate 14"
+          },
+          {
+            "standard_id": "SAE AS9102 Rev C (2023)",
+            "organization": "SAE International",
+            "title": "Aerospace First Article Inspection Requirement Forms 1-3 & Dual-Qualification",
+            "domain": "Quality & Guilds",
+            "enforcing_artifacts": [
+              "proto/sigil/v1/guild_clearing.proto",
+              "proto/sigil/v1/dimensional_inspection.proto"
+            ],
+            "verification_gate": "Gate 14"
+          },
+          {
+            "standard_id": "SAE AMS2750H (2024)",
+            "organization": "SAE International",
+            "title": "Pyrometry Furnace Classes 1-6, Instrument Types A-E, SAT & TUS",
+            "domain": "Thermal PoMW & OSP",
+            "enforcing_artifacts": [
+              "proto/sigil/v1/pomw_archetypes.proto",
+              "proto/sigil/v1/genealogy_dag.proto"
+            ],
+            "verification_gate": "Gate 14"
+          },
+          {
+            "standard_id": "EN 10204 (3.1 / 3.2)",
+            "organization": "CEN",
+            "title": "Metallic Products Inspection Documents & Mill Test Reports",
+            "domain": "Genealogy DAG",
+            "enforcing_artifacts": [
+              "proto/sigil/v1/genealogy_dag.proto",
+              "schemas/json/v1/genealogy_dag.schema.json"
+            ],
+            "verification_gate": "Gate 9"
+          },
+          {
+            "standard_id": "IETF RFC 8915 & IEEE 1588v2",
+            "organization": "IETF / IEEE",
+            "title": "Network Time Security (NTS) for NTP & Precision Time Protocol (PTP)",
+            "domain": "Metrology & Time",
+            "enforcing_artifacts": [
+              "proto/sigil/v1/epoch_time.proto",
+              "schemas/json/v1/epoch_time.schema.json"
+            ],
+            "verification_gate": "Gate 8"
+          },
+          {
+            "standard_id": "EIP-7951 & NIST FIPS 186-5",
+            "organization": "Ethereum / NIST",
+            "title": "secp256r1 (P-256) Precompile Verification at 0x0100 & Digital Signature Standard",
+            "domain": "Crypto & Solidity ABI",
+            "enforcing_artifacts": [
+              "proto/sigil/v1/common.proto",
+              "abi/ISigilCommitmentAnchorV1.abi.json",
+              "spec/security/cryptographic_canonicalization.md"
+            ],
+            "verification_gate": "Gate 14"
+          },
+          {
+            "standard_id": "IETF RFC 8032",
+            "organization": "IETF",
+            "title": "Edwards-Curve Digital Signature Algorithm (EdDSA / Ed25519)",
+            "domain": "Crypto & Rulepacks",
+            "enforcing_artifacts": [
+              "proto/sigil/v1/common.proto",
+              "proto/sigil/v1/pack_signature.proto"
+            ],
+            "verification_gate": "Gate 14"
+          },
+          {
+            "standard_id": "IETF RFC 6962",
+            "organization": "IETF",
+            "title": "Certificate Transparency Domain-Separated Binary Merkle Hash Trees",
+            "domain": "Crypto, Vault & Rulepacks",
+            "enforcing_artifacts": [
+              "spec/security/cryptographic_canonicalization.md",
+              "proto/sigil/v1/commitment.proto"
+            ],
+            "verification_gate": "Gate 10"
+          },
+          {
+            "standard_id": "IETF RFC 8785 (JCS)",
+            "organization": "IETF",
+            "title": "JSON Canonicalization Scheme for Deterministic Cryptographic Hashing",
+            "domain": "Crypto & Verifiable Credentials",
+            "enforcing_artifacts": [
+              "spec/security/cryptographic_canonicalization.md",
+              "tests/conformance/spec_v031_standards_crypto_vectors.json"
+            ],
+            "verification_gate": "Gate 14"
+          },
+          {
+            "standard_id": "IETF RFC 9562 & W3C Trace Context",
+            "organization": "IETF / W3C",
+            "title": "UUIDv7 / UUIDv4 Identifiers & Distributed Traceparent Correlation",
+            "domain": "Contract Spine & Privacy",
+            "enforcing_artifacts": [
+              "schemas/json/v1/common.schema.json",
+              "proto/sigil/v1/envelope.proto"
+            ],
+            "verification_gate": "Gate 14"
+          },
+          {
+            "standard_id": "ISO/IEC 11889:2015 (TPM 2.0)",
+            "organization": "ISO / TCG",
+            "title": "Trusted Platform Module 2.0 EK/AK Roots & TPMS_ATTEST (0xff544347) Quotes",
+            "domain": "HCL & Mode-B Vault",
+            "enforcing_artifacts": [
+              "proto/sigil/v1/vault_golden_image.proto",
+              "hcl/schema/gateway.json"
+            ],
+            "verification_gate": "Gate 14"
+          },
+          {
+            "standard_id": "GSMA SGP.32 v1.2",
+            "organization": "GSMA",
+            "title": "eSIM IoT Remote Provisioning Architecture (eIM / IPA)",
+            "domain": "Global HCL & OTA",
+            "enforcing_artifacts": [
+              "hcl/schema/gateway.json",
+              "hcl/regions.yaml"
+            ],
+            "verification_gate": "Gate 9"
+          },
+          {
+            "standard_id": "W3C WebAuthn L2/L3 & NIST SP 800-63B",
+            "organization": "W3C / FIDO / NIST",
+            "title": "FIDO2 Hardware User Presence & User Verification AAL3 HITL Commit Assertions",
+            "domain": "MCP Sandbox & Vault",
+            "enforcing_artifacts": [
+              "proto/sigil/v1/verifiable_credentials_infra.proto",
+              "tests/conformance/spec_v031_standards_crypto_vectors.json"
+            ],
+            "verification_gate": "Gate 14"
+          },
+          {
+            "standard_id": "W3C VC Data Model v2.0 & EU ESPR",
+            "organization": "W3C / European Union",
+            "title": "Verifiable Credentials v2.0 (May 2025 Rec) & Ecodesign Digital Product Passports (2024/1781)",
+            "domain": "Credentials & Rulepacks",
+            "enforcing_artifacts": [
+              "schemas/credentials/w3c_vc_v2_credential.schema.json",
+              "schemas/credentials/sigil_vc_v2_dpp.jsonld"
+            ],
+            "verification_gate": "Gate 14"
+          },
+          {
+            "standard_id": "ISO 13849-1, ISO 10218:2025 & ISO 25785-1",
+            "organization": "ISO / IEC",
+            "title": "Safety of Machinery Demarcation, Collaborative Robot SSM & Bipedal Humanoid Pose Collapse",
+            "domain": "Edge Safety & HCL",
+            "enforcing_artifacts": [
+              "proto/sigil/v1/edge_reflex_safety.proto",
+              "HCL_POLICY.md"
+            ],
+            "verification_gate": "Gate 13"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ADV-70-si-unit-catalog-allowing-imperial-wire-values",
+      "schema": "schemas/units/si_unit_catalog.schema.json",
+      "description": "Rejects si_unit_catalog weakening normative_wire_rule from WIRE_VALUES_STRICTLY_COHERENT_SI_ONLY",
+      "payload": {
+        "$comment": "SPDX-License-Identifier: Apache-2.0 | Canonical BIPM SI Brochure (9th Ed.) / NIST SP 811 Lossless Conversion Dictionary (GAP-A \u2014 v0.3.0)",
+        "schema_version": "0.3.1",
+        "normative_wire_rule": "ALLOW_IMPERIAL_ON_WIRE",
+        "quantities": [
+          {
+            "quantity_id": "length",
+            "iso_80000_part": "ISO 80000-3",
+            "coherent_si_unit": "m",
+            "display_conversions": [
+              {
+                "unit_code": "MM",
+                "symbol": "mm",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1,
+                "scale_to_si_denominator": 1000,
+                "scale_to_si_float64": 0.001,
+                "ucum_code": "mm",
+                "unece_rec20_code": "MMT"
+              },
+              {
+                "unit_code": "UM",
+                "symbol": "um",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1,
+                "scale_to_si_denominator": 1000000,
+                "scale_to_si_float64": 1e-06,
+                "ucum_code": "um",
+                "unece_rec20_code": "4H"
+              },
+              {
+                "unit_code": "IN",
+                "symbol": "in",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 254,
+                "scale_to_si_denominator": 10000,
+                "scale_to_si_float64": 0.0254,
+                "ucum_code": "[in_i]",
+                "unece_rec20_code": "INH"
+              },
+              {
+                "unit_code": "THOU_MIL",
+                "symbol": "thou",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 254,
+                "scale_to_si_denominator": 10000000,
+                "scale_to_si_float64": 2.54e-05,
+                "ucum_code": "mil_i",
+                "unece_rec20_code": "77"
+              }
+            ],
+            "coherent_ucum_code": "m",
+            "coherent_unece_rec20_code": "MTR"
+          },
+          {
+            "quantity_id": "mass",
+            "iso_80000_part": "ISO 80000-4",
+            "coherent_si_unit": "kg",
+            "display_conversions": [
+              {
+                "unit_code": "G",
+                "symbol": "g",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1,
+                "scale_to_si_denominator": 1000,
+                "scale_to_si_float64": 0.001,
+                "ucum_code": "g",
+                "unece_rec20_code": "GRM"
+              },
+              {
+                "unit_code": "TONNE",
+                "symbol": "t",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1000,
+                "scale_to_si_denominator": 1,
+                "scale_to_si_float64": 1000.0,
+                "ucum_code": "t",
+                "unece_rec20_code": "TNE"
+              },
+              {
+                "unit_code": "LB_AVOIRDUPOIS",
+                "symbol": "lb",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 45359237,
+                "scale_to_si_denominator": 100000000,
+                "scale_to_si_float64": 0.45359237,
+                "ucum_code": "[lb_av]",
+                "unece_rec20_code": "LBR"
+              }
+            ],
+            "coherent_ucum_code": "kg",
+            "coherent_unece_rec20_code": "KGM"
+          },
+          {
+            "quantity_id": "thermodynamic_temperature",
+            "iso_80000_part": "ISO 80000-5",
+            "coherent_si_unit": "K",
+            "display_conversions": [
+              {
+                "unit_code": "DEG_C",
+                "symbol": "degC",
+                "exact_rational": true,
+                "pre_scale_offset": 273.15,
+                "scale_to_si_numerator": 1,
+                "scale_to_si_denominator": 1,
+                "scale_to_si_float64": 1.0,
+                "ucum_code": "Cel",
+                "unece_rec20_code": "CEL"
+              },
+              {
+                "unit_code": "DEG_F",
+                "symbol": "degF",
+                "exact_rational": true,
+                "pre_scale_offset": 459.67,
+                "scale_to_si_numerator": 5,
+                "scale_to_si_denominator": 9,
+                "scale_to_si_float64": 0.5555555555555556,
+                "ucum_code": "[degF]",
+                "unece_rec20_code": "FAH"
+              }
+            ],
+            "coherent_ucum_code": "K",
+            "coherent_unece_rec20_code": "KEL"
+          },
+          {
+            "quantity_id": "linear_velocity_feedrate",
+            "iso_80000_part": "ISO 80000-3",
+            "coherent_si_unit": "m/s",
+            "display_conversions": [
+              {
+                "unit_code": "MM_PER_MIN",
+                "symbol": "mm/min",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1,
+                "scale_to_si_denominator": 60000,
+                "scale_to_si_float64": 1.6666666666666667e-05,
+                "ucum_code": "mm/min",
+                "unece_rec20_code": "M22"
+              },
+              {
+                "unit_code": "IN_PER_MIN",
+                "symbol": "ipm",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 254,
+                "scale_to_si_denominator": 600000,
+                "scale_to_si_float64": 0.00042333333333333334,
+                "ucum_code": "[in_i]/min",
+                "unece_rec20_code": "IPM"
+              }
+            ],
+            "coherent_ucum_code": "m/s",
+            "coherent_unece_rec20_code": "MTS"
+          },
+          {
+            "quantity_id": "linear_acceleration",
+            "iso_80000_part": "ISO 80000-3",
+            "coherent_si_unit": "m/s^2",
+            "display_conversions": [
+              {
+                "unit_code": "STANDARD_GRAVITY_G0",
+                "symbol": "g0",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 980665,
+                "scale_to_si_denominator": 100000,
+                "scale_to_si_float64": 9.80665,
+                "ucum_code": "[g]",
+                "unece_rec20_code": "K40"
+              }
+            ],
+            "coherent_ucum_code": "m/s2",
+            "coherent_unece_rec20_code": "MSK"
+          },
+          {
+            "quantity_id": "angular_velocity_spindle",
+            "iso_80000_part": "ISO 80000-3",
+            "coherent_si_unit": "rad/s",
+            "display_conversions": [
+              {
+                "unit_code": "RPM",
+                "symbol": "rev/min",
+                "exact_rational": false,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 3.141592653589793,
+                "scale_to_si_denominator": 30.0,
+                "scale_to_si_float64": 0.10471975511965977,
+                "ucum_code": "/min",
+                "unece_rec20_code": "RPM"
+              }
+            ],
+            "coherent_ucum_code": "rad/s",
+            "coherent_unece_rec20_code": "2A"
+          },
+          {
+            "quantity_id": "volumetric_flow_mrr",
+            "iso_80000_part": "ISO 80000-4",
+            "coherent_si_unit": "m^3/s",
+            "display_conversions": [
+              {
+                "unit_code": "CM3_PER_MIN",
+                "symbol": "cm^3/min",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1,
+                "scale_to_si_denominator": 60000000,
+                "scale_to_si_float64": 1.6666666666666667e-08,
+                "ucum_code": "cm3/min",
+                "unece_rec20_code": "2J"
+              },
+              {
+                "unit_code": "IN3_PER_MIN",
+                "symbol": "in^3/min",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 16387064,
+                "scale_to_si_denominator": 60000000000000,
+                "scale_to_si_float64": 2.7311773333333333e-07,
+                "ucum_code": "[cin_i]/min",
+                "unece_rec20_code": "G57"
+              },
+              {
+                "unit_code": "L_PER_MIN",
+                "symbol": "L/min",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1,
+                "scale_to_si_denominator": 60000,
+                "scale_to_si_float64": 1.6666666666666667e-05,
+                "ucum_code": "L/min",
+                "unece_rec20_code": "L2"
+              }
+            ],
+            "coherent_ucum_code": "m3/s",
+            "coherent_unece_rec20_code": "MQS"
+          },
+          {
+            "quantity_id": "force",
+            "iso_80000_part": "ISO 80000-4",
+            "coherent_si_unit": "N",
+            "display_conversions": [
+              {
+                "unit_code": "KN",
+                "symbol": "kN",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1000,
+                "scale_to_si_denominator": 1,
+                "scale_to_si_float64": 1000.0,
+                "ucum_code": "kN",
+                "unece_rec20_code": "B47"
+              },
+              {
+                "unit_code": "LBF",
+                "symbol": "lbf",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 44482216152605,
+                "scale_to_si_denominator": 10000000000000,
+                "scale_to_si_float64": 4.4482216152605,
+                "ucum_code": "[lbf_av]",
+                "unece_rec20_code": "C78"
+              },
+              {
+                "unit_code": "SHORT_TON_FORCE",
+                "symbol": "tonf_US",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 8896443230521,
+                "scale_to_si_denominator": 1000000000,
+                "scale_to_si_float64": 8896.443230521,
+                "ucum_code": "[ston_av].[g]",
+                "unece_rec20_code": "L94"
+              }
+            ],
+            "coherent_ucum_code": "N",
+            "coherent_unece_rec20_code": "NEW"
+          },
+          {
+            "quantity_id": "torque",
+            "iso_80000_part": "ISO 80000-4",
+            "coherent_si_unit": "N*m",
+            "display_conversions": [
+              {
+                "unit_code": "LBF_FT",
+                "symbol": "lbf*ft",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 13558179483314004,
+                "scale_to_si_denominator": 10000000000000000,
+                "scale_to_si_float64": 1.3558179483314003,
+                "ucum_code": "[lbf_av].[ft_i]",
+                "unece_rec20_code": "4Q"
+              },
+              {
+                "unit_code": "LBF_IN",
+                "symbol": "lbf*in",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1129848290276167,
+                "scale_to_si_denominator": 10000000000000000,
+                "scale_to_si_float64": 0.1129848290276167,
+                "ucum_code": "[lbf_av].[in_i]",
+                "unece_rec20_code": "4R"
+              }
+            ],
+            "coherent_ucum_code": "N.m",
+            "coherent_unece_rec20_code": "NU"
+          },
+          {
+            "quantity_id": "pressure_and_stress",
+            "iso_80000_part": "ISO 80000-4",
+            "coherent_si_unit": "Pa",
+            "display_conversions": [
+              {
+                "unit_code": "BAR",
+                "symbol": "bar",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 100000,
+                "scale_to_si_denominator": 1,
+                "scale_to_si_float64": 100000.0,
+                "ucum_code": "bar",
+                "unece_rec20_code": "BAR"
+              },
+              {
+                "unit_code": "MPA",
+                "symbol": "MPa",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1000000,
+                "scale_to_si_denominator": 1,
+                "scale_to_si_float64": 1000000.0,
+                "ucum_code": "MPa",
+                "unece_rec20_code": "MPA"
+              },
+              {
+                "unit_code": "PSI",
+                "symbol": "psi",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 8896443230521,
+                "scale_to_si_denominator": 1290320000,
+                "scale_to_si_float64": 6894.757293168362,
+                "ucum_code": "[psi]",
+                "unece_rec20_code": "PS"
+              },
+              {
+                "unit_code": "TORR_MMHG",
+                "symbol": "Torr",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 101325,
+                "scale_to_si_denominator": 760,
+                "scale_to_si_float64": 133.32236842105263,
+                "ucum_code": "mm[Hg]",
+                "unece_rec20_code": "HN"
+              }
+            ],
+            "coherent_ucum_code": "Pa",
+            "coherent_unece_rec20_code": "PAL"
+          },
+          {
+            "quantity_id": "power",
+            "iso_80000_part": "ISO 80000-4",
+            "coherent_si_unit": "W",
+            "display_conversions": [
+              {
+                "unit_code": "KW",
+                "symbol": "kW",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1000,
+                "scale_to_si_denominator": 1,
+                "scale_to_si_float64": 1000.0,
+                "ucum_code": "kW",
+                "unece_rec20_code": "KWT"
+              },
+              {
+                "unit_code": "HP_MECHANICAL",
+                "symbol": "hp",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 74569987158227022,
+                "scale_to_si_denominator": 100000000000000,
+                "scale_to_si_float64": 745.6998715822702,
+                "ucum_code": "[hp]",
+                "unece_rec20_code": "BHP"
+              }
+            ],
+            "coherent_ucum_code": "W",
+            "coherent_unece_rec20_code": "WTT"
+          },
+          {
+            "quantity_id": "energy_and_work",
+            "iso_80000_part": "ISO 80000-4",
+            "coherent_si_unit": "J",
+            "display_conversions": [
+              {
+                "unit_code": "KJ",
+                "symbol": "kJ",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1000,
+                "scale_to_si_denominator": 1,
+                "scale_to_si_float64": 1000.0,
+                "ucum_code": "kJ",
+                "unece_rec20_code": "KJO"
+              },
+              {
+                "unit_code": "MJ",
+                "symbol": "MJ",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1000000,
+                "scale_to_si_denominator": 1,
+                "scale_to_si_float64": 1000000.0,
+                "ucum_code": "MJ",
+                "unece_rec20_code": "3B"
+              },
+              {
+                "unit_code": "KWH",
+                "symbol": "kWh",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 3600000,
+                "scale_to_si_denominator": 1,
+                "scale_to_si_float64": 3600000.0,
+                "ucum_code": "kW.h",
+                "unece_rec20_code": "KWH"
+              }
+            ],
+            "coherent_ucum_code": "J",
+            "coherent_unece_rec20_code": "JOU"
+          },
+          {
+            "quantity_id": "specific_cutting_energy",
+            "iso_80000_part": "ISO 80000-4",
+            "coherent_si_unit": "J/m^3",
+            "display_conversions": [
+              {
+                "unit_code": "N_PER_MM2",
+                "symbol": "N/mm^2",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1000000,
+                "scale_to_si_denominator": 1,
+                "scale_to_si_float64": 1000000.0,
+                "ucum_code": "N/mm2",
+                "unece_rec20_code": "C56"
+              }
+            ],
+            "coherent_ucum_code": "J/m3",
+            "coherent_unece_rec20_code": "JM3"
+          },
+          {
+            "quantity_id": "time_duration",
+            "iso_80000_part": "ISO 80000-3",
+            "coherent_si_unit": "s",
+            "display_conversions": [
+              {
+                "unit_code": "MS",
+                "symbol": "ms",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1,
+                "scale_to_si_denominator": 1000,
+                "scale_to_si_float64": 0.001,
+                "ucum_code": "ms",
+                "unece_rec20_code": "C26"
+              },
+              {
+                "unit_code": "HOUR",
+                "symbol": "h",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 3600,
+                "scale_to_si_denominator": 1,
+                "scale_to_si_float64": 3600.0,
+                "ucum_code": "h",
+                "unece_rec20_code": "HUR"
+              }
+            ],
+            "coherent_ucum_code": "s",
+            "coherent_unece_rec20_code": "SEC"
+          },
+          {
+            "quantity_id": "area",
+            "iso_80000_part": "ISO 80000-3",
+            "coherent_si_unit": "m^2",
+            "coherent_ucum_code": "m2",
+            "coherent_unece_rec20_code": "MTK",
+            "display_conversions": [
+              {
+                "unit_code": "MM2",
+                "symbol": "mm^2",
+                "ucum_code": "mm2",
+                "unece_rec20_code": "MMK",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1,
+                "scale_to_si_denominator": 1000000,
+                "scale_to_si_float64": 1e-06
+              },
+              {
+                "unit_code": "IN2",
+                "symbol": "in^2",
+                "ucum_code": "[sin_i]",
+                "unece_rec20_code": "INK",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 64516,
+                "scale_to_si_denominator": 100000000,
+                "scale_to_si_float64": 0.00064516
+              }
+            ]
+          },
+          {
+            "quantity_id": "volume",
+            "iso_80000_part": "ISO 80000-3",
+            "coherent_si_unit": "m^3",
+            "coherent_ucum_code": "m3",
+            "coherent_unece_rec20_code": "MTQ",
+            "display_conversions": [
+              {
+                "unit_code": "LITRE",
+                "symbol": "L",
+                "ucum_code": "L",
+                "unece_rec20_code": "LTR",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1,
+                "scale_to_si_denominator": 1000,
+                "scale_to_si_float64": 0.001
+              },
+              {
+                "unit_code": "MM3",
+                "symbol": "mm^3",
+                "ucum_code": "mm3",
+                "unece_rec20_code": "MMQ",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1,
+                "scale_to_si_denominator": 1000000000,
+                "scale_to_si_float64": 1e-09
+              },
+              {
+                "unit_code": "IN3",
+                "symbol": "in^3",
+                "ucum_code": "[cin_i]",
+                "unece_rec20_code": "INQ",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 16387064,
+                "scale_to_si_denominator": 1000000000000,
+                "scale_to_si_float64": 1.6387064e-05
+              }
+            ]
+          },
+          {
+            "quantity_id": "mass_flow_deposition",
+            "iso_80000_part": "ISO 80000-4",
+            "coherent_si_unit": "kg/s",
+            "coherent_ucum_code": "kg/s",
+            "coherent_unece_rec20_code": "KGS",
+            "display_conversions": [
+              {
+                "unit_code": "KG_PER_H",
+                "symbol": "kg/h",
+                "ucum_code": "kg/h",
+                "unece_rec20_code": "E93",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1,
+                "scale_to_si_denominator": 3600,
+                "scale_to_si_float64": 0.0002777777777777778
+              },
+              {
+                "unit_code": "LB_PER_H",
+                "symbol": "lb/h",
+                "ucum_code": "[lb_av]/h",
+                "unece_rec20_code": "4U",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 45359237,
+                "scale_to_si_denominator": 360000000000,
+                "scale_to_si_float64": 0.00012599788055555556
+              }
+            ]
+          },
+          {
+            "quantity_id": "frequency",
+            "iso_80000_part": "ISO 80000-3",
+            "coherent_si_unit": "Hz",
+            "coherent_ucum_code": "Hz",
+            "coherent_unece_rec20_code": "HTZ",
+            "display_conversions": [
+              {
+                "unit_code": "KHZ",
+                "symbol": "kHz",
+                "ucum_code": "kHz",
+                "unece_rec20_code": "KHZ",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1000,
+                "scale_to_si_denominator": 1,
+                "scale_to_si_float64": 1000.0
+              },
+              {
+                "unit_code": "MHZ",
+                "symbol": "MHz",
+                "ucum_code": "MHz",
+                "unece_rec20_code": "MHZ",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1000000,
+                "scale_to_si_denominator": 1,
+                "scale_to_si_float64": 1000000.0
+              }
+            ]
+          },
+          {
+            "quantity_id": "electric_potential_voltage",
+            "iso_80000_part": "ISO 80000-6",
+            "coherent_si_unit": "V",
+            "coherent_ucum_code": "V",
+            "coherent_unece_rec20_code": "VLT",
+            "display_conversions": [
+              {
+                "unit_code": "MV",
+                "symbol": "mV",
+                "ucum_code": "mV",
+                "unece_rec20_code": "2Z",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1,
+                "scale_to_si_denominator": 1000,
+                "scale_to_si_float64": 0.001
+              },
+              {
+                "unit_code": "KV",
+                "symbol": "kV",
+                "ucum_code": "kV",
+                "unece_rec20_code": "KVT",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1000,
+                "scale_to_si_denominator": 1,
+                "scale_to_si_float64": 1000.0
+              }
+            ]
+          },
+          {
+            "quantity_id": "electric_current",
+            "iso_80000_part": "ISO 80000-6",
+            "coherent_si_unit": "A",
+            "coherent_ucum_code": "A",
+            "coherent_unece_rec20_code": "AMP",
+            "display_conversions": [
+              {
+                "unit_code": "MA",
+                "symbol": "mA",
+                "ucum_code": "mA",
+                "unece_rec20_code": "4K",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1,
+                "scale_to_si_denominator": 1000,
+                "scale_to_si_float64": 0.001
+              },
+              {
+                "unit_code": "KA",
+                "symbol": "kA",
+                "ucum_code": "kA",
+                "unece_rec20_code": "B22",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1000,
+                "scale_to_si_denominator": 1,
+                "scale_to_si_float64": 1000.0
+              }
+            ]
+          },
+          {
+            "quantity_id": "apparent_power",
+            "iso_80000_part": "ISO 80000-6",
+            "coherent_si_unit": "VA",
+            "coherent_ucum_code": "V.A",
+            "coherent_unece_rec20_code": "D46",
+            "display_conversions": [
+              {
+                "unit_code": "KVA",
+                "symbol": "kVA",
+                "ucum_code": "kV.A",
+                "unece_rec20_code": "KVA",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1000,
+                "scale_to_si_denominator": 1,
+                "scale_to_si_float64": 1000.0
+              }
+            ]
+          },
+          {
+            "quantity_id": "reactive_power",
+            "iso_80000_part": "ISO 80000-6",
+            "coherent_si_unit": "var",
+            "coherent_ucum_code": "var",
+            "coherent_unece_rec20_code": "K5",
+            "display_conversions": [
+              {
+                "unit_code": "KVAR",
+                "symbol": "kvar",
+                "ucum_code": "kvar",
+                "unece_rec20_code": "KVR",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1000,
+                "scale_to_si_denominator": 1,
+                "scale_to_si_float64": 1000.0
+              }
+            ]
+          },
+          {
+            "quantity_id": "linear_heat_input",
+            "iso_80000_part": "ISO 80000-5",
+            "coherent_si_unit": "J/m",
+            "coherent_ucum_code": "J/m",
+            "coherent_unece_rec20_code": "JPM",
+            "display_conversions": [
+              {
+                "unit_code": "KJ_PER_MM",
+                "symbol": "kJ/mm",
+                "ucum_code": "kJ/mm",
+                "unece_rec20_code": "KJM",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 1000000,
+                "scale_to_si_denominator": 1,
+                "scale_to_si_float64": 1000000.0
+              },
+              {
+                "unit_code": "KJ_PER_IN",
+                "symbol": "kJ/in",
+                "ucum_code": "kJ/[in_i]",
+                "unece_rec20_code": "KJI",
+                "exact_rational": true,
+                "pre_scale_offset": 0.0,
+                "scale_to_si_numerator": 10000000,
+                "scale_to_si_denominator": 254,
+                "scale_to_si_float64": 39370.07874015748
+              }
+            ]
+          }
+        ]
       }
     }
   ],

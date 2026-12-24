@@ -25,6 +25,11 @@
         "internalType": "bytes32"
       },
       {
+        "name": "settlementToken",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
         "name": "principalMinorUnits",
         "type": "uint256",
         "internalType": "uint256"
@@ -246,6 +251,130 @@
         "name": "pomwNullifierHash",
         "type": "bytes32",
         "internalType": "bytes32"
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "refundExpiredEscrow",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      {
+        "name": "escrowId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "refundedMinorUnits",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "disputeMilestoneEscrow",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      {
+        "name": "escrowId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "disputeEvidenceDigest",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "disputed",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "resumeAfterReserveRestored",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      {
+        "name": "creReserveAttestationId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "resumed",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "name": "MilestoneEscrowRefunded",
+    "anonymous": false,
+    "inputs": [
+      {
+        "name": "escrowId",
+        "type": "bytes32",
+        "indexed": true,
+        "internalType": "bytes32"
+      },
+      {
+        "name": "refundedMinorUnits",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "name": "MilestoneEscrowDisputed",
+    "anonymous": false,
+    "inputs": [
+      {
+        "name": "escrowId",
+        "type": "bytes32",
+        "indexed": true,
+        "internalType": "bytes32"
+      },
+      {
+        "name": "disputeEvidenceDigest",
+        "type": "bytes32",
+        "indexed": false,
+        "internalType": "bytes32"
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "name": "ProofOfReserveCircuitBreakerResumed",
+    "anonymous": false,
+    "inputs": [
+      {
+        "name": "creReserveAttestationId",
+        "type": "bytes32",
+        "indexed": true,
+        "internalType": "bytes32"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "EscrowDeadlineNotReached",
+    "inputs": [
+      {
+        "name": "deadlineTimestamp",
+        "type": "uint64",
+        "internalType": "uint64"
       }
     ]
   }

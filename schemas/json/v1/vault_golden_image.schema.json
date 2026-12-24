@@ -87,7 +87,19 @@
         "properties": {
           "relative_artifact_path": {
             "type": "string",
-            "pattern": "^(?!.*\\.\\.)(?!.*\\.(?:nc|gcode|tap|mpf|ptp|eia|step|stp|iges|igs|stl|dxf|dwg)$)[a-z0-9][a-z0-9._/-]{2,255}$"
+            "minLength": 3,
+            "maxLength": 256,
+            "pattern": "^[a-z0-9][a-z0-9._/-]{2,255}$",
+            "not": {
+              "anyOf": [
+                {
+                  "pattern": "\\.\\."
+                },
+                {
+                  "pattern": "\\.(?:nc|gcode|tap|mpf|ptp|eia|step|stp|iges|igs|stl|dxf|dwg)$"
+                }
+              ]
+            }
           },
           "artifact_category": {
             "type": "string",

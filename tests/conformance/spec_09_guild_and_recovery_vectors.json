@@ -1,12 +1,12 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic K >= 5 Guild Clearing, AS9102 Dual-Qual & Key-Recovery/Carfax Vectors (SPEC-09.1 & SPEC-09.2)",
-  "spec_version": "0.4.0",
+  "spec_version": "0.4.3",
   "guild_clearing_bids": [
     {
       "schema_version": {
         "major": 0,
         "minor": 4,
-        "patch": 0
+        "patch": 3
       },
       "bid_id": "guild-bid-tier-a-aero-0001",
       "bid_direction": "GUILD_BID_DIRECTION_OFFLOAD_WORK_REQUEST",
@@ -38,7 +38,7 @@
         "quality_authority_signature": {
           "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
           "signer_key_fingerprint": "5ba311756bfa5ccda6a060a23adc1ebc1b8f006285a5569f9a2562b8a3067d26",
-          "signature_hex": "c602811372431c1296abff2f5039662bf2bfc1006a4ea3bec395c60d21fd939f27b79133b0e122e46857ce5ea7f8f254cca40a8fd5b034a0adfce11a5986174a"
+          "signature_hex": "010a2c1aa3f671a69ceee045b2e2f8c9129e76e5d21882574bc5e5887aed0fc95e27378bc3a5ea3e6845dc2d0558a019e068a957a77438e4b453f01d1a811588"
         },
         "max_production_lapse_days": 730,
         "fai_type": "AS9102_FAI_TYPE_FULL_FAI",
@@ -46,7 +46,7 @@
         "independent_reviewer_signature": {
           "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
           "signer_key_fingerprint": "a575e3b2563a5ecec5dc5bf8fb7411258ae74144a16ebb194d585ad15dd75913",
-          "signature_hex": "5626c1426ea0edd0a9822b7d08ddc6a145af2fd534df445e59b72450f3981a675919693ffdf0dcc8cec478927f3746079e97effd1431c29ff963e51e9a9351e1"
+          "signature_hex": "3080f7d33a5051ae14547cdec9ac22c32dffb2c0bf54ca3442795bfeede912ad25946fd49de822ce1d73a1ff7b923e11339d58558a386616f3042c84d3545a5a"
         }
       },
       "submitted_time": {
@@ -66,14 +66,16 @@
       "bidder_ephemeral_signature": {
         "scheme": "SIGNATURE_SCHEME_ED25519",
         "signer_key_fingerprint": "d0d115cc952cdc1dfcd1e22bc52a374224d61118387eddfa97114d67cdacbd1b",
-        "signature_hex": "6e0f44496264b42a4b3809488f68cd8bdb30a1d278fd47280f813f1b92357b1859418e98624d2116c2e31237bf83361421e32fd3c0bedd33ee830a62638b6f0e"
-      }
+        "signature_hex": "868cd69ca8fae640ad1b184f9c38cd9cf83c164ee830fd102f36189bc1d5105ea0fcb54803769cda64eab506d24862a084d8fa09aa7ffd6c87eaf55d5fd0270b"
+      },
+      "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_HEAVY_50MJ_TO_500MJ",
+      "bid_scoped_nullifier_verified": true
     },
     {
       "schema_version": {
         "major": 0,
         "minor": 4,
-        "patch": 0
+        "patch": 3
       },
       "bid_id": "guild-bid-tier-c-remnant-0002",
       "bid_direction": "GUILD_BID_DIRECTION_ONLOAD_CAPACITY_OFFER",
@@ -90,7 +92,7 @@
       "standard_alloy_designation": "UNS S31603",
       "required_tolerance_band_m": 0.0005,
       "window_earliest_start_unix_ms": 1798200000000,
-      "window_latest_completion_unix_ms": 1798600000000,
+      "window_latest_completion_unix_ms": 1798599600000,
       "sealed_price_commitment": "7373737373737373737373737373737373737373737373737373737373737373",
       "historical_capacity_nullifier_fe": "03e4f0119c319a0c524c29727fa3efcb726c754ec444a324a6fd10b8724798f1",
       "submitted_time": {
@@ -110,8 +112,10 @@
       "bidder_ephemeral_signature": {
         "scheme": "SIGNATURE_SCHEME_ED25519",
         "signer_key_fingerprint": "0fb9d5e7c6273fdaa4027d46b6a828d01c1500d717ae704715d52faeb23cc7f4",
-        "signature_hex": "44bf8e5f614f58409ecf103dc403d284654b7b8dbd895eeb66e8ab675024b87cdaca742aafe088229a2cb6456729ae88f8acd105c00c0b04ccf4e1882e668e0b"
-      }
+        "signature_hex": "d308f5c768c940a53522101f5107128d3731ed1bd60c72dc5bab340c0f4df27b74d2b47bd28bae149450ebcbd6041e5247efab9ea3b3ed306d37dc1874e72f07"
+      },
+      "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_HEAVY_50MJ_TO_500MJ",
+      "bid_scoped_nullifier_verified": true
     }
   ],
   "continuity_and_transfer_envelopes": [
@@ -225,12 +229,12 @@
         "replacement_tpm_attestation_signature": {
           "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
           "signer_key_fingerprint": "5af606c3744a11615cad4516f4e330664553bf53d08430208c754f91063a4e5d",
-          "signature_hex": "63ad51bd00a44fa52606d5b3ba0826d84bfad9cc9b90e6d56c42a6625005f8a637ab754f04251326fc86b597bbd738b329f1473bd35a317e6e8325b146e2d7df"
+          "signature_hex": "8f5bf1242f1a3e1eab66ee1a52e2a9121ae35d3e0ae89f89b3413163e126444c13160c62a096c140e3f26739afb4aae48b4374d29d341d13e5bc18f9552bd1e3"
         },
         "owner_authorization_signature": {
           "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
           "signer_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
-          "signature_hex": "fa7ddec467e22cef150eee67e392afd40f30d03b9af2764b6cc7d14aa8e1fae56bedf77fa7267d736c0f31bb49cc36cb25333e1970cdb687ed1b82b7a663d1c8"
+          "signature_hex": "ea2e09e6dd9509c368e09770e98e530ba01b72b9b9217c6ed18f469b8fe52710112184e5022d1d548bbe81535813529d5ab1da145610effec553db68987992d0"
         }
       }
     },
@@ -279,12 +283,12 @@
         "seller_release_signature": {
           "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
           "signer_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
-          "signature_hex": "b4b7992ccff6ed811219506de24319e9d0cb42adb4edc43057b28b8af63382a22a6201816b180987e1f81637eded1e92944d119b53b8931a9717b440d9f6711e"
+          "signature_hex": "3b0de79ce2a6fbabc22fcb3f68721859858061224c6289afb2215cb06092d3450a57a0ae80f8b85729ce81963c1af849116ba0b3d8832fbc72e3f421d63ed396"
         },
         "buyer_acceptance_signature": {
           "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
           "signer_key_fingerprint": "3c51afdf3246e57a5f0d0451d7c7efc6a7bdfd560d9169ff3aa1448c9f934ce3",
-          "signature_hex": "fbfe2c65e4b0050f097f03643e81bae0e33bc2131a2ed48d1debf368e650eb93444dc1f0d6099baf76d0494014d2c9eaf6a94aadf5f827f24a726ce0cf7f8645"
+          "signature_hex": "00ca2a6b8fdfe436614be5f1068af8c31e1bae61418451fcb658698c7f7e8dd5536fba0a7ba89e0e82d875f0bd3676fa3199f01811954e32236d662277d62ce7"
         }
       }
     }

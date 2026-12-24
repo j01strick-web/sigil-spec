@@ -2,7 +2,7 @@
 
 # Cryptographic Canonicalization, Domain Separation & Anti-Malleability Specification
 
-* **Specification Status:** Normative (`v0.4.2` — RFC 8785 JCS Transcripts, EIP-7951, ISO/IEC 11889 TPM 2.0 & W3C WebAuthn Verified)
+* **Specification Status:** Normative (`v0.4.3` — Unique Per-Message/Per-Role Domains, RFC 8785 JCS, RFC 6962 Sec. 2.1, EIP-7951, ISO/IEC 11889 TPM 2.0 & W3C WebAuthn Verified)
 * **Applies To:** `proto/sigil/v1/*.proto`, `schemas/**/*.json`, `abi/*.abi.json`, `gen/*`
 * **Adversarial Conformance Vectors:** `tests/security/adversarial_vectors.json`
 
@@ -10,40 +10,50 @@
 
 Because `sigil-spec` bridges embedded shop-floor sensors (`no_std` Rust), cloud/ERP JSON pipelines (TypeScript/Python), Zero-Knowledge circuits (Noir/Halo2), and EVM smart contracts (Solidity / EIP-7951), subtle encoding ambiguities create four classes of security vulnerabilities if left unspecified:
 
-1. **Merkle Second-Preimage & Cross-Context Hash Collisions:** Without domain-separation tags, a 64-byte leaf payload can collide with an internal binary Merkle node `H(left_32 || right_32)` (RFC 6962), or a signature over a diagnostic frame can be replayed across contexts.
-2. **Protobuf Unknown-Field & Tag-Order Signing Fragility:** Hashing raw binary Protobuf (`det_proto`) across `MINOR` additive releases breaks 18-month LTS dual-read gateways whenever unknown fields are stripped or re-emitted. Sigil eliminates this fragility by signing **IETF RFC 8785 (JSON Canonicalization Scheme — JCS)** transcripts (or hardware-native binary structures for TPM 2.0 `TPMS_ATTEST` and W3C WebAuthn assertions).
-3. **ECDSA P-256 & Ed25519 Signature Malleability:** Every valid secp256r1 signature `(r, s)` has a malleable twin `(r, n - s)` unless `low-S` normalization is enforced, permitting envelope-hash mutation and transaction griefing.
-4. **IEEE-754 Floating-Point Hash Non-Determinism & JS 53-Bit Integer Truncation:** Unsanitized `NaN` values bypass threshold checks, `-0.0` vs. `+0.0` diverges binary representations, and JSON integers above `2^53 - 1` (`9007199254740991`) silently round in IEEE-754 parsers.
+1. **Merkle Second-Preimage & Cross-Role Signature Confusion:** Without unique per-message and per-role domain tags, a seller release signature could collide with a buyer acceptance signature, or a 3-leaf odd Merkle tree could collide with a 4-leaf duplicated tree (CVE-2012-2459).
+2. **Protobuf Unknown-Field & Tag-Order Signing Fragility:** Hashing raw binary Protobuf across `MINOR` additive releases breaks 18-month LTS dual-read gateways. Sigil signs **IETF RFC 8785 (JSON Canonicalization Scheme — JCS)** transcripts (or hardware-native binary structures for TPM 2.0 `TPMS_ATTEST` and W3C WebAuthn assertions).
+3. **ECDSA P-256 & Ed25519 Signature Malleability:** Every valid secp256r1 signature `(r, s)` has a malleable twin `(r, n - s)` unless `low-S` normalization is enforced, and Ed25519 requires RFC 8032 canonical scalar reduction `0 <= S < L`.
+4. **IEEE-754 Floating-Point Divergence & JS 53-Bit Integer Truncation:** Unsanitized `NaN` values bypass checks, `-0.0` diverges hashes, Python vs. ECMA-262 float printing diverges outside exact RFC 8785 rules, and JSON integers above `2^53 - 1` (`9007199254740991`) round silently.
 
 The key words `MUST`, `MUST NOT`, `REQUIRED`, `SHALL`, `SHALL NOT`, and `SHOULD` in this document are to be interpreted as described in IETF BCP 14 (RFC 2119 and RFC 8174).
 
-## 2. Mandatory Domain-Separation Prefixes & Canonical Signing Transcripts (`AUD-04`)
+## 2. Mandatory Unique Per-Message & Per-Role Domain-Separation Prefixes (`SEC-01`)
 
-Every cryptographic hash and signing preimage in `sigil.v1` `MUST` prepend its fixed ASCII domain-separation prefix (terminated by `0x00` for leaves/signatures or `0x01` for internal Merkle nodes). For structured application messages, `JCS_unsigned(obj, excluded_keys)` denotes the UTF-8 **RFC 8785 JCS** serialization of `obj` after removing the detached signature property(ies) listed in `excluded_keys`:
+Every cryptographic hash, Merkle node, and signing role in `sigil.v1` `MUST` prepend its unique ASCII domain-separation prefix (terminated by `0x00` for leaves/signatures or `0x01` for internal Merkle nodes). No signing prefix `SHALL` be reused across distinct message types or signing roles:
 
-| Context | Exact Byte Prefix (ASCII + Discriminator) | Canonical Preimage Construction |
+| Context / Signing Role | Exact Unique Byte Prefix | Canonical Preimage Construction |
 | :--- | :--- | :--- |
-| **Merkle Real Leaf** | `SIGIL:V1:MERKLE_LEAF\x00` (21 bytes) | `H(prefix || uint32_be(slot_index) || payload_kind_u16_be || event_digest_32)` |
-| **Merkle Chaff Leaf** | `SIGIL:V1:MERKLE_CHAFF\x00` (22 bytes) | `HMAC-SHA256(epoch_chaff_prf_seed_32, prefix || uint64_be(epoch_index) || uint32_be(slot_index))` |
-| **Merkle Internal Node** | `SIGIL:V1:MERKLE_NODE\x01` (21 bytes) | `H(prefix || left_child_32 || right_child_32)` (RFC 6962 `0x01` separation from `0x00` leaves) |
-| **Telemetry Envelope Sig** | `SIGIL:V1:ENVELOPE_SIG\x00` (22 bytes) | `SHA-256(prefix || JCS_unsigned(TelemetryEnvelope, {"hardware_signature"}))` |
-| **Genealogy DAG Node** | `SIGIL:V1:GENEALOGY_NODE\x00` (24 bytes) | `SHA-256(prefix || JCS_unsigned(GenealogyDagNode, {"node_digest", "node_signature"}))` |
-| **Epoch Commitment Sig** | `SIGIL:V1:EPOCH_COMMITMENT_SIG\x00` (30 bytes) | `SHA-256(prefix || JCS_unsigned(FixedCadenceEpochCommitment, {"gateway_hardware_signature"}))` |
-| **Owner Sovereignty Sig** | `SIGIL:V1:OWNER_SOVEREIGNTY_SIG\x00` (31 bytes) | `SHA-256(prefix || JCS_unsigned(Grant_or_Revocation_or_Envelope, {active_sig_field}))` |
-| **Vault Tree Leaf / Node** | `SIGIL:V1:VAULT_LEAF\x00` / `SIGIL:V1:VAULT_NODE\x01` | `SHA-256(prefix || len16(path) || path || len16(cat) || cat || uint64_be(size) || uint32_be(regs) || file_sha256)` |
-| **Param-Drift Alert Sig** | `SIGIL:V1:PARAM_DRIFT_SIG\x00` (25 bytes) | `SHA-256(prefix || JCS_unsigned(ParamDriftAlert, {"vault_hardware_signature"}))` |
-| **Rulepack Leaf / Node** | `SIGIL:V1:RULEPACK_LEAF\x00` / `SIGIL:V1:RULEPACK_NODE\x01` | `SHA-256(prefix || len16(path) || path || uint64_be(size) || module_sha256)` |
-| **Rulepack Manifest Sig** | `SIGIL:V1:RULEPACK_SIG\x00` (22 bytes) | `Ed25519_or_P256(prefix || JCS_unsigned(RulepackSignatureEnvelope, {"publisher_signature"}))` |
-| **ZK-PoMW Nullifier** | `SIGIL:V1:ZK_NULLIFIER\x00` (22 bytes) | `Poseidon2(prefix_fe, trapdoor_fe, leaf_index_fe, epoch_root_fe, scope_fe)` |
-| **ZK Proof Envelope Sig** | `SIGIL:V1:ZK_PROOF_SIG\x00` (22 bytes) | `SHA-256(prefix || JCS_unsigned(ZkPomwProofEnvelope, {"prover_signature"}))` |
-| **Guild Clearing Bid Sig** | `SIGIL:V1:GUILD_BID_SIG\x00` (23 bytes) | `Ed25519_or_P256(prefix || JCS_unsigned(GuildClearingBidEnvelope, {"bidder_ephemeral_signature"}))` |
-| **Guardian Recovery Sig** | `SIGIL:V1:GUARDIAN_RECOVERY\x00` (27 bytes) | `SHA-256(prefix || JCS_unsigned(OwnerMOfNKeyRecoveryBundle, {"guardian_approvals"}))` |
-| **Carfax Transfer Sig** | `SIGIL:V1:CARFAX_TRANSFER\x00` (25 bytes) | `SHA-256(prefix || JCS_unsigned(AssetSaleCarfaxTransfer, {"seller_release_signature", "buyer_acceptance_signature"}))` |
-| **Edge Reflex Sig** | `SIGIL:V1:EDGE_REFLEX_SIG\x00` (25 bytes) | `SHA-256(prefix || JCS_unsigned(EdgeReflexInterrupt, {"hardware_signature"}))` |
-| **Dimensional CMM Sig** | `SIGIL:V1:CMM_INSPECTION_SIG\x00` (28 bytes) | `SHA-256(prefix || JCS_unsigned(DimensionalInspectionSummary, {"inspector_or_cmm_signature"}))` |
-| **TPM 2.0 Quote Sig** | `SIGIL:V1:TPM_QUOTE_NONCE\x00` (25 bytes) | Hardware `TPM2_Quote` signs raw `TPMS_ATTEST` (`0xff5443478018...`) with `extraData = SHA-256(prefix || tree_merkle_root)` |
-| **FIDO2 HITL Commit** | `SIGIL:V1:FIDO2_MCP_HITL\x00` (24 bytes) | Hardware WebAuthn key signs `authenticator_data_bytes || SHA-256(client_data_json_bytes)` binding `challenge` to `SHA-256(prefix || draft || shift)` |
-| **Signed Edge OTA** | `SIGIL:V1:EDGE_OTA_RELEASE\x00` (26 bytes) | `Ed25519_or_P256(prefix || JCS_unsigned(SignedEdgeOtaAndResidencyManifest, {"primary_release_signature", "secondary_cosigner_signature"}))` |
+| **Merkle Real Leaf / Chaff / Node** | `SIGIL:V1:MERKLE_LEAF\x00` / `MERKLE_CHAFF\x00` / `MERKLE_NODE\x01` | RFC 6962 `0x00` leaf vs. `0x01` internal node separation |
+| **Telemetry Envelope Sig** | `SIGIL:V1:ENVELOPE_SIG\x00` | `SHA-256(prefix || JCS_unsigned(TelemetryEnvelope, {"hardware_signature"}))` |
+| **Machine Bridge Frame Sig** | `SIGIL:V1:BRIDGE_FRAME_SIG\x00` | `SHA-256(prefix || JCS_unsigned(MachineStateAndBridgeFrame, {"gateway_signature"}))` |
+| **External Oracle Attestation Sig** | `SIGIL:V1:ORACLE_ATTEST_SIG\x00` | `Ed25519_or_P256(prefix || JCS_unsigned(ExternalOracleAttestation, {"oracle_quorum_signature"}))` |
+| **Digital Product Passport VC Sig** | `SIGIL:V1:DPP_VC_SIG\x00` | `SHA-256(prefix || JCS_unsigned(DigitalProductPassportEnvelope, {"issuer_signature"}))` |
+| **Genealogy DAG Node** | `SIGIL:V1:GENEALOGY_NODE\x00` | `SHA-256(prefix || JCS_unsigned(GenealogyDagNode, {"node_digest", "node_signature"}))` |
+| **Epoch Commitment Sig** | `SIGIL:V1:EPOCH_COMMITMENT_SIG\x00` | `SHA-256(prefix || JCS_unsigned(FixedCadenceEpochCommitment, {"gateway_hardware_signature"}))` |
+| **Owner Sovereignty Envelope Sig** | `SIGIL:V1:OWNER_SOVEREIGNTY_SIG\x00` | `SHA-256(prefix || JCS_unsigned(OwnerKeySovereigntyEnvelope, {"owner_envelope_signature"}))` |
+| **Delegated Device Grant Sig** | `SIGIL:V1:OWNER_GRANT_SIG\x00` | `SHA-256(prefix || JCS_unsigned(DelegatedDeviceKeyGrant, {"owner_authorization_signature"}))` |
+| **Owner Key Revocation Sig** | `SIGIL:V1:OWNER_REVOCATION_SIG\x00` | `SHA-256(prefix || JCS_unsigned(OwnerKeyRevocationDirective, {"owner_revocation_signature"}))` |
+| **Dead-TPM Replacement Quote Sig** | `SIGIL:V1:DEAD_TPM_REPLACEMENT_SIG\x00` | `SHA-256(prefix || JCS_unsigned(DeadTpmHardwareRotationAttestation, {"replacement_tpm_attestation_signature", "owner_authorization_signature"}))` |
+| **Dead-TPM Owner Approval Sig** | `SIGIL:V1:DEAD_TPM_OWNER_SIG\x00` | `SHA-256(prefix || JCS_unsigned(DeadTpmHardwareRotationAttestation, {"replacement_tpm_attestation_signature", "owner_authorization_signature"}))` |
+| **Vault Tree Leaf / Node** | `SIGIL:V1:VAULT_LEAF\x00` / `SIGIL:V1:VAULT_NODE\x01` | RFC 6962 Section 2.1 `MTH(D[n])` over `tree_entries` |
+| **Param-Drift Alert Sig** | `SIGIL:V1:PARAM_DRIFT_SIG\x00` | `SHA-256(prefix || JCS_unsigned(ParamDriftAlert, {"vault_hardware_signature"}))` |
+| **Rulepack Leaf / Node** | `SIGIL:V1:RULEPACK_LEAF\x00` / `SIGIL:V1:RULEPACK_NODE\x01` | RFC 6962 Section 2.1 `MTH(D[n])` over `modules` |
+| **Rulepack Manifest Sig** | `SIGIL:V1:RULEPACK_SIG\x00` | `Ed25519_or_P256(prefix || JCS_unsigned(RulepackSignatureEnvelope, {"publisher_signature"}))` |
+| **Rulepack Evaluation Attest Sig** | `SIGIL:V1:RULEPACK_ATTEST_SIG\x00` | `SHA-256(prefix || JCS_unsigned(RulepackEvidenceAttestation, {"evaluator_signature"}))` |
+| **ZK-PoMW Nullifier** | `SIGIL:V1:ZK_NULLIFIER\x00` | `Poseidon2(prefix_fe, trapdoor_fe, leaf_index_fe, epoch_root_fe, scope_fe, chain_id_fe)` |
+| **ZK Proof Envelope Sig** | `SIGIL:V1:ZK_PROOF_SIG\x00` | `SHA-256(prefix || JCS_unsigned(ZkPomwProofEnvelope, {"prover_signature"}))` |
+| **Guild Clearing Bid Sig** | `SIGIL:V1:GUILD_BID_SIG\x00` | `Ed25519_or_P256(prefix || JCS_unsigned(GuildClearingBidEnvelope, {"bidder_ephemeral_signature"}))` |
+| **AS9102 Quality Approver Sig** | `SIGIL:V1:AS9102_APPROVER_SIG\x00` | `SHA-256(prefix || JCS_unsigned(As9102DualQualificationRecord, {"quality_authority_signature", "independent_reviewer_signature"}))` |
+| **AS9102 Independent Reviewer Sig** | `SIGIL:V1:AS9102_REVIEWER_SIG\x00` | `SHA-256(prefix || JCS_unsigned(As9102DualQualificationRecord, {"quality_authority_signature", "independent_reviewer_signature"}))` |
+| **Guardian Recovery Share Sig** | `SIGIL:V1:GUARDIAN_RECOVERY\x00` | `SHA-256(prefix || JCS_unsigned(OwnerMOfNKeyRecoveryBundle, {"guardian_approvals"}))` |
+| **Carfax Seller Release Sig** | `SIGIL:V1:CARFAX_SELLER_SIG\x00` | `SHA-256(prefix || JCS_unsigned(AssetSaleCarfaxTransfer, {"seller_release_signature", "buyer_acceptance_signature"}))` |
+| **Carfax Buyer Acceptance Sig** | `SIGIL:V1:CARFAX_BUYER_SIG\x00` | `SHA-256(prefix || JCS_unsigned(AssetSaleCarfaxTransfer, {"seller_release_signature", "buyer_acceptance_signature"}))` |
+| **Edge Reflex Safety Sig** | `SIGIL:V1:EDGE_REFLEX_SIG\x00` | `SHA-256(prefix || JCS_unsigned(EdgeReflexInterrupt, {"hardware_signature"}))` |
+| **Dimensional CMM Sig** | `SIGIL:V1:CMM_INSPECTION_SIG\x00` | `SHA-256(prefix || JCS_unsigned(DimensionalInspectionSummary, {"inspector_or_cmm_signature"}))` |
+| **TPM 2.0 Quote Nonce** | `SIGIL:V1:TPM_QUOTE_NONCE\x00` | Hardware `TPM2_Quote` signs raw `TPMS_ATTEST` (`0xff5443478018...`) with `extraData = SHA-256(prefix || tree_merkle_root)` |
+| **FIDO2 HITL Commit** | `SIGIL:V1:FIDO2_MCP_HITL\x00` | Hardware WebAuthn key signs `authenticator_data_bytes || SHA-256(client_data_json_bytes)` binding `challenge` to `SHA-256(prefix || draft || shift)` |
+| **Signed Edge OTA Primary Sig** | `SIGIL:V1:OTA_PRIMARY_SIG\x00` | `Ed25519_or_P256(prefix || JCS_unsigned(SignedEdgeOtaAndResidencyManifest, {"primary_release_signature", "secondary_cosigner_signature"}))` |
+| **Signed Edge OTA Co-Signer Sig** | `SIGIL:V1:OTA_COSIGNER_SIG\x00` | `Ed25519_or_P256(prefix || JCS_unsigned(SignedEdgeOtaAndResidencyManifest, {"primary_release_signature", "secondary_cosigner_signature"}))` |
 
 ## 3. Signature Canonicalization & Public-Key Fingerprint Derivation (`STD-01`)
 
@@ -60,12 +70,12 @@ Every cryptographic hash and signing preimage in `sigil.v1` `MUST` prepend its f
 ## 4. IEEE-754 Floating-Point, Prime-Field & JSON Integer Safety Rules
 
 1. **Non-Finite Float Rejection & `-0.0` Normalization:** Every `float` and `double` `MUST` be finite (`isfinite(x) == true`), and `-0.0` `MUST` normalize to `+0.0` (`0` in RFC 8785 JCS) prior to serialization.
-2. **Exact Prime-Field Reduction (`AUD-08`):** Every 32-byte ZK field element `MUST` satisfy strict integer reduction `< p_BN254` (`0x30644e72e131a029b85045b68181585d2833e84879b9709143e1f593f0000001`) or `< p_Pallas` (`0x40000000000000000000000000000000224698fc0994a8dd8c46eb2100000001`).
+2. **Exact Prime-Field Reduction (`AUD-08`):** Every 32-byte ZK field element `MUST` satisfy strict integer reduction `< p_BN254` or `< p_Pallas`.
 3. **JSON 53-Bit Safe Integer Ceiling:** Integer counters and timestamps in JSON `MUST` remain within `[0, 9007199254740991]` (`2^53 - 1`).
 
 ## 5. RFC 6962 Section 2.1 Variable-Leaf Merkle Tree Construction (`PEN-01`)
 
-For variable-length ordered artifact lists `D[n] = {d(0), ..., d(n-1)}` (`n >= 1`, used in `VaultGoldenImageManifest` and `RulepackSignatureEnvelope`), implementations `MUST` compute the Merkle Tree Hash `MTH(D[n])` strictly per **IETF RFC 6962 Section 2.1** (never duplicating odd trailing nodes, which causes CVE-2012-2459 `[A, B, C] == [A, B, C, C]` second-preimage collisions):
+For variable-length ordered artifact lists `D[n] = {d(0), ..., d(n-1)}` (`n >= 1`, used in `VaultGoldenImageManifest` and `RulepackSignatureEnvelope`), implementations `MUST` compute `MTH(D[n])` strictly per **IETF RFC 6962 Section 2.1** (never duplicating odd trailing nodes):
 
 * `MTH({d(0)}) = SHA-256(leaf_prefix || d(0))`
 * For `n > 1`, let `k` be the largest power of two strictly less than `n` (`k < n <= 2k`):

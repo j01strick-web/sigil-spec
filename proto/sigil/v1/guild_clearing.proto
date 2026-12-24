@@ -130,4 +130,8 @@ message GuildClearingBidEnvelope {
   EpochTimeEnvelope submitted_time = 15;
   // Ephemeral cohort or settlement escrow key signature binding this bid without linking across epochs.
   CryptographicSignature bidder_ephemeral_signature = 16;
+  // Coarse logarithmic work tier bucket reducing public bid fingerprinting inside K >= 5 cohorts (SEC-07).
+  VerifiedWorkMagnitudeTier work_magnitude_tier = 17;
+  // Affirms historical_capacity_nullifier_fe is domain-scoped to this bid epoch to prevent cross-bid linkage (SEC-07).
+  bool bid_scoped_nullifier_verified = 18;
 }

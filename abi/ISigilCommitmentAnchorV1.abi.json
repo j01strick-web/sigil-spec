@@ -163,6 +163,12 @@
         "internalType": "bytes32"
       },
       {
+        "name": "deviceKeyHash",
+        "type": "bytes32",
+        "indexed": false,
+        "internalType": "bytes32"
+      },
+      {
         "name": "epochIndex",
         "type": "uint64",
         "indexed": true,

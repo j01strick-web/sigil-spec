@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic Conformance Vectors Closing Whole-of-Sigil Ecosystem Gaps A-F (v0.3.0)",
-  "spec_version": "0.4.2",
+  "spec_version": "0.4.3",
   "machine_state_bridge_frame": {
     "schema_version": {
       "major": 0,
@@ -66,7 +66,7 @@
     "gateway_signature": {
       "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
       "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
-      "signature_hex": "6812524e4cb7ad87f3a6ebb9fa9d8374bbacf4da79c44a654af614713e3ec810238b6e48ac32b9af3f3b195e874a83ae536c78d2f99661e6b1b157c9c70058a8"
+      "signature_hex": "1b3ba98383c9c0bbef32f0066e5a21d990aa33284b4a32b671df522bd4d14b0925b2451055ceceefa747e898274e367d5fb8eee8a6785b3d7f4492cc42191581"
     }
   },
   "edge_reflex_events": [
@@ -334,7 +334,7 @@
         "oracle_quorum_signature": {
           "scheme": "SIGNATURE_SCHEME_ED25519",
           "signer_key_fingerprint": "0341bf0bc092ebc2b895ddcc88cd604da213edb887184d691e0bec2fec43c971",
-          "signature_hex": "01e46ce8c71edc6bcad7fca1df1c1969460fb68f43c89d893ea61d40b4ac89fea83738ee02a79fe2bab074c9964f4c21f7d0bad979a3b0f5509d7ef9fd6a000d"
+          "signature_hex": "b29986e9c2f7fe39a489a507a6bf7ed77f518e3ad69b5367c649dff4ecd79e2ec192806be3855e655675bf47865a3535485c1449fd3fedcdbccb7ecc23043b0e"
         }
       }
     },
@@ -378,7 +378,7 @@
         "issuer_signature": {
           "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
           "signer_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
-          "signature_hex": "55196c533f3dd1b6cab60098375d698fffd570658493f3e78611c588631806e54c0168046e1338bcd21077f0359338d6eaed78dab94c0de57327f7256d6fc1fc"
+          "signature_hex": "1a16aa6ab4f76d4c27eca12ada7cbaf2108d7e0c350f4403d157cda9b1f8c5805837f4297dc012555952189ac18782b3adf42b6e03af120d0fffd328869d2d25"
         },
         "granularity_level": "DPP_GRANULARITY_LEVEL_ITEM",
         "persistent_product_id_uri": "https://id.sigilprotocol.org/01/09506000134352/21/SN0042"
@@ -457,13 +457,14 @@
         "primary_release_signature": {
           "scheme": "SIGNATURE_SCHEME_ED25519",
           "signer_key_fingerprint": "8d0a1c7d8075651a44b9fd34dd7733d43e6ef511cc75f68c3073c13b8e42f571",
-          "signature_hex": "64870e47304fabb87ce61cd473ffb41d60262538d91840bd939e0fc6c3d01b1f84cabc9b843868a1a142b7ed3a10401c0b1ca07351968a2d7b9cdf4d14b40404"
+          "signature_hex": "5b0f5c900130780c4b2a747600490ca18b7a34be9e776399541397d3df06695957bb90a154ec744ddf405281396076c8f16f82c3999be300e161379878ba3a04"
         },
         "secondary_cosigner_signature": {
           "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
           "signer_key_fingerprint": "3a4df123b6f1430a7d2c8799a33d2c1e1d1fc55b6b5438593f4422cd3d919f1e",
-          "signature_hex": "6ef2245267f95d20ba19a61517b143e9f1d4624b6e0f435cf165024c8398396b6f73b417a6d97e62ff33015b8148a6c62d74f101c370b96df66e84c0806f9e21"
-        }
+          "signature_hex": "e786f39cbf11fa8e714012743efe1255e94adeff8534043c220b563ce8e3962b3ee02ad3ad2ca8bc4937b499c6b511d386359ff460cd8b0ac399dd888454112a"
+        },
+        "security_rollback_index": 1
       }
     }
   ]

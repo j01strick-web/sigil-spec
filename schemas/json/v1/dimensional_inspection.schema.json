@@ -182,6 +182,46 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "out_of_tolerance_count": {
+            "minimum": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "overall_disposition": {
+            "enum": [
+              "INSPECTION_LOT_DISPOSITION_MRB_QUARANTINE_REWORK_OR_SCRAP",
+              "INSPECTION_LOT_DISPOSITION_REJECTED_EXPIRED_GAGE_LOCKOUT"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "out_of_tolerance_count": {
+            "const": 0
+          },
+          "guardband_referee_hold_count": {
+            "minimum": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "overall_disposition": {
+            "not": {
+              "const": "INSPECTION_LOT_DISPOSITION_ACCEPTED_WITHIN_GUARDBAND"
+            }
+          }
+        }
+      }
     }
   ]
 }

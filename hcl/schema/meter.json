@@ -398,7 +398,27 @@
           },
           "uniqueItems": true
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "approved_regions": {
+                "contains": {
+                  "const": "AU_NZ"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "au_nz_rcm_compliant": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
     },
     "conformance_verification": {
       "type": "object",

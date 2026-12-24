@@ -62,7 +62,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m venv "$RUNNER_TEMP/venv"
-          "$RUNNER_TEMP/venv/bin/pip" install --quiet --disable-pip-version-check \
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --disable-pip-version-check --only-binary=:all: \
             "jsonschema==4.23.0" "protobuf==5.28.3" "PyYAML==6.0.2" "cryptography==43.0.3"
 
       - name: Install Buf CLI (Ed25519 Minisign + SHA-256 verified) & Run Buf Lint/Breaking
@@ -73,13 +73,14 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/bin"
           BASE_URL="https://github.com/bufbuild/buf/releases/download/${BUF_VERSION}"
-          curl -fsSL "${BASE_URL}/sha256.txt" -o "$RUNNER_TEMP/buf_sha256.txt"
-          curl -fsSL "${BASE_URL}/sha256.txt.minisig" -o "$RUNNER_TEMP/buf_sha256.txt.minisig"
+          curl --proto '=https' --tlsv1.2 -fsSL "${BASE_URL}/sha256.txt" -o "$RUNNER_TEMP/buf_sha256.txt"
+          curl --proto '=https' --tlsv1.2 -fsSL "${BASE_URL}/sha256.txt.minisig" -o "$RUNNER_TEMP/buf_sha256.txt.minisig"
           "$RUNNER_TEMP/venv/bin/python" scripts/verify_minisign.py \
             --pubkey "${BUF_MINISIGN_PUBKEY}" \
             --file "$RUNNER_TEMP/buf_sha256.txt" \
-            --sig "$RUNNER_TEMP/buf_sha256.txt.minisig"
-          curl -fsSL "${BASE_URL}/buf-Linux-x86_64" -o "$RUNNER_TEMP/bin/buf"
+            --sig "$RUNNER_TEMP/buf_sha256.txt.minisig" \
+            --expected-filename "sha256.txt"
+          curl --proto '=https' --tlsv1.2 -fsSL "${BASE_URL}/buf-Linux-x86_64" -o "$RUNNER_TEMP/bin/buf"
           EXPECTED_SHA="$(awk '/buf-Linux-x86_64$/ {print $1}' "$RUNNER_TEMP/buf_sha256.txt")"
           echo "${EXPECTED_SHA}  $RUNNER_TEMP/bin/buf" | sha256sum -c -
           chmod +x "$RUNNER_TEMP/bin/buf"
@@ -104,7 +105,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/js_tools"
-          npm install --prefix "$RUNNER_TEMP/js_tools" --no-save --silent \
+          # Note: solc-js (MIT wrapper) / soljson runs strictly as an ephemeral CI syntax check; never distributed.
+          npm install --prefix "$RUNNER_TEMP/js_tools" --ignore-scripts --no-save --silent \
             "typescript@5.7.2" "solc@0.8.28"
           NODE_PATH="$RUNNER_TEMP/js_tools/node_modules" node scripts/compile_ts_and_sol.mjs
 
@@ -112,7 +114,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/opa"
-          curl -fsSL "https://github.com/open-policy-agent/opa/releases/download/${OPA_VERSION}/opa_linux_amd64_static" \
+          curl --proto '=https' --tlsv1.2 -fsSL "https://github.com/open-policy-agent/opa/releases/download/${OPA_VERSION}/opa_linux_amd64_static" \
             -o "$RUNNER_TEMP/opa/opa"
           echo "${OPA_LINUX_AMD64_SHA256}  $RUNNER_TEMP/opa/opa" | sha256sum -c -
           chmod +x "$RUNNER_TEMP/opa/opa"

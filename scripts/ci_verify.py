@@ -967,10 +967,13 @@ def check_gate_10_adversarial_and_crypto_security() -> list[str]:
         DOMAIN_MERKLE_LEAF,
         DOMAIN_MERKLE_NODE,
         canonicalize_f64,
+        is_canonical_ed25519_hex,
         is_canonical_p256_low_s_hex,
     )
 
     c_cases = adv_doc["crypto_and_semantic_rejection_cases"]
+    if is_canonical_p256_low_s_hex(("21" * 32) + ("1f" * 32) + "\n") or is_canonical_ed25519_hex(("33" * 32) + ("01" * 31 + "00") + "\n"):
+        errs.append("[Gate 10 FUZZ-01] Trailing newline bypassed Python signature regex")
     if is_canonical_p256_low_s_hex(c_cases["p256_high_s_malleable_hex"]):
         errs.append("[Gate 10 SEC-02] Malleable high-S P-256 signature was accepted by is_canonical_p256_low_s_hex")
     if is_canonical_p256_low_s_hex(c_cases["p256_zero_r_invalid_hex"]):

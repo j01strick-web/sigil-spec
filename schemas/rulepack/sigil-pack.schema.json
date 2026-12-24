@@ -38,8 +38,13 @@
     },
     "spdx_license": {
       "type": "string",
-      "description": "Permissive OSS or commercial proprietary SPDX license tag (copyleft GPL/AGPL/SSPL prohibited).",
-      "pattern": "^(?!.*(?:GPL|AGPL|SSPL|EUPL))[A-Za-z0-9.-]{3,64}$"
+      "minLength": 3,
+      "maxLength": 64,
+      "description": "Permissive OSS or commercial SPDX license tag; copyleft GPL/AGPL/SSPL/EUPL prohibited (RE2-portable).",
+      "pattern": "^[A-Za-z0-9.-]{3,64}$",
+      "not": {
+        "pattern": "(?:GPL|AGPL|SSPL|EUPL)"
+      }
     },
     "publisher_urn": {
       "type": "string",
@@ -165,7 +170,12 @@
             "properties": {
               "module_relative_path": {
                 "type": "string",
-                "pattern": "^(?!.*\\.\\.)policies/[a-z0-9_/-]+\\.rego$"
+                "minLength": 15,
+                "maxLength": 256,
+                "pattern": "^policies/[a-z0-9_/-]+\\.rego$",
+                "not": {
+                  "pattern": "\\.\\."
+                }
               },
               "size_bytes": {
                 "type": "integer",

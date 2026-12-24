@@ -55,7 +55,7 @@ message ZkPomwProofEnvelope {
   ZkNullifierScope nullifier_scope = 8;
   // Structured public circuit inputs serialized in canonical order as bytes32[] publicInputs in ONC-V3-08.
   ZkPomwPublicInputs structured_public_inputs = 9;
-  // Exact flattened bytes32[] array (length = 6 elements * 32 bytes) passed directly to Solidity calldata.
+  // Exact flattened bytes32[] array (length = 7 elements * 32 bytes including target_chain_id) passed directly to Solidity calldata.
   repeated ZkFieldElement solidity_public_inputs = 10;
   // SHA-256 digest of the pinned circuit verification key artifact.
   Sha256Digest verification_key_sha256 = 11;

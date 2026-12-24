@@ -81,7 +81,12 @@
             "properties": {
               "module_relative_path": {
                 "type": "string",
-                "pattern": "^(?:sigil-pack\\.yaml|(?!.*\\.\\.)policies/[a-z0-9_/-]+\\.rego)$"
+                "minLength": 15,
+                "maxLength": 256,
+                "pattern": "^(?:sigil-pack\\.yaml|policies/[a-z0-9_/-]+\\.rego)$",
+                "not": {
+                  "pattern": "\\.\\."
+                }
               },
               "size_bytes": {
                 "type": "integer",
@@ -180,6 +185,8 @@
                   ]
                 },
                 "signature_hex": {
+                  "minLength": 128,
+                  "maxLength": 128,
                   "pattern": "^[0-9a-f]{128}$"
                 }
               }

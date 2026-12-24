@@ -32,7 +32,7 @@
       "owner_authorization_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
         "signer_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
-        "signature_hex": "4925bdde205f9741651297725dd19a9ffa1efea60696c8b70600c5facdfac9676ac71dcaae728b3f13612a12497d4058436d05b8d53ed594add08919bd8f3817"
+        "signature_hex": "9b124ddc640af55d32b95e4169ff76a24aca25d616ad4ed0b51db0ff0465d828551a22e02dd7ce81991863c5c26f245ee91f8ff87b32f9015e803f10e6788df8"
       },
       "device_public_key": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
@@ -58,7 +58,7 @@
       "owner_authorization_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
         "signer_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
-        "signature_hex": "0a7eaa2b14221696dd16640c709f0e20082ce76694053a21ea6c89bf0567e2357b15054ae52915bbfd4a18f75570ed022209d85ef625f2309cd22bf21b3c2d30"
+        "signature_hex": "b00870bc9119fd16c445d0693147c76c95f22a79a77d51b89d36cdd96fd5d4a032dcac8774c6605d74dba9e4f9a9752563f8e69f36a08c69dc00400467b22b68"
       },
       "device_public_key": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
@@ -90,14 +90,14 @@
       "owner_revocation_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
         "signer_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
-        "signature_hex": "9591c5096a3a5facd90028875e9c80de1000c641f29c0bca0aa88ca5fbbb14d2379c9f761b671cc05861720db079354f317a299c072b43836874ae9766116f78"
+        "signature_hex": "436db07885ebdc8a3c469df3416a1fc5e4475e09cadea0d97d5e51ca2bd3aaba0d540badf676ea8dc5b32496983f6380d56e1f462230ce56527777660ac06067"
       }
     }
   ],
   "owner_envelope_signature": {
     "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
     "signer_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
-    "signature_hex": "abb313a1da4af129c053f8db6ab5ff38473f6cab14f07fa0af2d6634a825a16a42ee72515889195ac9af241a1291fcf6f0109b153be45b8339cda5a7351520c9"
+    "signature_hex": "33197c216c96f73de214cc167f0fd7d146e8b6dc893d1e4d680098424ad24425411ed28fc4b04ba8f033711ee90836752cd77b852ffc7c08f167a48540a92e6d"
   },
   "owner_master_public_key": {
     "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",

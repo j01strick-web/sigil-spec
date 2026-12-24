@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic Universal Evidence-Graph & Statutory Effectivity Window Vectors (SPEC-10.1 & SPEC-10.2)",
-  "spec_version": "0.4.0",
+  "spec_version": "0.4.3",
   "evidence_graph_bundle": {
     "@context": "https://sigilprotocol.org/schemas/rulepack/evidence_graph.jsonld",
     "type": "EvidenceGraphBundle",
@@ -146,7 +146,7 @@
     "evaluator_signature": {
       "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
       "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
-      "signature_hex": "1609c14b46497ae8388185d4ae60727c26ea8eb9aa43aa34158a06edbf7001941e626b018f852a502adee96f92b8dc4c4660143fcfe7240c9524a37e0c50a0be"
+      "signature_hex": "afe16f838226cfb0f1182416e84ee054c3e05c14475d99427c1954083b7458dc621d02983b7b3d51d54eb71c7a74f165324216be64ef497b18c429b132c31f3f"
     }
   }
 }

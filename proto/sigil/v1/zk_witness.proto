@@ -69,6 +69,8 @@ message ZkPomwPublicInputs {
   ProcessArchetype process_archetype = 5;
   // Coarse bucket floor preventing timing/cycle-duration inference by competitors.
   VerifiedWorkMagnitudeTier work_magnitude_tier = 6;
+  // EIP-155 EVM chain_id (0 for off-chain guild/auditor proofs) bound inside the circuit to prevent cross-chain replay (SEC-02).
+  uint64 target_chain_id = 7;
 }
 
 // Quantized dimensionless f/f0 harmonic witness bin (fixed-point 10^6 scaling; zero raw time-domain waveform).

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://sigilprotocol.org/schemas/v1/common.schema.json",
-  "$comment": "SPDX-License-Identifier: Apache-2.0 | Layer 0 Shared Primitives (SPEC-01.1 \u2014 Hardened v0.4.0-rc.1)",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Layer 0 Shared Primitives (RE2-Portable & Length-Locked v0.4.3)",
   "title": "Sigil Spec v1 Common Primitives",
   "type": "object",
   "$defs": {
@@ -38,7 +38,8 @@
     },
     "Sha256Hex": {
       "type": "string",
-      "description": "Lowercase 64-character hex representation of a 32-byte SHA-256 digest.",
+      "minLength": 64,
+      "maxLength": 64,
       "pattern": "^[0-9a-f]{64}$"
     },
     "DeploymentMode": {
@@ -129,7 +130,9 @@
         },
         "signature_hex": {
           "type": "string",
-          "pattern": "^(?:[0-9a-f]{128}|[0-9a-f]{512}|[0-9a-f]{768}|[0-9a-f]{1024})$"
+          "minLength": 128,
+          "maxLength": 1024,
+          "pattern": "^[0-9a-f]+$"
         }
       },
       "allOf": [
@@ -147,7 +150,9 @@
           "then": {
             "properties": {
               "signature_hex": {
-                "pattern": "^[0-9a-f]{128}$"
+                "pattern": "^[0-9a-f]{128}$",
+                "minLength": 128,
+                "maxLength": 128
               }
             }
           }
@@ -178,18 +183,34 @@
     },
     "UuidV7": {
       "type": "string",
-      "description": "IETF RFC 9562 Section 5.7 time-ordered UUIDv7 (48-bit Unix ms + ver 7 + variant 10xx). Prohibit on blinded payloads.",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "IETF RFC 9562 Section 5.7 time-ordered UUIDv7. Prohibit on blinded payloads.",
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "UuidV4": {
       "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
       "description": "IETF RFC 9562 Section 5.4 random timestamp-free UUIDv4 safe for privacy-blinded identifiers.",
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "W3cTraceparent": {
       "type": "string",
-      "description": "W3C Trace Context Level 1 traceparent header: version(00)-trace_id(32hex!=0)-parent_id(16hex!=0)-flags(2hex).",
-      "pattern": "^00-(?!0{32})[0-9a-f]{32}-(?!0{16})[0-9a-f]{16}-[0-9a-f]{2}$"
+      "minLength": 55,
+      "maxLength": 55,
+      "description": "W3C Trace Context Level 1 traceparent header (RE2-portable, zero lookahead).",
+      "pattern": "^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$",
+      "not": {
+        "anyOf": [
+          {
+            "pattern": "^00-0{32}-"
+          },
+          {
+            "pattern": "-0{16}-[0-9a-f]{2}$"
+          }
+        ]
+      }
     },
     "PublicKeyMaterial": {
       "type": "object",
@@ -203,18 +224,26 @@
         },
         "p256_qx_hex": {
           "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
           "pattern": "^[0-9a-f]{64}$"
         },
         "p256_qy_hex": {
           "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
           "pattern": "^[0-9a-f]{64}$"
         },
         "ed25519_pk_hex": {
           "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
           "pattern": "^[0-9a-f]{64}$"
         },
         "rsa_spki_der_hex": {
           "type": "string",
+          "minLength": 540,
+          "maxLength": 1600,
           "pattern": "^(?:[0-9a-f]{2}){270,800}$"
         }
       },

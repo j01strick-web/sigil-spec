@@ -38,7 +38,13 @@
     },
     "spdx_license": {
       "type": "string",
-      "pattern": "^(?!.*(?:GPL|AGPL|SSPL|EUPL))[A-Za-z0-9.-]{3,64}$"
+      "minLength": 3,
+      "maxLength": 64,
+      "description": "Permissive OSS or commercial SPDX license tag; copyleft GPL/AGPL/SSPL/EUPL prohibited (RE2-portable).",
+      "pattern": "^[A-Za-z0-9.-]{3,64}$",
+      "not": {
+        "pattern": "(?:GPL|AGPL|SSPL|EUPL)"
+      }
     },
     "publisher_urn": {
       "type": "string",

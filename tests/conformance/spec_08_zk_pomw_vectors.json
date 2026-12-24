@@ -1,12 +1,12 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic 4-Archetype Noir/Halo2 ZK-PoMW Witness & Proof Vectors (SPEC-08.1 & SPEC-08.2)",
-  "spec_version": "0.4.0",
+  "spec_version": "0.4.3",
   "witness_inputs": [
     {
       "schema_version": {
         "major": 0,
         "minor": 4,
-        "patch": 0
+        "patch": 3
       },
       "proof_system": "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
       "scalar_field": "ZK_SCALAR_FIELD_BN254_FR",
@@ -16,7 +16,8 @@
         "circuit_vk_hash_fe": "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
         "policy_or_alloy_commitment_fe": "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
         "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-        "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ"
+        "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ",
+        "target_chain_id": 1
       },
       "secret_nullifier_trapdoor_fe": "0c800d6d7ee7c66aea7a1154c5809cea11f36ce008ed4e1c01dfc8ec2fbf7cf4",
       "witness_blinding_salt_fe": "1ae1329ba1a5290e62733e47339fb74da3bed6644905b973a7ac0d0989d41be3",
@@ -57,7 +58,7 @@
       "schema_version": {
         "major": 0,
         "minor": 4,
-        "patch": 0
+        "patch": 3
       },
       "proof_system": "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
       "scalar_field": "ZK_SCALAR_FIELD_BN254_FR",
@@ -67,7 +68,8 @@
         "circuit_vk_hash_fe": "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
         "policy_or_alloy_commitment_fe": "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
         "process_archetype": "PROCESS_ARCHETYPE_THERMAL_BATCH",
-        "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_HEAVY_50MJ_TO_500MJ"
+        "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_HEAVY_50MJ_TO_500MJ",
+        "target_chain_id": 1
       },
       "secret_nullifier_trapdoor_fe": "012d406dd68918616a8d033bed4eb26aaa5841af7945eafa66cc5b7d878664e4",
       "witness_blinding_salt_fe": "0fd1683511edf444d8ae874660ca7d273794c2b6630c308e40d34c3a17e9997e",
@@ -108,7 +110,7 @@
       "schema_version": {
         "major": 0,
         "minor": 4,
-        "patch": 0
+        "patch": 3
       },
       "proof_system": "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
       "scalar_field": "ZK_SCALAR_FIELD_BN254_FR",
@@ -118,7 +120,8 @@
         "circuit_vk_hash_fe": "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
         "policy_or_alloy_commitment_fe": "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
         "process_archetype": "PROCESS_ARCHETYPE_ARC_DEPOSITION",
-        "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ"
+        "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ",
+        "target_chain_id": 1
       },
       "secret_nullifier_trapdoor_fe": "0daf9a3edc02480499fff6fae26c29a229d72d554691d264e735dc3f795882fd",
       "witness_blinding_salt_fe": "0c361ff5368d2737b801a6c3b0b9d0d15d78f474486af721bd882f9d39c6a130",
@@ -159,7 +162,7 @@
       "schema_version": {
         "major": 0,
         "minor": 4,
-        "patch": 0
+        "patch": 3
       },
       "proof_system": "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
       "scalar_field": "ZK_SCALAR_FIELD_BN254_FR",
@@ -169,7 +172,8 @@
         "circuit_vk_hash_fe": "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
         "policy_or_alloy_commitment_fe": "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
         "process_archetype": "PROCESS_ARCHETYPE_CYCLIC_MECHANICAL",
-        "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_HEAVY_50MJ_TO_500MJ"
+        "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_HEAVY_50MJ_TO_500MJ",
+        "target_chain_id": 1
       },
       "secret_nullifier_trapdoor_fe": "12a4829068d5ddb21571224cc17378096102f5bc650895a95d5fdd7dbbf55416",
       "witness_blinding_salt_fe": "2858cd083df270ae052bf1323bbf230aebfce82da34220a5a98965121dcaf826",
@@ -210,7 +214,7 @@
       "schema_version": {
         "major": 0,
         "minor": 4,
-        "patch": 0
+        "patch": 3
       },
       "proof_system": "ZK_PROOF_SYSTEM_HALO2_IPA_PALLAS",
       "scalar_field": "ZK_SCALAR_FIELD_PALLAS_FP",
@@ -220,7 +224,8 @@
         "circuit_vk_hash_fe": "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
         "policy_or_alloy_commitment_fe": "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
         "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-        "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ"
+        "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ",
+        "target_chain_id": 1
       },
       "secret_nullifier_trapdoor_fe": "0c800d6d7ee7c66aea7a1154c5809cea11f36ce008ed4e1c01dfc8ec2fbf7cf4",
       "witness_blinding_salt_fe": "4000000000000000000000000000000011111111111111111111111111111111",
@@ -263,7 +268,7 @@
       "schema_version": {
         "major": 0,
         "minor": 4,
-        "patch": 0
+        "patch": 3
       },
       "proof_id": "zk-pomw-proof-0001",
       "proof_system": "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
@@ -278,7 +283,8 @@
         "circuit_vk_hash_fe": "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
         "policy_or_alloy_commitment_fe": "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
         "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
-        "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ"
+        "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ",
+        "target_chain_id": 1
       },
       "solidity_public_inputs": [
         "1635dc5e785feb676cede9a2b7c41ced30eb0920251e93d1a11edd45784dc3a4",
@@ -286,7 +292,8 @@
         "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
         "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
         "0000000000000000000000000000000000000000000000000000000000000001",
-        "0000000000000000000000000000000000000000000000000000000000000002"
+        "0000000000000000000000000000000000000000000000000000000000000002",
+        "0000000000000000000000000000000000000000000000000000000000000001"
       ],
       "verification_key_sha256": "abababababababababababababababababababababababababababababababab",
       "proof_bytes_hex": "c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4",
@@ -309,14 +316,14 @@
       "prover_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
         "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
-        "signature_hex": "04d30c695826c97cd7b70aeed02a3c0141065345ef315fd0a151a58d1670498973a1b5ea1c806ff246712c1ee3032e1e520b3ab23ef09e7854e06327118047a7"
+        "signature_hex": "7b5bcfc25f07e87c05e9cd71a6e783978de7e72ac224526ceeef66e31dccb0da4db48757d0a4edd675634c956fc48385f2a10959a65b475a26fe09f839184e69"
       }
     },
     {
       "schema_version": {
         "major": 0,
         "minor": 4,
-        "patch": 0
+        "patch": 3
       },
       "proof_id": "zk-pomw-proof-0002",
       "proof_system": "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
@@ -331,7 +338,8 @@
         "circuit_vk_hash_fe": "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
         "policy_or_alloy_commitment_fe": "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
         "process_archetype": "PROCESS_ARCHETYPE_THERMAL_BATCH",
-        "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_HEAVY_50MJ_TO_500MJ"
+        "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_HEAVY_50MJ_TO_500MJ",
+        "target_chain_id": 1
       },
       "solidity_public_inputs": [
         "1635dc5e785feb676cede9a2b7c41ced30eb0920251e93d1a11edd45784dc3a4",
@@ -339,7 +347,8 @@
         "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
         "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
         "0000000000000000000000000000000000000000000000000000000000000002",
-        "0000000000000000000000000000000000000000000000000000000000000003"
+        "0000000000000000000000000000000000000000000000000000000000000003",
+        "0000000000000000000000000000000000000000000000000000000000000001"
       ],
       "verification_key_sha256": "abababababababababababababababababababababababababababababababab",
       "proof_bytes_hex": "c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4",
@@ -362,14 +371,14 @@
       "prover_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
         "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
-        "signature_hex": "3bb3e01b57562b385af1deec5a0da80a62b771746e672d3a02436d9fee4ffdd600501aa25b4118bd982f3b27c24255905a87e6fc4b6a63d98bcb95a5e4ad196c"
+        "signature_hex": "a1d94d1a00dce5fd96ddb72226fe335a36dc4f4781741cadc8fa9d2a3883f67c603feca433cce3680b867cb4c9edcb0e40cbd2a56f10db0dff6e504eb892dd57"
       }
     },
     {
       "schema_version": {
         "major": 0,
         "minor": 4,
-        "patch": 0
+        "patch": 3
       },
       "proof_id": "zk-pomw-proof-0003",
       "proof_system": "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
@@ -384,7 +393,8 @@
         "circuit_vk_hash_fe": "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
         "policy_or_alloy_commitment_fe": "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
         "process_archetype": "PROCESS_ARCHETYPE_ARC_DEPOSITION",
-        "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ"
+        "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ",
+        "target_chain_id": 1
       },
       "solidity_public_inputs": [
         "1635dc5e785feb676cede9a2b7c41ced30eb0920251e93d1a11edd45784dc3a4",
@@ -392,7 +402,8 @@
         "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
         "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
         "0000000000000000000000000000000000000000000000000000000000000003",
-        "0000000000000000000000000000000000000000000000000000000000000002"
+        "0000000000000000000000000000000000000000000000000000000000000002",
+        "0000000000000000000000000000000000000000000000000000000000000001"
       ],
       "verification_key_sha256": "abababababababababababababababababababababababababababababababab",
       "proof_bytes_hex": "c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4",
@@ -415,14 +426,14 @@
       "prover_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
         "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
-        "signature_hex": "587435970b74573df33a89bb67b53653a9cb1a02ddb9860f8099d6cd07be324f442b014dd68d9abb9650baabf4828464b56628859251fc0583591488bdbc6b16"
+        "signature_hex": "5f6bf479c6d5e3d2f8e3638e426eb922936f6a36ca74833910b550b81b33443f6c3df22ef7b776708e9849b0a5664cfbf33b1bd2b0204eac4cb8fb61e3616849"
       }
     },
     {
       "schema_version": {
         "major": 0,
         "minor": 4,
-        "patch": 0
+        "patch": 3
       },
       "proof_id": "zk-pomw-proof-0004",
       "proof_system": "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
@@ -437,7 +448,8 @@
         "circuit_vk_hash_fe": "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
         "policy_or_alloy_commitment_fe": "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
         "process_archetype": "PROCESS_ARCHETYPE_CYCLIC_MECHANICAL",
-        "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_HEAVY_50MJ_TO_500MJ"
+        "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_HEAVY_50MJ_TO_500MJ",
+        "target_chain_id": 1
       },
       "solidity_public_inputs": [
         "1635dc5e785feb676cede9a2b7c41ced30eb0920251e93d1a11edd45784dc3a4",
@@ -445,7 +457,8 @@
         "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
         "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
         "0000000000000000000000000000000000000000000000000000000000000004",
-        "0000000000000000000000000000000000000000000000000000000000000003"
+        "0000000000000000000000000000000000000000000000000000000000000003",
+        "0000000000000000000000000000000000000000000000000000000000000001"
       ],
       "verification_key_sha256": "abababababababababababababababababababababababababababababababab",
       "proof_bytes_hex": "c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4",
@@ -468,7 +481,7 @@
       "prover_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
         "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
-        "signature_hex": "02aeff65d3f2db7f04d9e3bbe64d8c8758bf8d1310313019ac07b260d28b774a73704f6953cab65626b69104779690015d2cb2803481ce0fdab19bcf0d39dff4"
+        "signature_hex": "bff38b24553ded63ff6121b9656065594f2a85651ed1ee33156e18c5fe30f3ab7bdd487b24cfbceab340bfeb059b6a381d08ce8baa1369c3e1ddaf4c1903bcc7"
       }
     }
   ]
