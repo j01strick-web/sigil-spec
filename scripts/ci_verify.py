@@ -280,6 +280,10 @@ def check_gate_4_protobuf_lint() -> list[str]:
                 s = line.strip()
                 if not s or s.startswith("//"):
                     continue
+                if re.match(r"^(?:message|enum)\s+", s) or s.startswith("map<"):
+                    errs.append(f"[Gate 4 RT10-03] Unsupported nested declaration or map<> in {msg_name} ({rel}): {s}")
+                if re.match(r"^(?:repeated\s+)?(?:float|sint32|sint64|fixed32|fixed64|sfixed32|sfixed64)\s+", s):
+                    errs.append(f"[Gate 4 RT10-03] Unsupported proto3 scalar type in {msg_name} ({rel}): {s}")
                 fm = re.match(r"^(?:repeated\s+)?[A-Za-z0-9_.]+\s+([A-Za-z0-9_]+)\s*=\s*(\d+)\s*;", s)
                 if fm:
                     fname, fnum = fm.group(1), int(fm.group(2))
@@ -307,38 +311,41 @@ def _get_cached_schema_bundle(repo_root: Path, check_schemas: bool = True) -> tu
     from jsonschema import Draft202012Validator
     from referencing import Registry, Resource
 
+    from types import MappingProxyType
     schema_paths = sorted(
         list((repo_root / "schemas").rglob("*.schema.json"))
         + list((repo_root / "schemas" / "zk").glob("*.json"))
         + list((repo_root / "hcl" / "schema").glob("*.json"))
     )
-    fingerprint = tuple(
-        (sp.relative_to(repo_root).as_posix(), st.st_mtime_ns, st.st_size)
-        for sp in schema_paths
-        for st in (sp.stat(),)
-    )
-    cache_key = (str(repo_root.resolve()), check_schemas, fingerprint)
+    raw_by_rel: list[tuple[str, bytes]] = []
+    hasher = hashlib.blake2b(digest_size=16)
+    for sp in schema_paths:
+        rel = sp.relative_to(repo_root).as_posix()
+        raw = sp.read_bytes()
+        hasher.update(rel.encode("utf-8") + b"\x00" + raw + b"\n")
+        raw_by_rel.append((rel, raw))
+    content_fp = hasher.hexdigest()
+    cache_key = (str(repo_root.resolve()), check_schemas, content_fp)
     cached = _SCHEMA_BUNDLE_CACHE.get(cache_key)
     if cached is not None:
         return cached
     if check_schemas is False:
-        checked_cached = _SCHEMA_BUNDLE_CACHE.get((str(repo_root.resolve()), True, fingerprint))
+        checked_cached = _SCHEMA_BUNDLE_CACHE.get((str(repo_root.resolve()), True, content_fp))
         if checked_cached is not None:
             return checked_cached
 
-    schemas: dict[str, dict] = {}
+    schemas_mut: dict[str, dict] = {}
     resources = []
-    for sp in schema_paths:
-        rel = sp.relative_to(repo_root).as_posix()
-        data = json.loads(sp.read_text(encoding="utf-8"))
+    for rel, raw in raw_by_rel:
+        data = json.loads(raw.decode("utf-8"))
         if check_schemas:
             Draft202012Validator.check_schema(data)
-        schemas[rel] = data
+        schemas_mut[rel] = data
         if "$id" in data:
             resources.append((data["$id"], Resource.from_contents(data)))
     registry = Registry().with_resources(resources)
     validators: dict[str, Any] = {}
-    bundle = (schemas, registry, validators)
+    bundle = (MappingProxyType(schemas_mut), registry, validators)
     if len(_SCHEMA_BUNDLE_CACHE) > 8:
         _SCHEMA_BUNDLE_CACHE.clear()
     _SCHEMA_BUNDLE_CACHE[cache_key] = bundle
@@ -382,6 +389,8 @@ def check_gate_5_json_schemas_and_abis() -> list[str]:
                         errs.append(f"[Gate 5 RT3-07] Unbounded string missing maxLength in {rel_s}:{loc}")
                 elif t == "number" and "maximum" not in o and "exclusiveMaximum" not in o:
                     errs.append(f"[Gate 5 RT7-08] Uncapped float missing maximum ceiling in {rel_s}:{loc}")
+                elif t == "integer" and "maximum" not in o and "exclusiveMaximum" not in o and "enum" not in o and "const" not in o:
+                    errs.append(f"[Gate 5 RT9-07] Uncapped integer missing maximum ceiling in {rel_s}:{loc}")
                 for k_s, v_s in o.items():
                     if k_s not in ("if", "then", "else", "not", "contains"):
                         _audit_bounds(v_s, f"{loc}.{k_s}")
@@ -398,7 +407,9 @@ def check_gate_5_json_schemas_and_abis() -> list[str]:
         "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf",
         "allOf", "anyOf", "oneOf", "not", "if", "then", "else",
     }
-    redos_nested_q = re.compile(r"\((?:\?:(?!\\\.)|(?!\?:)(?!\\\.))[^()]*[+*][^()]*\)(?:[+*]|\{\d+,\})")
+    redos_nested_q = re.compile(r"\((?:\?:(?!\\\.|,)|(?!\?:)(?!\\\.|,))[^()]*[+*][^()]*\)(?:[+*]|\{\d+,(?:\d*)\})")
+    redos_nested_grp = re.compile(r"\([^()]*\([^()]*\)[+*][^()]*\)(?:[+*]|\{\d+,(?:\d*)\})|\([^()]*\([^()]*[+*][^()]*\)[^()]*\)(?:[+*]|\{\d+,(?:\d*)\})")
+    redos_dup_alt = re.compile(r"\((?:\?:)?([A-Za-z0-9_]+)\|\1[A-Za-z0-9_]*\)(?:[+*]|\{\d+,(?:\d*)\})")
     for rel_s, s_data in sorted(schemas.items()):
         def _audit_kw_and_redos(o, loc="$", is_map=False):
             if isinstance(o, dict):
@@ -407,8 +418,8 @@ def check_gate_5_json_schemas_and_abis() -> list[str]:
                         errs.append(f"[Gate 5 BP-18] Unknown/typo JSON Schema keyword `{k_s}` in {rel_s}:{loc}")
                     if not is_map and k_s == "pattern" and isinstance(v_s, str):
                         no_cc = re.sub(r"\[(?:\\.|[^\]\\])*\]", "X", v_s)
-                        if redos_nested_q.search(no_cc):
-                            errs.append(f"[Gate 5 BP-18 CWE-1333] Nested quantifier ReDoS pattern `{v_s}` in {rel_s}:{loc}")
+                        if redos_nested_q.search(no_cc) or redos_nested_grp.search(no_cc) or redos_dup_alt.search(no_cc):
+                            errs.append(f"[Gate 5 BP-18 CWE-1333] Nested quantifier or overlapping-alt ReDoS pattern `{v_s}` in {rel_s}:{loc}")
                     _audit_kw_and_redos(v_s, f"{loc}.{k_s}", is_map=(k_s in ("properties", "$defs")))
             elif isinstance(o, list):
                 for idx_s, it_s in enumerate(o):
@@ -598,6 +609,11 @@ def check_gate_8_pomw_fft_and_metrology_time() -> list[str]:
                 p_cyc < 0.15 * p_w or float(cm_m["mechanical_work_per_cycle_j"]) > float(cm_m["peak_cycle_force_n"]) * float(cm_m["stroke_displacement_m"]) * 1.05
             ):
                 errs.append(f"[Gate 8 RT5-05] Frame {idx}: CyclicMechanical dry-press or work>F*d spoof (P_cyc={p_cyc:.1f} W vs P={p_w:.1f} W)")
+            if "measured_stop_time_t_s" in cm_m and "iso13855_rated_max_stop_time_t_s" in cm_m:
+                if float(cm_m["measured_stop_time_t_s"]) > float(cm_m["iso13855_rated_max_stop_time_t_s"]):
+                    errs.append(f"[Gate 8 RT8-07] Frame {idx}: EN ISO 13855 press stop-time exceeds rated ceiling")
+        if "iso14955_auxiliary_baseload_power_w" in frame and float(frame["iso14955_auxiliary_baseload_power_w"]) > p_w:
+            errs.append(f"[Gate 8 RT8-07] Frame {idx}: ISO 14955 auxiliary baseload power exceeds active_power_w")
         orders = [b["order_ratio_f_over_f0"] for b in el["normalized_harmonic_bins"]]
         if len(orders) != len(set(orders)) or orders != sorted(orders):
             errs.append(f"[Gate 8 Physics] Frame {idx}: duplicate or unsorted harmonic order_ratio_f_over_f0 bins")
@@ -789,6 +805,8 @@ def parse_strict_hcl_yaml(text: str, require_pyyaml: bool | None = None) -> dict
       1. Rejects YAML anchors, aliases, and custom tags (`&`, `*`, `!!`, `%TAG`) to prevent Billion-Laughs bombs.
       2. Parses via deterministic zero-dependency grammar AND cross-checks exact AST equality against PyYAML when available.
     """
+    if text.startswith("\ufeff"):
+        raise ValueError("UTF-8 BOM prohibited in strict HCL YAML (RT9-05)")
     for line_no, raw_line in enumerate(text.splitlines(), start=1):
         s = raw_line.strip()
         if not s or s.startswith("#"):
@@ -806,7 +824,7 @@ def parse_strict_hcl_yaml(text: str, require_pyyaml: bool | None = None) -> dict
             return json.loads(val_str)
         if (
             val_str.startswith(("'", "[", "{"))
-            or val_str.lower() in ("null", "~", "yes", "no", "on", "off", ".inf", "-.inf", "+.inf", ".nan")
+            or val_str.lower() in ("null", "~", "yes", "no", "y", "n", "on", "off", ".inf", "-.inf", "+.inf", ".nan")
             or (val_str.lower() in ("true", "false") and val_str not in ("true", "false"))
             or ":" in val_str
             or _HCL_HEX_US_RE.fullmatch(val_str) is not None
@@ -824,6 +842,8 @@ def parse_strict_hcl_yaml(text: str, require_pyyaml: bool | None = None) -> dict
             fval = float(val_str)
             if not math.isfinite(fval):
                 raise ValueError("Non-finite float prohibited in sigil-hcl")
+            if fval == 0.0 and math.copysign(1.0, fval) < 0.0:
+                raise ValueError("Signed negative zero (-0.0) prohibited in sigil-hcl (RT9-05)")
             return fval
         return val_str
 
@@ -889,6 +909,8 @@ def parse_strict_hcl_yaml(text: str, require_pyyaml: bool | None = None) -> dict
                         sk_line = clean_lines[idx][1]
                         sk, sv_rest = sk_line.split(":", 1)
                         sk_clean = sk.strip()
+                        if not sk_clean or sk_clean.startswith(('"', "'")):
+                            raise ValueError(f"Quoted or empty YAML mapping key prohibited in list item: {sk_clean!r} (RT9-05)")
                         if sk_clean in item_dict:
                             raise ValueError(f"Duplicate YAML mapping key inside list item: {sk_clean!r}")
                         sv_rest = sv_rest.strip()
@@ -915,6 +937,8 @@ def parse_strict_hcl_yaml(text: str, require_pyyaml: bool | None = None) -> dict
                     raise ValueError(f"Unexpected mapping indentation at: {content}")
                 k, v_rest = content.split(":", 1)
                 k_clean = k.strip()
+                if not k_clean or k_clean.startswith(('"', "'")):
+                    raise ValueError(f"Quoted or empty YAML mapping key prohibited in strict HCL YAML: {k_clean!r} (RT9-05)")
                 if k_clean in mapping:
                     raise ValueError(f"Duplicate YAML mapping key prohibited: {k_clean!r}")
                 v_rest = v_rest.strip()
@@ -954,6 +978,17 @@ def parse_strict_hcl_yaml(text: str, require_pyyaml: bool | None = None) -> dict
 def validate_sovereignty_semantics(ks_doc: dict) -> list[str]:
     """Enforces owner key-binding, unique grant/revocation IDs, and grant validity windows (SPEC-04.2)."""
     errs: list[str] = []
+    cm_model = ks_doc.get("custody_model", "")
+    tm_val, tn_val = int(ks_doc.get("threshold_m", 0)), int(ks_doc.get("total_guardians_n", 0))
+    if cm_model == "OWNER_KEY_CUSTODY_MODEL_SINGLE_HARDWARE_HSM":
+        if tm_val != 1 or tn_val != 1:
+            errs.append(f"SINGLE_HARDWARE_HSM requires M=1, N=1 (got M={tm_val}, N={tn_val} — RT8-02)")
+    elif cm_model in ("OWNER_KEY_CUSTODY_MODEL_THRESHOLD_M_OF_N", "OWNER_KEY_CUSTODY_MODEL_MPC_FROST_THRESHOLD_SINGLE_PK"):
+        if not (2 <= tm_val <= tn_val <= 15):
+            errs.append(f"{cm_model} requires 2 <= M <= N <= 15 (got M={tm_val}, N={tn_val} — RT8-02)")
+    elif cm_model == "OWNER_KEY_CUSTODY_MODEL_ERC1271_SMART_ACCOUNT":
+        if not (1 <= tm_val <= tn_val <= 15):
+            errs.append(f"ERC1271_SMART_ACCOUNT requires 1 <= M <= N <= 15 (got M={tm_val}, N={tn_val} — RT8-02)")
     owner_fp = ks_doc["owner_master_key_fingerprint"]
     if ks_doc["owner_envelope_signature"]["signer_key_fingerprint"] != owner_fp:
         errs.append("Owner envelope signature signer_key_fingerprint != owner_master_key_fingerprint")
@@ -2266,6 +2301,8 @@ def check_gate_13_whole_ecosystem_gaps_a_through_f() -> list[str]:
             }
             if ota["target_hcl_profile_id"] not in all_hcl_ids:
                 errs.append(f"[Gate 13 RT5-03] OTA target_hcl_profile_id `{ota['target_hcl_profile_id']}` not registered in sigil-hcl")
+            if "manifest_expires_unix_ms" in ota and int(ota["manifest_expires_unix_ms"]) <= int(ota["published_time"]["observed_unix_ms"]):
+                errs.append(f"[Gate 13 RT8-07] OTA manifest_expires_unix_ms <= published_time on {ota['release_id']}")
 
     # 13G. Runtime Protobuf v3 binary wire roundtrips on all 4 new v0.3.0 packages
     sys.path.insert(0, str(REPO_ROOT / "gen" / "python"))

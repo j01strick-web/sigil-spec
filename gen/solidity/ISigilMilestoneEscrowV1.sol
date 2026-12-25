@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// DO NOT EDIT — Deterministically generated from abi/ISigilMilestoneEscrowV1.abi.json (sigil-spec 0.6.3).
+// DO NOT EDIT — Deterministically generated from abi/ISigilMilestoneEscrowV1.abi.json (sigil-spec 0.6.4).
 pragma solidity ^0.8.24;
 
 /// @title ISigilMilestoneEscrowV1
@@ -32,7 +32,9 @@ interface ISigilMilestoneEscrowV1 {
     event EIP712DomainChanged();
     function supportsInterface(bytes4 interfaceId) external view returns (bool supported);
     function claimableProceeds(bytes32 facilityKeyHash, address settlementToken) external view returns (uint256 amountMinorUnits);
-    function withdrawClaimableProceeds(bytes32 facilityKeyHash, address settlementToken, address recipient) external returns (uint256 withdrawnMinorUnits);
+    function withdrawClaimableProceeds(bytes32 facilityKeyHash, address settlementToken, address recipient, uint64 withdrawalNonce, bytes32 ownerSigR, bytes32 ownerSigS) external returns (uint256 withdrawnMinorUnits);
     event ProceedsWithdrawn(bytes32 indexed facilityKeyHash, address indexed settlementToken, address indexed recipient, uint256 amountMinorUnits);
     error UnsupportedFeeOnTransferOrRebasingToken(address token);
+    error InvalidWithdrawalAuthorization(bytes32 facilityKeyHash);
+    error ZeroClaimableProceeds(bytes32 facilityKeyHash, address settlementToken);
 }

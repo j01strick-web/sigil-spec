@@ -705,6 +705,21 @@
         "name": "recipient",
         "type": "address",
         "internalType": "address"
+      },
+      {
+        "name": "withdrawalNonce",
+        "type": "uint64",
+        "internalType": "uint64"
+      },
+      {
+        "name": "ownerSigR",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "ownerSigS",
+        "type": "bytes32",
+        "internalType": "bytes32"
       }
     ],
     "outputs": [
@@ -752,6 +767,33 @@
     "inputs": [
       {
         "name": "token",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "InvalidWithdrawalAuthorization",
+    "inputs": [
+      {
+        "name": "facilityKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "ZeroClaimableProceeds",
+    "inputs": [
+      {
+        "name": "facilityKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "settlementToken",
         "type": "address",
         "internalType": "address"
       }

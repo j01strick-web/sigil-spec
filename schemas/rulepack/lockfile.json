@@ -1,7 +1,7 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Reference Rulepack Cryptographic Lockfile (SPEC-10.2 \u2014 Born-Clean Synthetic)",
   "lockfile_format_version": 1,
-  "spec_version": "0.6.3",
+  "spec_version": "0.6.4",
   "evidence_graph_context_sha256": "c87ce8a30449c909fc86c8f34ca730f974102c8bc039622464024f520de24f80",
   "zero_hardcoded_jurisdiction_branching": true,
   "trusted_publishers": [

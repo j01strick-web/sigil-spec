@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// DO NOT EDIT — Deterministically generated from abi/ISigilDeviceKeyRegistryV1.abi.json (sigil-spec 0.6.3).
+// DO NOT EDIT — Deterministically generated from abi/ISigilDeviceKeyRegistryV1.abi.json (sigil-spec 0.6.4).
 pragma solidity ^0.8.24;
 
 /// @title ISigilDeviceKeyRegistryV1
@@ -26,4 +26,5 @@ interface ISigilDeviceKeyRegistryV1 {
     function supportsInterface(bytes4 interfaceId) external view returns (bool supported);
     function registerSmartAccountOwner(bytes32 facilityKeyHash, address smartAccountOrVerifier, bytes calldata verifierKey, uint64 policySequence, bytes calldata signature) external returns (bool registered);
     event SmartAccountOwnerRegistered(bytes32 indexed facilityKeyHash, address indexed smartAccountOrVerifier, uint64 policySequence);
+    error InvalidSmartAccountSignature(bytes32 facilityKeyHash, address smartAccountOrVerifier);
 }

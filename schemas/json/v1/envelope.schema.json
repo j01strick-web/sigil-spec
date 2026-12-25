@@ -130,7 +130,21 @@
         "odrl_usage_policy_sha256": {
           "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "w3c_tracestate"
+            ]
+          },
+          "then": {
+            "required": [
+              "w3c_traceparent"
+            ]
+          }
+        }
+      ]
     },
     "payload_kind": {
       "type": "string",
@@ -166,5 +180,50 @@
     "hardware_signature": {
       "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "payload_kind": {
+            "enum": [
+              "ENVELOPE_PAYLOAD_KIND_EPOCH_COMMITMENT",
+              "ENVELOPE_PAYLOAD_KIND_ZK_PROOF_ENVELOPE",
+              "ENVELOPE_PAYLOAD_KIND_GUILD_CLEARING_BID"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "header": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "w3c_traceparent"
+                  ]
+                },
+                {
+                  "required": [
+                    "w3c_tracestate"
+                  ]
+                },
+                {
+                  "required": [
+                    "dataspace_agreement_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "odrl_usage_policy_sha256"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
 }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// DO NOT EDIT — Deterministically generated from abi/ISigilCommitmentAnchorV1.abi.json (sigil-spec 0.6.3).
+// DO NOT EDIT — Deterministically generated from abi/ISigilCommitmentAnchorV1.abi.json (sigil-spec 0.6.4).
 pragma solidity ^0.8.24;
 
 /// @title ISigilCommitmentAnchorV1
@@ -23,4 +23,6 @@ interface ISigilCommitmentAnchorV1 {
     function supportsInterface(bytes4 interfaceId) external view returns (bool supported);
     function anchorEpochCommitmentBatch(bytes32 facilityKeyHash, bytes32 deviceKeyHash, uint64[] calldata epochIndices, uint64[] calldata epochWindowStartsUnixMs, uint32 epochCadenceS, uint32 fixedTreeDepth, bytes32[] calldata blindedMerkleRoots, bytes32[] calldata blindedLeafCountCommitments, bytes32 firstPrevEpochMerkleRoot, bytes32[] calldata p256SignatureRs, bytes32[] calldata p256SignatureSs) external returns (bytes32[] memory commitmentIds);
     error EpochBatchLimitExceeded(uint256 providedCount, uint256 maxBatchCount);
+    error EmptyEpochBatch();
+    error BatchArrayLengthMismatch();
 }

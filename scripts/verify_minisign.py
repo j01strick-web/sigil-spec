@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
-# Hardened Ed25519 + BLAKE2b-512 Minisign Verifier for Supply-Chain Artifact Integrity (SEC-05 & RT5-08 — v0.5.5).
+# Hardened Ed25519 + BLAKE2b-512 Minisign Verifier for Supply-Chain Artifact Integrity (SEC-05, RT5-08 & RT9-01 — v0.6.4).
 
 from __future__ import annotations
 
@@ -14,6 +14,34 @@ from pathlib import Path
 
 FILE_TOKEN_SMUGGLE_RE = re.compile(r"(?:^|\s)file(?:name)?:", re.IGNORECASE)
 POSITIVE_TS_RE = re.compile(r"^timestamp:[1-9][0-9]{0,18}$")
+ED25519_L_ORDER = (1 << 252) + 27742317777372353535851937790883648493
+ED25519_NONCANON_Y_RE = re.compile(r"^(?:e[d-f]|f[0-9a-f])f{60}[7f]f$")
+ED25519_SMALL_ORDER_TORSION_HEX = frozenset({
+    "0000000000000000000000000000000000000000000000000000000000000000",
+    "0000000000000000000000000000000000000000000000000000000000000080",
+    "0100000000000000000000000000000000000000000000000000000000000000",
+    "0100000000000000000000000000000000000000000000000000000000000080",
+    "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+    "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85",
+    "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+    "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa",
+    "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+    "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+})
+
+
+def _assert_canonical_ed25519_pubkey(pk_32: bytes) -> None:
+    pk_hex = pk_32.hex()
+    if pk_hex in ED25519_SMALL_ORDER_TORSION_HEX or ED25519_NONCANON_Y_RE.fullmatch(pk_hex):
+        raise ValueError("Curve25519 small-order torsion or non-canonical Ed25519 public key prohibited (RT9-01)")
+
+
+def _assert_canonical_ed25519_sig(sig_64: bytes, label: str) -> None:
+    if len(sig_64) != 64:
+        raise ValueError(f"Expected 64-byte Ed25519 {label} signature")
+    s_le = int.from_bytes(sig_64[32:64], "little")
+    if s_le >= ED25519_L_ORDER:
+        raise ValueError(f"Non-canonical Ed25519 {label} signature scalar S >= L (RT9-01)")
 
 
 def verify_minisign_bytes(
@@ -26,8 +54,10 @@ def verify_minisign_bytes(
     Verify both the prehashed `ED` (BLAKE2b-512) Ed25519 payload signature and the global
     Ed25519 trusted-comment signature of a Minisign `.minisig` file.
     Enforces strict Base64 validation, rejects legacy non-prehashed `Ed` downgrades,
-    rejects control/ANSI characters, requires positive `timestamp:<unix_s>`, and strictly
-    binds a single tab-delimited `file:<basename>` token with zero space-smuggled duplicates (RT5-08).
+    rejects Curve25519 small-order torsion public keys and non-canonical `S >= L` signatures,
+    restricts trusted comments to printable ASCII + TAB (blocking Bidi/ZWSP/ANSI smuggling),
+    requires positive `timestamp:<unix_s>`, and strictly binds a single tab-delimited
+    `file:<basename>` token with zero space-smuggled duplicates (RT5-08 & RT9-01).
     """
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
@@ -35,6 +65,7 @@ def verify_minisign_bytes(
     if len(pub_raw) != 42 or pub_raw[:2] != b"Ed":
         raise ValueError("Invalid 42-byte Ed25519 Minisign public key")
     expected_key_id = pub_raw[2:10]
+    _assert_canonical_ed25519_pubkey(pub_raw[10:])
     pub_key = Ed25519PublicKey.from_public_bytes(pub_raw[10:])
 
     # Preserve exact line content (strip only trailing CR/LF, NEVER trailing spaces inside trusted comment!)
@@ -57,16 +88,16 @@ def verify_minisign_bytes(
     if alg != b"ED":
         raise ValueError(f"Only prehashed BLAKE2b-512 Minisign `ED` signatures are permitted (got {alg!r})")
 
+    _assert_canonical_ed25519_sig(sig_bytes, "payload")
     signed_payload = hashlib.blake2b(artifact_bytes, digest_size=64).digest()
     pub_key.verify(sig_bytes, signed_payload)
 
     trusted_comment = raw_lines[2][len("trusted comment: "):]
-    if any((ord(ch) < 0x20 and ch != "\t") or ord(ch) == 0x7F for ch in trusted_comment):
-        raise ValueError("Prohibited ASCII control or ANSI escape character in Minisign trusted comment (RT5-08)")
+    if any(not ((0x20 <= ord(ch) <= 0x7E) or ch == "\t") for ch in trusted_comment):
+        raise ValueError("Non-printable, control, Bidi, or non-ASCII character prohibited in Minisign trusted comment (RT9-01)")
 
     global_sig = base64.b64decode(raw_lines[3].strip(), validate=True)
-    if len(global_sig) != 64:
-        raise ValueError("Expected 64-byte global trusted-comment signature")
+    _assert_canonical_ed25519_sig(global_sig, "global trusted-comment")
     pub_key.verify(global_sig, sig_bytes + trusted_comment.encode("utf-8"))
 
     tab_fields = trusted_comment.split("\t")

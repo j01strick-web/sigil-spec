@@ -6,7 +6,7 @@
     "component": {
       "type": "specification",
       "name": "sigil-spec",
-      "version": "0.6.3",
+      "version": "0.6.4",
       "licenses": [
         {
           "license": {
@@ -125,8 +125,27 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto:aead-vault-storage",
-      "name": "AES-256-GCM / ChaCha20-Poly1305",
+      "bom-ref": "crypto:aes-256-gcm",
+      "name": "AES-256-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "mode": "gcm",
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5,
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ]
+        },
+        "oid": "2.16.840.1.101.3.4.1.46"
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:chacha20-poly1305",
+      "name": "ChaCha20-Poly1305 (RFC 8439)",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -137,7 +156,8 @@
             "encrypt",
             "decrypt"
           ]
-        }
+        },
+        "oid": "1.2.840.113549.1.9.16.3.18"
       }
     },
     {
@@ -180,13 +200,13 @@
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto:ml-kem-768-1024-fips203",
-      "name": "ML-KEM-768/1024 + AES-256-GCM-SIV (NIST FIPS 203)",
+      "bom-ref": "crypto:ml-kem-768-fips203",
+      "name": "ML-KEM-768 (NIST FIPS 203)",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
           "primitive": "kem",
-          "parameterSetIdentifier": "768/1024",
+          "parameterSetIdentifier": "768",
           "classicalSecurityLevel": 192,
           "nistQuantumSecurityLevel": 3,
           "cryptoFunctions": [
@@ -195,6 +215,25 @@
           ]
         },
         "oid": "2.16.840.1.101.3.4.4.2"
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ml-kem-1024-fips203",
+      "name": "ML-KEM-1024 (NIST FIPS 203)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "parameterSetIdentifier": "1024",
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5,
+          "cryptoFunctions": [
+            "encapsulate",
+            "decapsulate"
+          ]
+        },
+        "oid": "2.16.840.1.101.3.4.4.3"
       }
     },
     {

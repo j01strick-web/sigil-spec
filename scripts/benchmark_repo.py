@@ -150,7 +150,8 @@ def collect_static_metrics(repo_root: Path, tracked_files: list[Path]) -> dict[s
     rego_bytes = sum(p.stat().st_size for p in (repo_root / "gen" / "rego").rglob("*.rego"))
     sol_bytes = sum(p.stat().st_size for p in (repo_root / "gen" / "solidity").rglob("*.sol"))
     wire_txt = (repo_root / "gen" / "rust" / "src" / "wire.rs").read_text(encoding="utf-8")
-    wire_impls = sum(1 for ln in wire_txt.splitlines() if ln.startswith("impl "))
+    wire_impls = sum(1 for ln in wire_txt.splitlines() if ln.startswith("impl ") and " for " not in ln)
+    wire_trait_impls = sum(1 for ln in wire_txt.splitlines() if ln.startswith("impl ") and " for " in ln)
 
     return {
         "tracked_file_count": len(tracked_files),
@@ -161,6 +162,7 @@ def collect_static_metrics(repo_root: Path, tracked_files: list[Path]) -> dict[s
         "gen_rego_total_bytes": rego_bytes,
         "gen_solidity_total_bytes": sol_bytes,
         "rust_wire_rs_impl_blocks": wire_impls,
+        "rust_wire_rs_trait_impl_blocks": wire_trait_impls,
     }
 
 

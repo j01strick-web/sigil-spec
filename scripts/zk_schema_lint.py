@@ -25,10 +25,12 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 BN254_FR_MODULUS = 0x30644E72E131A029B85045B68181585D2833E84879B9709143E1F593F0000001
 PALLAS_FP_MODULUS = 0x40000000000000000000000000000000224698FC0994A8DD8C46EB2100000001
+BABYBEAR_31_PRIME = 0x78000001
 MAX_NESTING_DEPTH = 64
 MAX_DECOMPRESSED_BYTES = 65536
 
-ZERO_WIDTH_RE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]")
+ZERO_WIDTH_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]")
+_CTRL_CHAR_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 UNICODE_ESCAPE_RE = re.compile(r"\\u([0-9a-fA-F]{4})")
 INLINE_NC_COMMENT_RE = re.compile(r";[^\n]*|\([^)\n]{0,80}\)")
 NUM_PAT = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)"
@@ -114,7 +116,7 @@ def loads_strict_json(text: str) -> Any:
 
 
 def _fold_unicode_for_matching(s: str) -> str:
-    if s.isascii() and "\r" not in s and "\\u" not in s:
+    if s.isascii() and "\r" not in s and "\\u" not in s and _CTRL_CHAR_RE.search(s) is None:
         return s
     cleaned = s.replace("\r\n", "\n").replace("\r", "\n")
     cleaned = ZERO_WIDTH_RE.sub("", cleaned)
@@ -137,6 +139,12 @@ def normalize_identifier_to_snake(key: str) -> str:
 def check_field_element_hex(fe_hex: str, scalar_field: str, ctx: str) -> list[str]:
     if not isinstance(fe_hex, str) or len(fe_hex) != 64 or not _FE_HEX64_RE.fullmatch(fe_hex):
         return [f"{ctx}: invalid 64-hex field element `{fe_hex}`"]
+    if scalar_field == "ZK_SCALAR_FIELD_BABYBEAR_31_PACKED":
+        for lane_i in range(8):
+            lane = int(fe_hex[lane_i * 8 : (lane_i + 1) * 8], 16)
+            if lane >= BABYBEAR_31_PRIME:
+                return [f"{ctx}: BabyBear lane {lane_i} (0x{lane:08x}) >= 0x78000001 (RT8-06)"]
+        return []
     val = int(fe_hex, 16)
     modulus = PALLAS_FP_MODULUS if scalar_field == "ZK_SCALAR_FIELD_PALLAS_FP" else BN254_FR_MODULUS
     if val >= modulus:
@@ -156,8 +164,8 @@ def _matches_gcode_pattern(s: str) -> bool:
 
 def _extract_raw_or_compressed_utf8(raw_bytes: bytes, tag: str) -> list[tuple[str, str]]:
     res: list[tuple[str, str]] = []
-    if len(raw_bytes) >= 4 and raw_bytes[:4] in (b"\x28\xb5\x2f\xfd", b"\x04\x22\x4d\x18"):
-        res.append((f"{tag}+OpaqueCompressedBlob", "G01 X0 Y0 Z0"))
+    if len(raw_bytes) >= 4 and raw_bytes[:4] in (b"\x28\xb5\x2f\xfd", b"\x04\x22\x4d\x18", b"PK\x03\x04"):
+        res.append((f"{tag}+OpaqueArchiveBlob", "G01 X0 Y0 Z0"))
     if len(raw_bytes) >= 4 and (raw_bytes[:2] == b"\x1f\x8b" or (raw_bytes[0] == 0x78 and raw_bytes[1] in (0x01, 0x5E, 0x9C, 0xDA))):
         wbits = 31 if raw_bytes[:2] == b"\x1f\x8b" else 15
         try:
@@ -194,6 +202,13 @@ def _extract_raw_or_compressed_utf8(raw_bytes: bytes, tag: str) -> list[tuple[st
         res.append((tag, _fold_unicode_for_matching(txt)))
     except Exception:
         pass
+    if len(raw_bytes) >= 16 and (len(raw_bytes) & 1) == 0 and raw_bytes.count(0) >= len(raw_bytes) // 4:
+        for enc_name in ("utf-16-le", "utf-16-be"):
+            try:
+                utxt = raw_bytes.decode(enc_name)
+                res.append((f"{tag}+{enc_name}", _fold_unicode_for_matching(utxt)))
+            except Exception:
+                pass
     return res
 
 

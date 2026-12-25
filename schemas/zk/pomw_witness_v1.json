@@ -86,6 +86,13 @@
       "pattern": "^(?:[0-3][0-9a-f]{63}|40000000000000000000000000000000[0-1][0-9a-f]{31}|400000000000000000000000000000002[0-1][0-9a-f]{30}|4000000000000000000000000000000022[0-3][0-9a-f]{29}|40000000000000000000000000000000224[0-5][0-9a-f]{28}|400000000000000000000000000000002246[0-8][0-9a-f]{27}|4000000000000000000000000000000022469[0-7][0-9a-f]{26}|40000000000000000000000000000000224698[0-9a-e][0-9a-f]{25}|40000000000000000000000000000000224698f[0-9a-b][0-9a-f]{24}|40000000000000000000000000000000224698fc0[0-8][0-9a-f]{22}|40000000000000000000000000000000224698fc09[0-8][0-9a-f]{21}|40000000000000000000000000000000224698fc099[0-3][0-9a-f]{20}|40000000000000000000000000000000224698fc0994[0-9][0-9a-f]{19}|40000000000000000000000000000000224698fc0994a[0-7][0-9a-f]{18}|40000000000000000000000000000000224698fc0994a8[0-9a-c][0-9a-f]{17}|40000000000000000000000000000000224698fc0994a8d[0-9a-c][0-9a-f]{16}|40000000000000000000000000000000224698fc0994a8dd[0-7][0-9a-f]{15}|40000000000000000000000000000000224698fc0994a8dd8[0-9a-b][0-9a-f]{14}|40000000000000000000000000000000224698fc0994a8dd8c[0-3][0-9a-f]{13}|40000000000000000000000000000000224698fc0994a8dd8c4[0-5][0-9a-f]{12}|40000000000000000000000000000000224698fc0994a8dd8c46[0-9a-d][0-9a-f]{11}|40000000000000000000000000000000224698fc0994a8dd8c46e[0-9a][0-9a-f]{10}|40000000000000000000000000000000224698fc0994a8dd8c46eb[0-1][0-9a-f]{9}|40000000000000000000000000000000224698fc0994a8dd8c46eb20[0-9a-f]{8}|40000000000000000000000000000000224698fc0994a8dd8c46eb2100000000)$",
       "minLength": 64,
       "maxLength": 64
+    },
+    "BabyBearPackedHex": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "description": "Eight packed 32-bit big-endian BabyBear prime lanes each strictly < 0x78000001 (2^31 - 2^27 + 1 \u2014 RT8-06).",
+      "pattern": "^(?:(?:[0-6][0-9a-f]{7}|7[0-7][0-9a-f]{6}|78000000)){8}$"
     }
   },
   "required": [
@@ -576,6 +583,78 @@
           "merkle_authentication_path": {
             "items": {
               "$ref": "#/$defs/PallasFpHex"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "proof_system": {
+            "const": "ZK_PROOF_SYSTEM_PLONKY3_FRI_STARK_PQ"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "scalar_field": {
+            "const": "ZK_SCALAR_FIELD_BABYBEAR_31_PACKED"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "proof_system": {
+            "const": "ZK_PROOF_SYSTEM_NOVA_FOLDING_IVC"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "scalar_field": {
+            "const": "ZK_SCALAR_FIELD_PALLAS_FP"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scalar_field": {
+            "const": "ZK_SCALAR_FIELD_BABYBEAR_31_PACKED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "secret_nullifier_trapdoor_fe": {
+            "$ref": "#/$defs/BabyBearPackedHex"
+          },
+          "witness_blinding_salt_fe": {
+            "$ref": "#/$defs/BabyBearPackedHex"
+          },
+          "merkle_authentication_path": {
+            "items": {
+              "$ref": "#/$defs/BabyBearPackedHex"
+            }
+          },
+          "public_inputs": {
+            "properties": {
+              "blinded_epoch_root_fe": {
+                "$ref": "#/$defs/BabyBearPackedHex"
+              },
+              "nullifier_hash_fe": {
+                "$ref": "#/$defs/BabyBearPackedHex"
+              },
+              "circuit_vk_hash_fe": {
+                "$ref": "#/$defs/BabyBearPackedHex"
+              },
+              "policy_or_alloy_commitment_fe": {
+                "$ref": "#/$defs/BabyBearPackedHex"
+              }
             }
           }
         }

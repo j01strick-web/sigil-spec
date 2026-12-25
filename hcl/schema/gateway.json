@@ -196,15 +196,18 @@
       "properties": {
         "rs485_modbus_master_channels": {
           "type": "integer",
-          "minimum": 1
+          "minimum": 1,
+          "maximum": 64
         },
         "max_submeters_per_gateway": {
           "type": "integer",
-          "minimum": 8
+          "minimum": 8,
+          "maximum": 256
         },
         "non_volatile_offline_buffer_hours_min": {
           "type": "integer",
-          "minimum": 72
+          "minimum": 72,
+          "maximum": 8760
         },
         "dual_homed_ot_it_airlock": {
           "type": "boolean"

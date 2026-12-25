@@ -507,5 +507,15 @@
         "internalType": "uint256"
       }
     ]
+  },
+  {
+    "type": "error",
+    "name": "EmptyEpochBatch",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "BatchArrayLengthMismatch",
+    "inputs": []
   }
 ]

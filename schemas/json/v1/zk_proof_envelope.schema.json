@@ -170,6 +170,75 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "proof_system": {
+            "const": "ZK_PROOF_SYSTEM_PLONKY3_FRI_STARK_PQ"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "scalar_field": {
+            "const": "ZK_SCALAR_FIELD_BABYBEAR_31_PACKED"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "proof_system": {
+            "const": "ZK_PROOF_SYSTEM_NOVA_FOLDING_IVC"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "scalar_field": {
+            "const": "ZK_SCALAR_FIELD_PALLAS_FP"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scalar_field": {
+            "const": "ZK_SCALAR_FIELD_BABYBEAR_31_PACKED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "nullifier_hash_fe": {
+            "$ref": "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json#/$defs/BabyBearPackedHex"
+          },
+          "structured_public_inputs": {
+            "properties": {
+              "blinded_epoch_root_fe": {
+                "$ref": "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json#/$defs/BabyBearPackedHex"
+              },
+              "nullifier_hash_fe": {
+                "$ref": "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json#/$defs/BabyBearPackedHex"
+              },
+              "circuit_vk_hash_fe": {
+                "$ref": "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json#/$defs/BabyBearPackedHex"
+              },
+              "policy_or_alloy_commitment_fe": {
+                "$ref": "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json#/$defs/BabyBearPackedHex"
+              }
+            }
+          },
+          "solidity_public_inputs": {
+            "items": {
+              "$ref": "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json#/$defs/BabyBearPackedHex"
+            }
+          }
+        }
+      }
     }
   ],
   "$defs": {

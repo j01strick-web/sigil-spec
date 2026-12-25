@@ -59,7 +59,8 @@
     },
     "policy_sequence": {
       "type": "integer",
-      "minimum": 1
+      "minimum": 1,
+      "maximum": 9007199254740991
     },
     "external_vendor_key_escrow_prohibited": {
       "const": true
@@ -96,11 +97,13 @@
           },
           "valid_from_unix_ms": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 9007199254740991
           },
           "valid_until_unix_ms": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 9007199254740991
           },
           "status": {
             "type": "string",
@@ -161,7 +164,8 @@
           },
           "policy_sequence": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "maximum": 9007199254740991
           },
           "owner_revocation_signature": {
             "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
@@ -201,7 +205,10 @@
       "if": {
         "properties": {
           "custody_model": {
-            "const": "OWNER_KEY_CUSTODY_MODEL_THRESHOLD_M_OF_N"
+            "enum": [
+              "OWNER_KEY_CUSTODY_MODEL_THRESHOLD_M_OF_N",
+              "OWNER_KEY_CUSTODY_MODEL_MPC_FROST_THRESHOLD_SINGLE_PK"
+            ]
           }
         }
       },
@@ -357,6 +364,184 @@
               },
               "threshold_m": {
                 "minimum": 2,
+                "maximum": 15
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "custody_model": {
+            "const": "OWNER_KEY_CUSTODY_MODEL_ERC1271_SMART_ACCOUNT"
+          }
+        }
+      },
+      "then": {
+        "oneOf": [
+          {
+            "properties": {
+              "total_guardians_n": {
+                "const": 1
+              },
+              "threshold_m": {
+                "minimum": 1,
+                "maximum": 1
+              }
+            }
+          },
+          {
+            "properties": {
+              "total_guardians_n": {
+                "const": 2
+              },
+              "threshold_m": {
+                "minimum": 1,
+                "maximum": 2
+              }
+            }
+          },
+          {
+            "properties": {
+              "total_guardians_n": {
+                "const": 3
+              },
+              "threshold_m": {
+                "minimum": 1,
+                "maximum": 3
+              }
+            }
+          },
+          {
+            "properties": {
+              "total_guardians_n": {
+                "const": 4
+              },
+              "threshold_m": {
+                "minimum": 1,
+                "maximum": 4
+              }
+            }
+          },
+          {
+            "properties": {
+              "total_guardians_n": {
+                "const": 5
+              },
+              "threshold_m": {
+                "minimum": 1,
+                "maximum": 5
+              }
+            }
+          },
+          {
+            "properties": {
+              "total_guardians_n": {
+                "const": 6
+              },
+              "threshold_m": {
+                "minimum": 1,
+                "maximum": 6
+              }
+            }
+          },
+          {
+            "properties": {
+              "total_guardians_n": {
+                "const": 7
+              },
+              "threshold_m": {
+                "minimum": 1,
+                "maximum": 7
+              }
+            }
+          },
+          {
+            "properties": {
+              "total_guardians_n": {
+                "const": 8
+              },
+              "threshold_m": {
+                "minimum": 1,
+                "maximum": 8
+              }
+            }
+          },
+          {
+            "properties": {
+              "total_guardians_n": {
+                "const": 9
+              },
+              "threshold_m": {
+                "minimum": 1,
+                "maximum": 9
+              }
+            }
+          },
+          {
+            "properties": {
+              "total_guardians_n": {
+                "const": 10
+              },
+              "threshold_m": {
+                "minimum": 1,
+                "maximum": 10
+              }
+            }
+          },
+          {
+            "properties": {
+              "total_guardians_n": {
+                "const": 11
+              },
+              "threshold_m": {
+                "minimum": 1,
+                "maximum": 11
+              }
+            }
+          },
+          {
+            "properties": {
+              "total_guardians_n": {
+                "const": 12
+              },
+              "threshold_m": {
+                "minimum": 1,
+                "maximum": 12
+              }
+            }
+          },
+          {
+            "properties": {
+              "total_guardians_n": {
+                "const": 13
+              },
+              "threshold_m": {
+                "minimum": 1,
+                "maximum": 13
+              }
+            }
+          },
+          {
+            "properties": {
+              "total_guardians_n": {
+                "const": 14
+              },
+              "threshold_m": {
+                "minimum": 1,
+                "maximum": 14
+              }
+            }
+          },
+          {
+            "properties": {
+              "total_guardians_n": {
+                "const": 15
+              },
+              "threshold_m": {
+                "minimum": 1,
                 "maximum": 15
               }
             }

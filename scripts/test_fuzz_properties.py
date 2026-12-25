@@ -54,6 +54,10 @@ def run_fuzz_suite() -> list[str]:
         ("a: 0x10\n", "hex-int"),
         ("a: 1_000\n", "underscore-int"),
         ("a: 12:30\n", "yaml11-sexagesimal"),
+        ('a: 1\n"a": 2\n', "quoted-dup-key"),
+        ("flag: y\n", "yaml11-y-bool"),
+        ("\ufeffa: 1\n", "utf8-bom"),
+        ("x: -0.0\n", "neg-zero-float"),
     ]:
         ok = False
         try:
@@ -165,6 +169,9 @@ def run_fuzz_suite() -> list[str]:
         {"gltf": '{"asset":{"version":"2.0"},"meshes":[{"primitives":[{"attributes":{"POSITION":0}}]}]}'},
         {"zst": base64.b64encode(b"\x28\xb5\x2f\xfd\x20\x15\xa9\x00\x00G01 X12.4 Y-4.1 Z-0.5").decode("ascii")},
         {"dnc": "X20.0 Z0.0\rX25.0 Z-2.5\rX25.0 Z-40.0"},
+        {"nul": "G\x0001 X\x0012.4 Y\x00-4.1 Z\x00-0.5 F400"},
+        {"u16": base64.b64encode("G01 X12.4 Y-4.1 Z-0.5 F400".encode("utf-16-le")).decode("ascii")},
+        {"zip": base64.b64encode(b"PK\x03\x04\x14\x00\x00\x00part.nc").decode("ascii")},
     ]
     for ev in evasions:
         if not zk_schema_lint.lint_json_object(ev, is_public_proof=True):
@@ -242,6 +249,8 @@ def run_fuzz_suite() -> list[str]:
         ("timestamp:1731523892\tfile:evil.txt\tnote:replaces file:sha256.txt", "dual-file-spoof"),
         ("timestamp:0\tfile:sha256.txt\thashed", "zero-timestamp"),
         ("timestamp:1731523892\tfile:sha256.txt\t\x1b[31mred", "ansi-escape"),
+        ("timestamp:1731523892\tfile:sha256.txt\tnote:\u202etxt.live", "bidi-rtl-override"),
+        ("timestamp:1731523892\tfile:sha256.txt\tnote:\u200bfile:evil.txt", "zwsp-smuggle"),
     ]:
         passed_bad = False
         try:
@@ -251,6 +260,53 @@ def run_fuzz_suite() -> list[str]:
             pass
         if passed_bad:
             errs.append(f"[FUZZ RT5-08] Minisign accepted malicious trusted comment ({lbl})")
+
+    # RT9-01: Minisign MUST reject Curve25519 order-1 identity torsion public key wildcard forgery
+    t_pub = base64.b64encode(b"Ed" + kid_m + bytes.fromhex("01" + "00" * 31)).decode("ascii")
+    t_sig = bytes.fromhex("01" + "00" * 31 + "00" * 32)
+    t_msig = "\n".join(["untrusted comment: t", base64.b64encode(b"ED" + kid_m + t_sig).decode("ascii"), "trusted comment: timestamp:1731523892\tfile:sha256.txt", base64.b64encode(t_sig).decode("ascii")])
+    torsion_passed = False
+    try:
+        verify_minisign.verify_minisign_bytes(t_pub, art_m, t_msig, expected_filename="sha256.txt")
+        torsion_passed = True
+    except ValueError:
+        pass
+    if torsion_passed:
+        errs.append("[FUZZ RT9-01] Minisign accepted Ed25519 small-order torsion wildcard forgery!")
+
+    # RT8-06: BabyBear 8x31-bit lane overflow check
+    if not zk_schema_lint.check_field_element_hex("78000001" + ("00000000" * 7), "ZK_SCALAR_FIELD_BABYBEAR_31_PACKED", "$"):
+        errs.append("[FUZZ RT8-06] BabyBear lane 0x78000001 was not rejected")
+
+    # RT10-01: Solidity generator MUST reject injected event/error/output parameter code
+    for bad_abi in (
+        {"abi/IEvil.abi.json": [{"type": "event", "name": "E", "inputs": [{"name": "x); drain();//", "type": "uint256"}]}]},
+        {"abi/IEvil.abi.json": [{"type": "error", "name": "E", "inputs": [{"name": "y); boom();//", "type": "bytes32"}]}]},
+        {"abi/IEvil.abi.json": [{"type": "function", "name": "f", "stateMutability": "view", "inputs": [], "outputs": [{"name": "z) {}//", "type": "uint256"}]}]},
+    ):
+        sol_inj = False
+        try:
+            codegen.generate_solidity("0.6.4", [], bad_abi)
+            sol_inj = True
+        except ValueError:
+            pass
+        if sol_inj:
+            errs.append("[FUZZ RT10-01] Solidity codegen allowed ABI parameter injection!")
+
+    # RT10-03: Proto3 parser MUST reject map<>, nested message, and unsupported float/sint32
+    for bad_p in (
+        'syntax = "proto3";\npackage sigil.v1;\nmessage M { map<string, uint64> k = 1; }\n',
+        'syntax = "proto3";\npackage sigil.v1;\nmessage M { float f = 1; }\n',
+        'syntax = "proto3";\npackage sigil.v1;\nmessage M { message N { uint32 x = 1; } }\n',
+    ):
+        proto_ok = False
+        try:
+            codegen.parse_proto_file("bad.proto", bad_p)
+            proto_ok = True
+        except ValueError:
+            pass
+        if proto_ok:
+            errs.append(f"[FUZZ RT10-03] Proto parser silently accepted unsupported construct: {bad_p!r}")
 
     return errs
 

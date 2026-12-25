@@ -365,6 +365,11 @@
                   "required": [
                     "rsa_spki_der_hex"
                   ]
+                },
+                {
+                  "required": [
+                    "pqc_public_key_hex"
+                  ]
                 }
               ]
             }
@@ -397,6 +402,11 @@
                 {
                   "required": [
                     "rsa_spki_der_hex"
+                  ]
+                },
+                {
+                  "required": [
+                    "pqc_public_key_hex"
                   ]
                 }
               ]
@@ -431,6 +441,11 @@
                   "required": [
                     "ed25519_pk_hex"
                   ]
+                },
+                {
+                  "required": [
+                    "pqc_public_key_hex"
+                  ]
                 }
               ]
             }
@@ -453,6 +468,30 @@
                 "minLength": 3904,
                 "maxLength": 3904
               }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "p256_qx_hex"
+                  ]
+                },
+                {
+                  "required": [
+                    "p256_qy_hex"
+                  ]
+                },
+                {
+                  "required": [
+                    "ed25519_pk_hex"
+                  ]
+                },
+                {
+                  "required": [
+                    "rsa_spki_der_hex"
+                  ]
+                }
+              ]
             }
           }
         },
@@ -475,6 +514,20 @@
                 "minLength": 3904,
                 "maxLength": 3904
               }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "ed25519_pk_hex"
+                  ]
+                },
+                {
+                  "required": [
+                    "rsa_spki_der_hex"
+                  ]
+                }
+              ]
             }
           }
         },
@@ -495,6 +548,30 @@
                 "minLength": 64,
                 "maxLength": 64
               }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "p256_qx_hex"
+                  ]
+                },
+                {
+                  "required": [
+                    "p256_qy_hex"
+                  ]
+                },
+                {
+                  "required": [
+                    "ed25519_pk_hex"
+                  ]
+                },
+                {
+                  "required": [
+                    "rsa_spki_der_hex"
+                  ]
+                }
+              ]
             }
           }
         }

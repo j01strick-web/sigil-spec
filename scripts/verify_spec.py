@@ -395,6 +395,10 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
         fv031 = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "spec_v031_standards_crypto_vectors.json").read_text(encoding="utf-8"))
         vc_doc = fv031["w3c_vc_v2_espr_dpp_credential"]
         issuer_id = vc_doc["issuer"]["id"] if isinstance(vc_doc["issuer"], dict) else vc_doc["issuer"]
+        if "validUntil" in vc_doc and vc_doc["validUntil"] <= vc_doc["validFrom"]:
+            raise ValueError("W3C VC v2.0 validUntil must be strictly after validFrom (RT10-05)")
+        if vc_doc["proof"]["created"] < vc_doc["validFrom"]:
+            raise ValueError("W3C VC v2.0 proof.created predates validFrom (RT10-05)")
         vm_did = vc_doc["proof"]["verificationMethod"].split("#")[0]
         if not vm_did.startswith("did:key:z") or vm_did != issuer_id:
             raise ValueError("W3C VC v2.0 proof.verificationMethod controller must equal issuer DID (RT-08)")

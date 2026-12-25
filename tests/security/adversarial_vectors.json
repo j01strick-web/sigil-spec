@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Adversarial Red-Team & Security Regression Vectors (Gate 10 \u2014 v0.1.0-rc.2)",
-  "spec_version": "0.6.3",
+  "spec_version": "0.6.4",
   "schema_rejection_cases": [
     {
       "id": "ADV-01-odd-129-hex-signature",
@@ -5488,6 +5488,118 @@
       "payload": {
         "scheme": "SIGNATURE_SCHEME_ED25519",
         "ed25519_pk_hex": "0100000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "id": "ADV-74-pqc-public-key-smuggling-on-p256",
+      "schema": "schemas/json/v1/common.schema.json",
+      "description": "Rejects classical ECDSA P-256 PublicKeyMaterial smuggling an extra pqc_public_key_hex field (RT8-03)",
+      "payload": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "p256_qx_hex": "6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296",
+        "p256_qy_hex": "4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5",
+        "pqc_public_key_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "id": "ADV-75-blinded-zk-envelope-tracestate-leak",
+      "schema": "schemas/json/v1/envelope.schema.json",
+      "description": "Rejects blinded ZK_PROOF_ENVELOPE carrying w3c_tracestate correlation tracking header (RT8-04)",
+      "payload": {
+        "header": {
+          "schema_version": {
+            "major": 0,
+            "minor": 6,
+            "patch": 4
+          },
+          "envelope_id": "env-blinded-leak-0001",
+          "monotonic_seq": 1,
+          "observed_unix_ms": 1798156800000,
+          "time_uncertainty_ms": 4,
+          "source_asset": {
+            "asset_urn": "urn:sigil:synthetic:bay-01:cnc-01",
+            "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+            "deployment_mode": "DEPLOYMENT_MODE_MODE_A_SIDECAR",
+            "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+            "hardware_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "prev_envelope_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "w3c_traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+          "w3c_tracestate": "vendor=shop42_secret"
+        },
+        "payload_kind": "ENVELOPE_PAYLOAD_KIND_ZK_PROOF_ENVELOPE",
+        "payload_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "hardware_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+        }
+      }
+    },
+    {
+      "id": "ADV-76-vc-eddsa-illegal-base58-proofvalue",
+      "schema": "schemas/credentials/w3c_vc_v2_credential.schema.json",
+      "description": "Rejects W3C VC v2.0 eddsa-jcs-2022 proofValue carrying illegal base58btc chars or base64url prefix (RT8-07)",
+      "payload": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://sigilprotocol.org/schemas/credentials/sigil_vc_v2_dpp.jsonld"
+        ],
+        "id": "urn:sigil:vc:espr-dpp-bad-proof-001",
+        "type": [
+          "VerifiableCredential",
+          "DigitalProductPassportCredential"
+        ],
+        "issuer": "did:key:z6MkmebNCY6F3xcDRKSSR2z4mozwko211m7LKVxTGLvXJ7wf",
+        "validFrom": "2026-12-24T00:00:00Z",
+        "credentialSubject": {
+          "id": "urn:sigil:lot:part-001",
+          "disclosure_tier": "DPP_DISCLOSURE_TIER_PUBLIC_SUMMARY",
+          "granularity_level": "DPP_GRANULARITY_LEVEL_ITEM",
+          "persistent_product_id_uri": "https://id.sigilprotocol.org/01/09506000134352/21/SN0042",
+          "subject_blinded_commitment": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "genealogy_root_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "zk_pomw_proof_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "embedded_carbon_kg_co2e": 12.5,
+          "recycled_content_ratio": 0.4,
+          "espr_populated_field_count": 71,
+          "zero_raw_cad_or_pii_exposed": true
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "created": "2026-12-24T00:00:00Z",
+          "verificationMethod": "did:key:z6MkmebNCY6F3xcDRKSSR2z4mozwko211m7LKVxTGLvXJ7wf#k1",
+          "proofPurpose": "assertionMethod",
+          "proofValue": "uAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      }
+    },
+    {
+      "id": "ADV-77-frost-impossible-m-gt-n-quorum",
+      "schema": "schemas/json/v1/key_sovereignty.schema.json",
+      "description": "Rejects MPC FROST custody model declaring impossible threshold_m=15 > total_guardians_n=1 (RT8-02)",
+      "payload": {
+        "schema_version": {
+          "major": 0,
+          "minor": 6,
+          "patch": 4
+        },
+        "facility_urn": "urn:sigil:synthetic:facility:plant-alpha-01",
+        "custody_model": "OWNER_KEY_CUSTODY_MODEL_MPC_FROST_THRESHOLD_SINGLE_PK",
+        "threshold_m": 15,
+        "total_guardians_n": 1,
+        "master_signature_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "owner_master_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "policy_sequence": 1,
+        "external_vendor_key_escrow_prohibited": true,
+        "delegated_device_grants": [],
+        "active_revocations": [],
+        "owner_envelope_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+        }
       }
     }
   ],

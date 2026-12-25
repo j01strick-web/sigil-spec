@@ -112,10 +112,15 @@ def parse_proto_file(rel_path: str, raw_text: str) -> dict[str, Any]:
         oneofs: list[dict[str, Any]] = []
         fields: list[dict[str, Any]] = []
         cur_oneof_idx: int | None = None
+        unsupported_scalars = {"float", "sint32", "sint64", "fixed32", "fixed64", "sfixed32", "sfixed64"}
         for line in mbody.splitlines():
             s = line.strip()
             if not s or s.startswith("reserved "):
                 continue
+            if re.match(r"^(?:message|enum)\s+", s):
+                raise ValueError(f"Nested message/enum prohibited in {rel_path}:{mname} (RT10-03): {s}")
+            if s.startswith("map<"):
+                raise ValueError(f"Non-deterministic Protobuf map<> field prohibited in {rel_path}:{mname} (RT10-03): {s}")
             om = re.match(r"^oneof\s+([a-z0-9_]+)\s*\{\s*$", s)
             if om:
                 cur_oneof_idx = len(oneofs)
@@ -126,9 +131,12 @@ def parse_proto_file(rel_path: str, raw_text: str) -> dict[str, Any]:
                 continue
             fm = re.match(r"^(repeated\s+)?([A-Za-z0-9_.]+)\s+([a-z0-9_]+)\s*=\s*(\d+)\s*;", s)
             if fm:
+                ftype = fm.group(2)
+                if ftype in unsupported_scalars:
+                    raise ValueError(f"Unsupported Protobuf scalar `{ftype}` in {rel_path}:{mname} (RT10-03)")
                 fld = {
                     "repeated": bool(fm.group(1)),
-                    "type": fm.group(2),
+                    "type": ftype,
                     "name": fm.group(3),
                     "number": int(fm.group(4)),
                     "oneof_index": cur_oneof_idx,
@@ -136,6 +144,8 @@ def parse_proto_file(rel_path: str, raw_text: str) -> dict[str, Any]:
                 fields.append(fld)
                 if cur_oneof_idx is not None:
                     oneofs[cur_oneof_idx]["fields"].append(fld)
+            else:
+                raise ValueError(f"Unrecognized proto3 declaration in {rel_path}:{mname} (RT10-03): {s}")
         messages.append({"name": mname, "fields": fields, "oneofs": oneofs})
 
     return {
@@ -946,7 +956,13 @@ where
         "        return Err(WireError::InvalidWireType);",
         "    }",
         "    let (b, n) = decode_len_slice(input)?;",
-        "    dst.get_or_insert_default().merge_proto(b)?;",
+        "    if let Some(existing) = dst {",
+        "        existing.merge_proto(b)?;",
+        "    } else {",
+        "        let mut tmp = T::default();",
+        "        tmp.merge_proto(b)?;",
+        "        *dst = Some(tmp);",
+        "    }",
         "    Ok(n)",
         "}",
         "",
@@ -999,6 +1015,9 @@ where
         "pub fn decode_i32_field(wtype: u32, input: &[u8], dst: &mut i32) -> Result<usize, WireError> {",
         "    if wtype != WIRE_TYPE_VARINT { return Err(WireError::InvalidWireType); }",
         "    let (v, n) = decode_varint(input)?;",
+        "    if v > (i32::MAX as u64) && v < ((i32::MIN as i64) as u64) {",
+        "        return Err(WireError::VarintOverflow);",
+        "    }",
         "    *dst = v as i32;",
         "    Ok(n)",
         "}",
@@ -1286,6 +1305,7 @@ where
         "    }",
         "",
         "    pub fn merge_proto(&mut self, input: &[u8]) -> Result<(), WireError> {",
+        "        if input.len() > MAX_WIRE_MESSAGE_BYTES { return Err(WireError::InvalidLength); }",
         "        let mut off = 0usize;",
         "        let mut seen_raw_bytes = false;",
         "        while off < input.len() {",
@@ -1525,6 +1545,7 @@ where
             wire_lines.append("")
 
             wire_lines.append("    pub fn merge_proto(&mut self, input: &[u8]) -> Result<(), WireError> {")
+            wire_lines.append("        if input.len() > MAX_WIRE_MESSAGE_BYTES { return Err(WireError::InvalidLength); }")
             wire_lines.append("        let mut off = 0usize;")
             wire_lines.append("        while off < input.len() {")
             wire_lines.append("            let (field_no, wtype, used) = decode_tag(&input[off..])?;")
@@ -1796,6 +1817,18 @@ mod tests {
         let dq_dec = As9102DualQualificationRecord::decode_proto(&rep_str_wire).expect("decode repeated string");
         assert_eq!(dq_dec.nadcap_commodity_codes, alloc::vec![String::from("AC7102"), String::from("AC7108"), String::new()]);
         assert_eq!(dq_dec.encode_proto_vec().expect("re-encode repeated string"), rep_str_wire);
+
+        // RT8-08: Direct `merge_proto` on > MAX_WIRE_MESSAGE_BYTES MUST fail fast
+        let mut direct_env = TelemetryEnvelope::default();
+        assert_eq!(direct_env.merge_proto(&oversized), Err(WireError::InvalidLength));
+
+        // RT9-06: `merge_opt_submsg` error path MUST NOT poison `None` -> `Some(Default)` & `decode_i32_field` rejects 33-bit varint
+        let mut clean_vgi = VaultGoldenImageManifest::default();
+        assert_eq!(clean_vgi.merge_proto(&[0x5a, 0x00]), Err(WireError::InvalidLength));
+        assert!(clean_vgi.prev_golden_image_root.is_none());
+        let mut i32_out = 0i32;
+        let overflow_i32_varint = [0x81, 0x80, 0x80, 0x80, 0x10]; // 0x1_0000_0001
+        assert_eq!(decode_i32_field(WIRE_TYPE_VARINT, &overflow_i32_varint, &mut i32_out), Err(WireError::VarintOverflow));
     }
 
     #[test]
@@ -2216,7 +2249,14 @@ export function jcsCanonicalize(val: unknown, depth = 0): string {
     return JSON.stringify(val);
   }
   if (Array.isArray(val)) {
-    return "[" + val.map((item) => jcsCanonicalize(item, depth + 1)).join(",") + "]";
+    const parts: string[] = [];
+    for (let i = 0; i < val.length; i++) {
+      if (!(i in val) || val[i] === undefined) {
+        throw new TypeError("Sparse array hole or undefined element prohibited in strict RFC 8785 JCS");
+      }
+      parts.push(jcsCanonicalize(val[i], depth + 1));
+    }
+    return "[" + parts.join(",") + "]";
   }
   if (typeof val === "object") {
     const proto = Object.getPrototypeOf(val);
@@ -2697,7 +2737,7 @@ def generate_solidity(version: str, protos: list[dict[str, Any]], abis: dict[str
     out["gen/solidity/SigilTypesV1.sol"] = "\n".join(type_lines) + "\n"
 
     for abi_path, items in sorted(abis.items()):
-        iface_name = Path(abi_path).name.replace(".abi.json", "")
+        iface_name = assert_safe_sol_ident(Path(abi_path).name.replace(".abi.json", ""), f"{abi_path}:interface")
         ilines = [
             "// SPDX-License-Identifier: Apache-2.0",
             f"// DO NOT EDIT — Deterministically generated from {abi_path} (sigil-spec {version}).",
@@ -2713,11 +2753,17 @@ def generate_solidity(version: str, protos: list[dict[str, Any]], abis: dict[str
             if etype == "event":
                 eparams = []
                 for inp in entry.get("inputs", []):
+                    pt = assert_safe_sol_type(inp["type"], f"{abi_path}:event:{entry['name']}.type")
+                    pn = assert_safe_sol_ident(inp["name"], f"{abi_path}:event:{entry['name']}.name") if inp.get("name") else ""
                     idx_kw = " indexed" if inp.get("indexed") else ""
-                    eparams.append(f"{inp['type']}{idx_kw} {inp['name']}".strip())
+                    eparams.append(f"{pt}{idx_kw} {pn}".strip())
                 ilines.append(f"    event {entry['name']}({', '.join(eparams)});")
             elif etype == "error":
-                err_params = [f"{inp['type']} {inp['name']}".strip() for inp in entry.get("inputs", [])]
+                err_params = []
+                for inp in entry.get("inputs", []):
+                    pt = assert_safe_sol_type(inp["type"], f"{abi_path}:error:{entry['name']}.type")
+                    pn = assert_safe_sol_ident(inp["name"], f"{abi_path}:error:{entry['name']}.name") if inp.get("name") else ""
+                    err_params.append(f"{pt} {pn}".strip())
                 ilines.append(f"    error {entry['name']}({', '.join(err_params)});")
             elif etype == "function":
                 in_decls = [sol_param_decl(inp, True) for inp in entry.get("inputs", [])]
@@ -2727,9 +2773,10 @@ def generate_solidity(version: str, protos: list[dict[str, Any]], abis: dict[str
                 if outs:
                     out_decls = []
                     for o in outs:
-                        ot = o["type"]
+                        ot = assert_safe_sol_type(o["type"], f"{abi_path}:output:{entry['name']}.type")
                         loc = " memory" if (ot in ("bytes", "string") or ot.endswith("[]")) else ""
-                        oname = f" {o['name']}" if o.get("name") else ""
+                        out_ctx = abi_path + ":output:" + entry["name"] + ".name"
+                        oname = (" " + assert_safe_sol_ident(o["name"], out_ctx)) if o.get("name") else ""
                         out_decls.append(f"{ot}{loc}{oname}")
                     ret_str = f" returns ({', '.join(out_decls)})"
                 else:
@@ -2800,6 +2847,33 @@ valid_canonical_signature(sig) if {{
   regex.match("^(?:[0-9a-f]{{512}}|[0-9a-f]{{768}}|[0-9a-f]{{1024}})$", sig.signature_hex)
 }}
 
+valid_canonical_signature(sig) if {{
+  sig.scheme == "SIGNATURE_SCHEME_ML_DSA_65_FIPS204"
+  regex.match("^[0-9a-f]{{64}}$", sig.signer_key_fingerprint)
+  count(sig.signature_hex) == 6618
+  regex.match("^[0-9a-f]+$", sig.signature_hex)
+}}
+
+valid_canonical_signature(sig) if {{
+  sig.scheme == "SIGNATURE_SCHEME_HYBRID_P256_ML_DSA_65"
+  regex.match("^[0-9a-f]{{64}}$", sig.signer_key_fingerprint)
+  count(sig.signature_hex) == 6746
+  regex.match("^[0-9a-f]+$", sig.signature_hex)
+  r_hex := substring(sig.signature_hex, 0, 64)
+  s_hex := substring(sig.signature_hex, 64, 64)
+  r_hex > p256_zero_hex
+  r_hex < p256_order_hex
+  s_hex > p256_zero_hex
+  s_hex <= p256_half_order_hex
+}}
+
+valid_canonical_signature(sig) if {{
+  sig.scheme == "SIGNATURE_SCHEME_SLH_DSA_SHA2_128S_FIPS205"
+  regex.match("^[0-9a-f]{{64}}$", sig.signer_key_fingerprint)
+  count(sig.signature_hex) == 15712
+  regex.match("^[0-9a-f]+$", sig.signature_hex)
+}}
+
 valid_bn254_fe(fe_hex) if {{
   regex.match("^[0-9a-f]{{64}}$", fe_hex)
   fe_hex < bn254_modulus_hex
@@ -2808,6 +2882,11 @@ valid_bn254_fe(fe_hex) if {{
 valid_pallas_fe(fe_hex) if {{
   regex.match("^[0-9a-f]{{64}}$", fe_hex)
   fe_hex < pallas_modulus_hex
+}}
+
+valid_babybear_packed_fe(fe_hex) if {{
+  is_string(fe_hex)
+  regex.match("^(?:(?:[0-6][0-9a-f]{{7}}|7[0-7][0-9a-f]{{6}}|78000000)){{8}}$", fe_hex)
 }}
 
 ed25519_small_order_torsion_keys := {{
@@ -2879,11 +2958,42 @@ valid_header if {{
   regex.match("^[0-9a-f]{{64}}$", input.header.source_asset.hardware_key_fingerprint)
 }}
 
+blinded_payload_kinds := {{
+  "ENVELOPE_PAYLOAD_KIND_EPOCH_COMMITMENT",
+  "ENVELOPE_PAYLOAD_KIND_ZK_PROOF_ENVELOPE",
+  "ENVELOPE_PAYLOAD_KIND_GUILD_CLEARING_BID",
+}}
+
 valid_payload if {{
   input.payload_kind in valid_payload_kinds
   regex.match("^[0-9a-f]{{64}}$", input.payload_digest)
   valid_optional_payload_base64
   valid_optional_traceparent
+  valid_optional_tracestate
+  valid_blinded_privacy_headers
+}}
+
+valid_optional_tracestate if {{
+  not crypto_primitives.has_field(input.header, "w3c_tracestate")
+}}
+
+valid_optional_tracestate if {{
+  crypto_primitives.has_field(input.header, "w3c_traceparent")
+  is_string(input.header.w3c_tracestate)
+  count(input.header.w3c_tracestate) >= 3
+  count(input.header.w3c_tracestate) <= 512
+}}
+
+valid_blinded_privacy_headers if {{
+  not (input.payload_kind in blinded_payload_kinds)
+}}
+
+valid_blinded_privacy_headers if {{
+  input.payload_kind in blinded_payload_kinds
+  not crypto_primitives.has_field(input.header, "w3c_traceparent")
+  not crypto_primitives.has_field(input.header, "w3c_tracestate")
+  not crypto_primitives.has_field(input.header, "dataspace_agreement_id")
+  not crypto_primitives.has_field(input.header, "odrl_usage_policy_sha256")
 }}
 
 valid_optional_payload_base64 if {{
@@ -2946,6 +3056,15 @@ asset_field_matches_envelope(_, p, f) if {{
 asset_field_matches_envelope(env, p, f) if {{
   crypto_primitives.has_field(p, f)
   p[f].hardware_key_fingerprint == env.header.source_asset.hardware_key_fingerprint
+  optional_asset_deployment_mode_matches(env, p[f])
+}}
+
+optional_asset_deployment_mode_matches(_, asset_obj) if {{
+  not crypto_primitives.has_field(asset_obj, "deployment_mode")
+}}
+
+optional_asset_deployment_mode_matches(env, asset_obj) if {{
+  asset_obj.deployment_mode == env.header.source_asset.deployment_mode
 }}
 
 optional_epoch_commitment_signer_matches(env, _) if {{
@@ -2985,7 +3104,7 @@ valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_POMW_TELEMETRY_FRAME", p) if {{
 }}
 
 valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_METROLOGY_RECONCILIATION", p) if {{
-  settlement_time_guard.valid_revenue_meter_tag with input as p.revenue_meter_tag
+  settlement_time_guard.allow_metrology_reconciliation with input as p
 }}
 
 valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_GENEALOGY_DAG_NODE", p) if {{
@@ -3104,7 +3223,13 @@ default allow_settlement_proof := false
 
 allow_settlement_proof if {{
   input.sync_source in trusted_sync_sources
+  is_number(input.holdover_elapsed_ms)
+  input.holdover_elapsed_ms >= 0
   input.holdover_elapsed_ms <= max_island_mode_holdover_ms
+  is_number(input.time_uncertainty_ms)
+  is_number(input.configured_max_uncertainty_ms)
+  input.time_uncertainty_ms >= 0
+  input.configured_max_uncertainty_ms >= 1
   input.time_uncertainty_ms <= input.configured_max_uncertainty_ms
   valid_optional_holdover_sync_delta
   valid_catchup_decision
@@ -3154,6 +3279,23 @@ valid_extensible_authority if {{
   input.authority == "LEGAL_METROLOGY_AUTHORITY_EXTENSIBLE_CUSTOM"
   regex.match("^[A-Z]{{2}}_[A-Z0-9_]{{2,32}}$", input.extensible_authority_code)
 }}
+
+default allow_metrology_reconciliation := false
+
+allow_metrology_reconciliation if {{
+  valid_revenue_meter_tag with input as input.revenue_meter_tag
+  is_number(input.period_start_unix_ms)
+  is_number(input.period_end_unix_ms)
+  input.period_end_unix_ms > input.period_start_unix_ms
+  is_number(input.revenue_meter_energy_j)
+  is_number(input.summed_submeter_energy_j)
+  is_number(input.unmetered_balance_energy_j)
+  is_number(input.reconciliation_residual_ratio)
+  input.revenue_meter_energy_j > 0
+  input.summed_submeter_energy_j >= 0
+  abs((input.summed_submeter_energy_j + input.unmetered_balance_energy_j) - input.revenue_meter_energy_j) <= max([1.0, 0.00001 * input.revenue_meter_energy_j])
+  abs(((input.revenue_meter_energy_j - input.summed_submeter_energy_j) / input.revenue_meter_energy_j) - input.reconciliation_residual_ratio) <= 0.000001
+}}
 """
 
     commitment_rego = f"""# SPDX-License-Identifier: Apache-2.0
@@ -3199,8 +3341,23 @@ valid_quorum_bounds if {{
 }}
 
 valid_quorum_bounds if {{
-  input.custody_model == "OWNER_KEY_CUSTODY_MODEL_THRESHOLD_M_OF_N"
+  input.custody_model in {{"OWNER_KEY_CUSTODY_MODEL_THRESHOLD_M_OF_N", "OWNER_KEY_CUSTODY_MODEL_MPC_FROST_THRESHOLD_SINGLE_PK"}}
+  is_number(input.threshold_m)
+  floor(input.threshold_m) == input.threshold_m
+  is_number(input.total_guardians_n)
+  floor(input.total_guardians_n) == input.total_guardians_n
   input.threshold_m >= 2
+  input.threshold_m <= input.total_guardians_n
+  input.total_guardians_n <= 15
+}}
+
+valid_quorum_bounds if {{
+  input.custody_model == "OWNER_KEY_CUSTODY_MODEL_ERC1271_SMART_ACCOUNT"
+  is_number(input.threshold_m)
+  floor(input.threshold_m) == input.threshold_m
+  is_number(input.total_guardians_n)
+  floor(input.total_guardians_n) == input.total_guardians_n
+  input.threshold_m >= 1
   input.threshold_m <= input.total_guardians_n
   input.total_guardians_n <= 15
 }}
@@ -3378,6 +3535,14 @@ valid_active_scalar_field_inputs if {{
   crypto_primitives.valid_pallas_fe(input.nullifier_hash_fe)
   every fe in input.solidity_public_inputs {{
     crypto_primitives.valid_pallas_fe(fe)
+  }}
+}}
+
+valid_active_scalar_field_inputs if {{
+  input.scalar_field == "ZK_SCALAR_FIELD_BABYBEAR_31_PACKED"
+  crypto_primitives.valid_babybear_packed_fe(input.nullifier_hash_fe)
+  every fe in input.solidity_public_inputs {{
+    crypto_primitives.valid_babybear_packed_fe(fe)
   }}
 }}
 
@@ -3600,6 +3765,12 @@ default allow_cmm_inspection := false
 allow_cmm_inspection if {{
   input.zero_raw_cad_coordinates_exposed == true
   input.instrument_metrology.calibration_status in {{"CALIBRATION_STATUS_VALID", "CALIBRATION_STATUS_EXPIRING_WARNING"}}
+  is_number(input.total_characteristics_inspected)
+  floor(input.total_characteristics_inspected) == input.total_characteristics_inspected
+  input.total_characteristics_inspected >= 1
+  input.accepted_within_guardband_count >= 0
+  input.guardband_referee_hold_count >= 0
+  input.out_of_tolerance_count >= 0
   (input.accepted_within_guardband_count + input.guardband_referee_hold_count + input.out_of_tolerance_count) == input.total_characteristics_inspected
   valid_cmm_disposition_consistency
   valid_optional_cmm_balloon_tallies
@@ -3655,8 +3826,24 @@ default allow_espr_dpp_credential := false
 
 allow_espr_dpp_credential if {{
   input.zero_raw_cad_or_pii_exposed == true
+  is_number(input.populated_passport_attribute_count)
+  floor(input.populated_passport_attribute_count) == input.populated_passport_attribute_count
   input.populated_passport_attribute_count >= 71
+  valid_optional_dpp_carbon_and_recycled
   crypto_primitives.valid_canonical_signature(input.issuer_signature)
+}}
+
+valid_optional_dpp_carbon_and_recycled if {{
+  not crypto_primitives.has_field(input, "embedded_carbon_kg_co2e")
+  not crypto_primitives.has_field(input, "recycled_content_ratio")
+}}
+
+valid_optional_dpp_carbon_and_recycled if {{
+  is_number(input.embedded_carbon_kg_co2e)
+  input.embedded_carbon_kg_co2e >= 0
+  is_number(input.recycled_content_ratio)
+  input.recycled_content_ratio >= 0
+  input.recycled_content_ratio <= 1.0
 }}
 
 default allow_mcp_copilot_commit := false
@@ -3695,7 +3882,12 @@ default allow_edge_ota_install := false
 
 allow_edge_ota_install if {{
   input.cross_region_plaintext_egress_prohibited == true
+  is_number(input.ab_rollback_watchdog_timeout_s)
+  floor(input.ab_rollback_watchdog_timeout_s) == input.ab_rollback_watchdog_timeout_s
   input.ab_rollback_watchdog_timeout_s >= 15
+  input.ab_rollback_watchdog_timeout_s <= 600
+  is_number(input.security_rollback_index)
+  floor(input.security_rollback_index) == input.security_rollback_index
   input.security_rollback_index >= 1
   valid_optional_ota_manifest_expiry
   input.primary_release_signature.signer_key_fingerprint != input.secondary_cosigner_signature.signer_key_fingerprint
@@ -3718,9 +3910,23 @@ default allow_pomw_frame := false
 allow_pomw_frame if {{
   input.integration_window_s > 0
   input.electrical.rms_line_voltage_v >= 100.0
+  input.electrical.rms_line_voltage_v <= 690.0
   input.electrical.fundamental_grid_freq_hz >= 47.0
   input.electrical.fundamental_grid_freq_hz <= 63.0
+  input.electrical.active_power_w >= 0
+  input.electrical.apparent_power_va >= 0
   input.electrical.apparent_power_va >= input.electrical.active_power_w
+  valid_optional_pomw_baseload
+}}
+
+valid_optional_pomw_baseload if {{
+  not crypto_primitives.has_field(input, "iso14955_auxiliary_baseload_power_w")
+}}
+
+valid_optional_pomw_baseload if {{
+  is_number(input.iso14955_auxiliary_baseload_power_w)
+  input.iso14955_auxiliary_baseload_power_w >= 0
+  input.iso14955_auxiliary_baseload_power_w <= input.electrical.active_power_w
 }}
 
 default allow_genealogy_node := false
@@ -4112,6 +4318,45 @@ test_zk_guild_and_ecosystem_guards if {{
       "signature_hex": canon_low_s_sig.signature_hex,
     }},
   }}
+  # RT8-06: BabyBear 8x31-bit lane prime bound
+  crypto_primitives.valid_babybear_packed_fe("780000000000000077ffffff0000000100000002000000030000000400000005")
+  not crypto_primitives.valid_babybear_packed_fe("7800000100000000000000000000000000000000000000000000000000000000")
+  # RT9-04: Negative holdover_elapsed_ms MUST be rejected in settlement_time_guard
+  not settlement_time_guard.allow_settlement_proof with input as {{
+    "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+    "holdover_elapsed_ms": -5000,
+    "time_uncertainty_ms": 4,
+    "configured_max_uncertainty_ms": 250,
+    "replayed_during_offline_catchup": false,
+    "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+  }}
+  # RT9-03: MetrologyReconciliationFrame forged residual MUST be rejected
+  not settlement_time_guard.allow_metrology_reconciliation with input as {{
+    "period_start_unix_ms": 1000,
+    "period_end_unix_ms": 2000,
+    "revenue_meter_tag": {{
+      "legal_class": "METER_LEGAL_CLASS_TRADE_APPROVED_REVENUE",
+      "authority": "LEGAL_METROLOGY_AUTHORITY_CA_MC",
+      "calibration_status": "CALIBRATION_STATUS_VALID",
+      "pattern_approval_id": "MC-AE-2491",
+    }},
+    "revenue_meter_energy_j": 500000000.0,
+    "summed_submeter_energy_j": 420000000.0,
+    "unmetered_balance_energy_j": 80000000.0,
+    "reconciliation_residual_ratio": 0.01,
+  }}
+  # RT9-04: Fractional security_rollback_index MUST be rejected
+  not safety_hitl_and_ota_guard.allow_edge_ota_install with input as {{
+    "cross_region_plaintext_egress_prohibited": true,
+    "ab_rollback_watchdog_timeout_s": 180,
+    "security_rollback_index": 1.5,
+    "primary_release_signature": canon_low_s_sig,
+    "secondary_cosigner_signature": {{
+      "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+      "signer_key_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "signature_hex": canon_low_s_sig.signature_hex,
+    }},
+  }}
 }}
 """
 
@@ -4300,8 +4545,24 @@ def compute_all_artifacts(root: Path) -> tuple[dict[str, str], str]:
             },
             {
                 "type": "cryptographic-asset",
-                "bom-ref": "crypto:aead-vault-storage",
-                "name": "AES-256-GCM / ChaCha20-Poly1305",
+                "bom-ref": "crypto:aes-256-gcm",
+                "name": "AES-256-GCM",
+                "cryptoProperties": {
+                    "assetType": "algorithm",
+                    "algorithmProperties": {
+                        "primitive": "ae",
+                        "mode": "gcm",
+                        "classicalSecurityLevel": 256,
+                        "nistQuantumSecurityLevel": 5,
+                        "cryptoFunctions": ["encrypt", "decrypt"],
+                    },
+                    "oid": "2.16.840.1.101.3.4.1.46",
+                },
+            },
+            {
+                "type": "cryptographic-asset",
+                "bom-ref": "crypto:chacha20-poly1305",
+                "name": "ChaCha20-Poly1305 (RFC 8439)",
                 "cryptoProperties": {
                     "assetType": "algorithm",
                     "algorithmProperties": {
@@ -4310,6 +4571,7 @@ def compute_all_artifacts(root: Path) -> tuple[dict[str, str], str]:
                         "nistQuantumSecurityLevel": 5,
                         "cryptoFunctions": ["encrypt", "decrypt"],
                     },
+                    "oid": "1.2.840.113549.1.9.16.3.18",
                 },
             },
             {
@@ -4346,18 +4608,34 @@ def compute_all_artifacts(root: Path) -> tuple[dict[str, str], str]:
             },
             {
                 "type": "cryptographic-asset",
-                "bom-ref": "crypto:ml-kem-768-1024-fips203",
-                "name": "ML-KEM-768/1024 + AES-256-GCM-SIV (NIST FIPS 203)",
+                "bom-ref": "crypto:ml-kem-768-fips203",
+                "name": "ML-KEM-768 (NIST FIPS 203)",
                 "cryptoProperties": {
                     "assetType": "algorithm",
                     "algorithmProperties": {
                         "primitive": "kem",
-                        "parameterSetIdentifier": "768/1024",
+                        "parameterSetIdentifier": "768",
                         "classicalSecurityLevel": 192,
                         "nistQuantumSecurityLevel": 3,
                         "cryptoFunctions": ["encapsulate", "decapsulate"],
                     },
                     "oid": "2.16.840.1.101.3.4.4.2",
+                },
+            },
+            {
+                "type": "cryptographic-asset",
+                "bom-ref": "crypto:ml-kem-1024-fips203",
+                "name": "ML-KEM-1024 (NIST FIPS 203)",
+                "cryptoProperties": {
+                    "assetType": "algorithm",
+                    "algorithmProperties": {
+                        "primitive": "kem",
+                        "parameterSetIdentifier": "1024",
+                        "classicalSecurityLevel": 256,
+                        "nistQuantumSecurityLevel": 5,
+                        "cryptoFunctions": ["encapsulate", "decapsulate"],
+                    },
+                    "oid": "2.16.840.1.101.3.4.4.3",
                 },
             },
             {

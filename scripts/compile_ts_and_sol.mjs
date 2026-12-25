@@ -120,7 +120,8 @@ if (!unsafeBigIntRejected || !unsafeUint64Rejected) {
   console.error("[TS SAFE-INT FAIL] BigInt > 2^53-1 or unsafe SafeUint64 was not rejected (RT-09)");
   process.exit(1);
 }
-for (const badVal of [new Date(), new Map([["a", 1]]), new Set([1]), new RegExp("x"), new Uint8Array([1, 2]), { a: undefined }]) {
+const sparseArr = [1]; sparseArr[2] = 3;
+for (const badVal of [new Date(), new Map([["a", 1]]), new Set([1]), new RegExp("x"), new Uint8Array([1, 2]), { a: undefined }, sparseArr, [1, undefined]]) {
   let protoRejected = false;
   try { jcsCanonicalize(badVal); } catch (err) { protoRejected = err instanceof TypeError; }
   if (!protoRejected) {
