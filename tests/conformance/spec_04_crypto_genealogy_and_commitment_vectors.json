@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic Genealogy DAG & Fixed-Cadence Chaffed Commitment Vectors (SPEC-04.1 & SPEC-04.2)",
-  "spec_version": "0.6.2",
+  "spec_version": "0.6.3",
   "genealogy_dag_trace": [
     {
       "node_digest": "4b3b6acd8b8fca60d469d400a22e0c7a5e92d70a0a51e5d7ba2652d2de64fb67",

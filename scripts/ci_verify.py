@@ -294,6 +294,66 @@ def check_gate_4_protobuf_lint() -> list[str]:
     return errs
 
 
+_SCHEMA_BUNDLE_CACHE: dict[tuple, tuple[dict[str, dict], Any, dict[str, Any]]] = {}
+
+
+def _get_cached_schema_bundle(repo_root: Path, check_schemas: bool = True) -> tuple[dict[str, dict], Any, dict[str, Any]]:
+    """
+    Loads, check_schema()-validates, and indexes all JSON Schemas (schemas/**/*.schema.json,
+    schemas/zk/*.json, hcl/schema/*.json) into a cached (schemas, registry, validators) tuple
+    keyed by (resolved_root, check_schemas, (rel_path, mtime_ns, size)...). Automatically
+    invalidates whenever any schema file changes or REPO_ROOT points to a different tree.
+    """
+    from jsonschema import Draft202012Validator
+    from referencing import Registry, Resource
+
+    schema_paths = sorted(
+        list((repo_root / "schemas").rglob("*.schema.json"))
+        + list((repo_root / "schemas" / "zk").glob("*.json"))
+        + list((repo_root / "hcl" / "schema").glob("*.json"))
+    )
+    fingerprint = tuple(
+        (sp.relative_to(repo_root).as_posix(), st.st_mtime_ns, st.st_size)
+        for sp in schema_paths
+        for st in (sp.stat(),)
+    )
+    cache_key = (str(repo_root.resolve()), check_schemas, fingerprint)
+    cached = _SCHEMA_BUNDLE_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
+    if check_schemas is False:
+        checked_cached = _SCHEMA_BUNDLE_CACHE.get((str(repo_root.resolve()), True, fingerprint))
+        if checked_cached is not None:
+            return checked_cached
+
+    schemas: dict[str, dict] = {}
+    resources = []
+    for sp in schema_paths:
+        rel = sp.relative_to(repo_root).as_posix()
+        data = json.loads(sp.read_text(encoding="utf-8"))
+        if check_schemas:
+            Draft202012Validator.check_schema(data)
+        schemas[rel] = data
+        if "$id" in data:
+            resources.append((data["$id"], Resource.from_contents(data)))
+    registry = Registry().with_resources(resources)
+    validators: dict[str, Any] = {}
+    bundle = (schemas, registry, validators)
+    if len(_SCHEMA_BUNDLE_CACHE) > 8:
+        _SCHEMA_BUNDLE_CACHE.clear()
+    _SCHEMA_BUNDLE_CACHE[cache_key] = bundle
+    return bundle
+
+
+def _get_cached_validator(schemas: dict[str, dict], registry: Any, validators: dict[str, Any], rel_path: str) -> Any:
+    val = validators.get(rel_path)
+    if val is None:
+        from jsonschema import Draft202012Validator
+        val = Draft202012Validator(schemas[rel_path], registry=registry)
+        validators[rel_path] = val
+    return val
+
+
 def check_gate_5_json_schemas_and_abis() -> list[str]:
     errs: list[str] = []
     try:
@@ -302,24 +362,10 @@ def check_gate_5_json_schemas_and_abis() -> list[str]:
     except ImportError:
         return ["[Gate 5 Schema] Missing `jsonschema` / `referencing` Python package"]
 
-    schemas = {}
-    resources = []
-    for sp in sorted(
-        list((REPO_ROOT / "schemas").rglob("*.schema.json"))
-        + list((REPO_ROOT / "schemas" / "zk").glob("*.json"))
-        + list((REPO_ROOT / "hcl" / "schema").glob("*.json"))
-    ):
-        rel = sp.relative_to(REPO_ROOT).as_posix()
-        data = json.loads(sp.read_text(encoding="utf-8"))
-        Draft202012Validator.check_schema(data)
-        schemas[rel] = data
-        if "$id" in data:
-            resources.append((data["$id"], Resource.from_contents(data)))
-
-    registry = Registry().with_resources(resources)
+    schemas, registry, _validators = _get_cached_schema_bundle(REPO_ROOT, check_schemas=True)
     env_schema = schemas.get("schemas/json/v1/envelope.schema.json")
     if env_schema:
-        validator = Draft202012Validator(env_schema, registry=registry)
+        validator = _get_cached_validator(schemas, registry, _validators, "schemas/json/v1/envelope.schema.json")
         for fp in sorted((REPO_ROOT / "tests" / "conformance").glob("spec_01_*.json")):
             inst = json.loads(fp.read_text(encoding="utf-8"))
             validator.validate(inst)
@@ -393,14 +439,13 @@ def check_gate_5_json_schemas_and_abis() -> list[str]:
 
 
 def check_gate_6_codegen_lock() -> list[str]:
-    proc = subprocess.run(
-        [sys.executable, str(REPO_ROOT / "scripts" / "codegen.py"), "--check"],
-        cwd=str(REPO_ROOT),
-        capture_output=True,
-        text=True,
-    )
-    if proc.returncode != 0:
-        return [f"[Gate 6 Codegen] {proc.stderr.strip() or proc.stdout.strip()}"]
+    scripts_dir = str(REPO_ROOT / "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    import codegen as _g6_codegen
+    drifted, _, _ = _g6_codegen.check_artifacts(REPO_ROOT)
+    if drifted:
+        return [f"[Gate 6 Codegen] Codegen or SHA256SUMS drift detected: {', '.join(drifted)}"]
     return []
 
 
@@ -501,15 +546,7 @@ def check_gate_8_pomw_fft_and_metrology_time() -> list[str]:
     from jsonschema import Draft202012Validator, ValidationError
     from referencing import Registry, Resource
 
-    schemas = {}
-    resources = []
-    for sp in sorted((REPO_ROOT / "schemas").rglob("*.schema.json")):
-        rel = sp.relative_to(REPO_ROOT).as_posix()
-        data = json.loads(sp.read_text(encoding="utf-8"))
-        schemas[rel] = data
-        if "$id" in data:
-            resources.append((data["$id"], Resource.from_contents(data)))
-    registry = Registry().with_resources(resources)
+    schemas, registry, _validators = _get_cached_schema_bundle(REPO_ROOT, check_schemas=False)
 
     # 8A. Validate all 4 SI-unit PoMW archetype frames against pomw_archetypes.schema.json (SPEC-02.1)
     pomw_s = schemas.get("schemas/json/v1/pomw_archetypes.schema.json")
@@ -517,7 +554,7 @@ def check_gate_8_pomw_fft_and_metrology_time() -> list[str]:
     if not pomw_s or not pomw_vec_path.exists():
         return ["[Gate 8 SPEC-02.1] Missing pomw_archetypes.schema.json or spec_02_1_pomw_archetypes_valid.json"]
 
-    pomw_val = Draft202012Validator(pomw_s, registry=registry)
+    pomw_val = _get_cached_validator(schemas, registry, _validators, "schemas/json/v1/pomw_archetypes.schema.json")
     frames_doc = json.loads(pomw_vec_path.read_text(encoding="utf-8"))
     seen_archetypes = set()
     for idx, frame in enumerate(frames_doc["frames"]):
@@ -637,7 +674,7 @@ def check_gate_8_pomw_fft_and_metrology_time() -> list[str]:
         "$ref": "#/$defs/MetrologyTag",
     }
     met_val = Draft202012Validator(met_tag_schema, registry=registry)
-    time_val = Draft202012Validator(schemas["schemas/json/v1/epoch_time.schema.json"], registry=registry)
+    time_val = _get_cached_validator(schemas, registry, _validators, "schemas/json/v1/epoch_time.schema.json")
 
     s03_doc = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_03_metrology_and_time_vectors.json").read_text(encoding="utf-8"))
     for mc in s03_doc["metrology_cases"]:
@@ -737,6 +774,15 @@ def check_gate_8_pomw_fft_and_metrology_time() -> list[str]:
 
 
 
+_HCL_QUOTED_RE = re.compile(r'"(?:\\.|[^"\\])*"')
+_HCL_ANCHOR_RE = re.compile(r"(?:^|\s)(?:[&*][A-Za-z0-9_-]+|![A-Za-z0-9_<>:/.-]*)|^\s*<<\s*:")
+_HCL_HEX_US_RE = re.compile(r"[-+]?0[xXoObB][0-9a-fA-F_]+|[-+]?\d[0-9_.]*_[0-9_.]*")
+_HCL_LEAD0_RE = re.compile(r"[-+]?0\d+|\+\d+")
+_HCL_INT_RE = re.compile(r"-?(?:0|[1-9]\d*)")
+_HCL_AMBIG_SCI_RE = re.compile(r"-?(?:0|[1-9]\d*)[eE][+-]?\d+|-?(?:0|[1-9]\d*)\.\d+[eE]\d+")
+_HCL_FLOAT_RE = re.compile(r"-?(?:0|[1-9]\d*)\.\d+(?:[eE][+-]\d+)?")
+
+
 def parse_strict_hcl_yaml(text: str, require_pyyaml: bool | None = None) -> dict:
     """
     Hardened anti-DoS YAML parser for sigil-hcl profiles:
@@ -750,8 +796,8 @@ def parse_strict_hcl_yaml(text: str, require_pyyaml: bool | None = None) -> dict
         if s.startswith("%"):
             raise ValueError(f"YAML directives prohibited in sigil-hcl (line {line_no})")
         # Strip quoted string literals before checking for YAML anchor/alias/tag tokens
-        unquoted = re.sub(r'"(?:\\.|[^"\\])*"', '""', s)
-        if re.search(r"(?:^|\s)(?:[&*][A-Za-z0-9_-]+|![A-Za-z0-9_<>:/.-]*)|^\s*<<\s*:", unquoted):
+        unquoted = _HCL_QUOTED_RE.sub('""', s)
+        if _HCL_ANCHOR_RE.search(unquoted):
             raise ValueError(f"YAML anchors, aliases, merge keys (`<<:`), and custom `!` tags are prohibited in sigil-hcl (line {line_no})")
 
     def _parse_scalar(val_str: str):
@@ -763,18 +809,18 @@ def parse_strict_hcl_yaml(text: str, require_pyyaml: bool | None = None) -> dict
             or val_str.lower() in ("null", "~", "yes", "no", "on", "off", ".inf", "-.inf", "+.inf", ".nan")
             or (val_str.lower() in ("true", "false") and val_str not in ("true", "false"))
             or ":" in val_str
-            or re.fullmatch(r"[-+]?0[xXoObB][0-9a-fA-F_]+|[-+]?\d[0-9_.]*_[0-9_.]*", val_str) is not None
+            or _HCL_HEX_US_RE.fullmatch(val_str) is not None
         ):
             raise ValueError(f"Non-canonical YAML scalar, sexagesimal, hex/octal, or flow collection prohibited in sigil-hcl: {val_str!r}")
         if val_str in ("true", "false"):
             return val_str == "true"
-        if re.fullmatch(r"[-+]?0\d+|\+\d+", val_str):
+        if _HCL_LEAD0_RE.fullmatch(val_str):
             raise ValueError(f"Ambiguous leading-zero or plus-prefixed integer prohibited: {val_str!r}")
-        if re.fullmatch(r"-?(?:0|[1-9]\d*)", val_str):
+        if _HCL_INT_RE.fullmatch(val_str):
             return int(val_str)
-        if re.fullmatch(r"-?(?:0|[1-9]\d*)[eE][+-]?\d+|-?(?:0|[1-9]\d*)\.\d+[eE]\d+", val_str):
+        if _HCL_AMBIG_SCI_RE.fullmatch(val_str):
             raise ValueError(f"Ambiguous YAML 1.1/1.2 scientific float (use decimal point + explicit exponent sign, e.g. 1.0e-6): {val_str!r}")
-        if re.fullmatch(r"-?(?:0|[1-9]\d*)\.\d+(?:[eE][+-]\d+)?", val_str):
+        if _HCL_FLOAT_RE.fullmatch(val_str):
             fval = float(val_str)
             if not math.isfinite(fval):
                 raise ValueError("Non-finite float prohibited in sigil-hcl")
@@ -887,8 +933,9 @@ def parse_strict_hcl_yaml(text: str, require_pyyaml: bool | None = None) -> dict
         raise ValueError(f"Incomplete or non-mapping YAML parse at line index {final_idx}")
     try:
         import yaml  # type: ignore
+        _yaml_loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
         try:
-            pyyaml_loaded = yaml.safe_load(text)
+            pyyaml_loaded = yaml.load(text, Loader=_yaml_loader)
         except yaml.YAMLError as yexc:
             raise ValueError(f"PyYAML rejected YAML syntax: {yexc}") from yexc
         if pyyaml_loaded != parsed:
@@ -966,23 +1013,14 @@ def check_gate_9_crypto_privacy_and_hcl() -> list[str]:
     from jsonschema import Draft202012Validator
     from referencing import Registry, Resource
 
-    schemas = {}
-    resources = []
-    for sp in list((REPO_ROOT / "schemas").rglob("*.schema.json")) + list((REPO_ROOT / "schemas" / "zk").glob("*.json")) + list((REPO_ROOT / "hcl" / "schema").glob("*.json")):
-        rel = sp.relative_to(REPO_ROOT).as_posix()
-        data = json.loads(sp.read_text(encoding="utf-8"))
-        Draft202012Validator.check_schema(data)
-        schemas[rel] = data
-        if "$id" in data:
-            resources.append((data["$id"], Resource.from_contents(data)))
-    registry = Registry().with_resources(resources)
+    schemas, registry, _validators = _get_cached_schema_bundle(REPO_ROOT, check_schemas=True)
 
     # 9A. Validate key_sovereignty.json against key_sovereignty.schema.json (SPEC-04.2)
     ks_path = REPO_ROOT / "key_sovereignty.json"
     if not ks_path.exists():
         return ["[Gate 9 SPEC-04.2] Missing root key_sovereignty.json"]
     ks_doc = json.loads(ks_path.read_text(encoding="utf-8"))
-    Draft202012Validator(schemas["schemas/json/v1/key_sovereignty.schema.json"], registry=registry).validate(ks_doc)
+    _get_cached_validator(schemas, registry, _validators, "schemas/json/v1/key_sovereignty.schema.json").validate(ks_doc)
     for sem_e in validate_sovereignty_semantics(ks_doc):
         errs.append(f"[Gate 9 SPEC-04.2] {sem_e}")
     sys.path.insert(0, str(REPO_ROOT / "gen" / "python"))
@@ -1002,8 +1040,8 @@ def check_gate_9_crypto_privacy_and_hcl() -> list[str]:
 
     # 9B. Validate Genealogy DAG trace (acyclic topological depth + SI mass conservation + OSP delay check) & Fixed-Cadence Commitments
     s04_doc = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_04_crypto_genealogy_and_commitment_vectors.json").read_text(encoding="utf-8"))
-    dag_val = Draft202012Validator(schemas["schemas/json/v1/genealogy_dag.schema.json"], registry=registry)
-    com_val = Draft202012Validator(schemas["schemas/json/v1/commitment.schema.json"], registry=registry)
+    dag_val = _get_cached_validator(schemas, registry, _validators, "schemas/json/v1/genealogy_dag.schema.json")
+    com_val = _get_cached_validator(schemas, registry, _validators, "schemas/json/v1/commitment.schema.json")
 
     nodes_by_digest: dict[str, dict] = {}
     child_ratio_sum: dict[str, float] = {}
@@ -1069,13 +1107,13 @@ def check_gate_9_crypto_privacy_and_hcl() -> list[str]:
 
     # 9C. Validate Global HCL YAML files against hcl/schema/{meter,gateway,regions}.json (SPEC-05.1 & SPEC-05.2)
     reg_doc = parse_strict_hcl_yaml((REPO_ROOT / "hcl" / "regions.yaml").read_text(encoding="utf-8"))
-    Draft202012Validator(schemas["hcl/schema/regions.json"], registry=registry).validate(reg_doc)
+    _get_cached_validator(schemas, registry, _validators, "hcl/schema/regions.json").validate(reg_doc)
     reg_codes = {r["region_code"] for r in reg_doc["regions"]}
     required_regions = {"NA_US_CA", "EU_EEA_UK", "AU_NZ", "JP", "IN", "BR"}
     if reg_codes != required_regions:
         errs.append(f"[Gate 9 SPEC-05.2] Missing homologation regions in hcl/regions.yaml: {required_regions - reg_codes}")
 
-    meter_val = Draft202012Validator(schemas["hcl/schema/meter.json"], registry=registry)
+    meter_val = _get_cached_validator(schemas, registry, _validators, "hcl/schema/meter.json")
     meter_files = sorted((REPO_ROOT / "hcl" / "meters").glob("*.yaml"))
     if not meter_files:
         errs.append("[Gate 9 SPEC-05.1] No sub-meter profiles found in hcl/meters/*.yaml")
@@ -1088,7 +1126,7 @@ def check_gate_9_crypto_privacy_and_hcl() -> list[str]:
     if not has_690v_meter:
         errs.append("[Gate 9 SPEC-05.1] At least one sigil-hcl meter profile must cover full 200-690V industrial range")
 
-    gw_val = Draft202012Validator(schemas["hcl/schema/gateway.json"], registry=registry)
+    gw_val = _get_cached_validator(schemas, registry, _validators, "hcl/schema/gateway.json")
     gw_files = sorted((REPO_ROOT / "hcl" / "gateways").glob("*.yaml"))
     if len(gw_files) < 2:
         errs.append("[Gate 9 SPEC-05.2] Expected both Mode A and Mode B gateway profiles in hcl/gateways/*.yaml")
@@ -1173,15 +1211,7 @@ def check_gate_10_adversarial_and_crypto_security() -> list[str]:
     from jsonschema import Draft202012Validator, ValidationError
     from referencing import Registry, Resource
 
-    schemas = {}
-    resources = []
-    for sp in list((REPO_ROOT / "schemas").rglob("*.schema.json")) + list((REPO_ROOT / "schemas" / "zk").glob("*.json")) + list((REPO_ROOT / "hcl" / "schema").glob("*.json")):
-        rel = sp.relative_to(REPO_ROOT).as_posix()
-        data = json.loads(sp.read_text(encoding="utf-8"))
-        schemas[rel] = data
-        if "$id" in data:
-            resources.append((data["$id"], Resource.from_contents(data)))
-    registry = Registry().with_resources(resources)
+    schemas, registry, _validators = _get_cached_schema_bundle(REPO_ROOT, check_schemas=False)
 
     # 10A. Verify ABI privacy fix (zero chaffLeafCount / realLeafCount in public Solidity ABIs)
     anchor_abi_txt = (REPO_ROOT / "abi" / "ISigilCommitmentAnchorV1.abi.json").read_text(encoding="utf-8")
@@ -1475,22 +1505,13 @@ def check_gate_11_vault_and_rulepack_spine() -> list[str]:
     from jsonschema import Draft202012Validator
     from referencing import Registry, Resource
 
-    schemas = {}
-    resources = []
-    for sp in list((REPO_ROOT / "schemas").rglob("*.schema.json")) + list((REPO_ROOT / "schemas" / "zk").glob("*.json")) + list((REPO_ROOT / "hcl" / "schema").glob("*.json")):
-        rel = sp.relative_to(REPO_ROOT).as_posix()
-        data = json.loads(sp.read_text(encoding="utf-8"))
-        Draft202012Validator.check_schema(data)
-        schemas[rel] = data
-        if "$id" in data:
-            resources.append((data["$id"], Resource.from_contents(data)))
-    registry = Registry().with_resources(resources)
+    schemas, registry, _validators = _get_cached_schema_bundle(REPO_ROOT, check_schemas=True)
 
     sys.path.insert(0, str(REPO_ROOT / "gen" / "python"))
     from sigil_spec.v1.types import DOMAIN_VAULT_LEAF, DOMAIN_VAULT_NODE, build_protobuf_classes
 
     # 11A. Verify SPEC-07.1 Golden-Image snapshots across Fanuc, Siemens, Haas & IEC 61131-3 PLC
-    vg_val = Draft202012Validator(schemas["schemas/json/v1/vault_golden_image.schema.json"], registry=registry)
+    vg_val = _get_cached_validator(schemas, registry, _validators, "schemas/json/v1/vault_golden_image.schema.json")
     vg_doc = json.loads((REPO_ROOT / "tests" / "vault" / "golden_image_fanuc_siemens_haas_valid.json").read_text(encoding="utf-8"))
     seen_families = set()
     snap_roots: dict[str, str] = {}
@@ -1536,7 +1557,7 @@ def check_gate_11_vault_and_rulepack_spine() -> list[str]:
         errs.append(f"[Gate 11 SPEC-07.1] Missing required controller vendor families: {required_families - seen_families}")
 
     # 11B. Verify SPEC-07.2 1-byte Parameter-Drift & Ransomware Diff Alerts
-    pd_val = Draft202012Validator(schemas["schemas/json/v1/param_drift_alert.schema.json"], registry=registry)
+    pd_val = _get_cached_validator(schemas, registry, _validators, "schemas/json/v1/param_drift_alert.schema.json")
     pd_doc = json.loads((REPO_ROOT / "tests" / "vault" / "param_drift_1byte_and_ransomware_vectors.json").read_text(encoding="utf-8"))
     from sigil_spec.v1.types import jcs_canonicalize_str as _g11_jcs_top
     v030_fido_doc = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_v030_ecosystem_gaps_vectors.json").read_text(encoding="utf-8"))
@@ -1605,12 +1626,12 @@ def check_gate_11_vault_and_rulepack_spine() -> list[str]:
 
     pack_yaml_bytes = (REPO_ROOT / "tests" / "rulepack" / "sigil-pack.sample.yaml").read_bytes()
     pack_yaml_doc = parse_strict_hcl_yaml(pack_yaml_bytes.decode("utf-8"))
-    Draft202012Validator(schemas["schemas/rulepack/sigil-pack.schema.json"], registry=registry).validate(pack_yaml_doc)
+    _get_cached_validator(schemas, registry, _validators, "schemas/rulepack/sigil-pack.schema.json").validate(pack_yaml_doc)
 
     lock_doc = json.loads((REPO_ROOT / "schemas" / "rulepack" / "lockfile.json").read_text(encoding="utf-8"))
     if hashlib.sha256(pack_yaml_bytes).hexdigest() != lock_doc["pinned_rulepacks"][0]["manifest_sha256"]:
         errs.append("[Gate 11 RT4-02] On-disk tests/rulepack/sigil-pack.sample.yaml SHA-256 drifted from lockfile.json manifest_sha256")
-    Draft202012Validator(schemas["schemas/rulepack/lockfile.schema.json"], registry=registry).validate(lock_doc)
+    _get_cached_validator(schemas, registry, _validators, "schemas/rulepack/lockfile.schema.json").validate(lock_doc)
     for l_err in validate_rulepack_lockfile_semantics(lock_doc, ctx_sha):
         errs.append(f"[Gate 11 SPEC-10.2] {l_err}")
 
@@ -1622,7 +1643,7 @@ def check_gate_11_vault_and_rulepack_spine() -> list[str]:
 
     s10_doc = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_10_rulepack_and_evidence_vectors.json").read_text(encoding="utf-8"))
     eg_bundle = s10_doc["evidence_graph_bundle"]
-    Draft202012Validator(schemas["schemas/rulepack/evidence_graph.schema.json"], registry=registry).validate(eg_bundle)
+    _get_cached_validator(schemas, registry, _validators, "schemas/rulepack/evidence_graph.schema.json").validate(eg_bundle)
 
     v_ids = [v["vertex_id"] for v in eg_bundle["vertices"]]
     if len(v_ids) != len(set(v_ids)):
@@ -1861,19 +1882,22 @@ def check_gate_12_zk_witnesses_and_guilds_recovery() -> list[str]:
     from jsonschema import Draft202012Validator
     from referencing import Registry, Resource
 
-    # 12A. Execute standalone scripts/zk_schema_lint.py --check
-    lint_proc = subprocess.run(
-        [sys.executable, str(REPO_ROOT / "scripts" / "zk_schema_lint.py"), "--check"],
-        cwd=str(REPO_ROOT),
-        capture_output=True,
-        text=True,
-    )
-    if lint_proc.returncode != 0:
-        errs.append(f"[Gate 12 SPEC-08.2] zk_schema_lint.py failed: {lint_proc.stderr.strip() or lint_proc.stdout.strip()}")
+    # 12A. Execute scripts/zk_schema_lint.py checks in-process (zero subprocess overhead)
+    scripts_dir_g12 = str(REPO_ROOT / "scripts")
+    if scripts_dir_g12 not in sys.path:
+        sys.path.insert(0, scripts_dir_g12)
+    import zk_schema_lint as _g12_zklint
+    _orig_zk_root = _g12_zklint.REPO_ROOT
+    _g12_zklint.REPO_ROOT = REPO_ROOT
+    try:
+        for _ze in _g12_zklint.run_repository_zk_lint():
+            errs.append(f"[Gate 12 SPEC-08.2] zk_schema_lint: {_ze}")
+    finally:
+        _g12_zklint.REPO_ROOT = _orig_zk_root
 
     # Negative unit tests on zk_schema_lint functions (ensure G-code string, cycle_time key & prime-field overflow are caught!)
-    sys.path.insert(0, str(REPO_ROOT / "scripts"))
-    from zk_schema_lint import BN254_FR_MODULUS, lint_json_object
+    BN254_FR_MODULUS = _g12_zklint.BN254_FR_MODULUS
+    lint_json_object = _g12_zklint.lint_json_object
 
     if not lint_json_object({"toolpath_xyz": [1, 2, 3]}):
         errs.append("[Gate 12 SPEC-08.2] zk_schema_lint failed to catch forbidden `toolpath_xyz` key")
@@ -1895,23 +1919,10 @@ def check_gate_12_zk_witnesses_and_guilds_recovery() -> list[str]:
             errs.append(f"[Gate 12 PEN-05] zk_schema_lint failed to catch evasion payload: {pen5_payload}")
 
     # 12B. Load all JSON Schemas (including schemas/zk/pomw_witness_v1.json) and validate SPEC-08 & SPEC-09 vectors
-    schemas = {}
-    resources = []
-    for sp in (
-        list((REPO_ROOT / "schemas").rglob("*.schema.json"))
-        + list((REPO_ROOT / "schemas" / "zk").glob("*.json"))
-        + list((REPO_ROOT / "hcl" / "schema").glob("*.json"))
-    ):
-        rel = sp.relative_to(REPO_ROOT).as_posix()
-        data = json.loads(sp.read_text(encoding="utf-8"))
-        Draft202012Validator.check_schema(data)
-        schemas[rel] = data
-        if "$id" in data:
-            resources.append((data["$id"], Resource.from_contents(data)))
-    registry = Registry().with_resources(resources)
+    schemas, registry, _validators = _get_cached_schema_bundle(REPO_ROOT, check_schemas=True)
 
-    w_val = Draft202012Validator(schemas["schemas/zk/pomw_witness_v1.json"], registry=registry)
-    p_val = Draft202012Validator(schemas["schemas/json/v1/zk_proof_envelope.schema.json"], registry=registry)
+    w_val = _get_cached_validator(schemas, registry, _validators, "schemas/zk/pomw_witness_v1.json")
+    p_val = _get_cached_validator(schemas, registry, _validators, "schemas/json/v1/zk_proof_envelope.schema.json")
     s08_doc = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_08_zk_pomw_vectors.json").read_text(encoding="utf-8"))
 
     seen_w_arch = set()
@@ -1998,8 +2009,8 @@ def check_gate_12_zk_witnesses_and_guilds_recovery() -> list[str]:
                         errs.append(f"[Gate 12 RT4-03] witness_inputs[{idx_w}] {wk_n}.{fk_n}={w_mj} mJ outside tier bounds [{tier_lo}, {tier_hi})")
 
     # 12C. Validate SPEC-09.1 Guild Clearing & SPEC-09.2 Key-Recovery / Dead-TPM / Carfax Transfer
-    g_val = Draft202012Validator(schemas["schemas/json/v1/guild_clearing.schema.json"], registry=registry)
-    k_val = Draft202012Validator(schemas["schemas/json/v1/key_recovery_transfer.schema.json"], registry=registry)
+    g_val = _get_cached_validator(schemas, registry, _validators, "schemas/json/v1/guild_clearing.schema.json")
+    k_val = _get_cached_validator(schemas, registry, _validators, "schemas/json/v1/key_recovery_transfer.schema.json")
     s09_doc = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_09_guild_and_recovery_vectors.json").read_text(encoding="utf-8"))
 
     for bid in s09_doc["guild_clearing_bids"]:
@@ -2101,24 +2112,11 @@ def check_gate_13_whole_ecosystem_gaps_a_through_f() -> list[str]:
     from jsonschema import Draft202012Validator
     from referencing import Registry, Resource
 
-    schemas = {}
-    resources = []
-    for sp in (
-        list((REPO_ROOT / "schemas").rglob("*.schema.json"))
-        + list((REPO_ROOT / "schemas" / "zk").glob("*.json"))
-        + list((REPO_ROOT / "hcl" / "schema").glob("*.json"))
-    ):
-        rel = sp.relative_to(REPO_ROOT).as_posix()
-        data = json.loads(sp.read_text(encoding="utf-8"))
-        Draft202012Validator.check_schema(data)
-        schemas[rel] = data
-        if "$id" in data:
-            resources.append((data["$id"], Resource.from_contents(data)))
-    registry = Registry().with_resources(resources)
+    schemas, registry, _validators = _get_cached_schema_bundle(REPO_ROOT, check_schemas=True)
 
     # 13A. Gap A: Lossless SI Unit Catalog exact math & MachineStateAndBridgeFrame
     unit_cat = json.loads((REPO_ROOT / "schemas" / "units" / "si_unit_catalog.json").read_text(encoding="utf-8"))
-    Draft202012Validator(schemas["schemas/units/si_unit_catalog.schema.json"], registry=registry).validate(unit_cat)
+    _get_cached_validator(schemas, registry, _validators, "schemas/units/si_unit_catalog.schema.json").validate(unit_cat)
     unit_lookup: dict[str, dict] = {}
     for q in unit_cat["quantities"]:
         for conv in q["display_conversions"]:
@@ -2149,7 +2147,7 @@ def check_gate_13_whole_ecosystem_gaps_a_through_f() -> list[str]:
 
     v030_doc = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_v030_ecosystem_gaps_vectors.json").read_text(encoding="utf-8"))
     ms_frame = v030_doc["machine_state_bridge_frame"]
-    Draft202012Validator(schemas["schemas/json/v1/telemetry_bridge.schema.json"], registry=registry).validate(ms_frame)
+    _get_cached_validator(schemas, registry, _validators, "schemas/json/v1/telemetry_bridge.schema.json").validate(ms_frame)
     if ms_frame["previous_state"] == ms_frame["current_state"]:
         errs.append("[Gate 13 RT7-05] MachineStateAndBridgeFrame self-transition (previous_state == current_state) prohibited")
     for mp in ms_frame["active_protocol_mappings"]:
@@ -2160,7 +2158,7 @@ def check_gate_13_whole_ecosystem_gaps_a_through_f() -> list[str]:
             errs.append(f"[Gate 13 Gap-A] Coherent SI target unit mismatch for {uc}")
 
     # 13B. Gap B: < 5 ms EdgeReflexInterrupt, KERS super-cap energy conservation & ISO 10218/25785 separation
-    rx_val = Draft202012Validator(schemas["schemas/json/v1/edge_reflex_safety.schema.json"], registry=registry)
+    rx_val = _get_cached_validator(schemas, registry, _validators, "schemas/json/v1/edge_reflex_safety.schema.json")
     for rx in v030_doc["edge_reflex_events"]:
         rx_val.validate(rx)
         if rx["sense_to_actuate_latency_s"] > rx["configured_latency_budget_s"]:
@@ -2183,7 +2181,7 @@ def check_gate_13_whole_ecosystem_gaps_a_through_f() -> list[str]:
                     errs.append(f"[Gate 13 RT6-03] Separation breach or dead PROFIsafe black-channel requires STO/SLS/PoseCollapse in {rx['interrupt_id']}")
 
     # 13C. Gap C: sigil-hcl Vibration, 2 MSPS Acoustic Emission & Tamper Sensor YAML validation
-    sens_val = Draft202012Validator(schemas["hcl/schema/sensor.json"], registry=registry)
+    sens_val = _get_cached_validator(schemas, registry, _validators, "hcl/schema/sensor.json")
     seen_modalities = set()
     for sf in sorted((REPO_ROOT / "hcl" / "sensors").glob("*.yaml")):
         sdoc = parse_strict_hcl_yaml(sf.read_text(encoding="utf-8"))
@@ -2197,7 +2195,7 @@ def check_gate_13_whole_ecosystem_gaps_a_through_f() -> list[str]:
 
     # 13D. Gap D: CMM / DimensionalInspectionSummary balloon balance & guardband disposition check
     cmm = v030_doc["dimensional_inspection_summary"]
-    Draft202012Validator(schemas["schemas/json/v1/dimensional_inspection.schema.json"], registry=registry).validate(cmm)
+    _get_cached_validator(schemas, registry, _validators, "schemas/json/v1/dimensional_inspection.schema.json").validate(cmm)
     count_sum = cmm["accepted_within_guardband_count"] + cmm["guardband_referee_hold_count"] + cmm["out_of_tolerance_count"]
     if count_sum != cmm["total_characteristics_inspected"] or len(cmm["characteristic_summaries"]) != cmm["total_characteristics_inspected"]:
         errs.append("[Gate 13 Gap-D] CMM characteristic counts do not sum to total_characteristics_inspected")
@@ -2218,10 +2216,10 @@ def check_gate_13_whole_ecosystem_gaps_a_through_f() -> list[str]:
 
     # 13E. Gap E: sigil-sdk ~200-line adapter manifest & sigil-sim anti-spoofing scenario validation
     ad_doc = parse_strict_hcl_yaml((REPO_ROOT / "tests" / "sdk" / "sigil-adapter.sample.yaml").read_text(encoding="utf-8"))
-    Draft202012Validator(schemas["schemas/sdk/sigil-adapter.schema.json"], registry=registry).validate(ad_doc)
+    _get_cached_validator(schemas, registry, _validators, "schemas/sdk/sigil-adapter.schema.json").validate(ad_doc)
 
     sim_doc = json.loads((REPO_ROOT / "tests" / "sim" / "aircut_and_drycycle_spoof_scenarios.json").read_text(encoding="utf-8"))
-    Draft202012Validator(schemas["schemas/sim/fault_spoof_scenario.schema.json"], registry=registry).validate(sim_doc)
+    _get_cached_validator(schemas, registry, _validators, "schemas/sim/fault_spoof_scenario.schema.json").validate(sim_doc)
     for sc in sim_doc["scenarios"]:
         calc_def = (sc["modeled_expected_energy_j"] - sc["observed_electrical_energy_j"]) / sc["modeled_expected_energy_j"]
         if abs(calc_def - sc["energy_deficit_ratio"]) > 1e-5:
@@ -2235,7 +2233,7 @@ def check_gate_13_whole_ecosystem_gaps_a_through_f() -> list[str]:
     if vc_ctx.get("@context", {}).get("@version") != 1.1 or not vc_ctx.get("@context", {}).get("@protected"):
         errs.append("[Gate 13 Gap-F] sigil_vc_v2_dpp.jsonld must enforce JSON-LD 1.1 with @protected: true")
 
-    vc_val = Draft202012Validator(schemas["schemas/json/v1/verifiable_credentials_infra.schema.json"], registry=registry)
+    vc_val = _get_cached_validator(schemas, registry, _validators, "schemas/json/v1/verifiable_credentials_infra.schema.json")
     for item in v030_doc["vc_and_infra_envelopes"]:
         vc_val.validate(item)
         if "external_oracle" in item:
@@ -2315,20 +2313,7 @@ def check_gate_14_standards_and_cryptographic_compliance() -> list[str]:
     from jsonschema import Draft202012Validator
     from referencing import Registry, Resource
 
-    schemas = {}
-    resources = []
-    for sp in (
-        list((REPO_ROOT / "schemas").rglob("*.schema.json"))
-        + list((REPO_ROOT / "schemas" / "zk").glob("*.json"))
-        + list((REPO_ROOT / "hcl" / "schema").glob("*.json"))
-    ):
-        rel = sp.relative_to(REPO_ROOT).as_posix()
-        data = json.loads(sp.read_text(encoding="utf-8"))
-        Draft202012Validator.check_schema(data)
-        schemas[rel] = data
-        if "$id" in data:
-            resources.append((data["$id"], Resource.from_contents(data)))
-    registry = Registry().with_resources(resources)
+    schemas, registry, _validators = _get_cached_schema_bundle(REPO_ROOT, check_schemas=True)
 
     sys.path.insert(0, str(REPO_ROOT / "gen" / "python"))
     from sigil_spec.v1.types import (
@@ -2541,7 +2526,7 @@ def check_gate_14_standards_and_cryptographic_compliance() -> list[str]:
 
     # 14G. STD-07: W3C VC Data Model v2.0 (15 May 2025 Rec) Validation + DataIntegrityProof Verification
     vc_doc = vec["w3c_vc_v2_espr_dpp_credential"]
-    Draft202012Validator(schemas["schemas/credentials/w3c_vc_v2_credential.schema.json"], registry=registry).validate(vc_doc)
+    _get_cached_validator(schemas, registry, _validators, "schemas/credentials/w3c_vc_v2_credential.schema.json").validate(vc_doc)
     if "validUntil" in vc_doc and vc_doc["validUntil"] <= vc_doc["validFrom"]:
         errs.append("[Gate 14 M22] W3C VC v2.0 validUntil must be strictly after validFrom")
     vc_iss_id = vc_doc["issuer"]["id"] if isinstance(vc_doc["issuer"], dict) else vc_doc["issuer"]
@@ -2568,7 +2553,7 @@ def check_gate_14_standards_and_cryptographic_compliance() -> list[str]:
 
     # 14I. STD-10: 28-Standard Traceability Matrix Verification
     st_doc = json.loads((REPO_ROOT / "spec" / "standards" / "standards_traceability_matrix.json").read_text(encoding="utf-8"))
-    Draft202012Validator(schemas["schemas/standards/standards_traceability_matrix.schema.json"], registry=registry).validate(st_doc)
+    _get_cached_validator(schemas, registry, _validators, "schemas/standards/standards_traceability_matrix.schema.json").validate(st_doc)
     for st in st_doc["standards"]:
         for art in st["enforcing_artifacts"]:
             if not (REPO_ROOT / art).exists():
@@ -2593,14 +2578,19 @@ def check_gate_14_standards_and_cryptographic_compliance() -> list[str]:
 def check_gate_15_cross_vendor_verify_spec_and_compiler_hygiene() -> list[str]:
     """Gate 15: Executes scripts/verify_spec.py (SPEC-06.2) and audits generated Rust/TS/Solidity/Rego hygiene (AUD-01..12)."""
     errs: list[str] = []
-    proc = subprocess.run(
-        [sys.executable, str(REPO_ROOT / "scripts" / "verify_spec.py")],
-        cwd=str(REPO_ROOT),
-        capture_output=True,
-        text=True,
-    )
-    if proc.returncode != 0:
-        errs.append(f"[Gate 15 verify_spec.py] {proc.stderr.strip() or proc.stdout.strip()}")
+    scripts_dir_g15 = str(REPO_ROOT / "scripts")
+    if scripts_dir_g15 not in sys.path:
+        sys.path.insert(0, scripts_dir_g15)
+    import verify_spec as _g15_vs
+    _orig_vs_root = _g15_vs.REPO_ROOT
+    _g15_vs.REPO_ROOT = REPO_ROOT
+    try:
+        for _ve in _g15_vs.verify_ieee1459_three_phase_physics():
+            errs.append(f"[Gate 15 verify_spec] {_ve}")
+        for _ve in _g15_vs.verify_jcs_cryptographic_signatures_and_binary_vectors():
+            errs.append(f"[Gate 15 verify_spec] {_ve}")
+    finally:
+        _g15_vs.REPO_ROOT = _orig_vs_root
 
     rs_txt = (REPO_ROOT / "gen" / "rust" / "src" / "sigil_v1.rs").read_text(encoding="utf-8")
     unconditional_structs = re.findall(r'(?<!#\[cfg\(feature = "alloc"\)\]\n)#\[derive[^\]]+\]\npub struct ([A-Za-z0-9_]+)', rs_txt)

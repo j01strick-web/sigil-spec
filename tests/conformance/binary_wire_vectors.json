@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Deterministic Binary Protobuf v3 Wire Vectors Across 8 Core Domains (SPEC-06.2 & FEAT-C \u2014 v0.5.1)",
-  "spec_version": "0.6.2",
+  "spec_version": "0.6.3",
   "vectors": [
     {
       "vector_id": "bin-01-telemetry-envelope",

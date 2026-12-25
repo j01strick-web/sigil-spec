@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import functools
 import bz2
 import json
 import lzma
@@ -79,6 +80,27 @@ PRIVATE_ONLY_WITNESS_KEYS = {
 
 COORD_AXIS_KEYS = {"x", "y", "z", "a", "b", "c", "u", "w", "i", "j", "k"}
 
+FORBIDDEN_ZK_KEY_MASTER_RE = re.compile(
+    "|".join(f"(?:{p.pattern})" for p in FORBIDDEN_ZK_KEY_PATTERNS),
+    re.IGNORECASE,
+)
+_GCODE_ICASE_RE = re.compile(
+    "|".join(f"(?:{p.pattern.replace('(?m)', '')})" for p in FORBIDDEN_GCODE_VALUE_PATTERNS if (p.flags & re.IGNORECASE)),
+    re.IGNORECASE | re.MULTILINE,
+)
+_GCODE_CASE_RE = re.compile(
+    "|".join(f"(?:{p.pattern.replace('(?m)', '')})" for p in FORBIDDEN_GCODE_VALUE_PATTERNS if not (p.flags & re.IGNORECASE)),
+    re.MULTILINE,
+)
+_HEX_RE = re.compile(r"[0-9a-fA-F]+")
+_LOWER_HEX_RE = re.compile(r"[0-9a-f]+")
+_B32_RE = re.compile(r"[A-Z2-7]+=*")
+_B64_RE = re.compile(r"[A-Za-z0-9+/_-]+={0,2}")
+_B85_PUNCT_RE = re.compile(r"[!#$%&()*;<=>?@^_`{|}~]")
+_FE_HEX64_RE = re.compile(r"[0-9a-f]{64}")
+_SNAKE_RE1 = re.compile(r"([A-Z]+)([A-Z][a-z])")
+_SNAKE_RE2 = re.compile(r"([a-z0-9])([A-Z])")
+
 
 def loads_strict_json(text: str) -> Any:
     def _no_dups(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -92,23 +114,28 @@ def loads_strict_json(text: str) -> Any:
 
 
 def _fold_unicode_for_matching(s: str) -> str:
+    if s.isascii() and "\r" not in s and "\\u" not in s:
+        return s
     cleaned = s.replace("\r\n", "\n").replace("\r", "\n")
     cleaned = ZERO_WIDTH_RE.sub("", cleaned)
     if "\\u" in cleaned:
         cleaned = UNICODE_ESCAPE_RE.sub(lambda m: chr(int(m.group(1), 16)), cleaned)
+    if cleaned.isascii():
+        return cleaned
     nfkc = unicodedata.normalize("NFKC", cleaned)
     nfkd = unicodedata.normalize("NFKD", nfkc)
     return "".join(ch for ch in nfkd if unicodedata.category(ch) != "Mn")
 
 
+@functools.lru_cache(maxsize=2048)
 def normalize_identifier_to_snake(key: str) -> str:
     folded = _fold_unicode_for_matching(key)
-    s1 = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", folded.replace("-", "_").replace(".", "_"))
-    return re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", s1).lower()
+    s1 = _SNAKE_RE1.sub(r"\1_\2", folded.replace("-", "_").replace(".", "_"))
+    return _SNAKE_RE2.sub(r"\1_\2", s1).lower()
 
 
 def check_field_element_hex(fe_hex: str, scalar_field: str, ctx: str) -> list[str]:
-    if not isinstance(fe_hex, str) or len(fe_hex) != 64 or not re.fullmatch(r"[0-9a-f]{64}", fe_hex):
+    if not isinstance(fe_hex, str) or len(fe_hex) != 64 or not _FE_HEX64_RE.fullmatch(fe_hex):
         return [f"{ctx}: invalid 64-hex field element `{fe_hex}`"]
     val = int(fe_hex, 16)
     modulus = PALLAS_FP_MODULUS if scalar_field == "ZK_SCALAR_FIELD_PALLAS_FP" else BN254_FR_MODULUS
@@ -118,14 +145,12 @@ def check_field_element_hex(fe_hex: str, scalar_field: str, ctx: str) -> list[st
 
 
 def _matches_gcode_pattern(s: str) -> bool:
-    for vpat in FORBIDDEN_GCODE_VALUE_PATTERNS:
-        if vpat.search(s):
-            return True
+    if _GCODE_ICASE_RE.search(s) or _GCODE_CASE_RE.search(s):
+        return True
     if ";" in s or "(" in s:
         stripped_nc = INLINE_NC_COMMENT_RE.sub(" ", s)
-        for vpat in FORBIDDEN_GCODE_VALUE_PATTERNS:
-            if vpat.search(stripped_nc):
-                return True
+        if _GCODE_ICASE_RE.search(stripped_nc) or _GCODE_CASE_RE.search(stripped_nc):
+            return True
     return False
 
 
@@ -179,13 +204,13 @@ def _decode_candidates_one_layer(folded: str) -> list[tuple[str, str]]:
         if u != folded:
             out.append(("URL", u))
 
-    if len(folded) >= 16 and len(folded) % 2 == 0 and re.fullmatch(r"[0-9a-fA-F]+", folded):
+    if len(folded) >= 16 and (len(folded) & 1) == 0 and _HEX_RE.fullmatch(folded):
         try:
             out.extend(_extract_raw_or_compressed_utf8(bytes.fromhex(folded), "Hex"))
         except Exception:
             pass
 
-    if len(folded) >= 16 and re.fullmatch(r"[A-Z2-7]+=*", folded):
+    if len(folded) >= 16 and _B32_RE.fullmatch(folded):
         pad32 = folded + ("=" * ((8 - (len(folded) % 8)) % 8))
         try:
             out.extend(_extract_raw_or_compressed_utf8(base64.b32decode(pad32), "Base32"))
@@ -194,8 +219,8 @@ def _decode_candidates_one_layer(folded: str) -> list[tuple[str, str]]:
 
     if (
         len(folded) >= 12
-        and not re.fullmatch(r"[0-9a-f]+", folded)
-        and re.fullmatch(r"[A-Za-z0-9+/_-]+={0,2}", folded)
+        and not _LOWER_HEX_RE.fullmatch(folded)
+        and _B64_RE.fullmatch(folded)
     ):
         padded = folded + ("=" * ((4 - (len(folded) % 4)) % 4))
         for tag, decoder in (("Base64", base64.b64decode), ("Base64url", base64.urlsafe_b64decode)):
@@ -210,7 +235,7 @@ def _decode_candidates_one_layer(folded: str) -> list[tuple[str, str]]:
         len(folded) >= 15
         and not any(ch.isspace() for ch in folded)
         and not folded.startswith(("http://", "https://", "urn:", "did:"))
-        and re.search(r"[!#$%&()*;<=>?@^_`{|}~]", folded) is not None
+        and _B85_PUNCT_RE.search(folded) is not None
     ):
         for tag, b85_dec in (("Base85", base64.b85decode), ("Ascii85", base64.a85decode)):
             try:
@@ -291,10 +316,8 @@ def lint_json_object(
             for k, v in reversed(list(cur_obj.items())):
                 nxt_path = f"{cur_path}.{k}"
                 norm_k = normalize_identifier_to_snake(k)
-                if k != "$comment":
-                    for kpat in FORBIDDEN_ZK_KEY_PATTERNS:
-                        if kpat.search(norm_k):
-                            errs.append(f"[ZK Leak] Prohibited G-code / toolpath / cycle-time field `{k}` at {nxt_path}")
+                if k != "$comment" and FORBIDDEN_ZK_KEY_MASTER_RE.search(norm_k):
+                    errs.append(f"[ZK Leak] Prohibited G-code / toolpath / cycle-time field `{k}` at {nxt_path}")
                 if is_public_proof and norm_k in PRIVATE_ONLY_WITNESS_KEYS:
                     errs.append(f"[ZK Witness Leak] Private witness key `{k}` leaked inside public proof envelope at {nxt_path}")
                 if norm_k.endswith("_fe") and isinstance(v, str):

@@ -1,6 +1,6 @@
 {
   "name": "@sigil-protocol/sigil-spec",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "license": "Apache-2.0",
   "protobuf_package": "sigil.v1",
   "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -165,5 +165,5 @@
     "offline_schema_catalog": "schemas/schema_catalog.json",
     "cryptographic_bill_of_materials": "spec/security/sigil-spec.cbom.json"
   },
-  "phase_gate": "v0.6.2 Drop F \u2014 Additive Standards Complete (All 74/74 BP Items & 66 Traced Standards; SPEC-06 Deferred to Phase 2)"
+  "phase_gate": "v0.6.3 Drop G \u2014 Secure Repo Optimization & Verified Before/After Benchmark (Zero Wire Changes; SPEC-06 Deferred to Phase 2)"
 }

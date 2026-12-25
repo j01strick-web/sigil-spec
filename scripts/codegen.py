@@ -900,6 +900,358 @@ where
         "    }",
         "}",
         "",
+        "pub trait WireMessage: Default + Sized {",
+        "    fn encoded_len(&self) -> Result<usize, WireError>;",
+        "    fn encode_proto(&self, out: &mut [u8]) -> Result<usize, WireError>;",
+        "    fn merge_proto(&mut self, input: &[u8]) -> Result<(), WireError>;",
+        "}",
+        "",
+        "#[inline]",
+        "pub fn submsg_field_len<T: WireMessage>(field_number: u32, sub: &T) -> Result<usize, WireError> {",
+        "    let sub_len = sub.encoded_len()?;",
+        "    Ok(tag_len(field_number) + varint_len(sub_len as u64) + sub_len)",
+        "}",
+        "",
+        "#[inline]",
+        "pub fn opt_submsg_len<T: WireMessage>(field_number: u32, opt: &Option<T>) -> Result<usize, WireError> {",
+        "    match opt {",
+        "        Some(sub) => submsg_field_len(field_number, sub),",
+        "        None => Ok(0),",
+        "    }",
+        "}",
+        "",
+        "#[inline]",
+        "pub fn encode_submsg_field<T: WireMessage>(field_number: u32, sub: &T, out: &mut [u8]) -> Result<usize, WireError> {",
+        "    let sub_len = sub.encoded_len()?;",
+        "    let mut off = encode_tag(field_number, WIRE_TYPE_LEN, out)?;",
+        "    off += encode_varint(sub_len as u64, &mut out[off..])?;",
+        "    if off + sub_len > out.len() {",
+        "        return Err(WireError::BufferTooSmall);",
+        "    }",
+        "    off += sub.encode_proto(&mut out[off..off + sub_len])?;",
+        "    Ok(off)",
+        "}",
+        "",
+        "#[inline]",
+        "pub fn encode_opt_submsg<T: WireMessage>(field_number: u32, opt: &Option<T>, out: &mut [u8]) -> Result<usize, WireError> {",
+        "    match opt {",
+        "        Some(sub) => encode_submsg_field(field_number, sub, out),",
+        "        None => Ok(0),",
+        "    }",
+        "}",
+        "",
+        "#[inline]",
+        "pub fn merge_opt_submsg<T: WireMessage>(wtype: u32, input: &[u8], dst: &mut Option<T>) -> Result<usize, WireError> {",
+        "    if wtype != WIRE_TYPE_LEN {",
+        "        return Err(WireError::InvalidWireType);",
+        "    }",
+        "    let (b, n) = decode_len_slice(input)?;",
+        "    dst.get_or_insert_default().merge_proto(b)?;",
+        "    Ok(n)",
+        "}",
+        "",
+        "#[inline]",
+        "pub const fn opt_fixed32_len<T>(field_number: u32, opt: &Option<T>) -> usize {",
+        "    if opt.is_some() { tag_len(field_number) + 35 } else { 0 }",
+        "}",
+        "",
+        "#[inline]",
+        "pub fn encode_opt_sha256(field_number: u32, opt: &Option<Sha256Digest>, out: &mut [u8]) -> Result<usize, WireError> {",
+        "    let Some(sub) = opt else { return Ok(0); };",
+        "    let mut off = encode_tag(field_number, WIRE_TYPE_LEN, out)?;",
+        "    off += encode_varint(34, &mut out[off..])?;",
+        "    if off + 34 > out.len() {",
+        "        return Err(WireError::BufferTooSmall);",
+        "    }",
+        "    off += sub.encode_always_32(&mut out[off..off + 34])?;",
+        "    Ok(off)",
+        "}",
+        "",
+        "#[inline]",
+        "pub fn encode_opt_zkfe(field_number: u32, opt: &Option<ZkFieldElement>, out: &mut [u8]) -> Result<usize, WireError> {",
+        "    let Some(sub) = opt else { return Ok(0); };",
+        "    let mut off = encode_tag(field_number, WIRE_TYPE_LEN, out)?;",
+        "    off += encode_varint(34, &mut out[off..])?;",
+        "    if off + 34 > out.len() {",
+        "        return Err(WireError::BufferTooSmall);",
+        "    }",
+        "    off += sub.encode_always_32(&mut out[off..off + 34])?;",
+        "    Ok(off)",
+        "}",
+        "",
+        "#[inline]",
+        "pub fn decode_u32_field(wtype: u32, input: &[u8], dst: &mut u32) -> Result<usize, WireError> {",
+        "    if wtype != WIRE_TYPE_VARINT { return Err(WireError::InvalidWireType); }",
+        "    let (v, n) = decode_varint(input)?;",
+        "    *dst = u32::try_from(v).map_err(|_| WireError::VarintOverflow)?;",
+        "    Ok(n)",
+        "}",
+        "",
+        "#[inline]",
+        "pub fn decode_u64_field(wtype: u32, input: &[u8], dst: &mut u64) -> Result<usize, WireError> {",
+        "    if wtype != WIRE_TYPE_VARINT { return Err(WireError::InvalidWireType); }",
+        "    let (v, n) = decode_varint(input)?;",
+        "    *dst = v;",
+        "    Ok(n)",
+        "}",
+        "",
+        "#[inline]",
+        "pub fn decode_i32_field(wtype: u32, input: &[u8], dst: &mut i32) -> Result<usize, WireError> {",
+        "    if wtype != WIRE_TYPE_VARINT { return Err(WireError::InvalidWireType); }",
+        "    let (v, n) = decode_varint(input)?;",
+        "    *dst = v as i32;",
+        "    Ok(n)",
+        "}",
+        "",
+        "#[inline]",
+        "pub fn decode_i64_field(wtype: u32, input: &[u8], dst: &mut i64) -> Result<usize, WireError> {",
+        "    if wtype != WIRE_TYPE_VARINT { return Err(WireError::InvalidWireType); }",
+        "    let (v, n) = decode_varint(input)?;",
+        "    *dst = v as i64;",
+        "    Ok(n)",
+        "}",
+        "",
+        "#[inline]",
+        "pub fn decode_bool_field(wtype: u32, input: &[u8], dst: &mut bool) -> Result<usize, WireError> {",
+        "    if wtype != WIRE_TYPE_VARINT { return Err(WireError::InvalidWireType); }",
+        "    let (v, n) = decode_varint(input)?;",
+        "    *dst = match v { 0 => false, 1 => true, _ => return Err(WireError::InvalidValue) };",
+        "    Ok(n)",
+        "}",
+        "",
+        "#[inline]",
+        "pub fn decode_f64_field(wtype: u32, input: &[u8], dst: &mut f64) -> Result<usize, WireError> {",
+        "    if wtype != WIRE_TYPE_FIXED64 { return Err(WireError::InvalidWireType); }",
+        "    let (v, n) = decode_f64_value(input)?;",
+        "    *dst = v;",
+        "    Ok(n)",
+        "}",
+        "",
+        "#[inline]",
+        "pub fn decode_enum_field<E>(wtype: u32, input: &[u8], from_i32: fn(i32) -> Option<E>, dst: &mut E) -> Result<usize, WireError> {",
+        "    if wtype != WIRE_TYPE_VARINT { return Err(WireError::InvalidWireType); }",
+        "    let (v, n) = decode_varint(input)?;",
+        "    let ev = i32::try_from(v).map_err(|_| WireError::VarintOverflow)?;",
+        "    *dst = from_i32(ev).ok_or(WireError::InvalidValue)?;",
+        "    Ok(n)",
+        "}",
+        "",
+        "#[inline]",
+        "pub fn decode_msg_checked<T: WireMessage>(input: &[u8]) -> Result<T, WireError> {",
+        "    if input.len() > MAX_WIRE_MESSAGE_BYTES { return Err(WireError::InvalidLength); }",
+        "    let mut msg = T::default();",
+        "    msg.merge_proto(input)?;",
+        "    Ok(msg)",
+        "}",
+        "",
+        "#[cfg(feature = \"alloc\")]",
+        "#[inline]",
+        "pub fn encode_msg_to_vec<T: WireMessage>(msg: &T) -> Result<Vec<u8>, WireError> {",
+        "    let n = msg.encoded_len()?;",
+        "    let mut buf = alloc::vec![0u8; n];",
+        "    let written = msg.encode_proto(&mut buf)?;",
+        "    debug_assert_eq!(written, n);",
+        "    Ok(buf)",
+        "}",
+        "",
+        "#[cfg(feature = \"alloc\")]",
+        "#[inline]",
+        "pub fn decode_string_field(wtype: u32, input: &[u8], dst: &mut String) -> Result<usize, WireError> {",
+        "    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }",
+        "    let (b, n) = decode_len_slice(input)?;",
+        "    let s = core::str::from_utf8(b).map_err(|_| WireError::InvalidUtf8)?;",
+        "    *dst = String::from(s);",
+        "    Ok(n)",
+        "}",
+        "",
+        "#[cfg(feature = \"alloc\")]",
+        "#[inline]",
+        "pub fn decode_bytes_field(wtype: u32, input: &[u8], dst: &mut Vec<u8>) -> Result<usize, WireError> {",
+        "    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }",
+        "    let (b, n) = decode_len_slice(input)?;",
+        "    *dst = Vec::from(b);",
+        "    Ok(n)",
+        "}",
+        "",
+        "#[cfg(feature = \"alloc\")]",
+        "#[inline]",
+        "pub fn repeated_f64_len(field_number: u32, vals: &[f64]) -> Result<usize, WireError> {",
+        "    if vals.is_empty() { return Ok(0); }",
+        "    for &v in vals {",
+        "        let _ = canonicalize_f64(v).map_err(|_| WireError::NonFiniteFloat)?;",
+        "    }",
+        "    let payload_len = vals.len() * 8;",
+        "    Ok(tag_len(field_number) + varint_len(payload_len as u64) + payload_len)",
+        "}",
+        "",
+        "#[cfg(feature = \"alloc\")]",
+        "#[inline]",
+        "pub fn encode_repeated_f64(field_number: u32, vals: &[f64], out: &mut [u8]) -> Result<usize, WireError> {",
+        "    if vals.is_empty() { return Ok(0); }",
+        "    let payload_len = vals.len() * 8;",
+        "    let mut off = encode_tag(field_number, WIRE_TYPE_LEN, out)?;",
+        "    off += encode_varint(payload_len as u64, &mut out[off..])?;",
+        "    if off + payload_len > out.len() { return Err(WireError::BufferTooSmall); }",
+        "    for &v in vals {",
+        "        let canon = canonicalize_f64(v).map_err(|_| WireError::NonFiniteFloat)?;",
+        "        out[off..off + 8].copy_from_slice(&canon.to_le_bytes());",
+        "        off += 8;",
+        "    }",
+        "    Ok(off)",
+        "}",
+        "",
+        "#[cfg(feature = \"alloc\")]",
+        "#[inline]",
+        "pub fn merge_repeated_f64(wtype: u32, input: &[u8], dst: &mut Vec<f64>) -> Result<usize, WireError> {",
+        "    if wtype == WIRE_TYPE_LEN {",
+        "        let (b, n) = decode_len_slice(input)?;",
+        "        if (b.len() & 7) != 0 { return Err(WireError::InvalidLength); }",
+        "        let add_cnt = b.len() / 8;",
+        "        if dst.len().saturating_add(add_cnt) > MAX_REPEATED_ELEMENTS {",
+        "            return Err(WireError::TooManyRepeatedElements);",
+        "        }",
+        "        for chunk in b.chunks_exact(8) {",
+        "            let (v, _) = decode_f64_value(chunk)?;",
+        "            dst.push(v);",
+        "        }",
+        "        Ok(n)",
+        "    } else if wtype == WIRE_TYPE_FIXED64 {",
+        "        if dst.len() >= MAX_REPEATED_ELEMENTS { return Err(WireError::TooManyRepeatedElements); }",
+        "        let (v, n) = decode_f64_value(input)?;",
+        "        dst.push(v);",
+        "        Ok(n)",
+        "    } else {",
+        "        Err(WireError::InvalidWireType)",
+        "    }",
+        "}",
+        "",
+        "#[cfg(feature = \"alloc\")]",
+        "#[inline]",
+        "pub fn repeated_string_len(field_number: u32, vals: &[String]) -> usize {",
+        "    let mut total = 0usize;",
+        "    for elem in vals {",
+        "        let b = elem.as_bytes();",
+        "        total += tag_len(field_number) + varint_len(b.len() as u64) + b.len();",
+        "    }",
+        "    total",
+        "}",
+        "",
+        "#[cfg(feature = \"alloc\")]",
+        "#[inline]",
+        "pub fn encode_repeated_string(field_number: u32, vals: &[String], out: &mut [u8]) -> Result<usize, WireError> {",
+        "    let mut off = 0usize;",
+        "    for elem in vals {",
+        "        let b = elem.as_bytes();",
+        "        off += encode_tag(field_number, WIRE_TYPE_LEN, &mut out[off..])?;",
+        "        off += encode_varint(b.len() as u64, &mut out[off..])?;",
+        "        if off + b.len() > out.len() { return Err(WireError::BufferTooSmall); }",
+        "        out[off..off + b.len()].copy_from_slice(b);",
+        "        off += b.len();",
+        "    }",
+        "    Ok(off)",
+        "}",
+        "",
+        "#[cfg(feature = \"alloc\")]",
+        "#[inline]",
+        "pub fn merge_repeated_string(wtype: u32, input: &[u8], dst: &mut Vec<String>) -> Result<usize, WireError> {",
+        "    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }",
+        "    if dst.len() >= MAX_REPEATED_ELEMENTS { return Err(WireError::TooManyRepeatedElements); }",
+        "    let (b, n) = decode_len_slice(input)?;",
+        "    let s = core::str::from_utf8(b).map_err(|_| WireError::InvalidUtf8)?;",
+        "    dst.push(String::from(s));",
+        "    Ok(n)",
+        "}",
+        "",
+        "#[cfg(feature = \"alloc\")]",
+        "#[inline]",
+        "pub fn repeated_bytes_len(field_number: u32, vals: &[Vec<u8>]) -> usize {",
+        "    let mut total = 0usize;",
+        "    for elem in vals {",
+        "        total += tag_len(field_number) + varint_len(elem.len() as u64) + elem.len();",
+        "    }",
+        "    total",
+        "}",
+        "",
+        "#[cfg(feature = \"alloc\")]",
+        "#[inline]",
+        "pub fn encode_repeated_bytes(field_number: u32, vals: &[Vec<u8>], out: &mut [u8]) -> Result<usize, WireError> {",
+        "    let mut off = 0usize;",
+        "    for elem in vals {",
+        "        off += encode_tag(field_number, WIRE_TYPE_LEN, &mut out[off..])?;",
+        "        off += encode_varint(elem.len() as u64, &mut out[off..])?;",
+        "        if off + elem.len() > out.len() { return Err(WireError::BufferTooSmall); }",
+        "        out[off..off + elem.len()].copy_from_slice(elem);",
+        "        off += elem.len();",
+        "    }",
+        "    Ok(off)",
+        "}",
+        "",
+        "#[cfg(feature = \"alloc\")]",
+        "#[inline]",
+        "pub fn merge_repeated_bytes(wtype: u32, input: &[u8], dst: &mut Vec<Vec<u8>>) -> Result<usize, WireError> {",
+        "    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }",
+        "    if dst.len() >= MAX_REPEATED_ELEMENTS { return Err(WireError::TooManyRepeatedElements); }",
+        "    let (b, n) = decode_len_slice(input)?;",
+        "    dst.push(b.to_vec());",
+        "    Ok(n)",
+        "}",
+        "",
+        "#[cfg(feature = \"alloc\")]",
+        "#[inline]",
+        "pub fn repeated_submsg_len<T: WireMessage>(field_number: u32, vals: &[T]) -> Result<usize, WireError> {",
+        "    let mut total = 0usize;",
+        "    for elem in vals {",
+        "        total += submsg_field_len(field_number, elem)?;",
+        "    }",
+        "    Ok(total)",
+        "}",
+        "",
+        "#[cfg(feature = \"alloc\")]",
+        "#[inline]",
+        "pub fn encode_repeated_submsg<T: WireMessage>(field_number: u32, vals: &[T], out: &mut [u8]) -> Result<usize, WireError> {",
+        "    let mut off = 0usize;",
+        "    for elem in vals {",
+        "        off += encode_submsg_field(field_number, elem, &mut out[off..])?;",
+        "    }",
+        "    Ok(off)",
+        "}",
+        "",
+        "#[cfg(feature = \"alloc\")]",
+        "#[inline]",
+        "pub fn merge_repeated_submsg<T: WireMessage>(wtype: u32, input: &[u8], dst: &mut Vec<T>) -> Result<usize, WireError> {",
+        "    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }",
+        "    if dst.len() >= MAX_REPEATED_ELEMENTS { return Err(WireError::TooManyRepeatedElements); }",
+        "    let (b, n) = decode_len_slice(input)?;",
+        "    dst.push(decode_msg_checked::<T>(b)?);",
+        "    Ok(n)",
+        "}",
+        "",
+        "#[cfg(feature = \"alloc\")]",
+        "#[inline]",
+        "pub fn encode_repeated_sha256(field_number: u32, vals: &[Sha256Digest], out: &mut [u8]) -> Result<usize, WireError> {",
+        "    let mut off = 0usize;",
+        "    for elem in vals {",
+        "        off += encode_tag(field_number, WIRE_TYPE_LEN, &mut out[off..])?;",
+        "        off += encode_varint(34, &mut out[off..])?;",
+        "        if off + 34 > out.len() { return Err(WireError::BufferTooSmall); }",
+        "        off += elem.encode_always_32(&mut out[off..off + 34])?;",
+        "    }",
+        "    Ok(off)",
+        "}",
+        "",
+        "#[cfg(feature = \"alloc\")]",
+        "#[inline]",
+        "pub fn encode_repeated_zkfe(field_number: u32, vals: &[ZkFieldElement], out: &mut [u8]) -> Result<usize, WireError> {",
+        "    let mut off = 0usize;",
+        "    for elem in vals {",
+        "        off += encode_tag(field_number, WIRE_TYPE_LEN, &mut out[off..])?;",
+        "        off += encode_varint(34, &mut out[off..])?;",
+        "        if off + 34 > out.len() { return Err(WireError::BufferTooSmall); }",
+        "        off += elem.encode_always_32(&mut out[off..off + 34])?;",
+        "    }",
+        "    Ok(off)",
+        "}",
+        "",
         "impl Sha256Digest {",
         "    #[inline]",
         "    pub fn encoded_len(&self) -> Result<usize, WireError> {",
@@ -1012,11 +1364,20 @@ where
         "    }",
         "",
         "    pub fn decode_proto(input: &[u8]) -> Result<Self, WireError> {",
-        "        if input.len() > MAX_WIRE_MESSAGE_BYTES { return Err(WireError::InvalidLength); }",
-        "        let mut msg = Self::default();",
-        "        msg.merge_proto(input)?; ",
-        "        Ok(msg)",
+        "        decode_msg_checked(input)",
         "    }",
+        "}",
+        "",
+        "impl WireMessage for Sha256Digest {",
+        "    #[inline] fn encoded_len(&self) -> Result<usize, WireError> { Self::encoded_len(self) }",
+        "    #[inline] fn encode_proto(&self, out: &mut [u8]) -> Result<usize, WireError> { Self::encode_proto(self, out) }",
+        "    #[inline] fn merge_proto(&mut self, input: &[u8]) -> Result<(), WireError> { Self::merge_proto(self, input) }",
+        "}",
+        "",
+        "impl WireMessage for ZkFieldElement {",
+        "    #[inline] fn encoded_len(&self) -> Result<usize, WireError> { Self::encoded_len(self) }",
+        "    #[inline] fn encode_proto(&self, out: &mut [u8]) -> Result<usize, WireError> { Self::encode_proto(self, out) }",
+        "    #[inline] fn merge_proto(&mut self, input: &[u8]) -> Result<(), WireError> { Self::merge_proto(self, input) }",
         "}",
         "",
     ]
@@ -1034,7 +1395,6 @@ where
                 wire_lines.append('#[cfg(feature = "alloc")]')
             wire_lines.append(f"impl {mname} {{")
 
-            # 1. encoded_len(&self)
             wire_lines.append("    pub fn encoded_len(&self) -> Result<usize, WireError> {")
             wire_lines.append("        let mut total = 0usize;")
             emitted_oneofs_len: set[int] = set()
@@ -1050,43 +1410,25 @@ where
                     o = oneofs[oi]
                     o_enum = f"{mname}{snake_to_pascal(o['name'])}"
                     wire_lines.append(f"        if let Some(ov) = &self.{o['name']} {{")
-                    wire_lines.append("            match ov {")
+                    wire_lines.append("            total += match ov {")
                     for vf in o["fields"]:
                         vp = snake_to_pascal(vf["name"])
-                        vnum = vf["number"]
-                        wire_lines.append(f"                {o_enum}::{vp}(sub) => {{")
-                        wire_lines.append("                    let sub_len = sub.encoded_len()?;")
-                        wire_lines.append(f"                    total += tag_len({vnum}) + varint_len(sub_len as u64) + sub_len;")
-                        wire_lines.append("                }")
-                    wire_lines.append("            }")
+                        wire_lines.append(f"                {o_enum}::{vp}(sub) => submsg_field_len({vf['number']}, sub)?,")
+                    wire_lines.append("            };")
                     wire_lines.append("        }")
                     continue
 
                 if f["repeated"]:
                     if ft == "double":
-                        wire_lines.append(f"        if !self.{fn_rs}.is_empty() {{")
-                        wire_lines.append(f"            for &v in &self.{fn_rs} {{")
-                        wire_lines.append("                let _ = canonicalize_f64(v).map_err(|_| WireError::NonFiniteFloat)?;")
-                        wire_lines.append("            }")
-                        wire_lines.append(f"            let payload_len = self.{fn_rs}.len() * 8;")
-                        wire_lines.append(f"            total += tag_len({num}) + varint_len(payload_len as u64) + payload_len;")
-                        wire_lines.append("        }")
+                        wire_lines.append(f"        total += repeated_f64_len({num}, &self.{fn_rs})?;")
                     elif ft in STACK_FIXED_BYTES_MSGS:
-                        wire_lines.append(f"        total += self.{fn_rs}.len() * (tag_len({num}) + varint_len(34) + 34);")
+                        wire_lines.append(f"        total += self.{fn_rs}.len() * (tag_len({num}) + 35);")
                     elif ft == "string":
-                        wire_lines.append(f"        for elem in &self.{fn_rs} {{")
-                        wire_lines.append("            let b = elem.as_bytes();")
-                        wire_lines.append(f"            total += tag_len({num}) + varint_len(b.len() as u64) + b.len();")
-                        wire_lines.append("        }")
+                        wire_lines.append(f"        total += repeated_string_len({num}, &self.{fn_rs});")
                     elif ft == "bytes":
-                        wire_lines.append(f"        for elem in &self.{fn_rs} {{")
-                        wire_lines.append(f"            total += tag_len({num}) + varint_len(elem.len() as u64) + elem.len();")
-                        wire_lines.append("        }")
+                        wire_lines.append(f"        total += repeated_bytes_len({num}, &self.{fn_rs});")
                     else:
-                        wire_lines.append(f"        for elem in &self.{fn_rs} {{")
-                        wire_lines.append("            let sub_len = elem.encoded_len()?;")
-                        wire_lines.append(f"            total += tag_len({num}) + varint_len(sub_len as u64) + sub_len;")
-                        wire_lines.append("        }")
+                        wire_lines.append(f"        total += repeated_submsg_len({num}, &self.{fn_rs})?;")
                 elif ft == "uint32":
                     wire_lines.append(f"        total += u64_field_len({num}, self.{fn_rs} as u64);")
                 elif ft == "uint64":
@@ -1106,19 +1448,13 @@ where
                 elif ft in enum_names:
                     wire_lines.append(f"        total += u64_field_len({num}, (self.{fn_rs} as i32) as u64);")
                 elif ft in STACK_FIXED_BYTES_MSGS:
-                    wire_lines.append(f"        if self.{fn_rs}.is_some() {{")
-                    wire_lines.append(f"            total += tag_len({num}) + varint_len(34) + 34;")
-                    wire_lines.append("        }")
+                    wire_lines.append(f"        total += opt_fixed32_len({num}, &self.{fn_rs});")
                 else:
-                    wire_lines.append(f"        if let Some(sub) = &self.{fn_rs} {{")
-                    wire_lines.append("            let sub_len = sub.encoded_len()?;")
-                    wire_lines.append(f"            total += tag_len({num}) + varint_len(sub_len as u64) + sub_len;")
-                    wire_lines.append("        }")
+                    wire_lines.append(f"        total += opt_submsg_len({num}, &self.{fn_rs})?;")
             wire_lines.append("        Ok(total)")
             wire_lines.append("    }")
             wire_lines.append("")
 
-            # 2. encode_proto(&self, out: &mut [u8])
             wire_lines.append("    pub fn encode_proto(&self, out: &mut [u8]) -> Result<usize, WireError> {")
             wire_lines.append("        let mut off = 0usize;")
             emitted_oneofs_enc: set[int] = set()
@@ -1134,66 +1470,27 @@ where
                     o = oneofs[oi]
                     o_enum = f"{mname}{snake_to_pascal(o['name'])}"
                     wire_lines.append(f"        if let Some(ov) = &self.{o['name']} {{")
-                    wire_lines.append("            match ov {")
+                    wire_lines.append("            off += match ov {")
                     for vf in o["fields"]:
                         vp = snake_to_pascal(vf["name"])
-                        vnum = vf["number"]
-                        wire_lines.append(f"                {o_enum}::{vp}(sub) => {{")
-                        wire_lines.append("                    let sub_len = sub.encoded_len()?;")
-                        wire_lines.append(f"                    off += encode_tag({vnum}, WIRE_TYPE_LEN, &mut out[off..])?;")
-                        wire_lines.append("                    off += encode_varint(sub_len as u64, &mut out[off..])?;")
-                        wire_lines.append("                    if off + sub_len > out.len() { return Err(WireError::BufferTooSmall); }")
-                        wire_lines.append("                    off += sub.encode_proto(&mut out[off..off + sub_len])?;")
-                        wire_lines.append("                }")
-                    wire_lines.append("            }")
+                        wire_lines.append(f"                {o_enum}::{vp}(sub) => encode_submsg_field({vf['number']}, sub, &mut out[off..])?,")
+                    wire_lines.append("            };")
                     wire_lines.append("        }")
                     continue
 
                 if f["repeated"]:
                     if ft == "double":
-                        wire_lines.append(f"        if !self.{fn_rs}.is_empty() {{")
-                        wire_lines.append(f"            let payload_len = self.{fn_rs}.len() * 8;")
-                        wire_lines.append(f"            off += encode_tag({num}, WIRE_TYPE_LEN, &mut out[off..])?;")
-                        wire_lines.append("            off += encode_varint(payload_len as u64, &mut out[off..])?;")
-                        wire_lines.append("            if off + payload_len > out.len() { return Err(WireError::BufferTooSmall); }")
-                        wire_lines.append(f"            for &v in &self.{fn_rs} {{")
-                        wire_lines.append("                let canon = canonicalize_f64(v).map_err(|_| WireError::NonFiniteFloat)?;")
-                        wire_lines.append("                out[off..off + 8].copy_from_slice(&canon.to_le_bytes());")
-                        wire_lines.append("                off += 8;")
-                        wire_lines.append("            }")
-                        wire_lines.append("        }")
-                    elif ft in STACK_FIXED_BYTES_MSGS:
-                        wire_lines.append(f"        for elem in &self.{fn_rs} {{")
-                        wire_lines.append(f"            off += encode_tag({num}, WIRE_TYPE_LEN, &mut out[off..])?;")
-                        wire_lines.append("            off += encode_varint(34, &mut out[off..])?;")
-                        wire_lines.append("            if off + 34 > out.len() { return Err(WireError::BufferTooSmall); }")
-                        wire_lines.append("            off += elem.encode_always_32(&mut out[off..off + 34])?;")
-                        wire_lines.append("        }")
+                        wire_lines.append(f"        off += encode_repeated_f64({num}, &self.{fn_rs}, &mut out[off..])?;")
+                    elif ft == "Sha256Digest":
+                        wire_lines.append(f"        off += encode_repeated_sha256({num}, &self.{fn_rs}, &mut out[off..])?;")
+                    elif ft == "ZkFieldElement":
+                        wire_lines.append(f"        off += encode_repeated_zkfe({num}, &self.{fn_rs}, &mut out[off..])?;")
                     elif ft == "string":
-                        wire_lines.append(f"        for elem in &self.{fn_rs} {{")
-                        wire_lines.append("            let b = elem.as_bytes();")
-                        wire_lines.append(f"            off += encode_tag({num}, WIRE_TYPE_LEN, &mut out[off..])?;")
-                        wire_lines.append("            off += encode_varint(b.len() as u64, &mut out[off..])?;")
-                        wire_lines.append("            if off + b.len() > out.len() { return Err(WireError::BufferTooSmall); }")
-                        wire_lines.append("            out[off..off + b.len()].copy_from_slice(b);")
-                        wire_lines.append("            off += b.len();")
-                        wire_lines.append("        }")
+                        wire_lines.append(f"        off += encode_repeated_string({num}, &self.{fn_rs}, &mut out[off..])?;")
                     elif ft == "bytes":
-                        wire_lines.append(f"        for elem in &self.{fn_rs} {{")
-                        wire_lines.append(f"            off += encode_tag({num}, WIRE_TYPE_LEN, &mut out[off..])?;")
-                        wire_lines.append("            off += encode_varint(elem.len() as u64, &mut out[off..])?;")
-                        wire_lines.append("            if off + elem.len() > out.len() { return Err(WireError::BufferTooSmall); }")
-                        wire_lines.append("            out[off..off + elem.len()].copy_from_slice(elem);")
-                        wire_lines.append("            off += elem.len();")
-                        wire_lines.append("        }")
+                        wire_lines.append(f"        off += encode_repeated_bytes({num}, &self.{fn_rs}, &mut out[off..])?;")
                     else:
-                        wire_lines.append(f"        for elem in &self.{fn_rs} {{")
-                        wire_lines.append("            let sub_len = elem.encoded_len()?;")
-                        wire_lines.append(f"            off += encode_tag({num}, WIRE_TYPE_LEN, &mut out[off..])?;")
-                        wire_lines.append("            off += encode_varint(sub_len as u64, &mut out[off..])?;")
-                        wire_lines.append("            if off + sub_len > out.len() { return Err(WireError::BufferTooSmall); }")
-                        wire_lines.append("            off += elem.encode_proto(&mut out[off..off + sub_len])?;")
-                        wire_lines.append("        }")
+                        wire_lines.append(f"        off += encode_repeated_submsg({num}, &self.{fn_rs}, &mut out[off..])?;")
                 elif ft == "uint32":
                     wire_lines.append(f"        off += encode_u64_field({num}, self.{fn_rs} as u64, &mut out[off..])?;")
                 elif ft == "uint64":
@@ -1212,38 +1509,21 @@ where
                     wire_lines.append(f"        off += encode_bytes_field({num}, &self.{fn_rs}, &mut out[off..])?;")
                 elif ft in enum_names:
                     wire_lines.append(f"        off += encode_u64_field({num}, (self.{fn_rs} as i32) as u64, &mut out[off..])?;")
-                elif ft in STACK_FIXED_BYTES_MSGS:
-                    wire_lines.append(f"        if let Some(sub) = &self.{fn_rs} {{")
-                    wire_lines.append(f"            off += encode_tag({num}, WIRE_TYPE_LEN, &mut out[off..])?;")
-                    wire_lines.append("            off += encode_varint(34, &mut out[off..])?;")
-                    wire_lines.append("            if off + 34 > out.len() { return Err(WireError::BufferTooSmall); }")
-                    wire_lines.append("            off += sub.encode_always_32(&mut out[off..off + 34])?;")
-                    wire_lines.append("        }")
+                elif ft == "Sha256Digest":
+                    wire_lines.append(f"        off += encode_opt_sha256({num}, &self.{fn_rs}, &mut out[off..])?;")
+                elif ft == "ZkFieldElement":
+                    wire_lines.append(f"        off += encode_opt_zkfe({num}, &self.{fn_rs}, &mut out[off..])?;")
                 else:
-                    wire_lines.append(f"        if let Some(sub) = &self.{fn_rs} {{")
-                    wire_lines.append("            let sub_len = sub.encoded_len()?;")
-                    wire_lines.append(f"            off += encode_tag({num}, WIRE_TYPE_LEN, &mut out[off..])?;")
-                    wire_lines.append("            off += encode_varint(sub_len as u64, &mut out[off..])?;")
-                    wire_lines.append("            if off + sub_len > out.len() { return Err(WireError::BufferTooSmall); }")
-                    wire_lines.append("            off += sub.encode_proto(&mut out[off..off + sub_len])?;")
-                    wire_lines.append("        }")
+                    wire_lines.append(f"        off += encode_opt_submsg({num}, &self.{fn_rs}, &mut out[off..])?;")
             wire_lines.append("        Ok(off)")
             wire_lines.append("    }")
             wire_lines.append("")
 
-            # 3. encode_proto_vec(&self)
             if not m_alloc:
                 wire_lines.append('    #[cfg(feature = "alloc")]')
-            wire_lines.append("    pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {")
-            wire_lines.append("        let n = self.encoded_len()?;")
-            wire_lines.append("        let mut buf = alloc::vec![0u8; n];")
-            wire_lines.append("        let written = self.encode_proto(&mut buf)?;")
-            wire_lines.append("        debug_assert_eq!(written, n);")
-            wire_lines.append("        Ok(buf)")
-            wire_lines.append("    }")
+            wire_lines.append("    pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> { encode_msg_to_vec(self) }")
             wire_lines.append("")
 
-            # 4. merge_proto(&mut self, input: &[u8]) & decode_proto(input: &[u8]) (RT-01)
             wire_lines.append("    pub fn merge_proto(&mut self, input: &[u8]) -> Result<(), WireError> {")
             wire_lines.append("        let mut off = 0usize;")
             wire_lines.append("        while off < input.len() {")
@@ -1255,11 +1535,11 @@ where
                 fn_rs = f["name"]
                 ft = f["type"]
                 oi = f.get("oneof_index")
-                wire_lines.append(f"                {num} => {{")
                 if oi is not None:
                     o = oneofs[oi]
                     o_enum = f"{mname}{snake_to_pascal(o['name'])}"
                     vp = snake_to_pascal(fn_rs)
+                    wire_lines.append(f"                {num} => {{")
                     wire_lines.append("                    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }")
                     wire_lines.append("                    let (b, n) = decode_len_slice(&input[off..])?;")
                     wire_lines.append("                    off += n;")
@@ -1268,129 +1548,51 @@ where
                     wire_lines.append("                    } else {")
                     wire_lines.append(f"                        self.{o['name']} = Some({o_enum}::{vp}({ft}::decode_proto(b)?));")
                     wire_lines.append("                    }")
+                    wire_lines.append("                }")
                 elif f["repeated"]:
                     if ft == "double":
-                        wire_lines.append("                    if wtype == WIRE_TYPE_LEN {")
-                        wire_lines.append("                        let (b, n) = decode_len_slice(&input[off..])?;")
-                        wire_lines.append("                        off += n;")
-                        wire_lines.append("                        if (b.len() & 7) != 0 { return Err(WireError::InvalidLength); }")
-                        wire_lines.append("                        let add_cnt = b.len() / 8;")
-                        wire_lines.append(f"                        if self.{fn_rs}.len().saturating_add(add_cnt) > MAX_REPEATED_ELEMENTS {{")
-                        wire_lines.append("                            return Err(WireError::TooManyRepeatedElements);")
-                        wire_lines.append("                        }")
-                        wire_lines.append("                        let mut p = 0usize;")
-                        wire_lines.append("                        while p < b.len() {")
-                        wire_lines.append("                            let (v, _) = decode_f64_value(&b[p..p + 8])?;")
-                        wire_lines.append(f"                            self.{fn_rs}.push(v);")
-                        wire_lines.append("                            p += 8;")
-                        wire_lines.append("                        }")
-                        wire_lines.append("                    } else if wtype == WIRE_TYPE_FIXED64 {")
-                        wire_lines.append(f"                        if self.{fn_rs}.len() >= MAX_REPEATED_ELEMENTS {{")
-                        wire_lines.append("                            return Err(WireError::TooManyRepeatedElements);")
-                        wire_lines.append("                        }")
-                        wire_lines.append("                        let (v, n) = decode_f64_value(&input[off..])?;")
-                        wire_lines.append("                        off += n;")
-                        wire_lines.append(f"                        self.{fn_rs}.push(v);")
-                        wire_lines.append("                    } else {")
-                        wire_lines.append("                        return Err(WireError::InvalidWireType);")
-                        wire_lines.append("                    }")
+                        wire_lines.append(f"                {num} => off += merge_repeated_f64(wtype, &input[off..], &mut self.{fn_rs})?,")
                     elif ft == "string":
-                        wire_lines.append("                    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }")
-                        wire_lines.append(f"                    if self.{fn_rs}.len() >= MAX_REPEATED_ELEMENTS {{")
-                        wire_lines.append("                        return Err(WireError::TooManyRepeatedElements);")
-                        wire_lines.append("                    }")
-                        wire_lines.append("                    let (b, n) = decode_len_slice(&input[off..])?;")
-                        wire_lines.append("                    off += n;")
-                        wire_lines.append("                    let s = core::str::from_utf8(b).map_err(|_| WireError::InvalidUtf8)?;")
-                        wire_lines.append(f"                    self.{fn_rs}.push(String::from(s));")
+                        wire_lines.append(f"                {num} => off += merge_repeated_string(wtype, &input[off..], &mut self.{fn_rs})?,")
                     elif ft == "bytes":
-                        wire_lines.append("                    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }")
-                        wire_lines.append(f"                    if self.{fn_rs}.len() >= MAX_REPEATED_ELEMENTS {{")
-                        wire_lines.append("                        return Err(WireError::TooManyRepeatedElements);")
-                        wire_lines.append("                    }")
-                        wire_lines.append("                    let (b, n) = decode_len_slice(&input[off..])?;")
-                        wire_lines.append("                    off += n;")
-                        wire_lines.append(f"                    self.{fn_rs}.push(b.to_vec());")
+                        wire_lines.append(f"                {num} => off += merge_repeated_bytes(wtype, &input[off..], &mut self.{fn_rs})?,")
                     else:
-                        wire_lines.append("                    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }")
-                        wire_lines.append(f"                    if self.{fn_rs}.len() >= MAX_REPEATED_ELEMENTS {{")
-                        wire_lines.append("                        return Err(WireError::TooManyRepeatedElements);")
-                        wire_lines.append("                    }")
-                        wire_lines.append("                    let (b, n) = decode_len_slice(&input[off..])?;")
-                        wire_lines.append("                    off += n;")
-                        wire_lines.append(f"                    self.{fn_rs}.push({ft}::decode_proto(b)?);")
+                        wire_lines.append(f"                {num} => off += merge_repeated_submsg(wtype, &input[off..], &mut self.{fn_rs})?,")
                 elif ft == "uint32":
-                    wire_lines.append("                    if wtype != WIRE_TYPE_VARINT { return Err(WireError::InvalidWireType); }")
-                    wire_lines.append("                    let (v, n) = decode_varint(&input[off..])?;")
-                    wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    self.{fn_rs} = u32::try_from(v).map_err(|_| WireError::VarintOverflow)?;")
+                    wire_lines.append(f"                {num} => off += decode_u32_field(wtype, &input[off..], &mut self.{fn_rs})?,")
                 elif ft == "uint64":
-                    wire_lines.append("                    if wtype != WIRE_TYPE_VARINT { return Err(WireError::InvalidWireType); }")
-                    wire_lines.append("                    let (v, n) = decode_varint(&input[off..])?;")
-                    wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    self.{fn_rs} = v;")
+                    wire_lines.append(f"                {num} => off += decode_u64_field(wtype, &input[off..], &mut self.{fn_rs})?,")
                 elif ft == "int32":
-                    wire_lines.append("                    if wtype != WIRE_TYPE_VARINT { return Err(WireError::InvalidWireType); }")
-                    wire_lines.append("                    let (v, n) = decode_varint(&input[off..])?;")
-                    wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    self.{fn_rs} = v as i32;")
+                    wire_lines.append(f"                {num} => off += decode_i32_field(wtype, &input[off..], &mut self.{fn_rs})?,")
                 elif ft == "int64":
-                    wire_lines.append("                    if wtype != WIRE_TYPE_VARINT { return Err(WireError::InvalidWireType); }")
-                    wire_lines.append("                    let (v, n) = decode_varint(&input[off..])?;")
-                    wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    self.{fn_rs} = v as i64;")
+                    wire_lines.append(f"                {num} => off += decode_i64_field(wtype, &input[off..], &mut self.{fn_rs})?,")
                 elif ft == "bool":
-                    wire_lines.append("                    if wtype != WIRE_TYPE_VARINT { return Err(WireError::InvalidWireType); }")
-                    wire_lines.append("                    let (v, n) = decode_varint(&input[off..])?;")
-                    wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    self.{fn_rs} = match v {{ 0 => false, 1 => true, _ => return Err(WireError::InvalidValue) }};")
+                    wire_lines.append(f"                {num} => off += decode_bool_field(wtype, &input[off..], &mut self.{fn_rs})?,")
                 elif ft == "double":
-                    wire_lines.append("                    if wtype != WIRE_TYPE_FIXED64 { return Err(WireError::InvalidWireType); }")
-                    wire_lines.append("                    let (v, n) = decode_f64_value(&input[off..])?;")
-                    wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    self.{fn_rs} = v;")
+                    wire_lines.append(f"                {num} => off += decode_f64_field(wtype, &input[off..], &mut self.{fn_rs})?,")
                 elif ft == "string":
-                    wire_lines.append("                    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }")
-                    wire_lines.append("                    let (b, n) = decode_len_slice(&input[off..])?;")
-                    wire_lines.append("                    off += n;")
-                    wire_lines.append("                    let s = core::str::from_utf8(b).map_err(|_| WireError::InvalidUtf8)?;")
-                    wire_lines.append(f"                    self.{fn_rs} = String::from(s);")
+                    wire_lines.append(f"                {num} => off += decode_string_field(wtype, &input[off..], &mut self.{fn_rs})?,")
                 elif ft == "bytes":
-                    wire_lines.append("                    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }")
-                    wire_lines.append("                    let (b, n) = decode_len_slice(&input[off..])?;")
-                    wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    self.{fn_rs} = Vec::from(b);")
+                    wire_lines.append(f"                {num} => off += decode_bytes_field(wtype, &input[off..], &mut self.{fn_rs})?,")
                 elif ft in enum_names:
-                    wire_lines.append("                    if wtype != WIRE_TYPE_VARINT { return Err(WireError::InvalidWireType); }")
-                    wire_lines.append("                    let (v, n) = decode_varint(&input[off..])?;")
-                    wire_lines.append("                    off += n;")
-                    wire_lines.append("                    let ev = i32::try_from(v).map_err(|_| WireError::VarintOverflow)?;")
-                    wire_lines.append(f"                    self.{fn_rs} = {ft}::from_i32(ev).ok_or(WireError::InvalidValue)?;")
-                elif ft in STACK_FIXED_BYTES_MSGS:
-                    wire_lines.append("                    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }")
-                    wire_lines.append("                    let (b, n) = decode_len_slice(&input[off..])?;")
-                    wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    self.{fn_rs}.get_or_insert_default().merge_proto(b)?;")
+                    wire_lines.append(f"                {num} => off += decode_enum_field(wtype, &input[off..], {ft}::from_i32, &mut self.{fn_rs})?,")
                 else:
-                    wire_lines.append("                    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }")
-                    wire_lines.append("                    let (b, n) = decode_len_slice(&input[off..])?;")
-                    wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    self.{fn_rs}.get_or_insert_default().merge_proto(b)?;")
-                wire_lines.append("                }")
-            wire_lines.append("                _ => {")
-            wire_lines.append("                    off += skip_unknown_field(wtype, &input[off..])?;")
-            wire_lines.append("                }")
+                    wire_lines.append(f"                {num} => off += merge_opt_submsg(wtype, &input[off..], &mut self.{fn_rs})?,")
+            wire_lines.append("                _ => off += skip_unknown_field(wtype, &input[off..])?,")
             wire_lines.append("            }")
             wire_lines.append("        }")
             wire_lines.append("        Ok(())")
             wire_lines.append("    }")
             wire_lines.append("")
-            wire_lines.append("    pub fn decode_proto(input: &[u8]) -> Result<Self, WireError> {")
-            wire_lines.append("        if input.len() > MAX_WIRE_MESSAGE_BYTES { return Err(WireError::InvalidLength); }")
-            wire_lines.append("        let mut msg = Self::default();")
-            wire_lines.append("        msg.merge_proto(input)?;")
-            wire_lines.append("        Ok(msg)")
-            wire_lines.append("    }")
+            wire_lines.append("    pub fn decode_proto(input: &[u8]) -> Result<Self, WireError> { decode_msg_checked(input) }")
+            wire_lines.append("}")
+            wire_lines.append("")
+            if m_alloc:
+                wire_lines.append('#[cfg(feature = "alloc")]')
+            wire_lines.append(f"impl WireMessage for {mname} {{")
+            wire_lines.append("    #[inline] fn encoded_len(&self) -> Result<usize, WireError> { Self::encoded_len(self) }")
+            wire_lines.append("    #[inline] fn encode_proto(&self, out: &mut [u8]) -> Result<usize, WireError> { Self::encode_proto(self, out) }")
+            wire_lines.append("    #[inline] fn merge_proto(&mut self, input: &[u8]) -> Result<(), WireError> { Self::merge_proto(self, input) }")
             wire_lines.append("}")
             wire_lines.append("")
 
@@ -1926,15 +2128,19 @@ export const P256_FIELD_PRIME = 0xffffffff00000001000000000000000000000000ffffff
 export const P256_CURVE_B = 0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604bn;
 export const ED25519_L_ORDER = 0x1000000000000000000000000000000014def9dea2f79cd65812631a5cf5d3edn;
 
+const HEX_64_RE = /^[0-9a-f]{64}$/;
+const HEX_128_RE = /^[0-9a-f]{128}$/;
+const ED25519_NONCANON_Y_RE = /^(?:e[d-f]|f[0-9a-f])f{60}[7f]f$/;
+
 export function isCanonicalP256LowSHex(sigHex: string): boolean {
-  if (sigHex.length !== 128 || !/^[0-9a-f]{128}$/.test(sigHex)) return false;
+  if (sigHex.length !== 128 || !HEX_128_RE.test(sigHex)) return false;
   const r = BigInt("0x" + sigHex.slice(0, 64));
   const s = BigInt("0x" + sigHex.slice(64, 128));
   return r >= 1n && r < P256_ORDER && s >= 1n && s <= P256_HALF_ORDER;
 }
 
 export function isCanonicalEd25519Hex(sigHex: string): boolean {
-  if (sigHex.length !== 128 || !/^[0-9a-f]{128}$/.test(sigHex)) return false;
+  if (sigHex.length !== 128 || !HEX_128_RE.test(sigHex)) return false;
   let sBeHex = "";
   for (let i = 126; i >= 64; i -= 2) {
     sBeHex += sigHex.slice(i, i + 2);
@@ -1957,14 +2163,14 @@ const ED25519_SMALL_ORDER_TORSION_HEX = new Set<string>([
 ]);
 
 export function isValidEd25519PublicKeyHex(pkHex: string): boolean {
-  if (pkHex.length !== 64 || !/^[0-9a-f]{64}$/.test(pkHex)) return false;
-  if (/^(?:e[d-f]|f[0-9a-f])f{60}[7f]f$/.test(pkHex)) return false;
+  if (pkHex.length !== 64 || !HEX_64_RE.test(pkHex)) return false;
+  if (ED25519_NONCANON_Y_RE.test(pkHex)) return false;
   return !ED25519_SMALL_ORDER_TORSION_HEX.has(pkHex);
 }
 
 export function isValidP256PublicKeyPoint(qxHex: string, qyHex: string): boolean {
   if (qxHex.length !== 64 || qyHex.length !== 64) return false;
-  if (!/^[0-9a-f]{64}$/.test(qxHex) || !/^[0-9a-f]{64}$/.test(qyHex)) return false;
+  if (!HEX_64_RE.test(qxHex) || !HEX_64_RE.test(qyHex)) return false;
   const qx = BigInt("0x" + qxHex);
   const qy = BigInt("0x" + qyHex);
   if (qx <= 0n || qx >= P256_FIELD_PRIME || qy <= 0n || qy >= P256_FIELD_PRIME) return false;
@@ -2160,7 +2366,7 @@ def generate_python(version: str, protos: list[dict[str, Any]], abis: dict[str, 
             lines.append("")
 
         for m in p["messages"]:
-            lines.append("@dataclass")
+            lines.append("@dataclass(slots=True)")
             lines.append(f"class {m['name']}:")
             if not m["fields"]:
                 lines.append("    pass")
@@ -2541,9 +2747,11 @@ def generate_rego(version: str, protos: list[dict[str, Any]]) -> dict[str, str]:
         for e in p["enums"]:
             enum_lookup[e["name"]] = [v["name"] for v in e["values"] if v["number"] != 0]
 
-    kinds = json.dumps(enum_lookup.get("EnvelopePayloadKind", []), indent=2)
-    modes = json.dumps(enum_lookup.get("DeploymentMode", []), indent=2)
-    archetypes = json.dumps(enum_lookup.get("ProcessArchetype", []), indent=2)
+    def _rego_set(items: list[str]) -> str:
+        return "{\n" + ",\n".join(f'  "{x}"' for x in items) + ",\n}"
+    kinds = _rego_set(enum_lookup.get("EnvelopePayloadKind", []))
+    modes = _rego_set(enum_lookup.get("DeploymentMode", []))
+    archetypes = _rego_set(enum_lookup.get("ProcessArchetype", []))
 
     crypto_rego = f"""# SPDX-License-Identifier: Apache-2.0
 # DO NOT EDIT — Deterministically generated by scripts/codegen.py (sigil-spec {version}).
@@ -2729,7 +2937,7 @@ allow_dispatched_envelope_and_payload if {{
   valid_dispatched_payload(input.envelope.payload_kind, input.decoded_payload)
 }}
 
-inner_payload_asset_fields := ["asset", "executing_asset", "vault_ipc_asset", "vault_or_cell_asset", "metrology_asset"]
+inner_payload_asset_fields := {{"asset", "executing_asset", "vault_ipc_asset", "vault_or_cell_asset", "metrology_asset"}}
 
 asset_field_matches_envelope(_, p, f) if {{
   not crypto_primitives.has_field(p, f)
@@ -2749,7 +2957,7 @@ optional_epoch_commitment_signer_matches(env, p) if {{
   p.gateway_hardware_signature.signer_key_fingerprint == env.header.source_asset.hardware_key_fingerprint
 }}
 
-payload_device_sig_fields := ["prover_signature", "evaluator_signature", "inspector_or_cmm_signature", "node_signature"]
+payload_device_sig_fields := {{"prover_signature", "evaluator_signature", "inspector_or_cmm_signature", "node_signature"}}
 
 sig_field_matches_envelope(_, p, sf) if {{
   not crypto_primitives.has_field(p, sf)
@@ -2884,13 +3092,13 @@ import data.sigil.v1.crypto_primitives
 
 max_island_mode_holdover_ms := 259200000
 
-trusted_sync_sources := [
+trusted_sync_sources := {{
   "TIME_SYNC_SOURCE_GNSS_PPS",
   "TIME_SYNC_SOURCE_PTP_IEEE1588",
   "TIME_SYNC_SOURCE_NTS_RFC8915",
   "TIME_SYNC_SOURCE_CELLULAR_NITZ",
-  "TIME_SYNC_SOURCE_HOLDOVER_TCXO"
-]
+  "TIME_SYNC_SOURCE_HOLDOVER_TCXO",
+}}
 
 default allow_settlement_proof := false
 
@@ -2955,7 +3163,7 @@ package sigil.v1.commitment_privacy_guard
 
 import data.sigil.v1.crypto_primitives
 
-allowed_cadence_seconds := [300, 900, 1800, 3600]
+allowed_cadence_seconds := {{300, 900, 1800, 3600}}
 
 default allow_public_commitment := false
 
@@ -3072,10 +3280,10 @@ package sigil.v1.rulepack_lockfile_guard
 
 import data.sigil.v1.crypto_primitives
 
-allowed_pack_signature_schemes := [
+allowed_pack_signature_schemes := {{
   "SIGNATURE_SCHEME_ED25519",
-  "SIGNATURE_SCHEME_ECDSA_P256_EIP7951"
-]
+  "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+}}
 
 default allow_signed_rulepack := false
 
@@ -3123,7 +3331,7 @@ package sigil.v1.zk_witness_privacy_guard
 
 import data.sigil.v1.crypto_primitives
 
-forbidden_private_keys := [
+forbidden_private_keys := {{
   "secret_nullifier_trapdoor_fe",
   "witness_blinding_salt_fe",
   "merkle_leaf_index",
@@ -3132,8 +3340,8 @@ forbidden_private_keys := [
   "rotary_witness",
   "thermal_witness",
   "arc_witness",
-  "cyclic_witness"
-]
+  "cyclic_witness",
+}}
 
 default allow_public_zk_proof := false
 
@@ -3391,7 +3599,7 @@ default allow_cmm_inspection := false
 
 allow_cmm_inspection if {{
   input.zero_raw_cad_coordinates_exposed == true
-  input.instrument_metrology.calibration_status in ["CALIBRATION_STATUS_VALID", "CALIBRATION_STATUS_EXPIRING_WARNING"]
+  input.instrument_metrology.calibration_status in {{"CALIBRATION_STATUS_VALID", "CALIBRATION_STATUS_EXPIRING_WARNING"}}
   (input.accepted_within_guardband_count + input.guardband_referee_hold_count + input.out_of_tolerance_count) == input.total_characteristics_inspected
   valid_cmm_disposition_consistency
   valid_optional_cmm_balloon_tallies
@@ -3426,7 +3634,7 @@ valid_cmm_disposition_consistency if {{
 
 valid_cmm_disposition_consistency if {{
   input.out_of_tolerance_count > 0
-  input.overall_disposition in ["INSPECTION_LOT_DISPOSITION_MRB_QUARANTINE_REWORK_OR_SCRAP", "INSPECTION_LOT_DISPOSITION_REJECTED_EXPIRED_GAGE_LOCKOUT"]
+  input.overall_disposition in {{"INSPECTION_LOT_DISPOSITION_MRB_QUARANTINE_REWORK_OR_SCRAP", "INSPECTION_LOT_DISPOSITION_REJECTED_EXPIRED_GAGE_LOCKOUT"}}
 }}
 
 default allow_cre_oracle_attestation := false
@@ -4247,6 +4455,25 @@ def compute_sha256sums(root: Path, pending_files: dict[str, str] | None = None) 
         if rel != "SHA256SUMS":
             tracked[rel] = content.encode("utf-8")
     return "\n".join(f"{sha256_bytes(tracked[rel])}  {rel}" for rel in sorted(tracked.keys())) + "\n"
+
+
+def check_artifacts(root: Path) -> tuple[list[str], int, str]:
+    """Verify all generated artifacts, codegen.lock.json, and SHA256SUMS in-process with zero subprocess overhead."""
+    generated, version = compute_all_artifacts(root)
+    drifted: list[str] = []
+    for rel, expected in sorted(generated.items()):
+        dest = root / rel
+        if not dest.exists():
+            drifted.append(f"MISSING: {rel}")
+        elif read_lf(dest) != expected:
+            drifted.append(f"DRIFTED: {rel}")
+    sums_path = root / "SHA256SUMS"
+    expected_sums = compute_sha256sums(root)
+    if not sums_path.exists():
+        drifted.append("MISSING: SHA256SUMS")
+    elif read_lf(sums_path) != expected_sums:
+        drifted.append("DRIFTED: SHA256SUMS")
+    return drifted, len(generated), version
 
 
 def main() -> int:
