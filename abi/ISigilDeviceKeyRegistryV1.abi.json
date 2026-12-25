@@ -591,5 +591,69 @@
         "internalType": "bool"
       }
     ]
+  },
+  {
+    "type": "function",
+    "name": "registerSmartAccountOwner",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      {
+        "name": "facilityKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "smartAccountOrVerifier",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "verifierKey",
+        "type": "bytes",
+        "internalType": "bytes"
+      },
+      {
+        "name": "policySequence",
+        "type": "uint64",
+        "internalType": "uint64"
+      },
+      {
+        "name": "signature",
+        "type": "bytes",
+        "internalType": "bytes"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "registered",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "name": "SmartAccountOwnerRegistered",
+    "anonymous": false,
+    "inputs": [
+      {
+        "name": "facilityKeyHash",
+        "type": "bytes32",
+        "indexed": true,
+        "internalType": "bytes32"
+      },
+      {
+        "name": "smartAccountOrVerifier",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "policySequence",
+        "type": "uint64",
+        "indexed": false,
+        "internalType": "uint64"
+      }
+    ]
   }
 ]

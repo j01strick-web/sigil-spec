@@ -26,6 +26,10 @@ enum ZkProofSystem {
   ZK_PROOF_SYSTEM_HALO2_KZG_BN254 = 2;
   // Halo2 PLONKish circuit with Inner Product Argument (IPA) over the Pasta (Pallas) curve.
   ZK_PROOF_SYSTEM_HALO2_IPA_PALLAS = 3;
+  // Post-quantum hash-based FRI/STARK backend (Plonky3 over BabyBear) for long-horizon Carfax pedigree (BP-66).
+  ZK_PROOF_SYSTEM_PLONKY3_FRI_STARK_PQ = 4;
+  // Incrementally Verifiable Computation (Nova folding IVC) aggregating multi-year epoch history (BP-66).
+  ZK_PROOF_SYSTEM_NOVA_FOLDING_IVC = 5;
 }
 
 // Prime finite scalar field F_p governing canonical 32-byte field-element reduction.
@@ -35,6 +39,8 @@ enum ZkScalarField {
   ZK_SCALAR_FIELD_BN254_FR = 1;
   // Pallas scalar field: p = 0x40000000000000000000000000000000224698fc0994a8dd8c46eb2100000001.
   ZK_SCALAR_FIELD_PALLAS_FP = 2;
+  // Packed 31-bit BabyBear extension field (p = 2^31 - 2^27 + 1) for hash-based Plonky3 FRI/STARK circuits (BP-66).
+  ZK_SCALAR_FIELD_BABYBEAR_31_PACKED = 3;
 }
 
 // Coarse logarithmic energy tier exposed publicly so verifiers confirm work scale without deducing part cycle time.

@@ -520,6 +520,20 @@
         },
         "target_chain_id": {
           "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SafeUint64"
+        },
+        "sanitization_method": {
+          "type": "string",
+          "enum": [
+            "MEDIA_SANITIZATION_METHOD_NIST_800_88_R2_CRYPTOGRAPHIC_ERASE",
+            "MEDIA_SANITIZATION_METHOD_NIST_800_88_R2_IEEE2883_NVME_PURGE",
+            "MEDIA_SANITIZATION_METHOD_NIST_800_88_R2_PHYSICAL_DESTROY"
+          ]
+        },
+        "sanitization_verification_and_validation_passed": {
+          "type": "boolean"
+        },
+        "certificate_of_sanitization_sha256": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
         }
       }
     }

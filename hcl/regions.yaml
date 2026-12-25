@@ -52,6 +52,7 @@ regions:
       - "B28"
     mandatory_rf_and_safety_marks:
       - "CE_RED_2014_53_EU"
+      - "EN_18031_1_2024"
       - "EN_61010_1"
       - "EN_61326_1"
       - "UKCA"

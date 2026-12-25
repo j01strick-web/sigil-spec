@@ -74,7 +74,10 @@
       "enum": [
         "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
         "SIGNATURE_SCHEME_ED25519",
-        "SIGNATURE_SCHEME_TPM2_RSAPSS"
+        "SIGNATURE_SCHEME_TPM2_RSAPSS",
+        "SIGNATURE_SCHEME_ML_DSA_65_FIPS204",
+        "SIGNATURE_SCHEME_HYBRID_P256_ML_DSA_65",
+        "SIGNATURE_SCHEME_SLH_DSA_SHA2_128S_FIPS205"
       ]
     },
     "AssetIdentifier": {
@@ -131,7 +134,7 @@
         "signature_hex": {
           "type": "string",
           "minLength": 128,
-          "maxLength": 1024,
+          "maxLength": 15712,
           "pattern": "^[0-9a-f]+$"
         }
       },
@@ -169,6 +172,60 @@
             "properties": {
               "signature_hex": {
                 "pattern": "^(?:[0-9a-f]{512}|[0-9a-f]{768}|[0-9a-f]{1024})$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scheme": {
+                "const": "SIGNATURE_SCHEME_ML_DSA_65_FIPS204"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "signature_hex": {
+                "minLength": 6618,
+                "maxLength": 6618,
+                "pattern": "^[0-9a-f]{6618}$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scheme": {
+                "const": "SIGNATURE_SCHEME_HYBRID_P256_ML_DSA_65"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "signature_hex": {
+                "minLength": 6746,
+                "maxLength": 6746,
+                "pattern": "^[0-9a-f]{6746}$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scheme": {
+                "const": "SIGNATURE_SCHEME_SLH_DSA_SHA2_128S_FIPS205"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "signature_hex": {
+                "minLength": 15712,
+                "maxLength": 15712,
+                "pattern": "^[0-9a-f]{15712}$"
               }
             }
           }
@@ -267,6 +324,13 @@
           "minLength": 540,
           "maxLength": 1600,
           "pattern": "^(?:[0-9a-f]{2}){270,800}$"
+        },
+        "pqc_public_key_hex": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 5184,
+          "pattern": "^[0-9a-f]{64,5184}$",
+          "description": "Raw hex-encoded post-quantum public key for FIPS 204 ML-DSA-65 (3904 hex chars) or FIPS 205 SLH-DSA-SHA2-128s (64 hex chars) (BP-01)."
         }
       },
       "allOf": [
@@ -364,6 +428,68 @@
               ]
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "scheme": {
+                "const": "SIGNATURE_SCHEME_ML_DSA_65_FIPS204"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "pqc_public_key_hex"
+            ],
+            "properties": {
+              "pqc_public_key_hex": {
+                "minLength": 3904,
+                "maxLength": 3904
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scheme": {
+                "const": "SIGNATURE_SCHEME_HYBRID_P256_ML_DSA_65"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "p256_qx_hex",
+              "p256_qy_hex",
+              "pqc_public_key_hex"
+            ],
+            "properties": {
+              "pqc_public_key_hex": {
+                "minLength": 3904,
+                "maxLength": 3904
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scheme": {
+                "const": "SIGNATURE_SCHEME_SLH_DSA_SHA2_128S_FIPS205"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "pqc_public_key_hex"
+            ],
+            "properties": {
+              "pqc_public_key_hex": {
+                "minLength": 64,
+                "maxLength": 64
+              }
+            }
+          }
         }
       ]
     },
@@ -372,7 +498,9 @@
       "enum": [
         "HASH_ALGORITHM_SHA256",
         "HASH_ALGORITHM_KECCAK256",
-        "HASH_ALGORITHM_POSEIDON2"
+        "HASH_ALGORITHM_POSEIDON2",
+        "HASH_ALGORITHM_BLAKE3",
+        "HASH_ALGORITHM_POSEIDON2_BN254_T3_D5"
       ]
     }
   },

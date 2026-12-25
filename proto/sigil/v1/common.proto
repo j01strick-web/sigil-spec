@@ -21,6 +21,10 @@ enum HashAlgorithm {
   HASH_ALGORITHM_SHA256 = 1;
   HASH_ALGORITHM_KECCAK256 = 2;
   HASH_ALGORITHM_POSEIDON2 = 3;
+  // High-speed cryptographic tree hash (BLAKE3 — BP-14).
+  HASH_ALGORITHM_BLAKE3 = 4;
+  // Parameter-pinned Poseidon2 over BN254 Fr (width t=3, S-box d=5, R_F=8, R_P=56 — BP-14).
+  HASH_ALGORITHM_POSEIDON2_BN254_T3_D5 = 5;
 }
 
 // Hardware and software digital signature algorithm identifier.
@@ -32,6 +36,12 @@ enum SignatureScheme {
   SIGNATURE_SCHEME_ED25519 = 2;
   // ISO/IEC 11889 TPM 2.0 RSA-PSS attestation quote signature.
   SIGNATURE_SCHEME_TPM2_RSAPSS = 3;
+  // NIST FIPS 204 ML-DSA-65 post-quantum lattice digital signature (NIST IR 8547 — BP-01).
+  SIGNATURE_SCHEME_ML_DSA_65_FIPS204 = 4;
+  // Dual/Hybrid classical NIST P-256 + NIST FIPS 204 ML-DSA-65 transition signature (BP-01).
+  SIGNATURE_SCHEME_HYBRID_P256_ML_DSA_65 = 5;
+  // NIST FIPS 205 SLH-DSA-SHA2-128s stateless hash-based signature for long-lived WORM archives (BP-01).
+  SIGNATURE_SCHEME_SLH_DSA_SHA2_128S_FIPS205 = 6;
 }
 
 // Edge hardware deployment topology defined by sigil-hcl.
@@ -118,4 +128,6 @@ message PublicKeyMaterial {
   bytes ed25519_pk_32 = 4;
   // RFC 5280 SubjectPublicKeyInfo (SPKI) DER encoding for ISO/IEC 11889 TPM 2.0 RSA-2048/3072/4096 keys.
   bytes rsa_spki_der = 5;
+  // Raw post-quantum public key bytes for FIPS 204 ML-DSA-65 (1952 B) or FIPS 205 SLH-DSA-SHA2-128s (32 B) (BP-01).
+  bytes pqc_public_key_bytes = 6;
 }

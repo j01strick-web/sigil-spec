@@ -193,6 +193,16 @@
               }
             }
           ]
+        },
+        "slsa_provenance_digest": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "scitt_transparency_receipt_hex": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32768,
+          "pattern": "^[0-9a-f]{2,32768}$",
+          "description": "Hex-encoded IETF SCITT (RFC 9943 / RFC 9942) COSE Merkle inclusion transparency receipt (BP-15)."
         }
       }
     },

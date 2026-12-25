@@ -146,6 +146,12 @@
             "type": "number",
             "maximum": 1000000000000000.0,
             "minimum": -1000000000000000.0
+          },
+          "sros2_dds_security_enforce_verified": {
+            "type": "boolean"
+          },
+          "dds_permissions_xml_sha256": {
+            "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
           }
         }
       }

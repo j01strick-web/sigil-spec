@@ -34,6 +34,10 @@ enum OwnerKeyCustodyModel {
   OWNER_KEY_CUSTODY_MODEL_SINGLE_HARDWARE_HSM = 1;
   // M-of-N threshold multi-signature or Shamir/MPC quorum held across plant officers (SPEC-09.2 linkage).
   OWNER_KEY_CUSTODY_MODEL_THRESHOLD_M_OF_N = 2;
+  // IETF RFC 9591 FROST / MPC threshold custody emitting a single aggregate public key signature (BP-31).
+  OWNER_KEY_CUSTODY_MODEL_MPC_FROST_THRESHOLD_SINGLE_PK = 3;
+  // EVM ERC-1271 / ERC-7913 smart-account multisig or modular signature verifier custody (BP-24/BP-31).
+  OWNER_KEY_CUSTODY_MODEL_ERC1271_SMART_ACCOUNT = 4;
 }
 
 // Lifecycle status of a delegated shop-floor TPM 2.0 or secure-element operational signing key.

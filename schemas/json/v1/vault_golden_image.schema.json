@@ -171,7 +171,9 @@
           "type": "string",
           "enum": [
             "VAULT_ENCRYPTION_SCHEME_AES_256_GCM_TPM2_PCR_SEALED",
-            "VAULT_ENCRYPTION_SCHEME_CHACHA20_POLY1305_TPM2_SEALED"
+            "VAULT_ENCRYPTION_SCHEME_CHACHA20_POLY1305_TPM2_SEALED",
+            "VAULT_ENCRYPTION_SCHEME_HYBRID_P256_ML_KEM_768_AES_256_GCM_SIV",
+            "VAULT_ENCRYPTION_SCHEME_TPM2_V185_ML_KEM_1024_AES_256_GCM"
           ]
         },
         "zero_part_program_gcode_included": {

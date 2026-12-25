@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Machine-Verified External Standards Traceability Registry (STD-10 \u2014 v0.3.1)",
-  "spec_version": "0.5.7",
+  "spec_version": "0.6.0",
   "standards": [
     {
       "standard_id": "ISO/IEC 80000 & BIPM SI (9th Ed.)",
@@ -310,6 +310,163 @@
         "HCL_POLICY.md"
       ],
       "verification_gate": "Gate 13"
+    },
+    {
+      "standard_id": "NIST IR 8547 & FIPS 203/204/205",
+      "organization": "NIST",
+      "title": "Post-Quantum Transition (ML-KEM, ML-DSA-65, SLH-DSA-128s) & Hybrid Signatures",
+      "domain": "Crypto-Agility & WORM Vault",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/common.proto",
+        "proto/sigil/v1/vault_golden_image.proto",
+        "spec/security/sigil-spec.cbom.json"
+      ],
+      "verification_gate": "Gate 14"
+    },
+    {
+      "standard_id": "ISA/IEC 62443-4-2 & IEC TS 62443-6-2:2025",
+      "organization": "ISA / IEC",
+      "title": "Industrial OT Component Technical Security Requirements (SL-C FR1-FR7)",
+      "domain": "Global HCL & OT Cyber",
+      "enforcing_artifacts": [
+        "hcl/schema/gateway.json"
+      ],
+      "verification_gate": "Gate 9"
+    },
+    {
+      "standard_id": "EN 18031-1:2024 & GlobalPlatform SESIP",
+      "organization": "CEN / CENELEC / GlobalPlatform",
+      "title": "EU RED Radio Equipment Cybersecurity Requirements & SESIP Assurance Mapping",
+      "domain": "Global HCL & OT Cyber",
+      "enforcing_artifacts": [
+        "hcl/regions.yaml",
+        "hcl/schema/gateway.json"
+      ],
+      "verification_gate": "Gate 9"
+    },
+    {
+      "standard_id": "IETF RATS (RFC 9334/9711) & DMTF SPDM 1.4.1",
+      "organization": "IETF / DMTF",
+      "title": "Remote Attestation, Debug-Port Lockout (dbgstat) & Peripheral Bus Mutual Auth",
+      "domain": "Hardware Roots & Fieldbus",
+      "enforcing_artifacts": [
+        "hcl/schema/gateway.json",
+        "hcl/schema/meter.json",
+        "hcl/schema/sensor.json"
+      ],
+      "verification_gate": "Gate 9"
+    },
+    {
+      "standard_id": "TCG DICE Attestation Architecture v1.2",
+      "organization": "TCG",
+      "title": "Layered Microcontroller Hardware Identity (UDS / CDI / Alias Key TcbInfo)",
+      "domain": "Hardware Roots & MCU HCL",
+      "enforcing_artifacts": [
+        "hcl/schema/meter.json",
+        "hcl/schema/sensor.json"
+      ],
+      "verification_gate": "Gate 9"
+    },
+    {
+      "standard_id": "ISO/IEC 19790 (FIPS 140-3) & NIST SP 800-193",
+      "organization": "ISO / NIST",
+      "title": "Physical Tamper Zeroization Levels & Platform Firmware Resiliency (PFR)",
+      "domain": "Hardware Roots & OT Cyber",
+      "enforcing_artifacts": [
+        "hcl/schema/gateway.json",
+        "hcl/schema/sensor.json"
+      ],
+      "verification_gate": "Gate 9"
+    },
+    {
+      "standard_id": "IETF SUIT (RFC 9019/9124) & TUF",
+      "organization": "IETF / Linux Foundation",
+      "title": "Edge Firmware OTA Anti-Freeze Manifest Expiry & Bootloader Preconditions",
+      "domain": "Edge OTA & Residency",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/verifiable_credentials_infra.proto",
+        "gen/rego/sigil/v1/safety_hitl_and_ota_guard.rego"
+      ],
+      "verification_gate": "Gate 13"
+    },
+    {
+      "standard_id": "SLSA v1.2 & IETF SCITT (RFC 9943/9942)",
+      "organization": "OpenSSF / IETF",
+      "title": "Supply-Chain Provenance Digests & Append-Only COSE Transparency Receipts",
+      "domain": "Rulepacks & Supply Chain",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/pack_signature.proto",
+        "schemas/rulepack/pack_signature.schema.json",
+        "SECURITY-INSIGHTS.yml"
+      ],
+      "verification_gate": "Gate 11"
+    },
+    {
+      "standard_id": "IETF RFC 9591 (FROST) & ERC-1271/7913",
+      "organization": "IETF / Ethereum",
+      "title": "Threshold Schnorr MPC Custody & Smart-Account / Modular Signature Verifiers",
+      "domain": "Crypto & Solidity ABI",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/commitment.proto",
+        "schemas/json/v1/key_sovereignty.schema.json",
+        "abi/ISigilDeviceKeyRegistryV1.abi.json"
+      ],
+      "verification_gate": "Gate 9"
+    },
+    {
+      "standard_id": "NIST SP 800-88 Rev. 2 & IEEE 2883-2022",
+      "organization": "NIST / IEEE",
+      "title": "Media Sanitization, NVMe Crypto-Erase Purge & Sanitization Certificates",
+      "domain": "Asset Continuity & Carfax",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/key_recovery_transfer.proto",
+        "schemas/json/v1/key_recovery_transfer.schema.json"
+      ],
+      "verification_gate": "Gate 12"
+    },
+    {
+      "standard_id": "OMG DDS-Security v1.2 & ROS 2 SROS2",
+      "organization": "OMG / Open Robotics",
+      "title": "Authenticated Enclave Enforcement & Signed Permissions XML for Robotic Cells",
+      "domain": "Telemetry Bridge & Robotics",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/telemetry_bridge.proto",
+        "schemas/json/v1/telemetry_bridge.schema.json",
+        "hcl/schema/gateway.json"
+      ],
+      "verification_gate": "Gate 13"
+    },
+    {
+      "standard_id": "IETF RFC 8949, RFC 9052 & RFC 9958",
+      "organization": "IETF",
+      "title": "Deterministic CBOR (CDE), COSE_Sign1 Transport & PQC MTU Size Discipline",
+      "domain": "Crypto & Constrained Transport",
+      "enforcing_artifacts": [
+        "spec/security/cryptographic_canonicalization.md"
+      ],
+      "verification_gate": "Gate 14"
+    },
+    {
+      "standard_id": "3GPP Release 17/18 (5G RedCap & eRedCap)",
+      "organization": "3GPP",
+      "title": "Industrial 5G NR-Light & Standalone Private Network Cellular Band Readiness",
+      "domain": "Global HCL & Cellular",
+      "enforcing_artifacts": [
+        "hcl/schema/gateway.json",
+        "hcl/schema/regions.json"
+      ],
+      "verification_gate": "Gate 9"
+    },
+    {
+      "standard_id": "WASI 0.2/0.3 Component Model & OCI v1.1",
+      "organization": "Bytecode Alliance / OCI",
+      "title": "Capability-Based Adapter/Rulepack Sandboxes & OCI v1.1 Artifact Types",
+      "domain": "SDK Adapters & Rulepacks",
+      "enforcing_artifacts": [
+        "schemas/sdk/sigil-adapter.schema.json",
+        "schemas/rulepack/sigil-pack.schema.json"
+      ],
+      "verification_gate": "Gate 11"
     }
   ]
 }

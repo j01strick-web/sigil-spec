@@ -150,6 +150,38 @@
           "const": true
         }
       }
+    },
+    "wasm_component_sandbox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wasi_release",
+        "wit_world_sha256",
+        "max_linear_memory_mib"
+      ],
+      "properties": {
+        "wasi_release": {
+          "type": "string",
+          "enum": [
+            "WASI_0_2",
+            "WASI_0_3"
+          ]
+        },
+        "wit_world_sha256": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "max_linear_memory_mib": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        }
+      }
+    },
+    "oci_v1_1_artifact_type": {
+      "type": "string",
+      "maxLength": 160,
+      "pattern": "^application/vnd\\.sigil\\.[a-z0-9.+-]+$",
+      "description": "Optional OCI Image/Distribution Spec v1.1 `artifactType` media type (BP-54)."
     }
   }
 }

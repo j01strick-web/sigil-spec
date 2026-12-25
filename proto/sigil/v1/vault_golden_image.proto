@@ -84,6 +84,10 @@ enum VaultEncryptionScheme {
   VAULT_ENCRYPTION_SCHEME_AES_256_GCM_TPM2_PCR_SEALED = 1;
   // ChaCha20-Poly1305 sealed to discrete TPM 2.0 storage primary key.
   VAULT_ENCRYPTION_SCHEME_CHACHA20_POLY1305_TPM2_SEALED = 2;
+  // Hybrid P-256 + NIST FIPS 203 ML-KEM-768 key encapsulation with RFC 8452 AES-256-GCM-SIV (BP-62).
+  VAULT_ENCRYPTION_SCHEME_HYBRID_P256_ML_KEM_768_AES_256_GCM_SIV = 3;
+  // TCG TPM 2.0 v1.85 NIST FIPS 203 ML-KEM-1024 PCR-sealed AES-256-GCM archive encryption (BP-62).
+  VAULT_ENCRYPTION_SCHEME_TPM2_V185_ML_KEM_1024_AES_256_GCM = 4;
 }
 
 // Single deterministic leaf entry in a controller Golden-Image SHA-256 file/register tree.

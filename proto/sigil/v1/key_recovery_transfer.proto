@@ -41,6 +41,17 @@ enum DeadTpmFailureReason {
   DEAD_TPM_FAILURE_REASON_AUTHORIZED_POST_TAMPER_REPROVISION = 3;
 }
 
+// Media sanitization method verified during used-equipment Carfax handoff (NIST SP 800-88 Rev. 2 & IEEE 2883-2022 — BP-40).
+enum MediaSanitizationMethod {
+  MEDIA_SANITIZATION_METHOD_UNSPECIFIED = 0;
+  // NIST SP 800-88 Rev. 2 Cryptographic Erase (CE) destroying storage media encryption keys.
+  MEDIA_SANITIZATION_METHOD_NIST_800_88_R2_CRYPTOGRAPHIC_ERASE = 1;
+  // NIST SP 800-88 Rev. 2 / IEEE 2883-2022 NVMe Sanitize Block/Crypto Erase Purge.
+  MEDIA_SANITIZATION_METHOD_NIST_800_88_R2_IEEE2883_NVME_PURGE = 2;
+  // NIST SP 800-88 Rev. 2 Physical Destruction with fresh replacement NVMe/SSD installed.
+  MEDIA_SANITIZATION_METHOD_NIST_800_88_R2_PHYSICAL_DESTROY = 3;
+}
+
 // Individual guardian approval share contributing toward an M-of-N Owner Master Key recovery quorum.
 message GuardianRecoveryApproval {
   string guardian_id = 1;
@@ -137,6 +148,12 @@ message AssetSaleCarfaxTransfer {
   // Bound outer envelope operation_id & EIP-155 target_chain_id inside bilateral transfer transcript preventing cross-chain replay (RT2-03).
   string operation_id = 12;
   uint64 target_chain_id = 13;
+  // Optional NIST SP 800-88 Rev. 2 / IEEE 2883-2022 sanitization technique applied prior to sale (BP-40).
+  MediaSanitizationMethod sanitization_method = 14;
+  // Optional attestation confirming independent sanitization verification and validation passed (BP-40).
+  bool sanitization_verification_and_validation_passed = 15;
+  // Optional SHA-256 digest of the tamper-evident Certificate of Sanitization retained by seller/buyer (BP-40).
+  Sha256Digest certificate_of_sanitization_sha256 = 16;
 }
 
 // Top-level discriminated lifecycle continuity & asset-transfer contract (SPEC-09.2 — payload_kind = 9, ONC-V3-09).

@@ -108,6 +108,10 @@ message RulepackSignatureEnvelope {
   string publisher_urn = 12;
   // Ed25519 or NIST P-256 (EIP-7951 low-S) signature over domain-separated (`SIGIL:V1:RULEPACK_SIG\x00`) fields 1..12.
   CryptographicSignature publisher_signature = 13;
+  // Optional SLSA v1.2 Build/Source Provenance or VSA SHA-256 digest (BP-15).
+  Sha256Digest slsa_provenance_digest = 14;
+  // Optional IETF SCITT (RFC 9943 / RFC 9942) COSE Merkle inclusion transparency receipt bytes (BP-15).
+  bytes scitt_transparency_receipt = 15;
 }
 
 // Wire payload for ENVELOPE_PAYLOAD_KIND_RULEPACK_EVIDENCE_ATTESTATION (= 10) recording a pure Rego evaluation.

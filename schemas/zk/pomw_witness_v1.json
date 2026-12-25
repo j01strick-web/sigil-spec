@@ -17,14 +17,17 @@
       "enum": [
         "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
         "ZK_PROOF_SYSTEM_HALO2_KZG_BN254",
-        "ZK_PROOF_SYSTEM_HALO2_IPA_PALLAS"
+        "ZK_PROOF_SYSTEM_HALO2_IPA_PALLAS",
+        "ZK_PROOF_SYSTEM_PLONKY3_FRI_STARK_PQ",
+        "ZK_PROOF_SYSTEM_NOVA_FOLDING_IVC"
       ]
     },
     "ZkScalarField": {
       "type": "string",
       "enum": [
         "ZK_SCALAR_FIELD_BN254_FR",
-        "ZK_SCALAR_FIELD_PALLAS_FP"
+        "ZK_SCALAR_FIELD_PALLAS_FP",
+        "ZK_SCALAR_FIELD_BABYBEAR_31_PACKED"
       ]
     },
     "VerifiedWorkMagnitudeTier": {

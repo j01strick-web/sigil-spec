@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Deterministic Offline Air-Gapped JSON Schema Catalog (BP-38 \u2014 DO NOT EDIT)",
-  "spec_version": "0.5.7",
+  "spec_version": "0.6.0",
   "schema_count": 31,
   "schemas_by_id": {
     "https://sigilprotocol.org/schemas/credentials/w3c_vc_v2_credential.schema.json": {
@@ -11,8 +11,8 @@
     },
     "https://sigilprotocol.org/schemas/sdk/sigil-adapter.schema.json": {
       "relative_path": "schemas/sdk/sigil-adapter.schema.json",
-      "sha256": "05c1230d56259922d28a872a2fc9a661d0fe5cd46e1014d2618410c079fb6d6d",
-      "bytes": 4737,
+      "sha256": "50d1146809d398cc94a857a0bfd37b7d335a0ca7272e0d232d7fcfd7e8af8aac",
+      "bytes": 5630,
       "dialect": "https://json-schema.org/draft/2020-12/schema"
     },
     "https://sigilprotocol.org/schemas/sim/fault_spoof_scenario.schema.json": {
@@ -35,14 +35,14 @@
     },
     "https://sigilprotocol.org/schemas/v1/commitment.schema.json": {
       "relative_path": "schemas/json/v1/commitment.schema.json",
-      "sha256": "5c2780e4ac72431f060918079b09019065f0a049dc476ea16720c815e45e3151",
-      "bytes": 6459,
+      "sha256": "7eefb8a03e4faca8d8427b6b00b198ac38ea05966959a10e401661dc65e7459e",
+      "bytes": 6540,
       "dialect": "https://json-schema.org/draft/2020-12/schema"
     },
     "https://sigilprotocol.org/schemas/v1/common.schema.json": {
       "relative_path": "schemas/json/v1/common.schema.json",
-      "sha256": "d06a1efc7cc5f37efe92e7cb4f4accec0dab4f7bfb6eae531e96b706b6f8ee0c",
-      "bytes": 10528,
+      "sha256": "f66a1c219fb3d9c8c84424dda4bfb167cf9a72deb423eadff46d09020420d7d6",
+      "bytes": 13897,
       "dialect": "https://json-schema.org/draft/2020-12/schema"
     },
     "https://sigilprotocol.org/schemas/v1/dimensional_inspection.schema.json": {
@@ -89,38 +89,38 @@
     },
     "https://sigilprotocol.org/schemas/v1/hcl_gateway.schema.json": {
       "relative_path": "hcl/schema/gateway.json",
-      "sha256": "b19a3885ac34a5a06228245f14ff398680519e758ddcb64317a326719fa29699",
-      "bytes": 12808,
+      "sha256": "9c86e75b94112d57169c9025991cf2e871fa31ff7749e611d0b83eb58cd423dc",
+      "bytes": 15150,
       "dialect": "https://json-schema.org/draft/2020-12/schema"
     },
     "https://sigilprotocol.org/schemas/v1/hcl_meter.schema.json": {
       "relative_path": "hcl/schema/meter.json",
-      "sha256": "31d3781d74f74e176858e01d950de642c597194e9c4ea57ddbd4306eaeb5c3ff",
-      "bytes": 11546,
+      "sha256": "e2dc3e98c2d7997f41c465fa426111c503c6e0e411eb55b5a4025676d6fc0947",
+      "bytes": 12610,
       "dialect": "https://json-schema.org/draft/2020-12/schema"
     },
     "https://sigilprotocol.org/schemas/v1/hcl_regions.schema.json": {
       "relative_path": "hcl/schema/regions.json",
-      "sha256": "e3587bdba0b608feafe05a14dd5e9ee31b4f841123a45440410994545c2e638f",
-      "bytes": 3212,
+      "sha256": "fbf4f04fa7a0e6b1aabc9058c585ed846fc1189136f365e711e504f85ec0a5af",
+      "bytes": 3228,
       "dialect": "https://json-schema.org/draft/2020-12/schema"
     },
     "https://sigilprotocol.org/schemas/v1/hcl_sensor.schema.json": {
       "relative_path": "hcl/schema/sensor.json",
-      "sha256": "643362dbf2c79a2e5f6614ccab70f3f661011396b96c0dfe4aa178182edc7d3f",
-      "bytes": 6057,
+      "sha256": "78d2a93e086c54f41181896e6a201b5063001fedf232a71f588f09d7892e404d",
+      "bytes": 7586,
       "dialect": "https://json-schema.org/draft/2020-12/schema"
     },
     "https://sigilprotocol.org/schemas/v1/key_recovery_transfer.schema.json": {
       "relative_path": "schemas/json/v1/key_recovery_transfer.schema.json",
-      "sha256": "0e8c95c888635d10c665b43d9f7b2a16083f9b170c6be8d55c7ce04e56d3cb32",
-      "bytes": 17881,
+      "sha256": "9c914ee67385650195b1a30d11d4612e57e29cdbe87935153f16dadcfc359cb0",
+      "bytes": 18461,
       "dialect": "https://json-schema.org/draft/2020-12/schema"
     },
     "https://sigilprotocol.org/schemas/v1/key_sovereignty.schema.json": {
       "relative_path": "schemas/json/v1/key_sovereignty.schema.json",
-      "sha256": "99e6add7f597ad36b73df7aa5a90df8b22a6ca66f53d6ed2a3f1475bdfaea3ce",
-      "bytes": 9883,
+      "sha256": "c8920e4f3cb93a51dba3a772ca326b0c6b4d39b38134319edddce9c3594f9aa0",
+      "bytes": 10005,
       "dialect": "https://json-schema.org/draft/2020-12/schema"
     },
     "https://sigilprotocol.org/schemas/v1/metrology.schema.json": {
@@ -131,8 +131,8 @@
     },
     "https://sigilprotocol.org/schemas/v1/pack_signature.schema.json": {
       "relative_path": "schemas/rulepack/pack_signature.schema.json",
-      "sha256": "df732afbc3b2aec50c5a365bfe7e8a7b57745b7953f88c0ef3d3660d944b333d",
-      "bytes": 9162,
+      "sha256": "2ad42fb59bad3436430d224404294a2b38d9aa8566fa2bca7c96a47360514063",
+      "bytes": 9609,
       "dialect": "https://json-schema.org/draft/2020-12/schema"
     },
     "https://sigilprotocol.org/schemas/v1/param_drift_alert.schema.json": {
@@ -155,38 +155,38 @@
     },
     "https://sigilprotocol.org/schemas/v1/sigil-pack.schema.json": {
       "relative_path": "schemas/rulepack/sigil-pack.schema.json",
-      "sha256": "32039c594ed63dffef1baa7bbaa99f9e2eff0ac6ced457ef26dc4241d4a42542",
-      "bytes": 6975,
+      "sha256": "a6b30d65c30c8d48bd1f6ffc48df18b46ea3a9df93022264a4069c97b28578f3",
+      "bytes": 7868,
       "dialect": "https://json-schema.org/draft/2020-12/schema"
     },
     "https://sigilprotocol.org/schemas/v1/telemetry_bridge.schema.json": {
       "relative_path": "schemas/json/v1/telemetry_bridge.schema.json",
-      "sha256": "35a04c574acd8dae6481a784f04df2bbfc923067a19cd0ca1b844416c3239bee",
-      "bytes": 4762,
+      "sha256": "b86ec12508dc75295afce3bb9935b4d61bda78acd6bbc5dfe66070de9347a966",
+      "bytes": 5006,
       "dialect": "https://json-schema.org/draft/2020-12/schema"
     },
     "https://sigilprotocol.org/schemas/v1/vault_golden_image.schema.json": {
       "relative_path": "schemas/json/v1/vault_golden_image.schema.json",
-      "sha256": "15a2660a3fe34648811275960b6d00985e3bb0748d36ca6f3d3fccaf093ac2aa",
-      "bytes": 7909,
+      "sha256": "7601a72378c7fb87268cc1ec65bdcfec9893839a0e667b082dab7d4d99826398",
+      "bytes": 8060,
       "dialect": "https://json-schema.org/draft/2020-12/schema"
     },
     "https://sigilprotocol.org/schemas/v1/verifiable_credentials_infra.schema.json": {
       "relative_path": "schemas/json/v1/verifiable_credentials_infra.schema.json",
-      "sha256": "c31bf22b521c71c411bc1137b86a7ce1a11888ffafe7a76e4d220f2affa69d6b",
-      "bytes": 21529,
+      "sha256": "f82171ff83a0aa33bcc9a7402a6078c41b237db69d76545ea6d402805c2ec41d",
+      "bytes": 21929,
       "dialect": "https://json-schema.org/draft/2020-12/schema"
     },
     "https://sigilprotocol.org/schemas/v1/zk_proof_envelope.schema.json": {
       "relative_path": "schemas/json/v1/zk_proof_envelope.schema.json",
-      "sha256": "c0aefa4e5fc4ae1798355b3f722c282f0c2e419a0a301d0d8f92a38bac8a2b9d",
-      "bytes": 6606,
+      "sha256": "d25542e231f032e69a96d228a0fd5486946b7ba3c50c3864cd51383aac4a06d6",
+      "bytes": 6869,
       "dialect": "https://json-schema.org/draft/2020-12/schema"
     },
     "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json": {
       "relative_path": "schemas/zk/pomw_witness_v1.json",
-      "sha256": "86c96548129155e1de2b64930ad140034e4a9a852ad5a30b80db0a40e3fed473",
-      "bytes": 19731,
+      "sha256": "ef17c3b49a5380dc08a430b4907be85cffce7e6994450d58e910d311204fcaa1",
+      "bytes": 19869,
       "dialect": "https://json-schema.org/draft/2020-12/schema"
     }
   }

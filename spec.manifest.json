@@ -1,6 +1,6 @@
 {
   "name": "@sigil-protocol/sigil-spec",
-  "version": "0.5.7",
+  "version": "0.6.0",
   "license": "Apache-2.0",
   "protobuf_package": "sigil.v1",
   "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -165,5 +165,5 @@
     "offline_schema_catalog": "schemas/schema_catalog.json",
     "cryptographic_bill_of_materials": "spec/security/sigil-spec.cbom.json"
   },
-  "phase_gate": "v0.5.7 Drop C \u2014 Tooling, CBOM, Offline Schema Catalog, EVM Discovery & 32-Bit MCU CI (23 BP Items; SPEC-06 Deferred to Phase 2)"
+  "phase_gate": "v0.6.0 Drop D \u2014 Additive Standards: PQC Crypto-Agility, Hardware Roots & OT Cyber (18 BP Items; 42 Traced Standards; SPEC-06 Deferred to Phase 2)"
 }

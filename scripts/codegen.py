@@ -1776,6 +1776,8 @@ def generate_ts(version: str, protos: list[dict[str, Any]], abis: dict[str, Any]
                 ("TpmAttestationBinding", "tpms_attest_quote_bytes"): ("tpms_attest_quote_hex", True),
                 ("Fido2HumanApprovalAssertion", "authenticator_data_bytes"): ("authenticator_data_hex", True),
                 ("Fido2HumanApprovalAssertion", "client_data_json_bytes"): ("client_data_json_utf8", True),
+                ("PublicKeyMaterial", "pqc_public_key_bytes"): ("pqc_public_key_hex", True),
+                ("RulepackSignatureEnvelope", "scitt_transparency_receipt"): ("scitt_transparency_receipt_hex", True),
             }
             if m["name"] not in ("Sha256Digest", "ZkFieldElement"):
                 lines.append(f"export interface {m['name']}Json {{")
@@ -3438,9 +3440,20 @@ allow_edge_ota_install if {{
   input.cross_region_plaintext_egress_prohibited == true
   input.ab_rollback_watchdog_timeout_s >= 15
   input.security_rollback_index >= 1
+  valid_optional_ota_manifest_expiry
   input.primary_release_signature.signer_key_fingerprint != input.secondary_cosigner_signature.signer_key_fingerprint
   crypto_primitives.valid_canonical_signature(input.primary_release_signature)
   crypto_primitives.valid_canonical_signature(input.secondary_cosigner_signature)
+}}
+
+valid_optional_ota_manifest_expiry if {{
+  not crypto_primitives.has_field(input, "manifest_expires_unix_ms")
+}}
+
+valid_optional_ota_manifest_expiry if {{
+  is_number(input.manifest_expires_unix_ms)
+  is_number(input.published_time.observed_unix_ms)
+  input.manifest_expires_unix_ms > input.published_time.observed_unix_ms
 }}
 
 default allow_pomw_frame := false
@@ -3828,6 +3841,20 @@ test_zk_guild_and_ecosystem_guards if {{
     "replayed_during_offline_catchup": false,
     "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
   }}
+  # BP-13: Expired OTA manifest (manifest_expires_unix_ms <= published_time.observed_unix_ms) MUST be rejected
+  not safety_hitl_and_ota_guard.allow_edge_ota_install with input as {{
+    "cross_region_plaintext_egress_prohibited": true,
+    "ab_rollback_watchdog_timeout_s": 180,
+    "security_rollback_index": 4,
+    "published_time": {{"observed_unix_ms": 1798156800000}},
+    "manifest_expires_unix_ms": 1798156800000,
+    "primary_release_signature": canon_low_s_sig,
+    "secondary_cosigner_signature": {{
+      "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+      "signer_key_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "signature_hex": canon_low_s_sig.signature_hex,
+    }},
+  }}
 }}
 """
 
@@ -4025,6 +4052,68 @@ def compute_all_artifacts(root: Path) -> tuple[dict[str, str], str]:
                         "classicalSecurityLevel": 256,
                         "nistQuantumSecurityLevel": 5,
                         "cryptoFunctions": ["encrypt", "decrypt"],
+                    },
+                },
+            },
+            {
+                "type": "cryptographic-asset",
+                "bom-ref": "crypto:ml-dsa-65-fips204",
+                "name": "ML-DSA-65 (NIST FIPS 204 / Hybrid P-256)",
+                "cryptoProperties": {
+                    "assetType": "algorithm",
+                    "algorithmProperties": {
+                        "primitive": "signature",
+                        "parameterSetIdentifier": "65",
+                        "classicalSecurityLevel": 192,
+                        "nistQuantumSecurityLevel": 3,
+                        "cryptoFunctions": ["sign", "verify"],
+                    },
+                    "oid": "2.16.840.1.101.3.4.3.18",
+                },
+            },
+            {
+                "type": "cryptographic-asset",
+                "bom-ref": "crypto:slh-dsa-sha2-128s-fips205",
+                "name": "SLH-DSA-SHA2-128s (NIST FIPS 205)",
+                "cryptoProperties": {
+                    "assetType": "algorithm",
+                    "algorithmProperties": {
+                        "primitive": "signature",
+                        "parameterSetIdentifier": "SHA2-128s",
+                        "classicalSecurityLevel": 128,
+                        "nistQuantumSecurityLevel": 1,
+                        "cryptoFunctions": ["sign", "verify"],
+                    },
+                    "oid": "2.16.840.1.101.3.4.3.20",
+                },
+            },
+            {
+                "type": "cryptographic-asset",
+                "bom-ref": "crypto:ml-kem-768-1024-fips203",
+                "name": "ML-KEM-768/1024 + AES-256-GCM-SIV (NIST FIPS 203)",
+                "cryptoProperties": {
+                    "assetType": "algorithm",
+                    "algorithmProperties": {
+                        "primitive": "kem",
+                        "parameterSetIdentifier": "768/1024",
+                        "classicalSecurityLevel": 192,
+                        "nistQuantumSecurityLevel": 3,
+                        "cryptoFunctions": ["encapsulate", "decapsulate"],
+                    },
+                    "oid": "2.16.840.1.101.3.4.4.2",
+                },
+            },
+            {
+                "type": "cryptographic-asset",
+                "bom-ref": "crypto:blake3-256",
+                "name": "BLAKE3-256",
+                "cryptoProperties": {
+                    "assetType": "algorithm",
+                    "algorithmProperties": {
+                        "primitive": "hash",
+                        "classicalSecurityLevel": 128,
+                        "nistQuantumSecurityLevel": 2,
+                        "cryptoFunctions": ["digest"],
                     },
                 },
             },

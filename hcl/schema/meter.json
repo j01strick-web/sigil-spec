@@ -465,6 +465,44 @@
           "const": false
         }
       }
+    },
+    "hardware_root_of_trust": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rot_standard",
+        "uds_hardware_latch_verified"
+      ],
+      "properties": {
+        "rot_standard": {
+          "type": "string",
+          "enum": [
+            "TCG_DICE_V1_2_LAYERED_CDI",
+            "ISO_IEC_11889_TPM_2_0"
+          ]
+        },
+        "uds_hardware_latch_verified": {
+          "type": "boolean"
+        },
+        "alias_key_x509_tcb_info_oid": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[0-9]+(?:\\.[0-9]+){2,15}$"
+        }
+      }
+    },
+    "production_debug_ports_disabled": {
+      "type": "boolean"
+    },
+    "bus_authentication_posture": {
+      "type": "string",
+      "enum": [
+        "SPDM_1_4_MUTUAL",
+        "OPC_UA_ECC_NIST_P256",
+        "MODBUS_TCP_SECURITY_TLS13",
+        "GALVANIC_ISOLATED_LOCAL_CONDUIT"
+      ],
+      "description": "Peripheral fieldbus authentication posture (DMTF SPDM 1.4.1 / IEC 62541-6 / Modbus Security \u2014 BP-12)."
     }
   }
 }

@@ -68,4 +68,8 @@ message ZkPomwProofEnvelope {
   bool zero_gcode_and_cycle_time_leakage_verified = 15;
   // Detached facility gateway or prover signature over domain-separated (`SIGIL:V1:ZK_PROOF_SIG\x00`) fields 1..15.
   CryptographicSignature prover_signature = 16;
+  // Optional SHA-256 digest of the KZG trusted-setup SRS ceremony transcript (UltraHonk / Halo2 KZG — BP-14).
+  Sha256Digest srs_ceremony_transcript_sha256 = 17;
+  // Optional pinned Noir / Halo2 / Plonky3 circuit compiler SemVer version (BP-14).
+  SemVer circuit_compiler_version = 18;
 }

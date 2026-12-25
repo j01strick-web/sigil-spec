@@ -6,7 +6,7 @@
     "component": {
       "type": "specification",
       "name": "sigil-spec",
-      "version": "0.5.7",
+      "version": "0.6.0",
       "licenses": [
         {
           "license": {
@@ -136,6 +136,79 @@
           "cryptoFunctions": [
             "encrypt",
             "decrypt"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ml-dsa-65-fips204",
+      "name": "ML-DSA-65 (NIST FIPS 204 / Hybrid P-256)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "65",
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ]
+        },
+        "oid": "2.16.840.1.101.3.4.3.18"
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:slh-dsa-sha2-128s-fips205",
+      "name": "SLH-DSA-SHA2-128s (NIST FIPS 205)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "SHA2-128s",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 1,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ]
+        },
+        "oid": "2.16.840.1.101.3.4.3.20"
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ml-kem-768-1024-fips203",
+      "name": "ML-KEM-768/1024 + AES-256-GCM-SIV (NIST FIPS 203)",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "parameterSetIdentifier": "768/1024",
+          "classicalSecurityLevel": 192,
+          "nistQuantumSecurityLevel": 3,
+          "cryptoFunctions": [
+            "encapsulate",
+            "decapsulate"
+          ]
+        },
+        "oid": "2.16.840.1.101.3.4.4.2"
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:blake3-256",
+      "name": "BLAKE3-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 2,
+          "cryptoFunctions": [
+            "digest"
           ]
         }
       }

@@ -137,6 +137,11 @@
         "name": "policyOrAlloyCommitment",
         "type": "bytes32",
         "internalType": "bytes32"
+      },
+      {
+        "name": "proofSystem",
+        "type": "uint8",
+        "internalType": "uint8"
       }
     ]
   },

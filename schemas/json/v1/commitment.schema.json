@@ -58,7 +58,9 @@
       "enum": [
         "HASH_ALGORITHM_SHA256",
         "HASH_ALGORITHM_KECCAK256",
-        "HASH_ALGORITHM_POSEIDON2"
+        "HASH_ALGORITHM_POSEIDON2",
+        "HASH_ALGORITHM_BLAKE3",
+        "HASH_ALGORITHM_POSEIDON2_BN254_T3_D5"
       ]
     },
     "blinded_merkle_root": {
