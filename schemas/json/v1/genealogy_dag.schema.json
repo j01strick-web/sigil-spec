@@ -125,6 +125,21 @@
         },
         "chemistry_within_spec_limits": {
           "const": true
+        },
+        "powder_reuse_cycle_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "virgin_feedstock_mass_ratio": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        },
+        "chamber_oxygen_max_ppm": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 100000.0
         }
       }
     },
@@ -177,6 +192,14 @@
         },
         "transit_seal_manifest_digest": {
           "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "diconde_study_container_sha256": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "iso9712_ndt_inspector_level": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
         }
       }
     },
@@ -195,6 +218,24 @@
     },
     "node_signature": {
       "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+    },
+    "epcis2_event_kind": {
+      "type": "string",
+      "enum": [
+        "EPCIS2_EVENT_KIND_OBJECT_EVENT",
+        "EPCIS2_EVENT_KIND_TRANSFORMATION_EVENT",
+        "EPCIS2_EVENT_KIND_AGGREGATION_EVENT",
+        "EPCIS2_EVENT_KIND_TRANSACTION_EVENT"
+      ]
+    },
+    "din_spec_9012_ecoc_sha256": {
+      "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "untp_conformity_credential_uri": {
+      "type": "string",
+      "minLength": 12,
+      "maxLength": 256,
+      "pattern": "^(?:https://|urn:)[A-Za-z0-9:/._~#%+-]{8,248}$"
     }
   },
   "allOf": [

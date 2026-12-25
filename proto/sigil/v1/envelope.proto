@@ -84,6 +84,10 @@ message EnvelopeHeader {
   string w3c_traceparent = 9;
   // Optional W3C Trace Context companion tracestate list (<= 512 chars; omit on blinded guild/ZK traffic — BP-28).
   string w3c_tracestate = 10;
+  // Optional ISO/IEC FDIS 26450 (Eclipse Dataspace Protocol 2025-1) Contract Agreement ID (BP-32).
+  string dataspace_agreement_id = 11;
+  // Optional SHA-256 digest of the governing W3C ODRL 2.2 usage-control policy document (BP-32).
+  Sha256Digest odrl_usage_policy_sha256 = 12;
 }
 
 // Top-level signed wire envelope linking edge runtimes, notaries, simulators, and SDK adapters.

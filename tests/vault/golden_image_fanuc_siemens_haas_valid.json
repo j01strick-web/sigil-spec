@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic Mode-B Controller Golden-Image Manifests Across Fanuc, Siemens, Haas & PLC (SPEC-07.1)",
-  "spec_version": "0.6.1",
+  "spec_version": "0.6.2",
   "snapshots": [
     {
       "schema_version": {

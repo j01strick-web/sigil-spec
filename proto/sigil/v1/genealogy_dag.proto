@@ -70,6 +70,19 @@ enum OspProcessClass {
   OSP_PROCESS_CLASS_PRECISION_GRIND_EDM = 6;
 }
 
+// ISO/IEC 19987 (GS1 EPCIS 2.0) & UN/CEFACT UNTP Digital Traceability Event class (BP-20).
+enum Epcis2EventKind {
+  EPCIS2_EVENT_KIND_UNSPECIFIED = 0;
+  // EPCIS 2.0 ObjectEvent (commissioning, observing, inspecting, or shipping lots).
+  EPCIS2_EVENT_KIND_OBJECT_EVENT = 1;
+  // EPCIS 2.0 TransformationEvent (machining, heat-treating, or splitting raw inputs into outputs).
+  EPCIS2_EVENT_KIND_TRANSFORMATION_EVENT = 2;
+  // EPCIS 2.0 AggregationEvent (assembling or packing serialized subcomponents).
+  EPCIS2_EVENT_KIND_AGGREGATION_EVENT = 3;
+  // EPCIS 2.0 TransactionEvent (custody or commercial handoff across facilities).
+  EPCIS2_EVENT_KIND_TRANSACTION_EVENT = 4;
+}
+
 // Source-verified alloy chemistry link binding raw mill heat certs to physical XRF/OES scans.
 message AlloyPmiAttestation {
   PmiVerificationMethod method = 1;
@@ -87,6 +100,12 @@ message AlloyPmiAttestation {
   double verified_mass_kg = 7;
   // True when measured elemental weight-percent ranges satisfy the declared alloy specification.
   bool chemistry_within_spec_limits = 8;
+  // Optional ISO/ASTM 52904:2024 metal LPBF powder sieve/reuse cycle count (0 for wrought/virgin — BP-33).
+  uint32 powder_reuse_cycle_count = 9;
+  // Optional ISO/ASTM 52907 dimensionless virgin feedstock mass ratio in [0.0, 1.0] (BP-33).
+  double virgin_feedstock_mass_ratio = 10;
+  // Optional ISO/ASTM 52904:2024 maximum LPBF build-chamber oxygen concentration in ppm (BP-33).
+  double chamber_oxygen_max_ppm = 11;
 }
 
 // Cross-facility Outside Processing (OSP) custody hop and special-process time-window attestation.
@@ -106,6 +125,10 @@ message OspHopAttestation {
   Sha256Digest processor_cert_packet_digest = 8;
   // SHA-256 digest of tamper-evident shipping container seal or chain-of-custody manifest.
   Sha256Digest transit_seal_manifest_digest = 9;
+  // Optional ASTM E2339-21 (DICONDE) digital NDT study container SHA-256 digest (raw voxels stay local — BP-34).
+  Sha256Digest diconde_study_container_sha256 = 10;
+  // Optional ISO 9712:2021 NDT personnel qualification level (1, 2, or 3 — BP-34).
+  uint32 iso9712_ndt_inspector_level = 11;
 }
 
 // Directed parent-to-child edge supporting recursive lot splitting with strict SI mass accounting.
@@ -144,4 +167,10 @@ message GenealogyDagNode {
   repeated Sha256Digest bound_pomw_envelope_digests = 11;
   // Detached TPM 2.0 or facility key signature over node_digest.
   CryptographicSignature node_signature = 12;
+  // Optional ISO/IEC 19987 (GS1 EPCIS 2.0) / UNTP Digital Traceability Event classification (BP-20).
+  Epcis2EventKind epcis2_event_kind = 13;
+  // Optional DIN SPEC 9012 machine-readable Electronic Certificate of Conformity (e-CoC) SHA-256 digest (BP-20).
+  Sha256Digest din_spec_9012_ecoc_sha256 = 14;
+  // Optional UN/CEFACT UNTP Digital Conformity Credential URI (BP-20).
+  string untp_conformity_credential_uri = 15;
 }

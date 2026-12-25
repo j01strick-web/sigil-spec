@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic Universal Evidence-Graph & Statutory Effectivity Window Vectors (SPEC-10.1 & SPEC-10.2)",
-  "spec_version": "0.6.1",
+  "spec_version": "0.6.2",
   "evidence_graph_bundle": {
     "@context": "https://sigilprotocol.org/schemas/rulepack/evidence_graph.jsonld",
     "type": "EvidenceGraphBundle",
@@ -140,7 +140,7 @@
       "minor": 0,
       "patch": 0
     },
-    "pack_bundle_merkle_root": "939d2ffb96bdab6ed31ee6f4df50f750ce5a3dbd4ac68b6ac1fe40af0ecf6ad6",
+    "pack_bundle_merkle_root": "2d1a71d2fdb6f9130b5e609c70f1297fb53dc685aa0e71faa2edf8a343786c29",
     "evidence_graph_sha256": "334bda4ccf70970a429bb40e246530d5404cfa17ad5f0caf22b57d334b846a41",
     "evaluated_time": {
       "observed_unix_ms": 1798156800000,
@@ -162,7 +162,7 @@
     "evaluator_signature": {
       "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
       "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
-      "signature_hex": "e54f2e0a8f26a149b44285cc1a92aa4c43411d03ac85e29792ccc965bf3e74a66ec85f95bb77fe2af51444fe077e94dc4756787270772641c18019ae93d3841c"
+      "signature_hex": "58a077884e7c799ca1db8764d7830ff16c341d90f5389f6e2860848e092ec7f266eea7f4e1f5018be4db9f991490f48530b2dcf1a822d78e5c1136510ccfd937"
     }
   }
 }

@@ -120,6 +120,15 @@
           "maxLength": 512,
           "pattern": "^[a-z0-9_@*/-]+=[!-~]{1,256}(?:,[a-z0-9_@*/-]+=[!-~]{1,256}){0,31}$",
           "description": "Optional W3C Trace Context companion tracestate header (BP-28; RE2-portable)."
+        },
+        "dataspace_agreement_id": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 256,
+          "pattern": "^(?:urn:|https://)[A-Za-z0-9:/._~#%+-]{3,250}$"
+        },
+        "odrl_usage_policy_sha256": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
         }
       }
     },

@@ -1,5 +1,5 @@
 {
-  "$comment": "SPDX-License-Identifier: Apache-2.0 | Universal Evidence-Graph JSON-LD 1.1 Context & W3C PROV-O Alignment (SPEC-10.1, COMP-03 & BP-51 \u2014 v0.5.7)",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Universal Evidence-Graph JSON-LD 1.1 Context, W3C PROV-O & DSP/ODRL Alignment (SPEC-10.1, BP-51 & BP-32 \u2014 v0.6.2)",
   "@context": {
     "@version": 1.1,
     "@protected": true,
@@ -117,6 +117,12 @@
     "was_generated_by": {
       "@id": "prov:wasGeneratedBy",
       "@type": "@id"
-    }
+    },
+    "odrl": "http://www.w3.org/ns/odrl/2/",
+    "dataspace_agreement_id": {
+      "@id": "sigil:dataspaceAgreementId",
+      "@type": "@id"
+    },
+    "odrl_usage_policy_sha256": "sigil:odrlUsagePolicySha256"
   }
 }

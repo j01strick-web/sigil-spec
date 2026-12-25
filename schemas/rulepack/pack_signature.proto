@@ -33,6 +33,8 @@ enum RulepackDomainCategory {
   RULEPACK_DOMAIN_CATEGORY_COST_ACCOUNTING_WORM = 5;
   // Collaborative and industrial robot cell safety audit evidence (e.g., ISO 10218:2025).
   RULEPACK_DOMAIN_CATEGORY_ROBOT_SAFETY_AUDIT = 6;
+  // Defense/industrial cybersecurity supply-chain evidence audit (e.g., CMMC / NIST SP 800-171 — BP-46).
+  RULEPACK_DOMAIN_CATEGORY_CYBER_SUPPLY_CHAIN_AUDIT = 7;
 }
 
 // Trust tier of the entity signing a declarative rulepack bundle.

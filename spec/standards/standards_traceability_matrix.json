@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Machine-Verified External Standards Traceability Registry (STD-10 \u2014 v0.3.1)",
-  "spec_version": "0.6.1",
+  "spec_version": "0.6.2",
   "standards": [
     {
       "standard_id": "ISO/IEC 80000 & BIPM SI (9th Ed.)",
@@ -623,6 +623,120 @@
         "proto/sigil/v1/edge_reflex_safety.proto"
       ],
       "verification_gate": "Gate 13"
+    },
+    {
+      "standard_id": "W3C Bitstring Status List v1.0 & ecdsa-sd/bbs-2023",
+      "organization": "W3C",
+      "title": "Privacy-Preserving VC Revocation/Suspension Bitstrings & Selective Disclosure Suites",
+      "domain": "Verifiable Credentials & DPP",
+      "enforcing_artifacts": [
+        "schemas/credentials/w3c_vc_v2_credential.schema.json"
+      ],
+      "verification_gate": "Gate 14"
+    },
+    {
+      "standard_id": "CEN/CENELEC JTC 24 (EN 182xx / EN 18239 / EN 18246)",
+      "organization": "CEN / CENELEC",
+      "title": "EU Digital Product Passport Registry Pointers, Data Carriers & Access Tiers",
+      "domain": "EU DPP & Circularity",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/verifiable_credentials_infra.proto",
+        "schemas/json/v1/verifiable_credentials_infra.schema.json",
+        "schemas/credentials/sigil_vc_v2_dpp.jsonld"
+      ],
+      "verification_gate": "Gate 13"
+    },
+    {
+      "standard_id": "WBCSD PACT Methodology v3.0 & ISO 14067",
+      "organization": "WBCSD / ISO",
+      "title": "Fossil vs. Biogenic Product Carbon Footprint Split & Primary Data Share",
+      "domain": "Carbon & EU CBAM",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/verifiable_credentials_infra.proto",
+        "schemas/json/v1/verifiable_credentials_infra.schema.json",
+        "schemas/credentials/sigil_vc_v2_dpp.jsonld"
+      ],
+      "verification_gate": "Gate 13"
+    },
+    {
+      "standard_id": "EU Battery Reg. (EU) 2023/1542 & DIN DKE SPEC 99100",
+      "organization": "European Union / DIN DKE",
+      "title": "Battery Passport Phase-In Status, State of Health & Recycled Active-Material Shares",
+      "domain": "EU DPP & Battery Passport",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/verifiable_credentials_infra.proto",
+        "schemas/json/v1/verifiable_credentials_infra.schema.json"
+      ],
+      "verification_gate": "Gate 13"
+    },
+    {
+      "standard_id": "EU AI Act Art. 14 & MCP WYSIWYS Tool-Pinning",
+      "organization": "European Union / IETF",
+      "title": "Human Oversight Commit Gates Pinning MCP Tool Manifest & Rendered Diff Digests",
+      "domain": "MCP Sandbox & HITL",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/verifiable_credentials_infra.proto",
+        "schemas/json/v1/verifiable_credentials_infra.schema.json"
+      ],
+      "verification_gate": "Gate 13"
+    },
+    {
+      "standard_id": "UN/CEFACT UNTP, ISO/IEC 19987 (EPCIS 2.0) & DIN SPEC 9012",
+      "organization": "UN/CEFACT / GS1 / DIN",
+      "title": "Digital Traceability Event Classes, UNTP Conformity URIs & Machine-Readable e-CoC",
+      "domain": "Genealogy DAG & Supply Chain",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/genealogy_dag.proto",
+        "schemas/json/v1/genealogy_dag.schema.json"
+      ],
+      "verification_gate": "Gate 9"
+    },
+    {
+      "standard_id": "ISO/IEC 20151-1, ISO/IEC FDIS 26450 (DSP) & W3C ODRL 2.2",
+      "organization": "ISO / IEC / Eclipse / W3C",
+      "title": "Sovereign Dataspace Contract Agreement IDs & Machine-Processable Usage Policies",
+      "domain": "Contract Spine & Evidence Graph",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/envelope.proto",
+        "schemas/json/v1/envelope.schema.json",
+        "schemas/rulepack/evidence_graph.jsonld",
+        "schemas/rulepack/evidence_graph.schema.json"
+      ],
+      "verification_gate": "Gate 11"
+    },
+    {
+      "standard_id": "ISO/ASTM 52904:2024 & ISO/ASTM 52907",
+      "organization": "ISO / ASTM",
+      "title": "Metal LPBF Powder Reuse Cycle Genealogy, Virgin Blend & Chamber Oxygen Bounds",
+      "domain": "Genealogy DAG & Additive",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/genealogy_dag.proto",
+        "schemas/json/v1/genealogy_dag.schema.json"
+      ],
+      "verification_gate": "Gate 9"
+    },
+    {
+      "standard_id": "ASTM E2339-21 (DICONDE), ISO 9712:2021 & EnergyTag",
+      "organization": "ASTM / ISO / EnergyTag",
+      "title": "Digital NDT Study Provenance, Inspector Levels & Hourly Scope 2 EAC Matching",
+      "domain": "OSP NDT & Hourly Scope 2",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/genealogy_dag.proto",
+        "proto/sigil/v1/verifiable_credentials_infra.proto"
+      ],
+      "verification_gate": "Gate 13"
+    },
+    {
+      "standard_id": "IAQG IA9100, PRI Nadcap (AS7003), AS5553 & 32 CFR 170",
+      "organization": "IAQG / PRI / SAE / DoD",
+      "title": "QMS Transition Badges, Nadcap Commodities, Counterfeit Controls & Blinded SPRS Scope",
+      "domain": "Quality, Guilds & Rulepacks",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/guild_clearing.proto",
+        "schemas/json/v1/guild_clearing.schema.json",
+        "proto/sigil/v1/pack_signature.proto"
+      ],
+      "verification_gate": "Gate 12"
     }
   ]
 }

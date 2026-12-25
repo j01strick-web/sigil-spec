@@ -65,6 +65,16 @@ enum As9102PartType {
   AS9102_PART_TYPE_FULL_ASSEMBLY = 3;
 }
 
+// Governing Quality Management System standard supporting smooth AS9100D -> IA9100 transition (BP-27).
+enum QualityManagementStandard {
+  QUALITY_MANAGEMENT_STANDARD_UNSPECIFIED = 0;
+  QUALITY_MANAGEMENT_STANDARD_ISO_9001 = 1;
+  QUALITY_MANAGEMENT_STANDARD_AS9100D = 2;
+  QUALITY_MANAGEMENT_STANDARD_IA9100 = 3;
+  QUALITY_MANAGEMENT_STANDARD_IATF_16949 = 4;
+  QUALITY_MANAGEMENT_STANDARD_ISO_13485 = 5;
+}
+
 // K-Anonymity (K >= 5) privacy cohort wrapper ensuring rivals cannot deduce an individual shop's order book.
 message KAnonymityCohortEnvelope {
   // Unique federated guild ring identifier (e.g., "urn:sigil:guild:great-lakes-aero-ring-01").
@@ -102,6 +112,16 @@ message As9102DualQualificationRecord {
   As9102PartType part_type = 12;
   // AS9102 Rev C Form 1 Field 19/20 preparer/reviewer signature (signer MUST differ from quality_authority_signature).
   CryptographicSignature independent_reviewer_signature = 13;
+  // Optional governing QMS standard enabling smooth IAQG AS9100D -> IA9100 transition (BP-27).
+  QualityManagementStandard qms_standard = 14;
+  // Optional SAE AS5553 / IA9100 counterfeit-part prevention control verification flag (BP-27/BP-46).
+  bool counterfeit_part_prevention_verified = 15;
+  // Optional PRI Nadcap (SAE AS7003) special-process accreditation expiry in Unix epoch ms (BP-46).
+  uint64 nadcap_accreditation_expiry_unix_ms = 16;
+  // Optional PRI Nadcap commodity audit criteria codes (e.g., "AC7102", "AC7108", "AC7114" — BP-46).
+  repeated string nadcap_commodity_codes = 17;
+  // Optional blinded salted SHA-256 commitment over CMMC / NIST SP 800-171 SPRS system scope (zero CUI — BP-46).
+  Sha256Digest blinded_cyber_scope_sprs_commitment = 18;
 }
 
 // Sealed-bid K-anonymous federated guild clearing message (SPEC-09.1 — closes GAP-SP3 & binds ONC-V3-07).
