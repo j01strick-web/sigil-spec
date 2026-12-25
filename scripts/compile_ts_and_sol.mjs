@@ -142,6 +142,31 @@ if (m3RootHex !== "02d6b718a6b54896cd42db2dfe14c671bd61b6a2ad36be40948f26d619523
 }
 console.log(`[JCS + CRYPTO + MERKLE PARITY OK] Node.js V8 and Python JCS (${nodeJcsSha.slice(0, 16)}...), P-256/Ed25519 & RFC 6962 Merkle matched.`);
 
+// 2B. BP-68: Cross-Engine Node.js V8 Regex Compilation & Offline Schema Catalog Verification
+const schemaCat = JSON.parse(fs.readFileSync(path.join(repoRoot, "schemas", "schema_catalog.json"), "utf8"));
+let compiledPatterns = 0;
+for (const [sid, meta] of Object.entries(schemaCat.schemas_by_id)) {
+  const rawBuf = fs.readFileSync(path.join(repoRoot, meta.relative_path));
+  const actualSha = crypto.createHash("sha256").update(rawBuf).digest("hex");
+  if (actualSha !== meta.sha256) {
+    console.error(`[SCHEMA CATALOG FAIL] SHA-256 drift on ${sid} (${meta.relative_path})`);
+    process.exit(1);
+  }
+  const sObj = JSON.parse(rawBuf.toString("utf8"));
+  const walkPat = (node) => {
+    if (Array.isArray(node)) { node.forEach(walkPat); return; }
+    if (node && typeof node === "object") {
+      if (typeof node.pattern === "string") {
+        new RegExp(node.pattern, "u");
+        compiledPatterns++;
+      }
+      for (const v of Object.values(node)) walkPat(v);
+    }
+  };
+  walkPat(sObj);
+}
+console.log(`[SCHEMA CATALOG + V8 REGEX PARITY OK] Verified ${schemaCat.schema_count} schemas & ${compiledPatterns} Unicode-safe regexes.`);
+
 // 3. Solidity ^0.8.24 compilation check across all gen/solidity/*.sol files
 const solDir = path.join(repoRoot, "gen", "solidity");
 const solFiles = fs.readdirSync(solDir).filter((f) => f.endsWith(".sol")).sort();

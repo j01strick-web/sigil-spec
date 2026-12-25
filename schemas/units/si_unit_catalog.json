@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Canonical BIPM SI Brochure (9th Ed.) / NIST SP 811 Lossless Conversion Dictionary (GAP-A \u2014 v0.3.0)",
-  "schema_version": "0.5.6",
+  "schema_version": "0.5.7",
   "normative_wire_rule": "WIRE_VALUES_STRICTLY_COHERENT_SI_ONLY",
   "quantities": [
     {
@@ -54,7 +54,18 @@
         }
       ],
       "coherent_ucum_code": "m",
-      "coherent_unece_rec20_code": "MTR"
+      "coherent_unece_rec20_code": "MTR",
+      "si_dimension_vector": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "qudt_quantity_kind_iri": "http://qudt.org/vocab/quantitykind/Length",
+      "bipm_sidf_iri": "https://si-digital-framework.org/SI/units/metre"
     },
     {
       "quantity_id": "mass",
@@ -96,7 +107,18 @@
         }
       ],
       "coherent_ucum_code": "kg",
-      "coherent_unece_rec20_code": "KGM"
+      "coherent_unece_rec20_code": "KGM",
+      "si_dimension_vector": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "qudt_quantity_kind_iri": "http://qudt.org/vocab/quantitykind/Mass",
+      "bipm_sidf_iri": "https://si-digital-framework.org/SI/units/kilogram"
     },
     {
       "quantity_id": "thermodynamic_temperature",
@@ -127,7 +149,18 @@
         }
       ],
       "coherent_ucum_code": "K",
-      "coherent_unece_rec20_code": "KEL"
+      "coherent_unece_rec20_code": "KEL",
+      "si_dimension_vector": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "qudt_quantity_kind_iri": "http://qudt.org/vocab/quantitykind/ThermodynamicTemperature",
+      "bipm_sidf_iri": "https://si-digital-framework.org/SI/units/kelvin"
     },
     {
       "quantity_id": "linear_velocity_feedrate",
@@ -158,7 +191,18 @@
         }
       ],
       "coherent_ucum_code": "m/s",
-      "coherent_unece_rec20_code": "MTS"
+      "coherent_unece_rec20_code": "MTS",
+      "si_dimension_vector": [
+        1,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "qudt_quantity_kind_iri": "http://qudt.org/vocab/quantitykind/Velocity",
+      "bipm_sidf_iri": "https://si-digital-framework.org/SI/units/metrePerSecond"
     },
     {
       "quantity_id": "linear_acceleration",
@@ -178,7 +222,18 @@
         }
       ],
       "coherent_ucum_code": "m/s2",
-      "coherent_unece_rec20_code": "MSK"
+      "coherent_unece_rec20_code": "MSK",
+      "si_dimension_vector": [
+        1,
+        0,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "qudt_quantity_kind_iri": "http://qudt.org/vocab/quantitykind/LinearAcceleration",
+      "bipm_sidf_iri": "https://si-digital-framework.org/SI/units/metrePerSecondSquared"
     },
     {
       "quantity_id": "angular_velocity_spindle",
@@ -198,7 +253,18 @@
         }
       ],
       "coherent_ucum_code": "rad/s",
-      "coherent_unece_rec20_code": "2A"
+      "coherent_unece_rec20_code": "2A",
+      "si_dimension_vector": [
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "qudt_quantity_kind_iri": "http://qudt.org/vocab/quantitykind/AngularVelocity",
+      "bipm_sidf_iri": "https://si-digital-framework.org/SI/units/radianPerSecond"
     },
     {
       "quantity_id": "volumetric_flow_mrr",
@@ -240,7 +306,18 @@
         }
       ],
       "coherent_ucum_code": "m3/s",
-      "coherent_unece_rec20_code": "MQS"
+      "coherent_unece_rec20_code": "MQS",
+      "si_dimension_vector": [
+        3,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "qudt_quantity_kind_iri": "http://qudt.org/vocab/quantitykind/VolumeFlowRate",
+      "bipm_sidf_iri": "https://si-digital-framework.org/SI/units/cubicMetrePerSecond"
     },
     {
       "quantity_id": "force",
@@ -282,7 +359,18 @@
         }
       ],
       "coherent_ucum_code": "N",
-      "coherent_unece_rec20_code": "NEW"
+      "coherent_unece_rec20_code": "NEW",
+      "si_dimension_vector": [
+        1,
+        1,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "qudt_quantity_kind_iri": "http://qudt.org/vocab/quantitykind/Force",
+      "bipm_sidf_iri": "https://si-digital-framework.org/SI/units/newton"
     },
     {
       "quantity_id": "torque",
@@ -313,7 +401,18 @@
         }
       ],
       "coherent_ucum_code": "N.m",
-      "coherent_unece_rec20_code": "NU"
+      "coherent_unece_rec20_code": "NU",
+      "si_dimension_vector": [
+        2,
+        1,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "qudt_quantity_kind_iri": "http://qudt.org/vocab/quantitykind/Torque",
+      "bipm_sidf_iri": "https://si-digital-framework.org/SI/units/newtonMetre"
     },
     {
       "quantity_id": "pressure_and_stress",
@@ -366,7 +465,18 @@
         }
       ],
       "coherent_ucum_code": "Pa",
-      "coherent_unece_rec20_code": "PAL"
+      "coherent_unece_rec20_code": "PAL",
+      "si_dimension_vector": [
+        -1,
+        1,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "qudt_quantity_kind_iri": "http://qudt.org/vocab/quantitykind/Pressure",
+      "bipm_sidf_iri": "https://si-digital-framework.org/SI/units/pascal"
     },
     {
       "quantity_id": "power",
@@ -397,7 +507,18 @@
         }
       ],
       "coherent_ucum_code": "W",
-      "coherent_unece_rec20_code": "WTT"
+      "coherent_unece_rec20_code": "WTT",
+      "si_dimension_vector": [
+        2,
+        1,
+        -3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "qudt_quantity_kind_iri": "http://qudt.org/vocab/quantitykind/Power",
+      "bipm_sidf_iri": "https://si-digital-framework.org/SI/units/watt"
     },
     {
       "quantity_id": "energy_and_work",
@@ -439,7 +560,18 @@
         }
       ],
       "coherent_ucum_code": "J",
-      "coherent_unece_rec20_code": "JOU"
+      "coherent_unece_rec20_code": "JOU",
+      "si_dimension_vector": [
+        2,
+        1,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "qudt_quantity_kind_iri": "http://qudt.org/vocab/quantitykind/Energy",
+      "bipm_sidf_iri": "https://si-digital-framework.org/SI/units/joule"
     },
     {
       "quantity_id": "specific_cutting_energy",
@@ -459,7 +591,18 @@
         }
       ],
       "coherent_ucum_code": "J/m3",
-      "coherent_unece_rec20_code": "B8"
+      "coherent_unece_rec20_code": "B8",
+      "si_dimension_vector": [
+        -1,
+        1,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "qudt_quantity_kind_iri": "http://qudt.org/vocab/quantitykind/EnergyDensity",
+      "bipm_sidf_iri": "https://si-digital-framework.org/SI/units/joulePerCubicMetre"
     },
     {
       "quantity_id": "time_duration",
@@ -490,7 +633,18 @@
         }
       ],
       "coherent_ucum_code": "s",
-      "coherent_unece_rec20_code": "SEC"
+      "coherent_unece_rec20_code": "SEC",
+      "si_dimension_vector": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "qudt_quantity_kind_iri": "http://qudt.org/vocab/quantitykind/Time",
+      "bipm_sidf_iri": "https://si-digital-framework.org/SI/units/second"
     },
     {
       "quantity_id": "area",
@@ -521,7 +675,18 @@
           "scale_to_si_denominator": 100000000,
           "scale_to_si_float64": 0.00064516
         }
-      ]
+      ],
+      "si_dimension_vector": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "qudt_quantity_kind_iri": "http://qudt.org/vocab/quantitykind/Area",
+      "bipm_sidf_iri": "https://si-digital-framework.org/SI/units/squareMetre"
     },
     {
       "quantity_id": "volume",
@@ -563,7 +728,18 @@
           "scale_to_si_denominator": 1000000000000,
           "scale_to_si_float64": 1.6387064e-05
         }
-      ]
+      ],
+      "si_dimension_vector": [
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "qudt_quantity_kind_iri": "http://qudt.org/vocab/quantitykind/Volume",
+      "bipm_sidf_iri": "https://si-digital-framework.org/SI/units/cubicMetre"
     },
     {
       "quantity_id": "mass_flow_deposition",
@@ -594,7 +770,18 @@
           "scale_to_si_denominator": 360000000000,
           "scale_to_si_float64": 0.00012599788055555556
         }
-      ]
+      ],
+      "si_dimension_vector": [
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "qudt_quantity_kind_iri": "http://qudt.org/vocab/quantitykind/MassFlowRate",
+      "bipm_sidf_iri": "https://si-digital-framework.org/SI/units/kilogramPerSecond"
     },
     {
       "quantity_id": "frequency",
@@ -625,7 +812,18 @@
           "scale_to_si_denominator": 1,
           "scale_to_si_float64": 1000000.0
         }
-      ]
+      ],
+      "si_dimension_vector": [
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "qudt_quantity_kind_iri": "http://qudt.org/vocab/quantitykind/Frequency",
+      "bipm_sidf_iri": "https://si-digital-framework.org/SI/units/hertz"
     },
     {
       "quantity_id": "electric_potential_voltage",
@@ -656,7 +854,18 @@
           "scale_to_si_denominator": 1,
           "scale_to_si_float64": 1000.0
         }
-      ]
+      ],
+      "si_dimension_vector": [
+        2,
+        1,
+        -3,
+        -1,
+        0,
+        0,
+        0
+      ],
+      "qudt_quantity_kind_iri": "http://qudt.org/vocab/quantitykind/ElectricPotential",
+      "bipm_sidf_iri": "https://si-digital-framework.org/SI/units/volt"
     },
     {
       "quantity_id": "electric_current",
@@ -687,7 +896,18 @@
           "scale_to_si_denominator": 1,
           "scale_to_si_float64": 1000.0
         }
-      ]
+      ],
+      "si_dimension_vector": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "qudt_quantity_kind_iri": "http://qudt.org/vocab/quantitykind/ElectricCurrent",
+      "bipm_sidf_iri": "https://si-digital-framework.org/SI/units/ampere"
     },
     {
       "quantity_id": "apparent_power",
@@ -707,7 +927,18 @@
           "scale_to_si_denominator": 1,
           "scale_to_si_float64": 1000.0
         }
-      ]
+      ],
+      "si_dimension_vector": [
+        2,
+        1,
+        -3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "qudt_quantity_kind_iri": "http://qudt.org/vocab/quantitykind/ApparentPower",
+      "bipm_sidf_iri": "https://si-digital-framework.org/SI/units/voltAmpere"
     },
     {
       "quantity_id": "reactive_power",
@@ -727,7 +958,18 @@
           "scale_to_si_denominator": 1,
           "scale_to_si_float64": 1000.0
         }
-      ]
+      ],
+      "si_dimension_vector": [
+        2,
+        1,
+        -3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "qudt_quantity_kind_iri": "http://qudt.org/vocab/quantitykind/ReactivePower",
+      "bipm_sidf_iri": "https://si-digital-framework.org/SI/units/var"
     },
     {
       "quantity_id": "linear_heat_input",
@@ -758,7 +1000,18 @@
           "scale_to_si_denominator": 254,
           "scale_to_si_float64": 39370.07874015748
         }
-      ]
+      ],
+      "si_dimension_vector": [
+        1,
+        1,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "qudt_quantity_kind_iri": "http://qudt.org/vocab/quantitykind/Force",
+      "bipm_sidf_iri": "https://si-digital-framework.org/SI/units/joulePerMetre"
     }
   ]
 }

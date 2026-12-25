@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic Universal Evidence-Graph & Statutory Effectivity Window Vectors (SPEC-10.1 & SPEC-10.2)",
-  "spec_version": "0.5.6",
+  "spec_version": "0.5.7",
   "evidence_graph_bundle": {
     "@context": "https://sigilprotocol.org/schemas/rulepack/evidence_graph.jsonld",
     "type": "EvidenceGraphBundle",
@@ -24,7 +24,8 @@
         "epoch_commitment_root": "5151515151515151515151515151515151515151515151515151515151515151",
         "si_metrics": {
           "mass_kg": 39.5
-        }
+        },
+        "observed_iso8601_utc": "2026-12-24T22:06:40Z"
       },
       {
         "vertex_id": "urn:sigil:vertex:pomw-op10-002",
@@ -139,8 +140,8 @@
       "minor": 0,
       "patch": 0
     },
-    "pack_bundle_merkle_root": "04152907e5314fb38276749c5e216b0e21f33e2e0eef4fa3b8c55e5d59008eb9",
-    "evidence_graph_sha256": "0e3ebc046d4dd5c83b2a89f9a6656846cea33f85e54e241e96c7e6277d1d7a38",
+    "pack_bundle_merkle_root": "939d2ffb96bdab6ed31ee6f4df50f750ce5a3dbd4ac68b6ac1fe40af0ecf6ad6",
+    "evidence_graph_sha256": "334bda4ccf70970a429bb40e246530d5404cfa17ad5f0caf22b57d334b846a41",
     "evaluated_time": {
       "observed_unix_ms": 1798156800000,
       "monotonic_uptime_ms": 86400000,
@@ -161,7 +162,7 @@
     "evaluator_signature": {
       "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
       "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
-      "signature_hex": "ea8fc7d978f36a92dcf72e85ffca661728d107decbdef69287d9de49048d55547f589ae749534b217490b06f4e027843ff2664cc614db81fe15d27fd0bbe41f8"
+      "signature_hex": "e54f2e0a8f26a149b44285cc1a92aa4c43411d03ac85e29792ccc965bf3e74a66ec85f95bb77fe2af51444fe077e94dc4756787270772641c18019ae93d3841c"
     }
   }
 }

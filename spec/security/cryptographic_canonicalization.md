@@ -64,7 +64,11 @@ Every cryptographic hash, Merkle node, and signing role in `sigil.v1` `MUST` pre
    * Fingerprint: `SHA-256("SIGIL:V1:PK_FP_ED25519\x00" || ed25519_pk_32)`. Compressed public keys `MUST` satisfy canonical `y < 2^255 - 19` and `MUST NOT` match any of the Curve25519 small-order torsion point encodings (`RT5-06`). Raw `signature_bytes` `MUST` be 64 bytes (`R_32 || S_le_32`) with `0 <= S < L` (`2^252 + 27742317777372353535851937790883648493`).
 3. **TPM 2.0 RSA-PSS (`SIGNATURE_SCHEME_TPM2_RSAPSS`):**
    * Fingerprint: `SHA-256("SIGIL:V1:PK_FP_RSAPSS\x00" || rsa_spki_der)`. Public key modulus size `MUST` be `2048`, `3072`, or `4096` bits with odd public exponent `e >= 65537` (`RT5-06`). Raw `signature_bytes` `MUST` match RSA-2048 (`256` bytes), RSA-3072 (`384` bytes), or RSA-4096 (`512` bytes).
-4. **Source-Key Binding Invariant:**
+4. **Hedged Nonce Generation Guidance (`BP-52` — `NIST SP 800-90C` & `FIPS 186-5`):**
+   * Edge signers (`sigil-nerve` Mode A / Mode B) `SHOULD` use **hedged ECDSA / EdDSA signing** (mixing fresh hardware TRNG entropy into deterministic `RFC 6979` / `RFC 8032` nonce derivation) to defend simultaneously against weak-RNG nonce reuse and physical fault-injection attacks on deterministic shop-floor silicon. Hedging is transparent to verifiers.
+5. **EVM Cross-Chain & Same-Chain Domain Binding (`BP-06` & `BP-70` — `EIP-712` / `ERC-5267`):**
+   * On-chain verifiers implementing `abi/ISigil*.abi.json` `MUST` expose `domainSeparator()`, `ERC-5267` `eip712Domain()`, and `ERC-165` `supportsInterface(bytes4)` and bind both `block.chainid` and `address(this)` (`verifyingContract`) in every on-chain EIP-7951 verification digest to prevent cross-chain and same-chain multi-deployment signature replay.
+6. **Source-Key Binding Invariant:**
    * In `TelemetryEnvelope`, `hardware_signature.signer_key_fingerprint` `MUST` equal `header.source_asset.hardware_key_fingerprint`, and that device key `MUST` hold an active, non-revoked grant in `OwnerKeySovereigntyEnvelope` / `ISigilDeviceKeyRegistryV1`.
 
 ## 4. IEEE-754 Floating-Point, Prime-Field & JSON Integer Safety Rules

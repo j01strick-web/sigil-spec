@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# OpenSSF Security Insights v2.0 Machine-Readable Security & Supply-Chain Metadata (COMP-07).
+# OpenSSF Security Insights v2.0 Machine-Readable Security & Supply-Chain Metadata (COMP-07, BP-05, BP-37, BP-43).
 
 header:
   schema-version: "2.0.0"
@@ -14,7 +14,7 @@ project:
   repositories:
     - name: "sigil-spec"
       url: "https://github.com/sigil-protocol/sigil-spec"
-      comment: "Layer 0 open contract spine, schemas, ABIs, HCL, and synthetic conformance suite."
+      comment: "Layer 0 open contract spine, schemas, ABIs, HCL, CBOM, and synthetic conformance suite."
   vulnerability-reporting:
     reports-accepted: true
     bug-bounty-available: false
@@ -32,13 +32,21 @@ repository:
   security:
     assessments:
       self:
-        comment: "15-gate deterministic CI, mutation testing, seeded property fuzzing, and 5-compiler verification."
+        comment: "15-gate deterministic CI, 44/44 mutation testing, seeded property fuzzing, 5-compiler + 32-bit MCU verification, OpenChain ISO/IEC 18974 alignment, and CycloneDX v1.7 CBOM."
     tools:
       - name: "sigil-ci-verify"
         type: "SAST"
         integration:
           ci: true
       - name: "sigil-zk-schema-lint"
+        type: "SAST"
+        integration:
+          ci: true
+      - name: "cargo-clippy"
+        type: "SAST"
+        integration:
+          ci: true
+      - name: "opa-strict-builtin-errors"
         type: "SAST"
         integration:
           ci: true

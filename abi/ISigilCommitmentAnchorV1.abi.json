@@ -341,5 +341,171 @@
         "internalType": "uint64"
       }
     ]
+  },
+  {
+    "type": "function",
+    "name": "domainSeparator",
+    "stateMutability": "view",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "separator",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "eip712Domain",
+    "stateMutability": "view",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "fields",
+        "type": "bytes1",
+        "internalType": "bytes1"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "version",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "chainId",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "verifyingContract",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "salt",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "extensions",
+        "type": "uint256[]",
+        "internalType": "uint256[]"
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "name": "EIP712DomainChanged",
+    "anonymous": false,
+    "inputs": []
+  },
+  {
+    "type": "function",
+    "name": "supportsInterface",
+    "stateMutability": "view",
+    "inputs": [
+      {
+        "name": "interfaceId",
+        "type": "bytes4",
+        "internalType": "bytes4"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "supported",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "anchorEpochCommitmentBatch",
+    "stateMutability": "nonpayable",
+    "inputs": [
+      {
+        "name": "facilityKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "deviceKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "epochIndices",
+        "type": "uint64[]",
+        "internalType": "uint64[]"
+      },
+      {
+        "name": "epochWindowStartsUnixMs",
+        "type": "uint64[]",
+        "internalType": "uint64[]"
+      },
+      {
+        "name": "epochCadenceS",
+        "type": "uint32",
+        "internalType": "uint32"
+      },
+      {
+        "name": "fixedTreeDepth",
+        "type": "uint32",
+        "internalType": "uint32"
+      },
+      {
+        "name": "blindedMerkleRoots",
+        "type": "bytes32[]",
+        "internalType": "bytes32[]"
+      },
+      {
+        "name": "blindedLeafCountCommitments",
+        "type": "bytes32[]",
+        "internalType": "bytes32[]"
+      },
+      {
+        "name": "firstPrevEpochMerkleRoot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "p256SignatureRs",
+        "type": "bytes32[]",
+        "internalType": "bytes32[]"
+      },
+      {
+        "name": "p256SignatureSs",
+        "type": "bytes32[]",
+        "internalType": "bytes32[]"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "commitmentIds",
+        "type": "bytes32[]",
+        "internalType": "bytes32[]"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "EpochBatchLimitExceeded",
+    "inputs": [
+      {
+        "name": "providedCount",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "maxBatchCount",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ]
   }
 ]

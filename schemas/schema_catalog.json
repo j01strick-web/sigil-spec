@@ -1,0 +1,193 @@
+{
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Deterministic Offline Air-Gapped JSON Schema Catalog (BP-38 \u2014 DO NOT EDIT)",
+  "spec_version": "0.5.7",
+  "schema_count": 31,
+  "schemas_by_id": {
+    "https://sigilprotocol.org/schemas/credentials/w3c_vc_v2_credential.schema.json": {
+      "relative_path": "schemas/credentials/w3c_vc_v2_credential.schema.json",
+      "sha256": "1f448bf3a91e8432344130a4f6c88743f72a47c10367518d3392d53759be3267",
+      "bytes": 6108,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/sdk/sigil-adapter.schema.json": {
+      "relative_path": "schemas/sdk/sigil-adapter.schema.json",
+      "sha256": "05c1230d56259922d28a872a2fc9a661d0fe5cd46e1014d2618410c079fb6d6d",
+      "bytes": 4737,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/sim/fault_spoof_scenario.schema.json": {
+      "relative_path": "schemas/sim/fault_spoof_scenario.schema.json",
+      "sha256": "04df0f9306f01f35d9bad378b3eeac2505a15ea9efe55642bbc5ce634c640eff",
+      "bytes": 5987,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/standards/standards_traceability_matrix.schema.json": {
+      "relative_path": "schemas/standards/standards_traceability_matrix.schema.json",
+      "sha256": "d1c1406c1f395ec3c2d6e0fe6ca6c4911ef0cc6428079517b1a52298a6e7c8d5",
+      "bytes": 2069,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/units/si_unit_catalog.schema.json": {
+      "relative_path": "schemas/units/si_unit_catalog.schema.json",
+      "sha256": "bb80af698b78ef1ef0cecd91a5a6df22559517a6c4b138f653f030dc8463adc1",
+      "bytes": 4920,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/commitment.schema.json": {
+      "relative_path": "schemas/json/v1/commitment.schema.json",
+      "sha256": "5c2780e4ac72431f060918079b09019065f0a049dc476ea16720c815e45e3151",
+      "bytes": 6459,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/common.schema.json": {
+      "relative_path": "schemas/json/v1/common.schema.json",
+      "sha256": "d06a1efc7cc5f37efe92e7cb4f4accec0dab4f7bfb6eae531e96b706b6f8ee0c",
+      "bytes": 10528,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/dimensional_inspection.schema.json": {
+      "relative_path": "schemas/json/v1/dimensional_inspection.schema.json",
+      "sha256": "b404517a43d31530b30073438a1fad50edb85bb74cbe686b3a33446cf9e2ecd3",
+      "bytes": 7058,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/edge_reflex_safety.schema.json": {
+      "relative_path": "schemas/json/v1/edge_reflex_safety.schema.json",
+      "sha256": "b725efcc061ad5dec32443bf8f57d328b492548403a399d554f3554e6aa03061",
+      "bytes": 7465,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/envelope.schema.json": {
+      "relative_path": "schemas/json/v1/envelope.schema.json",
+      "sha256": "1a07d07af7b657bdc8154d0b9a5c0308ee8f3ff041ae584195019d7a47afc2bf",
+      "bytes": 4986,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/epoch_time.schema.json": {
+      "relative_path": "schemas/json/v1/epoch_time.schema.json",
+      "sha256": "d5ee5426b014b391963f2f4ef37ce94f28e46bd7d9a6fb966d8dcc53f5eb1df9",
+      "bytes": 4333,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/evidence_graph.schema.json": {
+      "relative_path": "schemas/rulepack/evidence_graph.schema.json",
+      "sha256": "3b736f02f9ad6c9407b6403944586f9a28217643e8f446e83b3d601c0a659953",
+      "bytes": 6542,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/genealogy_dag.schema.json": {
+      "relative_path": "schemas/json/v1/genealogy_dag.schema.json",
+      "sha256": "93299b2929754943e0e921856ab0d31098864fcf8e51d07eb6b78bb6e2fc83ce",
+      "bytes": 8878,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/guild_clearing.schema.json": {
+      "relative_path": "schemas/json/v1/guild_clearing.schema.json",
+      "sha256": "c7fc3a7e1a198330e0a0586c0f3300fa187cb230e2711cf7498f7193dab7cd9b",
+      "bytes": 7277,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/hcl_gateway.schema.json": {
+      "relative_path": "hcl/schema/gateway.json",
+      "sha256": "b19a3885ac34a5a06228245f14ff398680519e758ddcb64317a326719fa29699",
+      "bytes": 12808,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/hcl_meter.schema.json": {
+      "relative_path": "hcl/schema/meter.json",
+      "sha256": "31d3781d74f74e176858e01d950de642c597194e9c4ea57ddbd4306eaeb5c3ff",
+      "bytes": 11546,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/hcl_regions.schema.json": {
+      "relative_path": "hcl/schema/regions.json",
+      "sha256": "e3587bdba0b608feafe05a14dd5e9ee31b4f841123a45440410994545c2e638f",
+      "bytes": 3212,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/hcl_sensor.schema.json": {
+      "relative_path": "hcl/schema/sensor.json",
+      "sha256": "643362dbf2c79a2e5f6614ccab70f3f661011396b96c0dfe4aa178182edc7d3f",
+      "bytes": 6057,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/key_recovery_transfer.schema.json": {
+      "relative_path": "schemas/json/v1/key_recovery_transfer.schema.json",
+      "sha256": "0e8c95c888635d10c665b43d9f7b2a16083f9b170c6be8d55c7ce04e56d3cb32",
+      "bytes": 17881,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/key_sovereignty.schema.json": {
+      "relative_path": "schemas/json/v1/key_sovereignty.schema.json",
+      "sha256": "99e6add7f597ad36b73df7aa5a90df8b22a6ca66f53d6ed2a3f1475bdfaea3ce",
+      "bytes": 9883,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/metrology.schema.json": {
+      "relative_path": "schemas/json/v1/metrology.schema.json",
+      "sha256": "454c8c7aa0821d21d990c00111e575ed72d3e36d5b731205c0278bf59065c63d",
+      "bytes": 7455,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/pack_signature.schema.json": {
+      "relative_path": "schemas/rulepack/pack_signature.schema.json",
+      "sha256": "df732afbc3b2aec50c5a365bfe7e8a7b57745b7953f88c0ef3d3660d944b333d",
+      "bytes": 9162,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/param_drift_alert.schema.json": {
+      "relative_path": "schemas/json/v1/param_drift_alert.schema.json",
+      "sha256": "6faf5aab298695d79b4eb349a3f4c00c363d8bf64f822284a378bb3f957c7b31",
+      "bytes": 9245,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/pomw_archetypes.schema.json": {
+      "relative_path": "schemas/json/v1/pomw_archetypes.schema.json",
+      "sha256": "629b206580288f8d746885ffcd33926c556f680487ee39a1fdbdc8ba4b921024",
+      "bytes": 17753,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/rulepack_lockfile.schema.json": {
+      "relative_path": "schemas/rulepack/lockfile.schema.json",
+      "sha256": "076d4edc60b1fb1345a1e86fac6ebb2b0387436688be389c278adc9fdeae7893",
+      "bytes": 2895,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/sigil-pack.schema.json": {
+      "relative_path": "schemas/rulepack/sigil-pack.schema.json",
+      "sha256": "32039c594ed63dffef1baa7bbaa99f9e2eff0ac6ced457ef26dc4241d4a42542",
+      "bytes": 6975,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/telemetry_bridge.schema.json": {
+      "relative_path": "schemas/json/v1/telemetry_bridge.schema.json",
+      "sha256": "35a04c574acd8dae6481a784f04df2bbfc923067a19cd0ca1b844416c3239bee",
+      "bytes": 4762,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/vault_golden_image.schema.json": {
+      "relative_path": "schemas/json/v1/vault_golden_image.schema.json",
+      "sha256": "15a2660a3fe34648811275960b6d00985e3bb0748d36ca6f3d3fccaf093ac2aa",
+      "bytes": 7909,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/verifiable_credentials_infra.schema.json": {
+      "relative_path": "schemas/json/v1/verifiable_credentials_infra.schema.json",
+      "sha256": "c31bf22b521c71c411bc1137b86a7ce1a11888ffafe7a76e4d220f2affa69d6b",
+      "bytes": 21529,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/v1/zk_proof_envelope.schema.json": {
+      "relative_path": "schemas/json/v1/zk_proof_envelope.schema.json",
+      "sha256": "c0aefa4e5fc4ae1798355b3f722c282f0c2e419a0a301d0d8f92a38bac8a2b9d",
+      "bytes": 6606,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    },
+    "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json": {
+      "relative_path": "schemas/zk/pomw_witness_v1.json",
+      "sha256": "86c96548129155e1de2b64930ad140034e4a9a852ad5a30b80db0a40e3fed473",
+      "bytes": 19731,
+      "dialect": "https://json-schema.org/draft/2020-12/schema"
+    }
+  }
+}

@@ -173,13 +173,16 @@ def generate_rust(version: str, protos: list[dict[str, Any]]) -> dict[str, str]:
         'name = "sigil-spec"\n'
         f'version = "{version}"\n'
         'edition = "2021"\n'
+        'rust-version = "1.85.0"\n'
         'license = "Apache-2.0"\n'
         'description = "Layer 0 Rust wire types, enums, and no_std Protobuf v3 wire codec for sigil-spec"\n'
         "publish = false\n\n"
         "[features]\n"
         'default = ["alloc"]\n'
         "alloc = []\n"
-        'std = ["alloc"]\n'
+        'std = ["alloc"]\n\n'
+        "[lints.rust]\n"
+        'unsafe_code = "forbid"\n'
     )
 
     out["gen/rust/src/lib.rs"] = (
@@ -250,19 +253,15 @@ def generate_rust(version: str, protos: list[dict[str, Any]]) -> dict[str, str]:
         lines.append(f"// --- Source: {p['path']} ---")
         lines.append("")
         for e in p["enums"]:
-            lines.append("#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]")
+            lines.append("#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, PartialOrd, Ord)]")
+            lines.append("#[non_exhaustive]")
             lines.append("#[repr(i32)]")
             lines.append(f"pub enum {e['name']} {{")
-            for v in e["values"]:
+            for v_idx, v in enumerate(e["values"]):
                 v_rs = enum_variant_clean(e["name"], v["name"])
+                if v_idx == 0:
+                    lines.append("    #[default]")
                 lines.append(f"    {v_rs} = {v['number']},")
-            lines.append("}")
-            lines.append("")
-            first_rs = enum_variant_clean(e["name"], e["values"][0]["name"])
-            lines.append(f"impl Default for {e['name']} {{")
-            lines.append("    fn default() -> Self {")
-            lines.append(f"        Self::{first_rs}")
-            lines.append("    }")
             lines.append("}")
             lines.append("")
             lines.append(f"impl {e['name']} {{")
@@ -307,6 +306,7 @@ def generate_rust(version: str, protos: list[dict[str, Any]]) -> dict[str, str]:
                     lines.append('#[cfg(feature = "alloc")]')
                 o_derives = "Clone, Debug, PartialEq" if o_float else "Clone, Debug, PartialEq, Eq"
                 lines.append(f"#[derive({o_derives})]")
+                lines.append("#[allow(clippy::large_enum_variant)]")
                 lines.append(f"pub enum {o_enum_name} {{")
                 for vf in o["fields"]:
                     v_pascal = snake_to_pascal(vf["name"])
@@ -403,6 +403,7 @@ pub const P256_HALF_ORDER_BE: [u8; 32] = [
 ];
 
 #[inline]
+#[must_use]
 pub fn canonicalize_f64(val: f64) -> Result<f64, &'static str> {
     if !val.is_finite() {
         return Err("non-finite IEEE-754 float prohibited in sigil.v1");
@@ -415,6 +416,7 @@ pub fn canonicalize_f64(val: f64) -> Result<f64, &'static str> {
 }
 
 #[inline]
+#[must_use]
 pub fn is_canonical_p256_low_s(sig_64: &[u8]) -> bool {
     if sig_64.len() != 64 {
         return false;
@@ -443,19 +445,21 @@ pub const ED25519_L_ORDER_BE: [u8; 32] = [
 
 /// Validates 64-byte Ed25519 signature (R || S_le) satisfies RFC 8032 canonical scalar bound S < L.
 #[inline]
+#[must_use]
 pub fn is_canonical_ed25519(sig_64: &[u8]) -> bool {
     if sig_64.len() != 64 {
         return false;
     }
     let mut s_be = [0u8; 32];
-    for i in 0..32 {
-        s_be[i] = sig_64[63 - i];
+    for (i, dst) in s_be.iter_mut().enumerate() {
+        *dst = sig_64[63 - i];
     }
     s_be.as_slice() < ED25519_L_ORDER_BE.as_slice()
 }
 
 /// Validates secp256r1 affine coordinates (qx, qy) satisfy 0 < qx, qy < p (field range guard in pure no_std).
 #[inline]
+#[must_use]
 pub fn is_valid_p256_coordinate_bounds(qx_be: &[u8; 32], qy_be: &[u8; 32]) -> bool {
     let zero = [0u8; 32];
     qx_be.as_slice() > zero.as_slice()
@@ -521,7 +525,7 @@ fn limbs_sub_raw(a: &[u64; 4], b: &[u64; 4]) -> ([u64; 4], bool) {
     let mut i = 0usize;
     while i < 4 {
         let (d1, b1) = a[i].overflowing_sub(b[i]);
-        let (d2, b2) = d1.overflowing_sub(if borrow { 1 } else { 0 });
+        let (d2, b2) = d1.overflowing_sub(u64::from(borrow));
         out[i] = d2;
         borrow = b1 || b2;
         i += 1;
@@ -569,6 +573,7 @@ fn p256_mod_mul(a: [u64; 4], b: [u64; 4]) -> [u64; 4] {
 
 /// Pure `#![no_std]` `unsafe`-free NIST P-256 (secp256r1) Weierstrass curve verifier:
 /// enforces `0 < qx, qy < p` AND `qy^2 == qx^3 - 3*qx + b (mod p)` (blocks invalid-curve twists — RT6-02).
+#[must_use]
 pub fn is_valid_p256_public_key_point(qx_be: &[u8; 32], qy_be: &[u8; 32]) -> bool {
     if !is_valid_p256_coordinate_bounds(qx_be, qy_be) {
         return false;
@@ -599,6 +604,7 @@ const ED25519_SMALL_ORDER_TORSION_POINTS: [[u8; 32]; 10] = [
 
 /// Validates a 32-byte RFC 8032 Ed25519 compressed public key is canonical (`y < 2^255 - 19`)
 /// and is not one of the Curve25519 small-order torsion points (RT5-06).
+#[must_use]
 pub fn is_valid_ed25519_public_key(pk_32: &[u8; 32]) -> bool {
     let mut y_ge_p = (pk_32[31] & 0x7f) == 0x7f && pk_32[0] >= 0xed;
     if y_ge_p {
@@ -625,6 +631,7 @@ pub fn is_valid_ed25519_public_key(pk_32: &[u8; 32]) -> bool {
 }
 
 /// Pure `#![no_std]` zero-allocation IETF RFC 6962 Section 2.1 variable-leaf Merkle Tree Hash `MTH(D[n])`.
+#[must_use]
 pub fn rfc6962_merkle_root<F>(
     leaves: &[&[u8]],
     leaf_domain: &[u8],
@@ -671,6 +678,7 @@ where
         "use crate::sigil_v1::*;",
         "",
         "#[derive(Clone, Copy, Debug, PartialEq, Eq)]",
+        "#[non_exhaustive]",
         "pub enum WireError {",
         "    BufferTooSmall,",
         "    UnexpectedEof,",
@@ -710,6 +718,7 @@ where
         "pub const WIRE_TYPE_LEN: u32 = 2;",
         "pub const WIRE_TYPE_FIXED32: u32 = 5;",
         "pub const MAX_REPEATED_ELEMENTS: usize = 4096;",
+        "pub const MAX_WIRE_MESSAGE_BYTES: usize = 1_048_576;",
         "",
         "#[inline]",
         "pub const fn varint_len(mut value: u64) -> usize {",
@@ -957,6 +966,7 @@ where
         "    }",
         "",
         "    pub fn decode_proto(input: &[u8]) -> Result<Self, WireError> {",
+        "        if input.len() > MAX_WIRE_MESSAGE_BYTES { return Err(WireError::InvalidLength); }",
         "        let mut msg = Self::default();",
         "        msg.merge_proto(input)?; ",
         "        Ok(msg)",
@@ -1004,6 +1014,7 @@ where
         "    }",
         "",
         "    pub fn decode_proto(input: &[u8]) -> Result<Self, WireError> {",
+        "        if input.len() > MAX_WIRE_MESSAGE_BYTES { return Err(WireError::InvalidLength); }",
         "        let mut msg = Self::default();",
         "        msg.merge_proto(input)?; ",
         "        Ok(msg)",
@@ -1238,7 +1249,7 @@ where
                         wire_lines.append("                    if wtype == WIRE_TYPE_LEN {")
                         wire_lines.append("                        let (b, n) = decode_len_slice(&input[off..])?;")
                         wire_lines.append("                        off += n;")
-                        wire_lines.append("                        if b.len() % 8 != 0 { return Err(WireError::InvalidLength); }")
+                        wire_lines.append("                        if (b.len() & 7) != 0 { return Err(WireError::InvalidLength); }")
                         wire_lines.append("                        let add_cnt = b.len() / 8;")
                         wire_lines.append(f"                        if self.{fn_rs}.len().saturating_add(add_cnt) > MAX_REPEATED_ELEMENTS {{")
                         wire_lines.append("                            return Err(WireError::TooManyRepeatedElements);")
@@ -1318,12 +1329,12 @@ where
                     wire_lines.append("                    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }")
                     wire_lines.append("                    let (b, n) = decode_len_slice(&input[off..])?;")
                     wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    self.{fn_rs}.get_or_insert_with({ft}::default).merge_proto(b)?;")
+                    wire_lines.append(f"                    self.{fn_rs}.get_or_insert_default().merge_proto(b)?;")
                 else:
                     wire_lines.append("                    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }")
                     wire_lines.append("                    let (b, n) = decode_len_slice(&input[off..])?;")
                     wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    self.{fn_rs}.get_or_insert_with({ft}::default).merge_proto(b)?;")
+                    wire_lines.append(f"                    self.{fn_rs}.get_or_insert_default().merge_proto(b)?;")
                 wire_lines.append("                }")
             wire_lines.append("                _ => {")
             wire_lines.append("                    off += skip_unknown_field(wtype, &input[off..])?;")
@@ -1334,6 +1345,7 @@ where
             wire_lines.append("    }")
             wire_lines.append("")
             wire_lines.append("    pub fn decode_proto(input: &[u8]) -> Result<Self, WireError> {")
+            wire_lines.append("        if input.len() > MAX_WIRE_MESSAGE_BYTES { return Err(WireError::InvalidLength); }")
             wire_lines.append("        let mut msg = Self::default();")
             wire_lines.append("        msg.merge_proto(input)?;")
             wire_lines.append("        Ok(msg)")
@@ -1347,7 +1359,7 @@ mod tests {
 
     #[cfg(feature = "alloc")]
     fn hex_to_vec(hex_s: &str) -> Vec<u8> {
-        assert_eq!(hex_s.len() % 2, 0);
+        assert_eq!(hex_s.len() & 1, 0);
         let bytes = hex_s.as_bytes();
         let mut out = Vec::with_capacity(bytes.len() / 2);
         let mut i = 0usize;
@@ -1477,11 +1489,15 @@ mod tests {
         assert_eq!(kr_msg.encode_proto_vec().expect("re-encode bin-08"), bin08);
 
         // RT-01: Duplicate submessage tags MUST merge (Protobuf v3 MergeFrom parity, never wipe earlier submessage fields)
-        let mut h1 = EnvelopeHeader::default();
-        h1.envelope_id = String::from("merged-id-0001");
-        h1.monotonic_seq = 777;
-        let mut h2 = EnvelopeHeader::default();
-        h2.time_uncertainty_ms = 9;
+        let h1 = EnvelopeHeader {
+            envelope_id: String::from("merged-id-0001"),
+            monotonic_seq: 777,
+            ..EnvelopeHeader::default()
+        };
+        let h2 = EnvelopeHeader {
+            time_uncertainty_ms: 9,
+            ..EnvelopeHeader::default()
+        };
         let e1 = TelemetryEnvelope { header: Some(h1), ..TelemetryEnvelope::default() }.encode_proto_vec().expect("e1");
         let e2 = TelemetryEnvelope { header: Some(h2), ..TelemetryEnvelope::default() }.encode_proto_vec().expect("e2");
         let mut two_hdrs = Vec::with_capacity(e1.len() + e2.len());
@@ -1527,6 +1543,10 @@ mod tests {
         // RT4-08: Raw wire IEEE-754 `-0.0` on double field MUST be rejected with InvalidValue (prevents protoc byte-length drift)
         let neg_zero_f64 = [0x31, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80];
         assert_eq!(PomwTelemetryFrame::decode_proto(&neg_zero_f64), Err(WireError::InvalidValue));
+
+        // BP-08: Frames exceeding MAX_WIRE_MESSAGE_BYTES (1 MiB) MUST fail fast before parsing
+        let oversized = alloc::vec![0u8; MAX_WIRE_MESSAGE_BYTES + 1];
+        assert_eq!(TelemetryEnvelope::decode_proto(&oversized), Err(WireError::InvalidLength));
     }
 
     #[test]
@@ -1565,8 +1585,8 @@ mod tests {
         ed_ok[63] = 0x00;
         assert!(is_canonical_ed25519(&ed_ok));
         let mut ed_bad = [0x33u8; 64];
-        for i in 0..32 {
-            ed_bad[63 - i] = ED25519_L_ORDER_BE[i];
+        for (i, &b) in ED25519_L_ORDER_BE.iter().enumerate() {
+            ed_bad[63 - i] = b;
         }
         assert!(!is_canonical_ed25519(&ed_bad));
         assert!(!is_valid_p256_coordinate_bounds(&[0u8; 32], &[1u8; 32]));
@@ -1637,8 +1657,19 @@ def generate_ts(version: str, protos: list[dict[str, Any]], abis: dict[str, Any]
         "license": "Apache-2.0",
         "description": "Deterministic TypeScript proto & JSON-Schema wire bindings + Solidity ABIs for sigil-spec",
         "type": "module",
+        "sideEffects": False,
         "main": "./src/index.ts",
         "types": "./src/index.ts",
+        "exports": {
+            ".": {
+                "types": "./src/index.ts",
+                "default": "./src/index.ts"
+            },
+            "./v1": {
+                "types": "./src/sigil_v1.ts",
+                "default": "./src/sigil_v1.ts"
+            }
+        },
         "private": True
     }, indent=2) + "\n"
 
@@ -1651,6 +1682,10 @@ def generate_ts(version: str, protos: list[dict[str, Any]], abis: dict[str, Any]
             "moduleResolution": "bundler",
             "strict": True,
             "declaration": True,
+            "exactOptionalPropertyTypes": True,
+            "isolatedModules": True,
+            "noImplicitOverride": True,
+            "verbatimModuleSyntax": True,
             "noUncheckedIndexedAccess": True,
             "noUnusedLocals": True,
             "noUnusedParameters": True,
@@ -2002,13 +2037,13 @@ def generate_python(version: str, protos: list[dict[str, Any]], abis: dict[str, 
         "# SPDX-License-Identifier: Apache-2.0\n"
         f"# DO NOT EDIT — Deterministically generated by scripts/codegen.py (sigil-spec {version})\n\n"
         "[build-system]\n"
-        'requires = ["setuptools>=68.0"]\n'
+        'requires = ["setuptools>=77.0.3"]\n'
         'build-backend = "setuptools.build_meta"\n\n'
         "[project]\n"
         'name = "sigil-spec"\n'
         f'version = "{pep440_ver}"\n'
         'description = "Deterministic Python types, Protobuf v3 descriptors, and ABIs for sigil-spec Layer 0"\n'
-        'license = {text = "Apache-2.0"}\n'
+        'license = "Apache-2.0"\n'
         'requires-python = ">=3.10"\n'
         "dependencies = [\n"
         '  "protobuf>=4.25.0",\n'
@@ -2383,6 +2418,7 @@ def generate_solidity(version: str, protos: list[dict[str, Any]], abis: dict[str
         "",
         "/// @title SigilTypesV1",
         "/// @notice Canonical Layer 0 Solidity enums synchronized with proto/sigil/v1/*.proto.",
+        "/// @custom:security-contact security@sigilprotocol.org",
         "library SigilTypesV1 {",
         "    uint256 internal constant P256_ORDER = 0xFFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551;",
         "    uint256 internal constant P256_HALF_ORDER = 0x7FFFFFFF800000007FFFFFFFFFFFFFFFDE737D56D38BCF4279DCE5617E3192A8;",
@@ -2412,6 +2448,8 @@ def generate_solidity(version: str, protos: list[dict[str, Any]], abis: dict[str
             f"// DO NOT EDIT — Deterministically generated from {abi_path} (sigil-spec {version}).",
             "pragma solidity ^0.8.24;",
             "",
+            f"/// @title {iface_name}",
+            "/// @custom:security-contact security@sigilprotocol.org",
             f"interface {iface_name} {{",
         ]
         for entry in items:
@@ -3850,6 +3888,151 @@ def compute_all_artifacts(root: Path) -> tuple[dict[str, str], str]:
     generated.update(generate_solidity(version, protos, abis))
     generated.update(generate_rego(version, protos))
 
+    # BP-38: Deterministic offline air-gapped JSON Schema $id -> path + SHA-256 catalog
+    schema_catalog_entries: dict[str, dict[str, Any]] = {}
+    for sp in sorted(
+        list((root / "schemas").rglob("*.schema.json"))
+        + list((root / "schemas" / "zk").glob("*.json"))
+        + list((root / "hcl" / "schema").glob("*.json"))
+    ):
+        raw_sb = read_lf(sp).encode("utf-8")
+        sd = json.loads(raw_sb.decode("utf-8"))
+        if "$id" in sd:
+            schema_catalog_entries[sd["$id"]] = {
+                "relative_path": sp.relative_to(root).as_posix(),
+                "sha256": sha256_bytes(raw_sb),
+                "bytes": len(raw_sb),
+                "dialect": sd.get("$schema", ""),
+            }
+    generated["schemas/schema_catalog.json"] = json.dumps({
+        "$comment": "SPDX-License-Identifier: Apache-2.0 | Deterministic Offline Air-Gapped JSON Schema Catalog (BP-38 — DO NOT EDIT)",
+        "spec_version": version,
+        "schema_count": len(schema_catalog_entries),
+        "schemas_by_id": dict(sorted(schema_catalog_entries.items())),
+    }, indent=2) + "\n"
+
+    # BP-43: Deterministic ECMA-424 (CycloneDX v1.7) Cryptographic Bill of Materials (CBOM)
+    generated["spec/security/sigil-spec.cbom.json"] = json.dumps({
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.7",
+        "version": 1,
+        "metadata": {
+            "component": {
+                "type": "specification",
+                "name": "sigil-spec",
+                "version": version,
+                "licenses": [{"license": {"id": "Apache-2.0"}}],
+            }
+        },
+        "components": [
+            {
+                "type": "cryptographic-asset",
+                "bom-ref": "crypto:ecdsa-p256-eip7951",
+                "name": "ECDSA-P256-SHA256-LowS",
+                "cryptoProperties": {
+                    "assetType": "algorithm",
+                    "algorithmProperties": {
+                        "primitive": "signature",
+                        "curve": "secp256r1",
+                        "classicalSecurityLevel": 128,
+                        "nistQuantumSecurityLevel": 0,
+                        "cryptoFunctions": ["sign", "verify"],
+                    },
+                    "oid": "1.2.840.10045.4.3.2",
+                },
+            },
+            {
+                "type": "cryptographic-asset",
+                "bom-ref": "crypto:ed25519-rfc8032",
+                "name": "Ed25519-Canonical-NoTorsion",
+                "cryptoProperties": {
+                    "assetType": "algorithm",
+                    "algorithmProperties": {
+                        "primitive": "signature",
+                        "curve": "Ed25519",
+                        "classicalSecurityLevel": 128,
+                        "nistQuantumSecurityLevel": 0,
+                        "cryptoFunctions": ["sign", "verify"],
+                    },
+                    "oid": "1.3.101.112",
+                },
+            },
+            {
+                "type": "cryptographic-asset",
+                "bom-ref": "crypto:rsapss-tpm2-2048-4096",
+                "name": "RSASSA-PSS-SHA256",
+                "cryptoProperties": {
+                    "assetType": "algorithm",
+                    "algorithmProperties": {
+                        "primitive": "signature",
+                        "parameterSetIdentifier": "2048-4096",
+                        "classicalSecurityLevel": 112,
+                        "nistQuantumSecurityLevel": 0,
+                        "cryptoFunctions": ["sign", "verify"],
+                    },
+                    "oid": "1.2.840.113549.1.1.10",
+                },
+            },
+            {
+                "type": "cryptographic-asset",
+                "bom-ref": "crypto:sha256-rfc6962",
+                "name": "SHA-256",
+                "cryptoProperties": {
+                    "assetType": "algorithm",
+                    "algorithmProperties": {
+                        "primitive": "hash",
+                        "classicalSecurityLevel": 128,
+                        "nistQuantumSecurityLevel": 2,
+                        "cryptoFunctions": ["digest"],
+                    },
+                    "oid": "2.16.840.1.101.3.4.2.1",
+                },
+            },
+            {
+                "type": "cryptographic-asset",
+                "bom-ref": "crypto:keccak256-evm",
+                "name": "Keccak-256",
+                "cryptoProperties": {
+                    "assetType": "algorithm",
+                    "algorithmProperties": {
+                        "primitive": "hash",
+                        "classicalSecurityLevel": 128,
+                        "nistQuantumSecurityLevel": 2,
+                        "cryptoFunctions": ["digest"],
+                    },
+                },
+            },
+            {
+                "type": "cryptographic-asset",
+                "bom-ref": "crypto:poseidon2-bn254-pallas",
+                "name": "Poseidon2-BN254Fr-PallasFp",
+                "cryptoProperties": {
+                    "assetType": "algorithm",
+                    "algorithmProperties": {
+                        "primitive": "hash",
+                        "parameterSetIdentifier": "BN254-Fr/Pallas-Fp",
+                        "classicalSecurityLevel": 128,
+                        "cryptoFunctions": ["digest"],
+                    },
+                },
+            },
+            {
+                "type": "cryptographic-asset",
+                "bom-ref": "crypto:aead-vault-storage",
+                "name": "AES-256-GCM / ChaCha20-Poly1305",
+                "cryptoProperties": {
+                    "assetType": "algorithm",
+                    "algorithmProperties": {
+                        "primitive": "ae",
+                        "classicalSecurityLevel": 256,
+                        "nistQuantumSecurityLevel": 5,
+                        "cryptoFunctions": ["encrypt", "decrypt"],
+                    },
+                },
+            },
+        ],
+    }, indent=2) + "\n"
+
     extra_inputs = []
     if (root / "key_sovereignty.json").exists():
         extra_inputs.append("key_sovereignty.json")
@@ -3859,7 +4042,7 @@ def compute_all_artifacts(root: Path) -> tuple[dict[str, str], str]:
         extra_inputs.extend(
             p.relative_to(root).as_posix()
             for p in (root / "spec").rglob("*")
-            if p.is_file() and p.suffix in (".md", ".json")
+            if p.is_file() and p.suffix in (".md", ".json") and p.name != "sigil-spec.cbom.json"
         )
     if (root / "hcl").exists():
         extra_inputs.extend(
@@ -3878,7 +4061,7 @@ def compute_all_artifacts(root: Path) -> tuple[dict[str, str], str]:
         + extra_inputs
         + proto_rel_paths
         + abi_rel_paths
-        + [p.relative_to(root).as_posix() for p in (root / "schemas").rglob("*") if p.is_file() and p.suffix in (".json", ".jsonld", ".proto", ".yaml", ".yml")]
+        + [p.relative_to(root).as_posix() for p in (root / "schemas").rglob("*") if p.is_file() and p.suffix in (".json", ".jsonld", ".proto", ".yaml", ".yml") and p.name != "schema_catalog.json"]
     )
     inputs_meta = {}
     for rp in input_paths:

@@ -38,7 +38,8 @@
           "coherent_si_unit",
           "display_conversions",
           "coherent_ucum_code",
-          "coherent_unece_rec20_code"
+          "coherent_unece_rec20_code",
+          "si_dimension_vector"
         ],
         "properties": {
           "quantity_id": {
@@ -127,6 +128,27 @@
           "coherent_unece_rec20_code": {
             "type": "string",
             "pattern": "^[A-Z0-9]{2,3}$"
+          },
+          "si_dimension_vector": {
+            "type": "array",
+            "description": "Clean-room ISO 80000 7-tuple SI base-dimension exponents [L, M, T, I, Theta, N, J] for algebraic dimensional homogeneity checks (BP-49).",
+            "minItems": 7,
+            "maxItems": 7,
+            "items": {
+              "type": "integer",
+              "minimum": -6,
+              "maximum": 6
+            }
+          },
+          "qudt_quantity_kind_iri": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "^https?://qudt\\.org/vocab/quantitykind/[A-Za-z0-9_-]+$"
+          },
+          "bipm_sidf_iri": {
+            "type": "string",
+            "maxLength": 256,
+            "pattern": "^https://si-digital-framework\\.org/SI/units/[A-Za-z0-9_-]+$"
           }
         }
       }

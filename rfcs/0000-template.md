@@ -20,8 +20,12 @@ Confirm canonical SI representation, lossless display conversion rules, and freq
 ## 4. Backwards-Compatibility & 72-Hour Offline Buffer Impact
 Verify impact on existing `v1.x` parsers, deployed Mode A / Mode B gateways, historical Merkle canonicalization, and 72-hour offline replay buffers.
 
-## 5. Security, Anti-Spoofing & Privacy Threat Analysis
-Evaluate whether the change weakens PoMW physical verification bounds, introduces canonicalization ambiguity, or leaks sensitive facility order-book metadata.
+## 5. Security, Anti-Spoofing & Privacy Threat Analysis (5-Axis Checklist)
+- [ ] **Canonicalization & Determinism:** No RFC 8785 JCS, Protobuf v3 deterministic wire, or YAML 1.1/1.2 parser differentials introduced.
+- [ ] **Cross-Chain & Same-Chain Replay:** All signed envelopes bind `target_chain_id` and (for EVM contracts) `ERC-5267` `eip712Domain()` / `verifyingContract` domain separators.
+- [ ] **Side-Channel & Order-Book Privacy:** Preserves constant-cadence chaff padding, $K \ge 5$ guild cohorts, and zero shift-timing / cycle-time leakage.
+- [ ] **Cryptographic & Post-Quantum Agility:** Respects `low-S` / canonical torsion bounds, bounded frame caps (`<= 1 MiB`), and future PQC key/signature size budgets.
+- [ ] **IP & Export Firewall:** Zero raw 3D CAD geometry, part-program G-code, unredacted PII, or ITAR/EAR/CUI data on the wire.
 
 ## 6. Synthetic Conformance Test Vectors
 Link to 100% synthetic positive and negative test fixtures included in this PR.

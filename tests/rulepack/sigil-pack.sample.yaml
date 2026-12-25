@@ -34,5 +34,5 @@ privacy_and_redaction:
   requires_raw_cad_or_gcode: false
   minimum_disclosure_tier: "SI_AGGREGATE_METRICS"
 output_attestation_contract:
-  evidence_graph_context_sha256: "90a648015afc5f9a9ef71470913b039fa1cdc92e4deaacc7e0cfc2e09ee6adbf"
+  evidence_graph_context_sha256: "dbe3dd53968927f0a1f5937a06c6a01c8f64c45ecf2feb946770fb820c6062d1"
   emits_w3c_vc_v2_jsonld: true

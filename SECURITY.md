@@ -16,13 +16,13 @@ This policy covers design-level and schema-level security vulnerabilities in `si
 
 **Do NOT report security vulnerabilities in public GitHub Issues or Pull Requests.**
 
-Please submit reports privately in accordance with ISO/IEC 29147 coordinated vulnerability disclosure practices through either encrypted channel:
+Please submit reports privately in accordance with **ISO/IEC 29147** coordinated vulnerability disclosure and **OpenChain ISO/IEC 18974:2023** security assurance practices through either encrypted channel (also indexed in [`.well-known/security.txt`](.well-known/security.txt)):
 
 1. **GitHub Private Vulnerability Reporting (Preferred / Immediate):** Open the **Security** tab of this repository on GitHub and click **Report a vulnerability** to open a private encrypted advisory draft directly with the Lead Steward.
 2. **Email Intake:** `security@sigilprotocol.org`
 
-## Response Targets
+## Response & Advisory Targets
 
-* **Acknowledgment:** Within 48 hours of receipt.
-* **Triage & Severity Assessment:** Within 5 business days.
-* **Coordinated Disclosure:** Security patches, regression vectors under `tests/security/`, and signed advisories are coordinated with downstream protocol implementers prior to public disclosure.
+* **Standard Acknowledgment:** Within 48 hours of receipt; triage and severity assessment within 5 business days.
+* **Actively Exploited Vulnerability Fast-Track (EU CRA Regulation (EU) 2024/2847 Art. 14 Alignment):** For actively exploited vulnerabilities affecting published specification releases or cryptographic bindings, early warning within **24 hours**, formal vulnerability notification within **72 hours**, and final remediation report within **14 days**.
+* **Machine-Readable Advisories & Cryptographic Inventory:** Security advisories follow **OASIS CSAF 2.0 (ISO/IEC 20153:2025)** conventions alongside regression vectors under `tests/security/`, the machine-readable CycloneDX v1.7 CBOM (`spec/security/sigil-spec.cbom.json`), and signed release manifests (`SHA256SUMS` / `codegen.lock.json`).

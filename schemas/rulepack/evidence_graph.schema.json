@@ -164,6 +164,12 @@
                 "type": "boolean"
               }
             }
+          },
+          "observed_iso8601_utc": {
+            "type": "string",
+            "description": "Optional RFC 3339 / W3C PROV-O `prov:generatedAtTime` (`xsd:dateTime`) UTC timestamp mirror (BP-51).",
+            "maxLength": 32,
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?Z$"
           }
         }
       }

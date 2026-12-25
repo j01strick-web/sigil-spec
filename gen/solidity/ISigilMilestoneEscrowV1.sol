@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// DO NOT EDIT — Deterministically generated from abi/ISigilMilestoneEscrowV1.abi.json (sigil-spec 0.5.6).
+// DO NOT EDIT — Deterministically generated from abi/ISigilMilestoneEscrowV1.abi.json (sigil-spec 0.5.7).
 pragma solidity ^0.8.24;
 
+/// @title ISigilMilestoneEscrowV1
+/// @custom:security-contact security@sigilprotocol.org
 interface ISigilMilestoneEscrowV1 {
     function createMilestoneEscrow(bytes32 escrowId, bytes32 buyerFacilityKeyHash, bytes32 supplierFacilityKeyHash, uint8 requiredArchetype, uint8 requiredWorkMagnitudeTier, bytes32 blindedPartSpecCommitment, address settlementToken, uint256 principalMinorUnits, uint64 deadlineTimestamp) external returns (bool created);
     function submitCreExternalOracleAttestation(bytes32 attestationId, uint8 oracleSourceKind, bytes32 externalRecordCommitment, uint32 observedMetricOrDriftPpm, uint64 attestedAtUnixMs, uint8 quorumSignersM, uint8 totalOracleNodesN, bytes calldata donAggregateProof) external returns (bool recorded);
@@ -25,4 +27,12 @@ interface ISigilMilestoneEscrowV1 {
     function domainChainId() external view returns (uint64 chainId);
     function getMilestoneEscrow(bytes32 escrowId) external view returns (bool exists, bool settled, bool disputed, bytes32 buyerFacilityKeyHash, bytes32 supplierFacilityKeyHash, uint8 requiredArchetype, uint8 requiredWorkMagnitudeTier, bytes32 blindedPartSpecCommitment, address settlementToken, uint256 principalMinorUnits, uint64 deadlineTimestamp);
     function getCreOracleAttestation(bytes32 attestationId) external view returns (bool recorded, uint8 oracleSourceKind, bytes32 externalRecordCommitment, uint32 observedMetricOrDriftPpm, uint64 attestedAtUnixMs, uint8 quorumSignersM, uint8 totalOracleNodesN);
+    function domainSeparator() external view returns (bytes32 separator);
+    function eip712Domain() external view returns (bytes1 fields, string memory name, string memory version, uint256 chainId, address verifyingContract, bytes32 salt, uint256[] memory extensions);
+    event EIP712DomainChanged();
+    function supportsInterface(bytes4 interfaceId) external view returns (bool supported);
+    function claimableProceeds(bytes32 facilityKeyHash, address settlementToken) external view returns (uint256 amountMinorUnits);
+    function withdrawClaimableProceeds(bytes32 facilityKeyHash, address settlementToken, address recipient) external returns (uint256 withdrawnMinorUnits);
+    event ProceedsWithdrawn(bytes32 indexed facilityKeyHash, address indexed settlementToken, address indexed recipient, uint256 amountMinorUnits);
+    error UnsupportedFeeOnTransferOrRebasingToken(address token);
 }

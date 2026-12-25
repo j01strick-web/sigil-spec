@@ -1,5 +1,5 @@
 {
-  "$comment": "SPDX-License-Identifier: Apache-2.0 | Universal Evidence-Graph JSON-LD 1.1 Context & Contract (SPEC-10.1 & COMP-03 \u2014 v0.5.1)",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Universal Evidence-Graph JSON-LD 1.1 Context & W3C PROV-O Alignment (SPEC-10.1, COMP-03 & BP-51 \u2014 v0.5.7)",
   "@context": {
     "@version": 1.1,
     "@protected": true,
@@ -47,7 +47,7 @@
     "vertex_kind": "sigil:vertexKind",
     "content_sha256": "sigil:contentSha256",
     "observed_unix_ms": {
-      "@id": "prov:generatedAtTime",
+      "@id": "sigil:observedUnixMs",
       "@type": "xsd:integer"
     },
     "time_uncertainty_ms": {
@@ -102,6 +102,21 @@
     "golden_image_clean": {
       "@id": "sigil:goldenImageClean",
       "@type": "xsd:boolean"
+    },
+    "observed_iso8601_utc": {
+      "@id": "prov:generatedAtTime",
+      "@type": "xsd:dateTime"
+    },
+    "prov_entity": "prov:Entity",
+    "prov_activity": "prov:Activity",
+    "prov_agent": "prov:Agent",
+    "was_associated_with": {
+      "@id": "prov:wasAssociatedWith",
+      "@type": "@id"
+    },
+    "was_generated_by": {
+      "@id": "prov:wasGeneratedBy",
+      "@type": "@id"
     }
   }
 }

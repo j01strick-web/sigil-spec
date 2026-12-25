@@ -1,6 +1,6 @@
 {
   "name": "@sigil-protocol/sigil-spec",
-  "version": "0.5.6",
+  "version": "0.5.7",
   "license": "Apache-2.0",
   "protobuf_package": "sigil.v1",
   "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -161,7 +161,9 @@
       "tests/sim/aircut_and_drycycle_spoof_scenarios.json",
       "tests/vault/golden_image_fanuc_siemens_haas_valid.json",
       "tests/vault/param_drift_1byte_and_ransomware_vectors.json"
-    ]
+    ],
+    "offline_schema_catalog": "schemas/schema_catalog.json",
+    "cryptographic_bill_of_materials": "spec/security/sigil-spec.cbom.json"
   },
-  "phase_gate": "v0.5.6 Drop B \u2014 Red-Team Enforcement Complete (All 32 Pass 4\u20137 Findings RT4..RT7 Closed; SPEC-06 Deferred to Phase 2)"
+  "phase_gate": "v0.5.7 Drop C \u2014 Tooling, CBOM, Offline Schema Catalog, EVM Discovery & 32-Bit MCU CI (23 BP Items; SPEC-06 Deferred to Phase 2)"
 }

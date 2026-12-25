@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// DO NOT EDIT — Deterministically generated from abi/ISigilGuildAndRecoveryV1.abi.json (sigil-spec 0.5.6).
+// DO NOT EDIT — Deterministically generated from abi/ISigilGuildAndRecoveryV1.abi.json (sigil-spec 0.5.7).
 pragma solidity ^0.8.24;
 
+/// @title ISigilGuildAndRecoveryV1
+/// @custom:security-contact security@sigilprotocol.org
 interface ISigilGuildAndRecoveryV1 {
     function submitKAnonymousGuildBid(bytes32 bidIdHash, uint8 bidDirection, uint8 trustTier, uint8 requiredArchetype, uint8 workMagnitudeTier, uint32 anonymitySetSizeK, bytes32 cohortMembersMerkleRoot, uint64 windowEarliestStartUnixMs, uint64 windowLatestCompletionUnixMs, bytes32 sealedPriceCommitment, bytes32 capacityNullifierHash, bytes32 as9102DualQualDigest, bytes32 bidderPubKeyX, bytes32 bidderPubKeyY, bytes32 bidderSigR, bytes32 bidderSigS) external returns (bool accepted);
     function initiateOwnerKeyRecovery(bytes32 oldOwnerKeyHash, bytes32 newOwnerKeyHash, bytes32 newOwnerPubKeyX, bytes32 newOwnerPubKeyY, uint64 newPolicySequence, uint32 contestationTimelockS, bytes32[] calldata guardianSignerHashes, bytes32[] calldata guardianSigRs, bytes32[] calldata guardianSigSs) external returns (uint64 effectiveAfterTimestamp);
@@ -21,4 +23,8 @@ interface ISigilGuildAndRecoveryV1 {
     event OwnerKeyRecoveryCancelled(bytes32 indexed ownerKeyHash, uint64 cancelPolicySequence);
     error RecoveryTimelockNotElapsed(uint64 effectiveAfterTimestamp);
     function domainChainId() external view returns (uint64 chainId);
+    function domainSeparator() external view returns (bytes32 separator);
+    function eip712Domain() external view returns (bytes1 fields, string memory name, string memory version, uint256 chainId, address verifyingContract, bytes32 salt, uint256[] memory extensions);
+    event EIP712DomainChanged();
+    function supportsInterface(bytes4 interfaceId) external view returns (bool supported);
 }

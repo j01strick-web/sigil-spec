@@ -1,21 +1,27 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Reference Rulepack Cryptographic Lockfile (SPEC-10.2 \u2014 Born-Clean Synthetic)",
   "lockfile_format_version": 1,
-  "spec_version": "0.5.6",
-  "evidence_graph_context_sha256": "90a648015afc5f9a9ef71470913b039fa1cdc92e4deaacc7e0cfc2e09ee6adbf",
+  "spec_version": "0.5.7",
+  "evidence_graph_context_sha256": "dbe3dd53968927f0a1f5937a06c6a01c8f64c45ecf2feb946770fb820c6062d1",
   "zero_hardcoded_jurisdiction_branching": true,
   "trusted_publishers": [
     {
       "publisher_urn": "urn:sigil:publisher:sigil-protocol-reference",
       "role": "RULEPACK_SIGNING_KEY_ROLE_FIRST_PARTY_STEWARD",
       "allowed_scheme": "SIGNATURE_SCHEME_ED25519",
-      "public_key_fingerprint": "8d0a1c7d8075651a44b9fd34dd7733d43e6ef511cc75f68c3073c13b8e42f571"
+      "public_key_fingerprint": "8d0a1c7d8075651a44b9fd34dd7733d43e6ef511cc75f68c3073c13b8e42f571",
+      "valid_from_unix_ms": 1704067200000,
+      "valid_until_unix_ms": 1988150400000,
+      "revoked": false
     },
     {
       "publisher_urn": "urn:sigil:publisher:accredited-carbon-partner",
       "role": "RULEPACK_SIGNING_KEY_ROLE_CERTIFIED_PARTNER_PUBLISHER",
       "allowed_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-      "public_key_fingerprint": "3a4df123b6f1430a7d2c8799a33d2c1e1d1fc55b6b5438593f4422cd3d919f1e"
+      "public_key_fingerprint": "3a4df123b6f1430a7d2c8799a33d2c1e1d1fc55b6b5438593f4422cd3d919f1e",
+      "valid_from_unix_ms": 1704067200000,
+      "valid_until_unix_ms": 1988150400000,
+      "revoked": false
     }
   ],
   "pinned_rulepacks": [
@@ -32,9 +38,9 @@
         "patch": 0
       },
       "domain_category": "RULEPACK_DOMAIN_CATEGORY_QUALITY_FIRST_ARTICLE_FAIR",
-      "manifest_sha256": "bfd247f3dd9d4047f330531fbcf5e700be96db892fc658a5b0a5f0cd63ff2e3e",
-      "bundle_merkle_root": "04152907e5314fb38276749c5e216b0e21f33e2e0eef4fa3b8c55e5d59008eb9",
-      "evidence_graph_context_sha256": "90a648015afc5f9a9ef71470913b039fa1cdc92e4deaacc7e0cfc2e09ee6adbf",
+      "manifest_sha256": "b02e5540d66abaa9204113f6feebcd5f9d1e6f9d4c18e94d17a23f25a1d23b38",
+      "bundle_merkle_root": "939d2ffb96bdab6ed31ee6f4df50f750ce5a3dbd4ac68b6ac1fe40af0ecf6ad6",
+      "evidence_graph_context_sha256": "dbe3dd53968927f0a1f5937a06c6a01c8f64c45ecf2feb946770fb820c6062d1",
       "modules": [
         {
           "module_relative_path": "policies/fair_baseline.rego",
@@ -44,7 +50,7 @@
         {
           "module_relative_path": "sigil-pack.yaml",
           "size_bytes": 1661,
-          "module_sha256": "bfd247f3dd9d4047f330531fbcf5e700be96db892fc658a5b0a5f0cd63ff2e3e"
+          "module_sha256": "b02e5540d66abaa9204113f6feebcd5f9d1e6f9d4c18e94d17a23f25a1d23b38"
         }
       ],
       "effectivity_window": {
@@ -60,7 +66,7 @@
       "publisher_signature": {
         "scheme": "SIGNATURE_SCHEME_ED25519",
         "signer_key_fingerprint": "8d0a1c7d8075651a44b9fd34dd7733d43e6ef511cc75f68c3073c13b8e42f571",
-        "signature_hex": "17d7883808e73d0d9eb94732ed96e3b8fe0a0c4e1cf5f19fe010a358b07495faef2408efdcf30bd539a18b08b53c87a0bcab4375329b56ef4e747cde3806e10d"
+        "signature_hex": "cf1a0c7536eeff86ae7329c7e9e681ceec0c5e1125a4ba58358a6b09da65457e460018a555fadceba3221558c13bf8166c1770d744fb9b033e71323e7efa3a0e"
       }
     },
     {
@@ -78,7 +84,7 @@
       "domain_category": "RULEPACK_DOMAIN_CATEGORY_CARBON_BORDER_ACCOUNTING",
       "manifest_sha256": "4242424242424242424242424242424242424242424242424242424242424242",
       "bundle_merkle_root": "5438d0bd1f451d4d9a8da92058c1b5bee4ab2fc68b172c583e4a40dbfd856520",
-      "evidence_graph_context_sha256": "90a648015afc5f9a9ef71470913b039fa1cdc92e4deaacc7e0cfc2e09ee6adbf",
+      "evidence_graph_context_sha256": "dbe3dd53968927f0a1f5937a06c6a01c8f64c45ecf2feb946770fb820c6062d1",
       "modules": [
         {
           "module_relative_path": "policies/carbon_transitional_2025.rego",
@@ -105,7 +111,7 @@
       "publisher_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
         "signer_key_fingerprint": "3a4df123b6f1430a7d2c8799a33d2c1e1d1fc55b6b5438593f4422cd3d919f1e",
-        "signature_hex": "5412850706af84ddcf51c91a8b5c7f34b78541e2c534d5c8343116782ac907c059986240de9171e2174a39472afb3891564afefdcb7d80347a20442dd80acbed"
+        "signature_hex": "0c08d4e7db14dda35705f5ed0e7b66b39d7055b490f0d18d32c6648c78834b8c040bba1918282899c34a7c90417354f5b186beb6e0d1afae76b94f03c59ccaba"
       }
     },
     {
@@ -123,7 +129,7 @@
       "domain_category": "RULEPACK_DOMAIN_CATEGORY_CARBON_BORDER_ACCOUNTING",
       "manifest_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
       "bundle_merkle_root": "78e9856ad5f2f4751d386f01bda0a8c1882b3f250168d8f5957c376a6d60edb6",
-      "evidence_graph_context_sha256": "90a648015afc5f9a9ef71470913b039fa1cdc92e4deaacc7e0cfc2e09ee6adbf",
+      "evidence_graph_context_sha256": "dbe3dd53968927f0a1f5937a06c6a01c8f64c45ecf2feb946770fb820c6062d1",
       "modules": [
         {
           "module_relative_path": "policies/carbon_definitive_2026.rego",
@@ -149,7 +155,7 @@
       "publisher_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
         "signer_key_fingerprint": "3a4df123b6f1430a7d2c8799a33d2c1e1d1fc55b6b5438593f4422cd3d919f1e",
-        "signature_hex": "c1adb7811303ece98fcdd9650ad83e2a3df0833782b569f7835cef77c5c20cb0308f775d32dd7329ee5b1dcf4ed3515c037d1ec27605e4f1998f298f44e7a142"
+        "signature_hex": "2552d2036c9b075c4872ac04e291948b2675017eb2813b524335ccf679054cf3169973945dbf1b3e308be4ee7f9778ee7d14b626cd6981e535fa8a86b62e029f"
       }
     }
   ]

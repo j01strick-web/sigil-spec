@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: Apache-2.0
+# IETF RFC 9116 Security Disclosure Metadata for sigil-spec
+Contact: mailto:security@sigilprotocol.org
+Contact: https://github.com/sigil-protocol/sigil-spec/security/advisories/new
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: en
+Canonical: https://sigilprotocol.org/.well-known/security.txt
+Policy: https://github.com/sigil-protocol/sigil-spec/blob/main/SECURITY.md

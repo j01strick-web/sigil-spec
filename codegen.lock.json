@@ -1,37 +1,37 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Deterministic Codegen Lockfile (SPEC-01.2 \u2014 v0.4.0)",
-  "spec_version": "0.5.6",
+  "spec_version": "0.5.7",
   "generator": "scripts/codegen.py",
-  "generator_sha256": "68908ef2caecc63bc2b229fe60d6e38ffcc64174f0123fe0dc8ad7881b0fb30d",
-  "bundle_merkle_root_sha256": "4b54c4d627b6561a8703ab6d59c59c9e1aedb62d53b38f6927dbdc838ecf9d38",
+  "generator_sha256": "7f151a8e5f5bbf87068f763902b4bfb75735797ebfc07a210fd68bcd487eefa2",
+  "bundle_merkle_root_sha256": "e07744bf7cc7f2e647625b7606950ed5557ac1b7aba5fb211e71b43641c0593e",
   "inputs": {
     "abi/ISigilCommitmentAnchorV1.abi.json": {
-      "sha256": "f0f1af365d1ede613fa35bcf2d004097ccbead7b42b2d55df2fbd8aa95f02847",
-      "bytes": 7076
+      "sha256": "ee016efc0bffb650820a0a3d6756a5a66c7e99580bd4bd161ee45c25a374d858",
+      "bytes": 10510
     },
     "abi/ISigilDeviceKeyRegistryV1.abi.json": {
-      "sha256": "c90f8f41c2a3032f2f73e200745fee3e875ae5bce7f6bed0f6cb5a5e89018427",
-      "bytes": 10614
+      "sha256": "ece3b7fea49daa8e1cad01fc415f62d2d49aaf916ff5d8e1c63d1cfa082c47a6",
+      "bytes": 12182
     },
     "abi/ISigilGuildAndRecoveryV1.abi.json": {
-      "sha256": "78b9ecc4bc355188f3cd1c6c31cfe53f0ae9914a25c39d6f5410e5a1ea483616",
-      "bytes": 11692
+      "sha256": "8080c874dde012eef0631268875a813135b4f3cfb1263d491147a5d7a0e80164",
+      "bytes": 13260
     },
     "abi/ISigilMilestoneEscrowV1.abi.json": {
-      "sha256": "90fa20b8476fc35fbbf9055aca6bb52759020eef6384b90446c4cc611aa37ff1",
-      "bytes": 12148
+      "sha256": "158d867e66202d3a9f93cc1a6a2161d6957cb7217e480e6de657ae4ed195409f",
+      "bytes": 15667
     },
     "abi/ISigilZkPomwVerifierV1.abi.json": {
-      "sha256": "f3a1c996c6db6229c263cafed18d9da5d7f96021ebbdbf95ba35d5c329672753",
-      "bytes": 4315
+      "sha256": "8e6c617e56c95c8201a4094de9a3edd5dac1ae715172fc4ecff584a1274ee660",
+      "bytes": 5883
     },
     "buf.gen.yaml": {
       "sha256": "16c39f33b9c98151c9925cc6a2a021df82ac03115f783cb18a2e0e4e91ded3d6",
       "bytes": 703
     },
     "buf.yaml": {
-      "sha256": "002f6481c41531d8bcf25926e75b28fbea55f52caaba878b1047ab1b55404a99",
-      "bytes": 211
+      "sha256": "7607610d97e16c44543c330a5795b3cc07e076de8a3dfc6567b2000fce8036e5",
+      "bytes": 272
     },
     "hcl/gateways/mode-a-cellular-sidecar-sgp32.yaml": {
       "sha256": "1a2303be6094b186f26b56e50b788a8b288d0124dec80bdcca2f93eada23fcb7",
@@ -146,8 +146,8 @@
       "bytes": 8408
     },
     "proto/sigil/v1/verifiable_credentials_infra.proto": {
-      "sha256": "e44238044483f7aa32c00623d637dc546ead72d4eb99a5834f20d80f284ae9cb",
-      "bytes": 9797
+      "sha256": "6d148615aa7c87a8c32c2f65a609d8958bb10e7ad4379e5424884a34b81028ab",
+      "bytes": 9884
     },
     "proto/sigil/v1/zk_proof_envelope.proto": {
       "sha256": "04c942ce8ee80262f5e2d68e003c197cc7d5103a93c30d95fb23c9e827ba4de4",
@@ -238,20 +238,20 @@
       "bytes": 6606
     },
     "schemas/rulepack/evidence_graph.jsonld": {
-      "sha256": "90a648015afc5f9a9ef71470913b039fa1cdc92e4deaacc7e0cfc2e09ee6adbf",
-      "bytes": 3440
+      "sha256": "dbe3dd53968927f0a1f5937a06c6a01c8f64c45ecf2feb946770fb820c6062d1",
+      "bytes": 3853
     },
     "schemas/rulepack/evidence_graph.schema.json": {
-      "sha256": "ec7b20b44069b632a663995fdc6dd6fb8ada2dd2d3e9ce3be2653a33f95a8bf0",
-      "bytes": 6203
+      "sha256": "3b736f02f9ad6c9407b6403944586f9a28217643e8f446e83b3d601c0a659953",
+      "bytes": 6542
     },
     "schemas/rulepack/lockfile.json": {
-      "sha256": "2e5c05b3ce4f9f2980727b2d7eda61ab858a283b30a9a7df09fa5b591350b2d4",
-      "bytes": 6949
+      "sha256": "55eb333b2a7b999bc700ccaad7c916c82f96516d622beb7d052dcd5b8cc2d98a",
+      "bytes": 7171
     },
     "schemas/rulepack/lockfile.schema.json": {
-      "sha256": "c8788f0b5d0da3f76697b116b3fbd26c64ad49975b3d5e4775df5d69c24d1bd2",
-      "bytes": 2540
+      "sha256": "076d4edc60b1fb1345a1e86fac6ebb2b0387436688be389c278adc9fdeae7893",
+      "bytes": 2895
     },
     "schemas/rulepack/pack_signature.proto": {
       "sha256": "482e0bfa23827508db8e186cf3f4c6647f0d66631086fb60f2ce816d48ef2cfc",
@@ -278,12 +278,12 @@
       "bytes": 2069
     },
     "schemas/units/si_unit_catalog.json": {
-      "sha256": "0ceb24f924287eee2b46b15a85311f509c2b47ca374bbfcef37e62354bbf73c5",
-      "bytes": 23299
+      "sha256": "8f64693510b68eddab72d8fbd97124a50c169d8dc920ffc9f6357894606ac20d",
+      "bytes": 29659
     },
     "schemas/units/si_unit_catalog.schema.json": {
-      "sha256": "8b780b3d2eb6c1b5a80e0898ab3764cc5c8d0eba7763351927f499e342a656b2",
-      "bytes": 4083
+      "sha256": "bb80af698b78ef1ef0cecd91a5a6df22559517a6c4b138f653f030dc8463adc1",
+      "bytes": 4920
     },
     "schemas/zk/pomw_witness_v1.json": {
       "sha256": "86c96548129155e1de2b64930ad140034e4a9a852ad5a30b80db0a40e3fed473",
@@ -294,16 +294,16 @@
       "bytes": 28147
     },
     "scripts/ci_verify.py": {
-      "sha256": "b04fd91c9137765d55ddddef1b40d6958a0ebe87f1a66fc37ce4c38f3f789753",
-      "bytes": 153542
+      "sha256": "bb4130e6ea6817e13850f133bbb6b9b86dbf1498a3a944121c186c2232c5b422",
+      "bytes": 157905
     },
     "scripts/codegen.py": {
-      "sha256": "68908ef2caecc63bc2b229fe60d6e38ffcc64174f0123fe0dc8ad7881b0fb30d",
-      "bytes": 187396
+      "sha256": "7f151a8e5f5bbf87068f763902b4bfb75735797ebfc07a210fd68bcd487eefa2",
+      "bytes": 194963
     },
     "scripts/compile_ts_and_sol.mjs": {
-      "sha256": "f172df6ae654258275195bb62ee3aaa495212ffd2ef1542c663484e7d0875a22",
-      "bytes": 7880
+      "sha256": "0ea6bbbb4108df4558be891ce084bc795a71dc575f321c7e454c663c564e510c",
+      "bytes": 9022
     },
     "scripts/test_fuzz_properties.py": {
       "sha256": "0bd7c41468efc246345625a28240024eb6dc28130112ea811f254d41352556c5",
@@ -326,29 +326,29 @@
       "bytes": 21029
     },
     "spec.manifest.json": {
-      "sha256": "3109259873774ddd8aa2ffae91052b79a643df9a6c3c318dcaf5f79a5425016d",
-      "bytes": 7520
+      "sha256": "8cc9f413916c1e5a3b8ab7fc90eb3fb88f0b46502878bd35e7333a37091c0513",
+      "bytes": 7663
     },
     "spec/pomw/harmonic_normalization.md": {
       "sha256": "9e56c58c78cabad8fd26c0d26d6538856e38442e8ee25f8c5bd57869fca7909f",
       "bytes": 6474
     },
     "spec/security/cryptographic_canonicalization.md": {
-      "sha256": "12b276083429c90b5eb0d6715e3d914a2f262968a91758b82f32f83678e6ef10",
-      "bytes": 11005
+      "sha256": "f4e13bd3bc70633a4f1e3383c512dc4af94677fb66ad66a242e98e77009eb169",
+      "bytes": 11908
     },
     "spec/standards/standards_traceability_matrix.json": {
-      "sha256": "e3edf33ca10e3ff87d9a55e03f4606e4bc3f41c487e9b257700dead2061a4397",
+      "sha256": "5b36857c883e76a749ea9ca9a16712c11bcb8c569d4a1051b12a0d9a347720e0",
       "bytes": 11386
     }
   },
   "outputs": {
     "gen/python/pyproject.toml": {
-      "sha256": "db0a2c5923ffea992c67dc4d001c7ea14ceaa81a8ec8e86ce60ef696c04c646c",
-      "bytes": 463
+      "sha256": "b101102f854135da4d6b5aa441f7dd60e4ee5cbd79f9cee0347cd04c31dc51a6",
+      "bytes": 456
     },
     "gen/python/sigil_spec/__init__.py": {
-      "sha256": "042bfc4d658e4b6438082555c47b9926140ab188a639e432b135aba5a30e9195",
+      "sha256": "143c8c99eba4a659c22fdde0aa68074c5e064aa0a490557f3f7de48134048808",
       "bytes": 60
     },
     "gen/python/sigil_spec/v1/__init__.py": {
@@ -356,104 +356,112 @@
       "bytes": 78
     },
     "gen/python/sigil_spec/v1/types.py": {
-      "sha256": "dc1cceebf172e908e91b74928fde9ee004576e09f3141f5b0ee2fa3c6aad04f3",
-      "bytes": 196970
+      "sha256": "fec85fad8a153197ce26d10f762fd114e43d3fd435ee962f07b703063ed583ff",
+      "bytes": 204897
     },
     "gen/rego/sigil/v1/commitment_privacy_guard.rego": {
-      "sha256": "a9b957a985a372f2674857e1c4ee6b8569b1271b810602710ac95dcc05eb6328",
+      "sha256": "9ef6b7d058f615ac6a9ad39b96220953b6dfb29fe1735214a7ac8cfff4d4d0fb",
       "bytes": 1747
     },
     "gen/rego/sigil/v1/crypto_primitives.rego": {
-      "sha256": "e4e067df956dba135b630bb08b96d40862b5a1cb13cc008f5b80c405f3a11791",
+      "sha256": "a9714f9d3c8248f0b3cc513f9caa682f0eb04cd375a1d6196ea133eb951390d6",
       "bytes": 3076
     },
     "gen/rego/sigil/v1/envelope_guard.rego": {
-      "sha256": "34889888af7fc4fd42c9a845c5ccbeca3c103bfaea8172f963a439721c0e55aa",
+      "sha256": "63f746db7107e59271814a2cb14fd66af0ab38e2d32fdc3f516a7ec2eea29805",
       "bytes": 10014
     },
     "gen/rego/sigil/v1/guild_and_recovery_guard.rego": {
-      "sha256": "4e537cb412b501990809c937ca30f43cc3566d71b1073ee152d84fc0a3852d70",
+      "sha256": "67b66e3242433cf9ae695e447c4418acd5d6f69b2b8d1f076f25076e164a7bac",
       "bytes": 4949
     },
     "gen/rego/sigil/v1/policies_test.rego": {
-      "sha256": "7856bc8af4bd5a7f78ca9e07f0005ee20b68629f372297913fe1562e61860c6a",
+      "sha256": "22c8c83339d2259c41223bc6bad5421053f036beb73c77b06adb3ec3c6a49cba",
       "bytes": 20504
     },
     "gen/rego/sigil/v1/rulepack_lockfile_guard.rego": {
-      "sha256": "7de7ea3c582def8aa13641edc76ecf82e09d536c5d3361f8c02fb4bdcf3750d3",
+      "sha256": "982c8a0c62383034416ab4621d8807ec33da691d58a81cf65a852c90e8a869ce",
       "bytes": 1556
     },
     "gen/rego/sigil/v1/safety_hitl_and_ota_guard.rego": {
-      "sha256": "67c3ccf519e8ede77ca5e27c550a103dc1278ea16a75120dac86cdc0f9cc33d7",
+      "sha256": "9f3f5383996cc92c32753ca4b5fbfcfa6c15bd11dd9a4c4103b7655bf900ecc2",
       "bytes": 7845
     },
     "gen/rego/sigil/v1/settlement_time_guard.rego": {
-      "sha256": "acb7e38acf07ce19da209a6b8e9ca77d0cb4f6acb842510a214909092d121a3f",
+      "sha256": "caa04cd5392c0f65f4a5e3c4ddd939927540de0d79940174a2c9f81f7cf9d0f1",
       "bytes": 2289
     },
     "gen/rego/sigil/v1/vault_drift_guard.rego": {
-      "sha256": "be9d695e8986a9e42e4381e4de2386f19db5c629f8fc8012c8e68de7317f81eb",
+      "sha256": "78d322db7978004acc5a3989597327801930202f496608d013c3b3d84f9431a8",
       "bytes": 2453
     },
     "gen/rego/sigil/v1/zk_witness_privacy_guard.rego": {
-      "sha256": "ba716737f66d876fce3d70699f414bd74dd554ccc74e6b9226d0a2cebbf3da19",
+      "sha256": "7ed320db7b276536903388fd21b11eea8f2ddd418d5d1f07b8b574978740f2e6",
       "bytes": 4236
     },
     "gen/rust/Cargo.toml": {
-      "sha256": "deb00746ebb51e0d0d45e04cb2c5a26ab49fcb2fd77adb671cb3e2a99de23762",
-      "bytes": 386
+      "sha256": "462ae1f8b9da1723ccb6ea38c89e804803f099c15f9e6bc114918baa451400ba",
+      "bytes": 447
     },
     "gen/rust/src/lib.rs": {
       "sha256": "b38c6fdb580edbec95d9b3316ea3b1534b23122731788cd7be466dbb7ddea2aa",
       "bytes": 268
     },
     "gen/rust/src/sigil_v1.rs": {
-      "sha256": "2a464230b674e78b149ec531735c3c0f1a6c1b046f1732571b570a0227dfe209",
-      "bytes": 110392
+      "sha256": "ced52af32ca36c624710192299a8309ebc495de7021b49bbeec1e3e53e63a72b",
+      "bytes": 106954
     },
     "gen/rust/src/wire.rs": {
-      "sha256": "2e913dd45b40b3b413d84c4f92b8f5584523d0ed1ef8739a9012e98952262d86",
-      "bytes": 492879
+      "sha256": "2028dadd8a182ce949df402e0b5e7305678f49a70bd494140b4dd338bbcef734",
+      "bytes": 495633
     },
     "gen/solidity/ISigilCommitmentAnchorV1.sol": {
-      "sha256": "7dee9c575bd83d292eb12957cd068e6b5a3825fa96837ffcc0acbcdbc7957c7f",
-      "bytes": 1939
+      "sha256": "21f396f6788058df46232191c86284b0f1c221b8c6a2c6eae542fe8a4cd94152",
+      "bytes": 2959
     },
     "gen/solidity/ISigilDeviceKeyRegistryV1.sol": {
-      "sha256": "22258b9f29cd4953d9a236dbe0cfdc111b7428e4684dada196d515f7884f2f1b",
-      "bytes": 2716
+      "sha256": "3ffaa57671c79e3bc84e7b3af6e37bf7b60bb7f63a1e6681990d75643f128033",
+      "bytes": 3204
     },
     "gen/solidity/ISigilGuildAndRecoveryV1.sol": {
-      "sha256": "4822f3672b6ee7dd82a0e7adcf8307a2deb0cad12edc9a1a4c97a08e20420092",
-      "bytes": 3212
+      "sha256": "768b9c2de398cec1979d8a3f083fba347b581e431d4e9ebbba703aa7520da74d",
+      "bytes": 3699
     },
     "gen/solidity/ISigilMilestoneEscrowV1.sol": {
-      "sha256": "02bdc8b5c99e55b4994058aa9f4aad226e9b296c93759ed6f0252bcf81099151",
-      "bytes": 3374
+      "sha256": "16c511b7ab9bd633d2aa4b461cd91ca1285dd92e4b76a8b9c7c2eb66b66a1477",
+      "bytes": 4361
     },
     "gen/solidity/ISigilZkPomwVerifierV1.sol": {
-      "sha256": "99930a15eea949f4ab1d4455d79d282154996b7daa01c6a5dd8d2a3beb40d30c",
-      "bytes": 1342
+      "sha256": "277ba0d66ff639bd06fd6f268f9c6440b603766c7b6fe50f09814595e95d2e5a",
+      "bytes": 1827
     },
     "gen/solidity/SigilTypesV1.sol": {
-      "sha256": "2885e61b4d6ef248f116dfff1b6d9512792f543712bf19c86b66bf5ef3505dda",
-      "bytes": 11475
+      "sha256": "03924da0999de8637eefc2d486576b8ceec8ebe5381341e071c3aa35bd6a206d",
+      "bytes": 11531
     },
     "gen/ts/package.json": {
-      "sha256": "c39d2282590b889aec5dc0330d774a48a16da7679b7b1088f80c5020e643f2a9",
-      "bytes": 298
+      "sha256": "1f6507ce7c12f254628fed843a9014f0a20be65fb15817643a7b6babf5491c5e",
+      "bytes": 520
     },
     "gen/ts/src/index.ts": {
       "sha256": "f180188447906b2532fe8d0aa709effc03b9fa2a54e31e3a9d141c1be2585d2a",
       "bytes": 138
     },
     "gen/ts/src/sigil_v1.ts": {
-      "sha256": "6be4d61b6d08dc7d0a1c941cf23cb27e22779ac74ce62c70cf6e71e3e245dd45",
-      "bytes": 177439
+      "sha256": "db40aa3f20b2cfc5add4ed399db09eae1d9c93d026cfd114b4df4afa772cae23",
+      "bytes": 189096
     },
     "gen/ts/tsconfig.json": {
-      "sha256": "0f3ef13f9ae69b23f6d1e247e8de68841d40aa46d32d280899a229fd2c777a12",
-      "bytes": 372
+      "sha256": "2c6f67328dae06e52ed2a304f4b693c5d7143f17c9de65e49f14b34b14c8a228",
+      "bytes": 507
+    },
+    "schemas/schema_catalog.json": {
+      "sha256": "7db00dff80fcb50d160f9a01780e96795d30b3e28239a515869c5e8029a4c0b0",
+      "bytes": 10068
+    },
+    "spec/security/sigil-spec.cbom.json": {
+      "sha256": "04ea8363b7ace738d3d7376634d88aea41309960829683da947d2059f1544a7b",
+      "bytes": 3675
     }
   }
 }

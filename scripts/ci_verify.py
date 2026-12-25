@@ -31,6 +31,7 @@ SPDX_EXEMPT = {
     "gen/ts/package.json",
     "gen/ts/tsconfig.json",
     "tests/conformance/spec_01_1_envelope_valid.json",
+    "spec/security/sigil-spec.cbom.json",
 }
 
 FORBIDDEN_EXTENSIONS = {
@@ -148,6 +149,8 @@ def check_gate_2_workflow_sha_pinning() -> list[str]:
                 run_indent = indent
             if in_run_block and "${{" in stripped:
                 errs.append(f"[Gate 2 CI] Direct `${{{{ ... }}}}` interpolation inside `run:` shell block in {rel}:{line_no} (bind via `env:` to prevent script injection)")
+            if in_run_block and re.search(r">>\s*[\"']?\$?\{?GITHUB_(?:ENV|PATH)\}?", stripped):
+                errs.append(f"[Gate 2 BP-73] Direct write to GITHUB_ENV/GITHUB_PATH prohibited in {rel}:{line_no}")
             m = re.search(r"uses:\s*([^\s#]+)", stripped)
             if m:
                 ref = m.group(1).strip("'\"")
@@ -268,6 +271,10 @@ def check_gate_4_protobuf_lint() -> list[str]:
             return out_m
 
         for msg_name, msg_body in _extract_msgs(txt):
+            res_nums = re.findall(r"^\s*reserved\s+[0-9, ]+;", msg_body, flags=re.MULTILINE)
+            res_names = re.findall(r'^\s*reserved\s+"[^"]+";', msg_body, flags=re.MULTILINE)
+            if bool(res_nums) != bool(res_names):
+                errs.append(f"[Gate 4 BP-08] Message {msg_name} ({rel}) must reserve BOTH retired numeric tags and field names")
             seen_tags: set[int] = set()
             for line in msg_body.splitlines():
                 s = line.strip()
@@ -336,6 +343,46 @@ def check_gate_5_json_schemas_and_abis() -> list[str]:
                 for idx_s, it_s in enumerate(o):
                     _audit_bounds(it_s, f"{loc}[{idx_s}]")
         _audit_bounds(s_data)
+
+    allowed_schema_keywords = {
+        "$schema", "$id", "$ref", "$defs", "$comment", "title", "description", "type",
+        "properties", "required", "additionalProperties", "unevaluatedProperties",
+        "items", "prefixItems", "minItems", "maxItems", "uniqueItems", "contains",
+        "minLength", "maxLength", "pattern", "format", "enum", "const",
+        "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf",
+        "allOf", "anyOf", "oneOf", "not", "if", "then", "else",
+    }
+    redos_nested_q = re.compile(r"\((?:\?:(?!\\\.)|(?!\?:)(?!\\\.))[^()]*[+*][^()]*\)(?:[+*]|\{\d+,\})")
+    for rel_s, s_data in sorted(schemas.items()):
+        def _audit_kw_and_redos(o, loc="$", is_map=False):
+            if isinstance(o, dict):
+                for k_s, v_s in o.items():
+                    if not is_map and k_s not in allowed_schema_keywords:
+                        errs.append(f"[Gate 5 BP-18] Unknown/typo JSON Schema keyword `{k_s}` in {rel_s}:{loc}")
+                    if not is_map and k_s == "pattern" and isinstance(v_s, str):
+                        no_cc = re.sub(r"\[(?:\\.|[^\]\\])*\]", "X", v_s)
+                        if redos_nested_q.search(no_cc):
+                            errs.append(f"[Gate 5 BP-18 CWE-1333] Nested quantifier ReDoS pattern `{v_s}` in {rel_s}:{loc}")
+                    _audit_kw_and_redos(v_s, f"{loc}.{k_s}", is_map=(k_s in ("properties", "$defs")))
+            elif isinstance(o, list):
+                for idx_s, it_s in enumerate(o):
+                    _audit_kw_and_redos(it_s, f"{loc}[{idx_s}]", is_map=False)
+        _audit_kw_and_redos(s_data)
+
+    cat_p = REPO_ROOT / "schemas" / "schema_catalog.json"
+    cbom_p = REPO_ROOT / "spec" / "security" / "sigil-spec.cbom.json"
+    if not cat_p.exists():
+        errs.append("[Gate 5 BP-38] Missing schemas/schema_catalog.json")
+    else:
+        cat_d = json.loads(cat_p.read_text(encoding="utf-8"))
+        if int(cat_d.get("schema_count", 0)) != len(schemas):
+            errs.append(f"[Gate 5 BP-38] schema_catalog.json count ({cat_d.get('schema_count')}) != loaded schemas ({len(schemas)})")
+    if not cbom_p.exists():
+        errs.append("[Gate 5 BP-43] Missing spec/security/sigil-spec.cbom.json")
+    else:
+        cbom_d = json.loads(cbom_p.read_text(encoding="utf-8"))
+        if cbom_d.get("bomFormat") != "CycloneDX" or cbom_d.get("specVersion") != "1.7" or len(cbom_d.get("components", [])) < 7:
+            errs.append("[Gate 5 BP-43] Invalid CycloneDX v1.7 CBOM structure in spec/security/sigil-spec.cbom.json")
 
     for ap in sorted((REPO_ROOT / "abi").glob("*.abi.json")):
         rel = ap.relative_to(REPO_ROOT).as_posix()
@@ -1345,6 +1392,11 @@ def validate_rulepack_lockfile_semantics(lock_doc: dict, expected_ctx_sha: str) 
             errs.append(f"Untrusted publisher_urn {p_urn} on {pid}")
             continue
         pub_rec = pubs[p_urn]
+        if pub_rec.get("revoked") is True:
+            errs.append(f"Publisher {p_urn} key is revoked on {pid} (BP-58)")
+        if "valid_from_unix_ms" in pub_rec and "valid_until_unix_ms" in pub_rec:
+            if int(pub_rec["valid_until_unix_ms"]) > 0 and int(pub_rec["valid_until_unix_ms"]) <= int(pub_rec["valid_from_unix_ms"]):
+                errs.append(f"Publisher {p_urn} has inverted validity window (BP-58)")
         sig = pack["publisher_signature"]
         if pack["publisher_role"] != pub_rec["role"]:
             errs.append(f"Role mismatch for publisher {p_urn} on {pid}")
@@ -2083,6 +2135,17 @@ def check_gate_13_whole_ecosystem_gaps_a_through_f() -> list[str]:
         errs.append("[Gate 13 Gap-A] Exact inch -> metre conversion failed")
     if abs((68.0 + unit_lookup["DEG_F"]["pre_scale_offset"]) * unit_lookup["DEG_F"]["scale_to_si_float64"] - 293.15) > 1e-12:
         errs.append("[Gate 13 Gap-A] Exact 68 degF -> 293.15 K conversion failed")
+    dim_by_q = {q["quantity_id"]: q["si_dimension_vector"] for q in unit_cat["quantities"]}
+    def _dim_add(a, b): return [x + y for x, y in zip(a, b)]
+    for lhs_a, lhs_b, rhs_q, label in [
+        ("power", "time_duration", "energy_and_work", "[P]*[t]==[E]"),
+        ("force", "length", "energy_and_work", "[F]*[L]==[E]"),
+        ("electric_potential_voltage", "electric_current", "power", "[V]*[I]==[P]"),
+        ("volumetric_flow_mrr", "specific_cutting_energy", "power", "[MRR]*[kc]==[P]"),
+        ("linear_heat_input", "linear_velocity_feedrate", "power", "[Q_lin]*[v]==[P]"),
+    ]:
+        if _dim_add(dim_by_q[lhs_a], dim_by_q[lhs_b]) != dim_by_q[rhs_q]:
+            errs.append(f"[Gate 13 BP-49] Algebraic SI dimension mismatch for {label}")
 
     v030_doc = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_v030_ecosystem_gaps_vectors.json").read_text(encoding="utf-8"))
     ms_frame = v030_doc["machine_state_bridge_frame"]

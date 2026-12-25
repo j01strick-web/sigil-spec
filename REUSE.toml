@@ -20,6 +20,7 @@ path = [
     "gen/ts/package.json",
     "gen/ts/tsconfig.json",
     "tests/conformance/spec_01_1_envelope_valid.json",
+    "spec/security/sigil-spec.cbom.json",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Sigil Systems, Inc. and Sigil Protocol Contributors"

@@ -1,10 +1,21 @@
 {
   "name": "@sigil-protocol/sigil-spec",
-  "version": "0.5.6",
+  "version": "0.5.7",
   "license": "Apache-2.0",
   "description": "Deterministic TypeScript proto & JSON-Schema wire bindings + Solidity ABIs for sigil-spec",
   "type": "module",
+  "sideEffects": false,
   "main": "./src/index.ts",
   "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./v1": {
+      "types": "./src/sigil_v1.ts",
+      "default": "./src/sigil_v1.ts"
+    }
+  },
   "private": true
 }

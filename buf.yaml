@@ -8,6 +8,9 @@ modules:
 lint:
   use:
     - STANDARD
+    - COMMENT_ENUM
+    - COMMENT_MESSAGE
+    - COMMENT_ONEOF
 breaking:
   use:
     - FILE

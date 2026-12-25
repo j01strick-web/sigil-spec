@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic 50/60 Hz Grid-Invariant PoMW FFT Vectors (SPEC-02.2)",
-  "spec_version": "0.5.6",
+  "spec_version": "0.5.7",
   "max_allowed_magnitude_tolerance": 1e-06,
   "vectors": [
     {
