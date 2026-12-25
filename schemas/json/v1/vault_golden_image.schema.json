@@ -93,10 +93,10 @@
             "not": {
               "anyOf": [
                 {
-                  "pattern": "\\.\\."
+                  "pattern": "\\.\\.|2e2e"
                 },
                 {
-                  "pattern": "\\.(?:nc|gcode|tap|mpf|ptp|eia|step|stp|iges|igs|stl|dxf|dwg)$"
+                  "pattern": "(?:\\.|/)(?:nc|gcode|tap|mpf|spf|ptp|eia|cnc|iso|min|maz|pbg|h|step|stp|iges|igs|stl|obj|dxf|dwg|3mf|brep)(?:\\.|$)"
                 }
               ]
             }

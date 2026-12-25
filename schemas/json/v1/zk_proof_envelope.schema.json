@@ -31,10 +31,10 @@
       "type": "string",
       "minLength": 8,
       "maxLength": 128,
-      "description": "Opaque or UUIDv4 identifier; RFC 9562 timestamp-bearing UUIDv7 is prohibited (RE2-portable).",
+      "description": "Opaque or UUIDv4 identifier; RFC 9562 timestamp-bearing UUIDv7 is prohibited anywhere in the string (RT-06, RE2-portable).",
       "pattern": "^[A-Za-z0-9._:-]{8,128}$",
       "not": {
-        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-"
+        "pattern": "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}"
       }
     },
     "proof_system": {

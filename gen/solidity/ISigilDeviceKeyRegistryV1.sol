@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// DO NOT EDIT — Deterministically generated from abi/ISigilDeviceKeyRegistryV1.abi.json (sigil-spec 0.5.1).
+// DO NOT EDIT — Deterministically generated from abi/ISigilDeviceKeyRegistryV1.abi.json (sigil-spec 0.5.2).
 pragma solidity ^0.8.24;
 
 interface ISigilDeviceKeyRegistryV1 {

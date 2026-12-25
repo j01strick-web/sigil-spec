@@ -489,6 +489,7 @@ where
         "    InvalidValue,",
         "    InvalidUtf8,",
         "    NonFiniteFloat,",
+        "    TooManyRepeatedElements,",
         "}",
         "",
         "impl fmt::Display for WireError {",
@@ -505,6 +506,7 @@ where
         '            Self::InvalidValue => f.write_str("invalid scalar wire value"),',
         '            Self::InvalidUtf8 => f.write_str("invalid UTF-8 string on wire"),',
         '            Self::NonFiniteFloat => f.write_str("NaN or Infinity prohibited on sigil.v1 wire"),',
+        '            Self::TooManyRepeatedElements => f.write_str("repeated field exceeded MAX_REPEATED_ELEMENTS DoS cap"),',
         "        }",
         "    }",
         "}",
@@ -513,6 +515,7 @@ where
         "pub const WIRE_TYPE_FIXED64: u32 = 1;",
         "pub const WIRE_TYPE_LEN: u32 = 2;",
         "pub const WIRE_TYPE_FIXED32: u32 = 5;",
+        "pub const MAX_REPEATED_ELEMENTS: usize = 4096;",
         "",
         "#[inline]",
         "pub const fn varint_len(mut value: u64) -> usize {",
@@ -721,25 +724,38 @@ where
         "        Ok(buf)",
         "    }",
         "",
+        "    pub fn merge_proto(&mut self, input: &[u8]) -> Result<(), WireError> {",
+        "        let mut off = 0usize;",
+        "        while off < input.len() {",
+        "            let (field_no, wtype, used) = decode_tag(&input[off..])?; ",
+        "            off += used;",
+        "            match field_no {",
+        "                1 => {",
+        "                    if wtype != WIRE_TYPE_LEN {",
+        "                        return Err(WireError::InvalidWireType);",
+        "                    }",
+        "                    let (b, n) = decode_len_slice(&input[off..])?; ",
+        "                    off += n;",
+        "                    if b.len() != 32 {",
+        "                        return Err(WireError::InvalidLength);",
+        "                    }",
+        "                    if b == [0u8; 32].as_slice() {",
+        "                        return Err(WireError::InvalidValue);",
+        "                    }",
+        "                    self.raw_bytes.copy_from_slice(b);",
+        "                }",
+        "                _ => {",
+        "                    off += skip_unknown_field(wtype, &input[off..])?; ",
+        "                }",
+        "            }",
+        "        }",
+        "        Ok(())",
+        "    }",
+        "",
         "    pub fn decode_proto(input: &[u8]) -> Result<Self, WireError> {",
-        "        if input.is_empty() {",
-        "            return Ok(Self::default());",
-        "        }",
-        "        let (field_no, wtype, mut off) = decode_tag(input)?; ",
-        "        if field_no != 1 || wtype != WIRE_TYPE_LEN {",
-        "            return Err(WireError::InvalidWireType);",
-        "        }",
-        "        let (len, used) = decode_varint(&input[off..])?; ",
-        "        off += used;",
-        "        if len != 32 || off + 32 > input.len() {",
-        "            return Err(WireError::InvalidLength);",
-        "        }",
-        "        if off + 32 != input.len() {",
-        "            return Err(WireError::TrailingBytes);",
-        "        }",
-        "        let mut raw_bytes = [0u8; 32];",
-        "        raw_bytes.copy_from_slice(&input[off..off + 32]);",
-        "        Ok(Self { raw_bytes })",
+        "        let mut msg = Self::default();",
+        "        msg.merge_proto(input)?; ",
+        "        Ok(msg)",
         "    }",
         "}",
         "",
@@ -771,9 +787,17 @@ where
         "        Ok(buf)",
         "    }",
         "",
+        "    pub fn merge_proto(&mut self, input: &[u8]) -> Result<(), WireError> {",
+        "        let mut d = Sha256Digest { raw_bytes: self.be_bytes_32 };",
+        "        d.merge_proto(input)?; ",
+        "        self.be_bytes_32 = d.raw_bytes;",
+        "        Ok(())",
+        "    }",
+        "",
         "    pub fn decode_proto(input: &[u8]) -> Result<Self, WireError> {",
-        "        let d = Sha256Digest::decode_proto(input)?; ",
-        "        Ok(Self { be_bytes_32: d.raw_bytes })",
+        "        let mut msg = Self::default();",
+        "        msg.merge_proto(input)?; ",
+        "        Ok(msg)",
         "    }",
         "}",
         "",
@@ -972,9 +996,8 @@ where
             wire_lines.append("    }")
             wire_lines.append("")
 
-            # 4. decode_proto(input: &[u8])
-            wire_lines.append("    pub fn decode_proto(input: &[u8]) -> Result<Self, WireError> {")
-            wire_lines.append("        let mut msg = Self::default();")
+            # 4. merge_proto(&mut self, input: &[u8]) & decode_proto(input: &[u8]) (RT-01)
+            wire_lines.append("    pub fn merge_proto(&mut self, input: &[u8]) -> Result<(), WireError> {")
             wire_lines.append("        let mut off = 0usize;")
             wire_lines.append("        while off < input.len() {")
             wire_lines.append("            let (field_no, wtype, used) = decode_tag(&input[off..])?;")
@@ -993,93 +1016,113 @@ where
                     wire_lines.append("                    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }")
                     wire_lines.append("                    let (b, n) = decode_len_slice(&input[off..])?;")
                     wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    msg.{o['name']} = Some({o_enum}::{vp}({ft}::decode_proto(b)?));")
+                    wire_lines.append(f"                    if let Some({o_enum}::{vp}(existing)) = &mut self.{o['name']} {{")
+                    wire_lines.append("                        existing.merge_proto(b)?;")
+                    wire_lines.append("                    } else {")
+                    wire_lines.append(f"                        self.{o['name']} = Some({o_enum}::{vp}({ft}::decode_proto(b)?));")
+                    wire_lines.append("                    }")
                 elif f["repeated"]:
                     if ft == "double":
                         wire_lines.append("                    if wtype == WIRE_TYPE_LEN {")
                         wire_lines.append("                        let (b, n) = decode_len_slice(&input[off..])?;")
                         wire_lines.append("                        off += n;")
                         wire_lines.append("                        if b.len() % 8 != 0 { return Err(WireError::InvalidLength); }")
+                        wire_lines.append("                        let add_cnt = b.len() / 8;")
+                        wire_lines.append(f"                        if self.{fn_rs}.len().saturating_add(add_cnt) > MAX_REPEATED_ELEMENTS {{")
+                        wire_lines.append("                            return Err(WireError::TooManyRepeatedElements);")
+                        wire_lines.append("                        }")
                         wire_lines.append("                        let mut p = 0usize;")
                         wire_lines.append("                        while p < b.len() {")
                         wire_lines.append("                            let (v, _) = decode_f64_value(&b[p..p + 8])?;")
-                        wire_lines.append(f"                            msg.{fn_rs}.push(v);")
+                        wire_lines.append(f"                            self.{fn_rs}.push(v);")
                         wire_lines.append("                            p += 8;")
                         wire_lines.append("                        }")
                         wire_lines.append("                    } else if wtype == WIRE_TYPE_FIXED64 {")
+                        wire_lines.append(f"                        if self.{fn_rs}.len() >= MAX_REPEATED_ELEMENTS {{")
+                        wire_lines.append("                            return Err(WireError::TooManyRepeatedElements);")
+                        wire_lines.append("                        }")
                         wire_lines.append("                        let (v, n) = decode_f64_value(&input[off..])?;")
                         wire_lines.append("                        off += n;")
-                        wire_lines.append(f"                        msg.{fn_rs}.push(v);")
+                        wire_lines.append(f"                        self.{fn_rs}.push(v);")
                         wire_lines.append("                    } else {")
                         wire_lines.append("                        return Err(WireError::InvalidWireType);")
                         wire_lines.append("                    }")
                     else:
                         wire_lines.append("                    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }")
+                        wire_lines.append(f"                    if self.{fn_rs}.len() >= MAX_REPEATED_ELEMENTS {{")
+                        wire_lines.append("                        return Err(WireError::TooManyRepeatedElements);")
+                        wire_lines.append("                    }")
                         wire_lines.append("                    let (b, n) = decode_len_slice(&input[off..])?;")
                         wire_lines.append("                    off += n;")
-                        wire_lines.append(f"                    msg.{fn_rs}.push({ft}::decode_proto(b)?);")
+                        wire_lines.append(f"                    self.{fn_rs}.push({ft}::decode_proto(b)?);")
                 elif ft == "uint32":
                     wire_lines.append("                    if wtype != WIRE_TYPE_VARINT { return Err(WireError::InvalidWireType); }")
                     wire_lines.append("                    let (v, n) = decode_varint(&input[off..])?;")
                     wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    msg.{fn_rs} = u32::try_from(v).map_err(|_| WireError::VarintOverflow)?;")
+                    wire_lines.append(f"                    self.{fn_rs} = u32::try_from(v).map_err(|_| WireError::VarintOverflow)?;")
                 elif ft == "uint64":
                     wire_lines.append("                    if wtype != WIRE_TYPE_VARINT { return Err(WireError::InvalidWireType); }")
                     wire_lines.append("                    let (v, n) = decode_varint(&input[off..])?;")
                     wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    msg.{fn_rs} = v;")
+                    wire_lines.append(f"                    self.{fn_rs} = v;")
                 elif ft == "int32":
                     wire_lines.append("                    if wtype != WIRE_TYPE_VARINT { return Err(WireError::InvalidWireType); }")
                     wire_lines.append("                    let (v, n) = decode_varint(&input[off..])?;")
                     wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    msg.{fn_rs} = v as i32;")
+                    wire_lines.append(f"                    self.{fn_rs} = v as i32;")
                 elif ft == "int64":
                     wire_lines.append("                    if wtype != WIRE_TYPE_VARINT { return Err(WireError::InvalidWireType); }")
                     wire_lines.append("                    let (v, n) = decode_varint(&input[off..])?;")
                     wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    msg.{fn_rs} = v as i64;")
+                    wire_lines.append(f"                    self.{fn_rs} = v as i64;")
                 elif ft == "bool":
                     wire_lines.append("                    if wtype != WIRE_TYPE_VARINT { return Err(WireError::InvalidWireType); }")
                     wire_lines.append("                    let (v, n) = decode_varint(&input[off..])?;")
                     wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    msg.{fn_rs} = match v {{ 0 => false, 1 => true, _ => return Err(WireError::InvalidValue) }};")
+                    wire_lines.append(f"                    self.{fn_rs} = match v {{ 0 => false, 1 => true, _ => return Err(WireError::InvalidValue) }};")
                 elif ft == "double":
                     wire_lines.append("                    if wtype != WIRE_TYPE_FIXED64 { return Err(WireError::InvalidWireType); }")
                     wire_lines.append("                    let (v, n) = decode_f64_value(&input[off..])?;")
                     wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    msg.{fn_rs} = v;")
+                    wire_lines.append(f"                    self.{fn_rs} = v;")
                 elif ft == "string":
                     wire_lines.append("                    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }")
                     wire_lines.append("                    let (b, n) = decode_len_slice(&input[off..])?;")
                     wire_lines.append("                    off += n;")
                     wire_lines.append("                    let s = core::str::from_utf8(b).map_err(|_| WireError::InvalidUtf8)?;")
-                    wire_lines.append(f"                    msg.{fn_rs} = String::from(s);")
+                    wire_lines.append(f"                    self.{fn_rs} = String::from(s);")
                 elif ft == "bytes":
                     wire_lines.append("                    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }")
                     wire_lines.append("                    let (b, n) = decode_len_slice(&input[off..])?;")
                     wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    msg.{fn_rs} = Vec::from(b);")
+                    wire_lines.append(f"                    self.{fn_rs} = Vec::from(b);")
                 elif ft in enum_names:
                     wire_lines.append("                    if wtype != WIRE_TYPE_VARINT { return Err(WireError::InvalidWireType); }")
                     wire_lines.append("                    let (v, n) = decode_varint(&input[off..])?;")
                     wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    msg.{fn_rs} = i32::try_from(v).ok().and_then({ft}::from_i32).unwrap_or_default();")
+                    wire_lines.append(f"                    self.{fn_rs} = i32::try_from(v).ok().and_then({ft}::from_i32).unwrap_or_default();")
                 elif ft in STACK_FIXED_BYTES_MSGS:
                     wire_lines.append("                    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }")
                     wire_lines.append("                    let (b, n) = decode_len_slice(&input[off..])?;")
                     wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    msg.{fn_rs} = {ft}::decode_proto(b)?;")
+                    wire_lines.append(f"                    self.{fn_rs}.merge_proto(b)?;")
                 else:
                     wire_lines.append("                    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }")
                     wire_lines.append("                    let (b, n) = decode_len_slice(&input[off..])?;")
                     wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    msg.{fn_rs} = Some({ft}::decode_proto(b)?);")
+                    wire_lines.append(f"                    self.{fn_rs}.get_or_insert_with({ft}::default).merge_proto(b)?;")
                 wire_lines.append("                }")
             wire_lines.append("                _ => {")
             wire_lines.append("                    off += skip_unknown_field(wtype, &input[off..])?;")
             wire_lines.append("                }")
             wire_lines.append("            }")
             wire_lines.append("        }")
+            wire_lines.append("        Ok(())")
+            wire_lines.append("    }")
+            wire_lines.append("")
+            wire_lines.append("    pub fn decode_proto(input: &[u8]) -> Result<Self, WireError> {")
+            wire_lines.append("        let mut msg = Self::default();")
+            wire_lines.append("        msg.merge_proto(input)?;")
             wire_lines.append("        Ok(msg)")
             wire_lines.append("    }")
             wire_lines.append("}")
@@ -1219,6 +1262,31 @@ mod tests {
         let bin08 = hex_to_vec("12106361726661782d786665722d303030311803200142dc010a220a200a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a12220a2009090909090909090909090909090909090909090909090909090909090909091a220a20717171717171717171717171717171717171717171717171717171717171717122220a203f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f2a220a20bfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbf32220a200d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d40014801");
         let kr_msg = KeyRecoveryOrTransferEnvelope::decode_proto(&bin08).expect("decode bin-08");
         assert_eq!(kr_msg.encode_proto_vec().expect("re-encode bin-08"), bin08);
+
+        // RT-01: Duplicate submessage tags MUST merge (Protobuf v3 MergeFrom parity, never wipe earlier submessage fields)
+        let mut h1 = EnvelopeHeader::default();
+        h1.envelope_id = String::from("merged-id-0001");
+        h1.monotonic_seq = 777;
+        let mut h2 = EnvelopeHeader::default();
+        h2.time_uncertainty_ms = 9;
+        let e1 = TelemetryEnvelope { header: Some(h1), ..TelemetryEnvelope::default() }.encode_proto_vec().expect("e1");
+        let e2 = TelemetryEnvelope { header: Some(h2), ..TelemetryEnvelope::default() }.encode_proto_vec().expect("e2");
+        let mut two_hdrs = Vec::with_capacity(e1.len() + e2.len());
+        two_hdrs.extend_from_slice(&e1);
+        two_hdrs.extend_from_slice(&e2);
+        let merged_env = TelemetryEnvelope::decode_proto(&two_hdrs).expect("merge two headers");
+        let mh = merged_env.header.expect("merged hdr");
+        assert_eq!(mh.envelope_id, "merged-id-0001");
+        assert_eq!(mh.monotonic_seq, 777);
+        assert_eq!(mh.time_uncertainty_ms, 9);
+
+        // RT-01: Repeated submessage heap-amplification DoS bomb (> MAX_REPEATED_ELEMENTS) MUST return TooManyRepeatedElements
+        let mut bomb = Vec::with_capacity((MAX_REPEATED_ELEMENTS + 2) * 2);
+        for _ in 0..=MAX_REPEATED_ELEMENTS {
+            bomb.push(0x62);
+            bomb.push(0x00);
+        }
+        assert_eq!(ThreePhaseElectricalFrame::decode_proto(&bomb), Err(WireError::TooManyRepeatedElements));
     }
 
     #[test]
@@ -1240,10 +1308,17 @@ mod tests {
         assert_eq!(decode_tag(&[0x00]), Err(WireError::InvalidFieldNumber));
 
         let orig = Sha256Digest { raw_bytes: [0x33; 32] };
-        let mut buf = [0u8; 36];
+        let mut buf = [0u8; 44];
         let n = orig.encode_proto(&mut buf).expect("encode");
         buf[n] = 0x99;
-        assert_eq!(Sha256Digest::decode_proto(&buf[..n + 1]), Err(WireError::TrailingBytes));
+        assert_eq!(Sha256Digest::decode_proto(&buf[..n + 1]), Err(WireError::UnexpectedEof));
+        let unk_n = encode_u64_field(99, 7, &mut buf[n..]).expect("unk");
+        assert_eq!(Sha256Digest::decode_proto(&buf[..n + unk_n]), Ok(orig));
+
+        let mut non_canon_zero = [0u8; 34];
+        non_canon_zero[0] = 0x0a;
+        non_canon_zero[1] = 0x20;
+        assert_eq!(Sha256Digest::decode_proto(&non_canon_zero), Err(WireError::InvalidValue));
 
         let mut ed_ok = [0x33u8; 64];
         ed_ok[32..64].copy_from_slice(&[0x01; 32]);
@@ -1542,6 +1617,9 @@ export function jcsCanonicalize(val: unknown, depth = 0): string {
   if (typeof val === "boolean") return val ? "true" : "false";
   if (typeof val === "number") {
     const f = canonicalizeF64(val);
+    if (Number.isInteger(f) && Math.abs(f) > Number.MAX_SAFE_INTEGER) {
+      throw new RangeError("Integer exceeds RFC 8785 53-bit safe range");
+    }
     return JSON.stringify(f);
   }
   if (typeof val === "string") {
@@ -2170,6 +2248,7 @@ valid_optional_payload_base64 if {{
 
 valid_optional_payload_base64 if {{
   regex.match("^(?:[A-Za-z0-9+/]{{4}})*(?:[A-Za-z0-9+/]{{2}}==|[A-Za-z0-9+/]{{3}}=)?$", input.payload_base64)
+  crypto.sha256(base64.decode(input.payload_base64)) == input.payload_digest
 }}
 
 valid_optional_traceparent if {{
@@ -2210,7 +2289,26 @@ default allow_dispatched_envelope_and_payload := false
 
 allow_dispatched_envelope_and_payload if {{
   allow_envelope with input as input.envelope
+  valid_dispatched_source_binding(input.envelope, input.decoded_payload)
   valid_dispatched_payload(input.envelope.payload_kind, input.decoded_payload)
+}}
+
+inner_payload_asset_fields := ["asset", "executing_asset", "vault_ipc_asset", "vault_or_cell_asset", "metrology_asset"]
+
+has_any_inner_asset(p) if {{
+  some f in inner_payload_asset_fields
+  crypto_primitives.has_field(p, f)
+}}
+
+valid_dispatched_source_binding(env, p) if {{
+  is_object(env)
+  not has_any_inner_asset(p)
+}}
+
+valid_dispatched_source_binding(env, p) if {{
+  some f in inner_payload_asset_fields
+  crypto_primitives.has_field(p, f)
+  p[f].hardware_key_fingerprint == env.header.source_asset.hardware_key_fingerprint
 }}
 
 valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_POMW_TELEMETRY_FRAME", p) if {{
@@ -2245,17 +2343,25 @@ valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_GUILD_CLEARING_BID", p) if {{
   guild_and_recovery_guard.allow_guild_clearing_bid with input as p
 }}
 
+continuity_oneof_count(p) := count([b |
+  some b in ["owner_key_recovery", "dead_tpm_rotation", "asset_sale_transfer"]
+  crypto_primitives.has_field(p, b)
+])
+
 valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_KEY_RECOVERY_TRANSFER", p) if {{
+  continuity_oneof_count(p) == 1
   crypto_primitives.has_field(p, "owner_key_recovery")
   guild_and_recovery_guard.allow_owner_recovery with input as p.owner_key_recovery
 }}
 
 valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_KEY_RECOVERY_TRANSFER", p) if {{
+  continuity_oneof_count(p) == 1
   crypto_primitives.has_field(p, "dead_tpm_rotation")
   guild_and_recovery_guard.allow_dead_tpm_rotation with input as p.dead_tpm_rotation
 }}
 
 valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_KEY_RECOVERY_TRANSFER", p) if {{
+  continuity_oneof_count(p) == 1
   crypto_primitives.has_field(p, "asset_sale_transfer")
   guild_and_recovery_guard.allow_carfax_transfer with input as p.asset_sale_transfer
 }}
@@ -2284,12 +2390,19 @@ valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_DIGITAL_PRODUCT_PASSPORT_VC", p)
   safety_hitl_and_ota_guard.allow_espr_dpp_credential with input as p
 }}
 
+directive_oneof_count(p) := count([b |
+  some b in ["fido2_approval", "ota_residency_manifest"]
+  crypto_primitives.has_field(p, b)
+])
+
 valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_FIDO2_HITL_AND_OTA_DIRECTIVE", p) if {{
+  directive_oneof_count(p) == 1
   crypto_primitives.has_field(p, "fido2_approval")
   safety_hitl_and_ota_guard.allow_mcp_copilot_commit with input as p.fido2_approval
 }}
 
 valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_FIDO2_HITL_AND_OTA_DIRECTIVE", p) if {{
+  directive_oneof_count(p) == 1
   crypto_primitives.has_field(p, "ota_residency_manifest")
   safety_hitl_and_ota_guard.allow_edge_ota_install with input as p.ota_residency_manifest
 }}
@@ -2532,27 +2645,55 @@ forbidden_private_keys := [
 default allow_public_zk_proof := false
 
 allow_public_zk_proof if {{
+  valid_optional_blinded_proof_id
   input.zero_gcode_and_cycle_time_leakage_verified == true
   count(input.solidity_public_inputs) == 7
   input.solidity_public_inputs[1] == input.nullifier_hash_fe
-  valid_active_scalar_field_nullifier
+  valid_active_scalar_field_inputs
+  valid_optional_structured_public_inputs
   not leaked_private_witness_key
   crypto_primitives.valid_canonical_signature(input.prover_signature)
 }}
 
-valid_active_scalar_field_nullifier if {{
-  input.scalar_field == "ZK_SCALAR_FIELD_BN254_FR"
-  crypto_primitives.valid_bn254_fe(input.nullifier_hash_fe)
+valid_optional_blinded_proof_id if {{
+  not crypto_primitives.has_field(input, "proof_id")
 }}
 
-valid_active_scalar_field_nullifier if {{
+valid_optional_blinded_proof_id if {{
+  not regex.match("[0-9a-fA-F]{{8}}-[0-9a-fA-F]{{4}}-7[0-9a-fA-F]{{3}}-[89abAB][0-9a-fA-F]{{3}}-[0-9a-fA-F]{{12}}", input.proof_id)
+}}
+
+valid_active_scalar_field_inputs if {{
+  input.scalar_field == "ZK_SCALAR_FIELD_BN254_FR"
+  crypto_primitives.valid_bn254_fe(input.nullifier_hash_fe)
+  every fe in input.solidity_public_inputs {{
+    crypto_primitives.valid_bn254_fe(fe)
+  }}
+}}
+
+valid_active_scalar_field_inputs if {{
   input.scalar_field == "ZK_SCALAR_FIELD_PALLAS_FP"
   crypto_primitives.valid_pallas_fe(input.nullifier_hash_fe)
+  every fe in input.solidity_public_inputs {{
+    crypto_primitives.valid_pallas_fe(fe)
+  }}
+}}
+
+valid_optional_structured_public_inputs if {{
+  not crypto_primitives.has_field(input, "structured_public_inputs")
+}}
+
+valid_optional_structured_public_inputs if {{
+  input.solidity_public_inputs[0] == input.structured_public_inputs.blinded_epoch_root_fe
+  input.solidity_public_inputs[1] == input.structured_public_inputs.nullifier_hash_fe
+  input.solidity_public_inputs[2] == input.structured_public_inputs.circuit_vk_hash_fe
+  input.solidity_public_inputs[3] == input.structured_public_inputs.policy_or_alloy_commitment_fe
 }}
 
 leaked_private_witness_key if {{
-  some k in forbidden_private_keys
-  crypto_primitives.has_field(input, k)
+  walk(input, [path, _])
+  some seg in path
+  seg in forbidden_private_keys
 }}
 """
 
@@ -2569,7 +2710,7 @@ min_recovery_timelock_s := 86400
 default allow_guild_clearing_bid := false
 
 allow_guild_clearing_bid if {{
-  not regex.match("^[0-9a-fA-F]{{8}}-[0-9a-fA-F]{{4}}-7[0-9a-fA-F]{{3}}-", input.bid_id)
+  not regex.match("[0-9a-fA-F]{{8}}-[0-9a-fA-F]{{4}}-7[0-9a-fA-F]{{3}}-[89abAB][0-9a-fA-F]{{3}}-[0-9a-fA-F]{{12}}", input.bid_id)
   input.k_anonymity_cohort.anonymity_set_size_k >= min_k_anonymity
   regex.match("^[0-9bcdefghjkmnpqrstuvwxyz]{{2,4}}$", input.k_anonymity_cohort.coarse_region_geohash_prefix)
   input.window_latest_completion_unix_ms > input.window_earliest_start_unix_ms
@@ -2856,6 +2997,35 @@ test_envelope_guard_binds_device_key_and_low_s if {{
       "electrical": {{"rms_line_voltage_v": 600.0, "fundamental_grid_freq_hz": 40.0, "active_power_w": 18500.0, "apparent_power_va": 19125.0}},
     }},
   }}
+  good_b64_env := object.union(valid_env, {{
+    "payload_digest": "a81940220cf6f23a41bb0e9781882ae18871784b702597adf1707b372193e52b",
+    "payload_base64": "c2lnaWwtdjAuNC4yLXN5bnRoZXRpYy1wb213LWZyYW1l",
+  }})
+  envelope_guard.allow_envelope with input as good_b64_env
+  bad_b64_env := object.union(valid_env, {{"payload_base64": "c2lnaWwtdjAuNC4yLXN5bnRoZXRpYy1wb213LWZyYW1l"}})
+  not envelope_guard.allow_envelope with input as bad_b64_env
+  not envelope_guard.allow_dispatched_envelope_and_payload with input as {{
+    "envelope": valid_env,
+    "decoded_payload": {{
+      "asset": {{"hardware_key_fingerprint": "9999999999999999999999999999999999999999999999999999999999999999"}},
+      "integration_window_s": 0.2,
+      "electrical": {{"rms_line_voltage_v": 600.0, "fundamental_grid_freq_hz": 60.0, "active_power_w": 18500.0, "apparent_power_va": 19125.0}},
+    }},
+  }}
+  dir_env := object.union(valid_env, {{"payload_kind": "ENVELOPE_PAYLOAD_KIND_FIDO2_HITL_AND_OTA_DIRECTIVE"}})
+  not envelope_guard.allow_dispatched_envelope_and_payload with input as {{
+    "envelope": dir_env,
+    "decoded_payload": {{
+      "fido2_approval": {{
+        "autonomous_unapproved_write_prohibited": true,
+        "fido2_authenticator_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "fido2_hardware_signature": canon_low_s_sig,
+        "approved_at_unix_ms": 1000,
+        "shift_bound_expires_unix_ms": 2000,
+      }},
+      "ota_residency_manifest": {{"security_rollback_index": 0}},
+    }},
+  }}
 }}
 
 test_commitment_blocks_zero_or_false_leaf_count_leak if {{
@@ -2904,11 +3074,37 @@ test_settlement_and_rulepack_and_vault_guards if {{
 }}
 
 test_zk_guild_and_ecosystem_guards if {{
-  not zk_witness_privacy_guard.allow_public_zk_proof with input as {{
+  zk_witness_privacy_guard.allow_public_zk_proof with input as {{
+    "proof_id": "zk-ok-0001",
     "scalar_field": "ZK_SCALAR_FIELD_BN254_FR",
     "zero_gcode_and_cycle_time_leakage_verified": true,
-    "nullifier_hash_fe": "3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-    "solidity_public_inputs": ["01", "3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "02", "03", "04", "05", "06"],
+    "nullifier_hash_fe": "0000000000000000000000000000000000000000000000000000000000000002",
+    "solidity_public_inputs": ["0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000002", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001"],
+    "prover_signature": canon_low_s_sig,
+  }}
+  not zk_witness_privacy_guard.allow_public_zk_proof with input as {{
+    "proof_id": "zk-bad-elem0",
+    "scalar_field": "ZK_SCALAR_FIELD_BN254_FR",
+    "zero_gcode_and_cycle_time_leakage_verified": true,
+    "nullifier_hash_fe": "0000000000000000000000000000000000000000000000000000000000000002",
+    "solidity_public_inputs": ["3fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "0000000000000000000000000000000000000000000000000000000000000002", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001"],
+    "prover_signature": canon_low_s_sig,
+  }}
+  not zk_witness_privacy_guard.allow_public_zk_proof with input as {{
+    "proof_id": "urn:uuid:019400a0-1234-7000-8000-000000000001",
+    "scalar_field": "ZK_SCALAR_FIELD_BN254_FR",
+    "zero_gcode_and_cycle_time_leakage_verified": true,
+    "nullifier_hash_fe": "0000000000000000000000000000000000000000000000000000000000000002",
+    "solidity_public_inputs": ["0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000002", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001"],
+    "prover_signature": canon_low_s_sig,
+  }}
+  not zk_witness_privacy_guard.allow_public_zk_proof with input as {{
+    "proof_id": "zk-nested-leak",
+    "scalar_field": "ZK_SCALAR_FIELD_BN254_FR",
+    "zero_gcode_and_cycle_time_leakage_verified": true,
+    "nullifier_hash_fe": "0000000000000000000000000000000000000000000000000000000000000002",
+    "solidity_public_inputs": ["0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000002", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001"],
+    "nested_meta": {{"rotary_witness": {{"spindle_mechanical_work_mj": 100}}}},
     "prover_signature": canon_low_s_sig,
   }}
   not guild_and_recovery_guard.allow_guild_clearing_bid with input as {{

@@ -122,6 +122,14 @@ def run_fuzz_suite() -> list[str]:
         {"note": "G01%20X12.4%20Y-4.1%20Z-0.5"},
         {"note": "T04 M06\nG43 H04 Z50.0"},
         {"cy\u00e7le_time": 12.0},
+        {"trace": "X12.405 Y-4.112 Z-0.500 F400\nX12.810 Y-4.112 Z-0.500"},
+        {"blob": base64.b64encode(base64.b64encode(b"G01 X12.4 Y-4.1 Z-0.5 F400")).decode()},
+        {"blob": base64.b32encode(b"G01 X12.4 Y-4.1 Z-0.5 F400").decode()},
+        {"bytes_arr": list(b"G01 X12.4 Y-4.1 Z-0.5 F400")},
+        {"block": "A-15.250 C182.400 F1200"},
+        {"nc": "G1 X=12.4 Y=-4.1 Z=-0.5 F=400"},
+        {"mesh": "solid p\nfacet normal 0 0 1\nouter loop\nvertex 12.4 -4.1 0.5\nendloop\nendfacet"},
+        {"cad": "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE"},
     ]
     for ev in evasions:
         if not zk_schema_lint.lint_json_object(ev, is_public_proof=True):

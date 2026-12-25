@@ -2028,40 +2028,61 @@ def check_gate_14_standards_and_cryptographic_compliance() -> list[str]:
     if hashlib.sha256(DOMAIN_PK_FP_ED25519 + ed_pk_b).hexdigest() != ed_v["expected_key_fingerprint"]:
         errs.append("[Gate 14 STD-01] Ed25519 key fingerprint derivation mismatch")
 
-    # 14B. STD-02: ISO/IEC 11889 Binary TPMS_ATTEST Unmarshaling
+    # 14B. STD-02: Bounds-Safe ISO/IEC 11889 Binary TPMS_ATTEST Unmarshaling (RT-09)
     tpm_v = vec["iso11889_tpm2_quote_vector"]
     qt = bytes.fromhex(tpm_v["tpms_attest_quote_hex"])
-    magic, att_type = _struct.unpack_from(">IH", qt, 0)
-    if magic != 0xFF544347 or att_type != 0x8018:
-        errs.append("[Gate 14 STD-02] TPMS_ATTEST missing 0xff544347 magic or 0x8018 TPM_ST_ATTEST_QUOTE")
-    off = 6
-    qname_len = _struct.unpack_from(">H", qt, off)[0]
-    off += 2 + qname_len
-    extra_len = _struct.unpack_from(">H", qt, off)[0]
-    extra_data = qt[off + 2 : off + 2 + extra_len]
-    off += 2 + extra_len
-    exp_nonce = hashlib.sha256(DOMAIN_TPM_QUOTE_NONCE + bytes.fromhex(tpm_v["tree_merkle_root_hex"])).digest()
-    if extra_data != exp_nonce:
-        errs.append("[Gate 14 STD-02] TPMS_ATTEST extraData does not bind tree_merkle_root nonce")
-    _, _, _, clock_safe = _struct.unpack_from(">QIIB", qt, off)
-    if clock_safe != 1:
-        errs.append("[Gate 14 STD-02] TPMS_ATTEST clockInfo.safe != 1")
-    off += 17 + 8  # clockInfo (17) + firmwareVersion (8)
-    pcr_count = _struct.unpack_from(">I", qt, off)[0]
-    off += 4
-    pcr_sha256_0_7_ok = False
-    for _ in range(pcr_count):
-        halg, sel_sz = _struct.unpack_from(">HB", qt, off)
-        sel_bytes = qt[off + 3 : off + 3 + sel_sz]
-        if halg == 0x000B and sel_sz >= 1 and (sel_bytes[0] & 0xFF) == 0xFF:
-            pcr_sha256_0_7_ok = True
-        off += 3 + sel_sz
-    if pcr_count < 1 or not pcr_sha256_0_7_ok:
-        errs.append("[Gate 14 SEC-03/M26] TPMS_ATTEST must select SHA-256 (0x000b) PCR 0..7 mask (0xff)")
-    pcr_dig_len = _struct.unpack_from(">H", qt, off)[0]
-    pcr_dig = qt[off + 2 : off + 2 + pcr_dig_len]
-    if pcr_dig.hex() != tpm_v["pcr_composite_digest_hex"]:
-        errs.append("[Gate 14 STD-02] TPMS_ATTEST pcrDigest mismatch")
+    if len(qt) < 45:
+        errs.append("[Gate 14 RT-09] Truncated TPMS_ATTEST buffer")
+    else:
+        magic, att_type = _struct.unpack_from(">IH", qt, 0)
+        if magic != 0xFF544347 or att_type != 0x8018:
+            errs.append("[Gate 14 STD-02] TPMS_ATTEST missing 0xff544347 magic or 0x8018 TPM_ST_ATTEST_QUOTE")
+        off = 6
+        qname_len = _struct.unpack_from(">H", qt, off)[0]
+        if off + 2 + qname_len + 2 > len(qt):
+            errs.append("[Gate 14 RT-09] TPMS_ATTEST qualifiedSigner length out of bounds")
+        else:
+            qname_b = qt[off + 2 : off + 2 + qname_len]
+            if qname_b != (b"\x00\x0b" + bytes.fromhex(tpm_v["ak_key_fingerprint"])):
+                errs.append("[Gate 14 RT-09] TPMS_ATTEST qualifiedSigner does not match AK SHA-256 Name")
+            off += 2 + qname_len
+            extra_len = _struct.unpack_from(">H", qt, off)[0]
+            if off + 2 + extra_len + 29 > len(qt):
+                errs.append("[Gate 14 RT-09] TPMS_ATTEST extraData/clockInfo out of bounds")
+            else:
+                extra_data = qt[off + 2 : off + 2 + extra_len]
+                off += 2 + extra_len
+                exp_nonce = hashlib.sha256(DOMAIN_TPM_QUOTE_NONCE + bytes.fromhex(tpm_v["tree_merkle_root_hex"])).digest()
+                if extra_data != exp_nonce:
+                    errs.append("[Gate 14 STD-02] TPMS_ATTEST extraData does not bind tree_merkle_root nonce")
+                _, _, _, clock_safe = _struct.unpack_from(">QIIB", qt, off)
+                if clock_safe != 1:
+                    errs.append("[Gate 14 STD-02] TPMS_ATTEST clockInfo.safe != 1")
+                off += 25
+                pcr_count = _struct.unpack_from(">I", qt, off)[0]
+                off += 4
+                pcr_sha256_0_7_ok = False
+                pcr_bounds_ok = True
+                for _ in range(pcr_count):
+                    if off + 3 > len(qt):
+                        pcr_bounds_ok = False
+                        break
+                    halg, sel_sz = _struct.unpack_from(">HB", qt, off)
+                    if off + 3 + sel_sz > len(qt):
+                        pcr_bounds_ok = False
+                        break
+                    sel_bytes = qt[off + 3 : off + 3 + sel_sz]
+                    if halg == 0x000B and sel_sz >= 1 and (sel_bytes[0] & 0xFF) == 0xFF:
+                        pcr_sha256_0_7_ok = True
+                    off += 3 + sel_sz
+                if not pcr_bounds_ok or pcr_count < 1 or not pcr_sha256_0_7_ok or off + 2 > len(qt):
+                    errs.append("[Gate 14 SEC-03/M26] TPMS_ATTEST must select SHA-256 (0x000b) PCR 0..7 mask (0xff)")
+                else:
+                    pcr_dig_len = _struct.unpack_from(">H", qt, off)[0]
+                    if off + 2 + pcr_dig_len != len(qt):
+                        errs.append("[Gate 14 RT-09] TPMS_ATTEST trailing bytes or truncated pcrDigest")
+                    elif qt[off + 2 : off + 2 + pcr_dig_len].hex() != tpm_v["pcr_composite_digest_hex"]:
+                        errs.append("[Gate 14 STD-02] TPMS_ATTEST pcrDigest mismatch")
 
     # 14C. STD-03: W3C WebAuthn / FIDO2 CTAP2 Assertion Binary Verification
     fido_v = vec["w3c_webauthn_fido2_hitl_vector"]
@@ -2155,6 +2176,9 @@ def check_gate_14_standards_and_cryptographic_compliance() -> list[str]:
     Draft202012Validator(schemas["schemas/credentials/w3c_vc_v2_credential.schema.json"], registry=registry).validate(vc_doc)
     if "validUntil" in vc_doc and vc_doc["validUntil"] <= vc_doc["validFrom"]:
         errs.append("[Gate 14 M22] W3C VC v2.0 validUntil must be strictly after validFrom")
+    vc_iss_id = vc_doc["issuer"]["id"] if isinstance(vc_doc["issuer"], dict) else vc_doc["issuer"]
+    if vc_doc["proof"]["verificationMethod"].split("#")[0] != vc_iss_id:
+        errs.append("[Gate 14 RT-08] W3C VC v2.0 proof.verificationMethod controller must equal issuer DID")
     dpp_ctx_txt = (REPO_ROOT / "schemas" / "credentials" / "sigil_vc_v2_dpp.jsonld").read_text(encoding="utf-8")
     if "2018/credentials" in dpp_ctx_txt:
         errs.append("[Gate 14 STD-07] Legacy 2018 VC v1 namespace found in sigil_vc_v2_dpp.jsonld")

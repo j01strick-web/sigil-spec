@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic Conformance Vectors Closing Whole-of-Sigil Ecosystem Gaps A-F (v0.3.0)",
-  "spec_version": "0.5.1",
+  "spec_version": "0.5.2",
   "machine_state_bridge_frame": {
     "schema_version": {
       "major": 0,
@@ -412,7 +412,8 @@
         },
         "authenticator_data_hex": "9a565e963a3f90155be0619522784241e7a26695e179562767129739af4083050500000007",
         "client_data_json_utf8": "{\"type\":\"webauthn.get\",\"challenge\":\"H4LKXpJsOGRvTy7l3xgaOy7FTtCD2oa2LhV_jRJy_NA\",\"origin\":\"https://mrp.sigilprotocol.org\",\"crossOrigin\":false}",
-        "fido2_sign_count": 7
+        "fido2_sign_count": 7,
+        "relying_party_id": "mrp.sigilprotocol.org"
       }
     },
     {

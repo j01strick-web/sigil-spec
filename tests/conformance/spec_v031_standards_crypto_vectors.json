@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Real Cryptographic & Standards Conformance Test Suite (STD-01..STD-10 \u2014 v0.3.1)",
-  "spec_version": "0.5.1",
+  "spec_version": "0.5.2",
   "eip7951_p256verify_vector": {
     "precompile_address": "0x0000000000000000000000000000000000000100",
     "public_key": {
@@ -31,12 +31,12 @@
     "expected_extra_data_nonce_hex": "113cccc6acdcb2dd5c2815360be4f9ba508ad78c4c208fc877dc8d60a54b6e44",
     "ak_public_key": {
       "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
-      "p256_qx_hex": "3b794fa10e7cb4cc8b127fa81d094853080fac82935cedeb82138262ad134f2a",
-      "p256_qy_hex": "5ca7d1d1d7600096fd3bc9514218ff98b10effbe5af711d504440b0529e533ad"
+      "p256_qx_hex": "9b4539b6c8bd275dc5ff0afb01be3b1d2b069ccc21d9a5a61244d70e5395da99",
+      "p256_qy_hex": "a388d187c87adb2f334f5016c4ecebeb79ef3d16773eb4bf3664a53d2f042140"
     },
-    "ak_key_fingerprint": "795e28a13856c3fd4b194ff2072a610e780a939c4cf75ca0fe8ec5a87fc832e2",
-    "tpms_attest_quote_hex": "ff54434780180022000bdbc0cb6e8cd445ed9c988f71902d070e24ab04dee13eb66dbf4a6f29f5d55eb20020113cccc6acdcb2dd5c2815360be4f9ba508ad78c4c208fc877dc8d60a54b6e440000000005265c000000000c0000000401000200280000015900000001000b03ff00000020b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
-    "tpm_quote_signature_hex": "0e2f0ac7af187c1e516a16152ced108e6c5e3c1887c8e6dde1f8aad357bed7b30220f26b7607696478cb0cdc0e2e59ace1bbdc11db10de02fadb6fd74e6922a6"
+    "ak_key_fingerprint": "13121893da3e91146cc8a7a28a8bd8ab38ce1d73ac77ec8ea76968316b729e7b",
+    "tpms_attest_quote_hex": "ff54434780180022000b13121893da3e91146cc8a7a28a8bd8ab38ce1d73ac77ec8ea76968316b729e7b0020113cccc6acdcb2dd5c2815360be4f9ba508ad78c4c208fc877dc8d60a54b6e440000000005265c000000000c0000000401000200280000015900000001000b03ff00000020b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+    "tpm_quote_signature_hex": "71972d05a4243ef34af2ed316f6b3321cb47e4aeb414ba4b2bce9afc557bf0524ed92430855b0ebe1de12cda99172815fdbcdba4457dfc179fbb6432e80b292f"
   },
   "w3c_webauthn_fido2_hitl_vector": {
     "rp_id": "mrp.sigilprotocol.org",
@@ -85,7 +85,7 @@
       "VerifiableCredential",
       "DigitalProductPassportCredential"
     ],
-    "issuer": "urn:sigil:synthetic:facility:plant-alpha-01",
+    "issuer": "did:key:z6MkmebNCY6F3xcDRKSSR2z4mozwko211m7LKVxTGLvXJ7wf",
     "validFrom": "2026-12-24T00:00:00Z",
     "validUntil": "2036-12-24T00:00:00Z",
     "credentialSubject": {
@@ -114,7 +114,7 @@
       "created": "2026-12-24T00:00:05Z",
       "verificationMethod": "did:key:z6MkmebNCY6F3xcDRKSSR2z4mozwko211m7LKVxTGLvXJ7wf#z6MkmebNCY6F3xcDRKSSR2z4mozwko211m7LKVxTGLvXJ7wf",
       "proofPurpose": "assertionMethod",
-      "proofValue": "z4Kf96xEPgc9bX2EXUijRus1i2Mbu9q9zBUDNSbzFUbLVcYfuk38uh32ro1tBPMPyUdumzWhDpxWbTnoao2xVMMpM"
+      "proofValue": "z2K7i54THhApyatUjq2SxBDDYVrBRP5pjzVsjWJWQSfjsvKKsmu8vmrn48N8jpdKwKNBmLrneFBJZuTkkaeVD6rno"
     }
   },
   "iec_61000_4_7_200ms_window_vector": {

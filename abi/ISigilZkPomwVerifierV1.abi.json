@@ -97,6 +97,50 @@
     ]
   },
   {
+    "type": "function",
+    "name": "getVerifiedNullifierRecord",
+    "stateMutability": "view",
+    "inputs": [
+      {
+        "name": "nullifierHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "consumed",
+        "type": "bool",
+        "internalType": "bool"
+      },
+      {
+        "name": "processArchetype",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "workMagnitudeTier",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "epochCommitmentId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "circuitVkHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "policyOrAlloyCommitment",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ]
+  },
+  {
     "type": "event",
     "name": "PomwProofVerified",
     "anonymous": false,

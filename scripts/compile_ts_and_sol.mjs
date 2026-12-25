@@ -46,7 +46,7 @@ const transpiled = ts.transpileModule(tsSrc, {
 });
 const cjsExports = {};
 const cjsModule = { exports: cjsExports };
-vm.runInNewContext(transpiled.outputText, { exports: cjsExports, module: cjsModule, BigInt, JSON, Object, Array, Number, Uint8Array, RangeError, TypeError });
+vm.runInNewContext(transpiled.outputText, { exports: cjsExports, module: cjsModule, BigInt, JSON, Object, Array, Number, Math, Uint8Array, RangeError, TypeError });
 const { jcsCanonicalize } = cjsModule.exports;
 
 const stdVecs = JSON.parse(
@@ -98,6 +98,12 @@ let depthRejected = false;
 try { jcsCanonicalize(deepObj); } catch { depthRejected = true; }
 if (!depthRejected) {
   console.error("[TS DEPTH FAIL] jcsCanonicalize did not reject depth > 64");
+  process.exit(1);
+}
+let unsafeIntRejected = false;
+try { jcsCanonicalize({ seq: 9007199254740992 }); } catch { unsafeIntRejected = true; }
+if (!unsafeIntRejected) {
+  console.error("[TS SAFE-INT FAIL] jcsCanonicalize did not reject integer > Number.MAX_SAFE_INTEGER (RT-09)");
   process.exit(1);
 }
 const sha256U8 = (u8) => new Uint8Array(crypto.createHash("sha256").update(u8).digest());

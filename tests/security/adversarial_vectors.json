@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Adversarial Red-Team & Security Regression Vectors (Gate 10 \u2014 v0.1.0-rc.2)",
-  "spec_version": "0.5.1",
+  "spec_version": "0.5.2",
   "schema_rejection_cases": [
     {
       "id": "ADV-01-odd-129-hex-signature",
@@ -2627,7 +2627,8 @@
             "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
             "signer_key_fingerprint": "e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3",
             "signature_hex": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b1212121212121212121212121212121212121212121212121212121212121212"
-          }
+          },
+          "relying_party_id": "mrp.sigilprotocol.org"
         }
       }
     },
@@ -3014,7 +3015,8 @@
             "signer_key_fingerprint": "e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3",
             "signature_hex": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b1212121212121212121212121212121212121212121212121212121212121212"
           },
-          "authenticator_data_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          "authenticator_data_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "relying_party_id": "mrp.sigilprotocol.org"
         }
       }
     },
@@ -5337,6 +5339,144 @@
             ]
           }
         ]
+      }
+    },
+    {
+      "id": "ADV-71-prefixed-uuidv7-timestamp-leak-in-blinded-proof-id",
+      "schema": "schemas/json/v1/zk_proof_envelope.schema.json",
+      "description": "Rejects URN-prefixed RFC 9562 UUIDv7 (`urn:uuid:<UUIDv7>`) leaking 48-bit shift timestamp inside blinded proof_id (RT-06)",
+      "payload": {
+        "schema_version": {
+          "major": 0,
+          "minor": 4,
+          "patch": 3
+        },
+        "proof_id": "urn:uuid:019400a0-1234-7000-8000-000000000001",
+        "proof_system": "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
+        "scalar_field": "ZK_SCALAR_FIELD_BN254_FR",
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "epoch_commitment_id": "9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a",
+        "nullifier_hash_fe": "2ea38c21d6bc6b16efc2625dc1261bb980c798d1abf2a86ed6278a92f60fe7a3",
+        "nullifier_scope": "ZK_NULLIFIER_SCOPE_MILESTONE_OR_FACTORING_SETTLEMENT",
+        "structured_public_inputs": {
+          "blinded_epoch_root_fe": "1635dc5e785feb676cede9a2b7c41ced30eb0920251e93d1a11edd45784dc3a4",
+          "nullifier_hash_fe": "2ea38c21d6bc6b16efc2625dc1261bb980c798d1abf2a86ed6278a92f60fe7a3",
+          "circuit_vk_hash_fe": "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
+          "policy_or_alloy_commitment_fe": "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
+          "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+          "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ",
+          "target_chain_id": 1
+        },
+        "solidity_public_inputs": [
+          "1635dc5e785feb676cede9a2b7c41ced30eb0920251e93d1a11edd45784dc3a4",
+          "2ea38c21d6bc6b16efc2625dc1261bb980c798d1abf2a86ed6278a92f60fe7a3",
+          "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
+          "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
+          "0000000000000000000000000000000000000000000000000000000000000001",
+          "0000000000000000000000000000000000000000000000000000000000000002",
+          "0000000000000000000000000000000000000000000000000000000000000001"
+        ],
+        "verification_key_sha256": "abababababababababababababababababababababababababababababababab",
+        "proof_bytes_hex": "c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4",
+        "target_chain_id": 1,
+        "generated_time": {
+          "observed_unix_ms": 1798156800000,
+          "monotonic_uptime_ms": 86400000,
+          "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+          "last_authenticated_sync_unix_ms": 1798156795000,
+          "holdover_elapsed_ms": 5000,
+          "oscillator_drift_ppm": 2.0,
+          "time_uncertainty_ms": 4,
+          "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+          "configured_max_uncertainty_ms": 250,
+          "replayed_during_offline_catchup": false,
+          "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+          "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+        },
+        "zero_gcode_and_cycle_time_leakage_verified": true,
+        "prover_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
+          "signature_hex": "7b5bcfc25f07e87c05e9cd71a6e783978de7e72ac224526ceeef66e31dccb0da4db48757d0a4edd675634c956fc48385f2a10959a65b475a26fe09f839184e69"
+        }
+      }
+    },
+    {
+      "id": "ADV-72-vault-siemens-spf-and-compound-gcode-bak-smuggling",
+      "schema": "schemas/json/v1/vault_golden_image.schema.json",
+      "description": "Rejects Siemens .spf subprogram / compound .gcode.bak toolpath smuggling inside Vault Golden-Image paths (RT-07)",
+      "payload": {
+        "schema_version": {
+          "major": 0,
+          "minor": 4,
+          "patch": 0
+        },
+        "snapshot_id": "vault-snap-siemens-one-0002",
+        "vault_ipc_asset": {
+          "asset_urn": "urn:sigil:synthetic:bay-01:vault-ipc-siemens-02",
+          "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+          "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+          "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+          "hardware_key_fingerprint": "7c5f14bfa21ecc54bb07f27f6a8b4a5da8ea882256e48745f7d7f063ea897f39",
+          "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
+        },
+        "controller_family": "CONTROLLER_VENDOR_FAMILY_SIEMENS_SINUMERIK",
+        "controller_model_and_firmware": "SIEMENS SINUMERIK ONE NCU 1750 (V6.22)",
+        "access_posture": "VAULT_BACKUP_ACCESS_POSTURE_STRICT_READ_ONLY_PULL",
+        "captured_time": {
+          "observed_unix_ms": 1798156800000,
+          "monotonic_uptime_ms": 86400000,
+          "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+          "last_authenticated_sync_unix_ms": 1798156795000,
+          "holdover_elapsed_ms": 5000,
+          "oscillator_drift_ppm": 2.0,
+          "time_uncertainty_ms": 4,
+          "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+          "configured_max_uncertainty_ms": 250,
+          "replayed_during_offline_catchup": false,
+          "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+          "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+        },
+        "tree_entries": [
+          {
+            "relative_artifact_path": "siemens/840d/cycle_pocket.spf",
+            "artifact_category": "CONTROLLER_ARTIFACT_CATEGORY_SERVO_KINEMATIC_PARAMS",
+            "size_bytes": 262144,
+            "artifact_sha256": "b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1",
+            "parameter_register_count": 12400
+          },
+          {
+            "relative_artifact_path": "siemens/sinumerik-one/plc_s7_1500_blocks.arc",
+            "artifact_category": "CONTROLLER_ARTIFACT_CATEGORY_PMC_PLC_LADDER_LOGIC",
+            "size_bytes": 524288,
+            "artifact_sha256": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "parameter_register_count": 18200
+          }
+        ],
+        "total_snapshot_bytes": 786432,
+        "tree_merkle_root": "6f303107eb797d649ae6e3010b1fbb2ce94dbad01a703b02205ba81156515c28",
+        "prev_golden_image_root": "0000000000000000000000000000000000000000000000000000000000000000",
+        "retention": {
+          "retention_class": "VAULT_RETENTION_CLASS_REGULATED_WORM_7Y",
+          "worm_immutable_lock": true,
+          "retain_until_unix_ms": 2019081600000,
+          "encryption_scheme": "VAULT_ENCRYPTION_SCHEME_AES_256_GCM_TPM2_PCR_SEALED",
+          "zero_part_program_gcode_included": true
+        },
+        "tpm_binding": {
+          "tpm_ek_fingerprint": "8080808080808080808080808080808080808080808080808080808080808080",
+          "tpm_ak_fingerprint": "7c5f14bfa21ecc54bb07f27f6a8b4a5da8ea882256e48745f7d7f063ea897f39",
+          "pcr_bank_hash_algorithm": "HASH_ALGORITHM_SHA256",
+          "pcr_composite_digest": "8484848484848484848484848484848484848484848484848484848484848484",
+          "tpm_clock_safe": true,
+          "tpm_quote_signature": {
+            "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+            "signer_key_fingerprint": "7c5f14bfa21ecc54bb07f27f6a8b4a5da8ea882256e48745f7d7f063ea897f39",
+            "signature_hex": "469f1c8ec6688b091055db4ab0eeb9c277e0ef47a297757efb80a43aebffcd36465c917665a3adcc33908c4a7aa56ee4a6c1742f002e4d1bf83fb152124d3a2d"
+          },
+          "tpms_attest_quote_hex": "ff54434780180022000b7c5f14bfa21ecc54bb07f27f6a8b4a5da8ea882256e48745f7d7f063ea897f39002060a6fbc0da700f5d9a4c6c78463bea456c279deb4d30b8946d63028fa442f2710000000005265c000000000c0000000401000200280000015900000001000b03ff000000208484848484848484848484848484848484848484848484848484848484848484",
+          "tpm_ak_endorsement_cert_chain_digest": "9cbb4e35789a97b710688adc3e2dcf55c4948890926b8345738812f9a98abfed"
+        }
       }
     }
   ],

@@ -1,6 +1,6 @@
 {
   "name": "@sigil-protocol/sigil-spec",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "license": "Apache-2.0",
   "protobuf_package": "sigil.v1",
   "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -163,5 +163,5 @@
       "tests/vault/param_drift_1byte_and_ransomware_vectors.json"
     ]
   },
-  "phase_gate": "v0.5.1 Phase 1 Freeze \u2014 Compliance & Cross-Language Polish Verified (COMP-01..07 & FEAT-A..D/F Closed; SPEC-06 Deferred to Phase 2)"
+  "phase_gate": "v0.5.2 Phase 1 Freeze \u2014 Red-Team Hardened (RT-01..10, COMP-01..07 & FEAT-A..F Verified; SPEC-06 Deferred to Phase 2)"
 }

@@ -20,6 +20,11 @@
         "internalType": "uint8"
       },
       {
+        "name": "requiredWorkMagnitudeTier",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
         "name": "blindedPartSpecCommitment",
         "type": "bytes32",
         "internalType": "bytes32"
@@ -108,12 +113,22 @@
         "internalType": "uint8"
       },
       {
+        "name": "provenWorkMagnitudeTier",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
         "name": "epochCommitmentId",
         "type": "bytes32",
         "internalType": "bytes32"
       },
       {
         "name": "pomwNullifierHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "provenPartSpecCommitment",
         "type": "bytes32",
         "internalType": "bytes32"
       },
@@ -287,6 +302,21 @@
         "name": "disputeEvidenceDigest",
         "type": "bytes32",
         "internalType": "bytes32"
+      },
+      {
+        "name": "disputerKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "disputerSigR",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "disputerSigS",
+        "type": "bytes32",
+        "internalType": "bytes32"
       }
     ],
     "outputs": [
@@ -375,6 +405,27 @@
         "name": "deadlineTimestamp",
         "type": "uint64",
         "internalType": "uint64"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "NullifierClaimMismatch",
+    "inputs": [
+      {
+        "name": "nullifierHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "expectedPartSpecCommitment",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "requiredWorkMagnitudeTier",
+        "type": "uint8",
+        "internalType": "uint8"
       }
     ]
   }

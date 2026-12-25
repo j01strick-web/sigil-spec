@@ -25,7 +25,16 @@ def b58btc_decode_z(multibase_str: str) -> bytes:
         n = n * 58 + ALPHABET_B58.index(ch)
     pad = len(body) - len(body.lstrip("1"))
     raw = n.to_bytes((n.bit_length() + 7) // 8, "big") if n > 0 else b""
-    return (b"\x00" * pad) + raw
+    decoded = (b"\x00" * pad) + raw
+    n_chk = int.from_bytes(decoded, "big")
+    enc_chars = []
+    while n_chk > 0:
+        n_chk, rem = divmod(n_chk, 58)
+        enc_chars.append(ALPHABET_B58[rem])
+    z_pad = len(decoded) - len(decoded.lstrip(b"\x00"))
+    if ("z" + ("1" * z_pad) + "".join(reversed(enc_chars))) != multibase_str:
+        raise ValueError("Non-canonical over-padded base58btc multibase encoding prohibited")
+    return decoded
 
 
 def loads_strict_json(text: str):
@@ -243,16 +252,17 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
         from cryptography.hazmat.primitives.asymmetric import padding as _pad
         from sigil_spec.v1.types import DOMAIN_FIDO2_MCP_HITL, DOMAIN_PK_FP_RSAPSS, DOMAIN_TPM_QUOTE_NONCE
 
+        from urllib.parse import urlparse as _urlparse
         fv031 = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "spec_v031_standards_crypto_vectors.json").read_text(encoding="utf-8"))
         vc_doc = fv031["w3c_vc_v2_espr_dpp_credential"]
-        ed_pk_raw = bytes.fromhex(fv031["rfc8032_ed25519_vector"]["public_key"]["ed25519_pk_hex"])
+        issuer_id = vc_doc["issuer"]["id"] if isinstance(vc_doc["issuer"], dict) else vc_doc["issuer"]
         vm_did = vc_doc["proof"]["verificationMethod"].split("#")[0]
-        if not vm_did.startswith("did:key:z"):
-            raise ValueError("W3C VC v2.0 verificationMethod must use self-resolving did:key multicodec")
+        if not vm_did.startswith("did:key:z") or vm_did != issuer_id:
+            raise ValueError("W3C VC v2.0 proof.verificationMethod controller must equal issuer DID (RT-08)")
         mk_decoded = b58btc_decode_z(vm_did[len("did:key:"):])
-        if mk_decoded[:2] != b"\xed\x01" or mk_decoded[2:] != ed_pk_raw:
-            raise ValueError("W3C did:key 0xed01 multicodec public key mismatch")
-        vc_ed_pk = ed25519.Ed25519PublicKey.from_public_bytes(ed_pk_raw)
+        if len(mk_decoded) != 34 or mk_decoded[:2] != b"\xed\x01":
+            raise ValueError("W3C did:key 0xed01 multicodec public key invalid")
+        vc_ed_pk = ed25519.Ed25519PublicKey.from_public_bytes(mk_decoded[2:])
         vc_unsigned = {k: v for k, v in vc_doc.items() if k != "proof"}
         proof_cfg = {**{k: v for k, v in vc_doc["proof"].items() if k != "proofValue"}, "@context": vc_unsigned["@context"]}
         w3c_hash_data = (
@@ -260,20 +270,31 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
             + hashlib.sha256(jcs_canonicalize_str(vc_unsigned).encode("utf-8")).digest()
         )
         vc_sig_raw = b58btc_decode_z(vc_doc["proof"]["proofValue"])
+        if len(vc_sig_raw) != 64:
+            raise ValueError("W3C eddsa-jcs-2022 signature must be exactly 64 bytes")
         vc_ed_pk.verify(vc_sig_raw, w3c_hash_data)
 
-        # 11. Cryptographically verify ALL 4 Mode-B Golden-Image `TPMS_ATTEST` quotes + SHA-256 PCR 0..7 mask + AK sigs (M03, SEC-03)
+        # 11. Bounds-safe cryptographic verification of ALL 4 Mode-B Golden-Image `TPMS_ATTEST` quotes + qualifiedSigner + AK sigs (M03, SEC-03, RT-09)
         vg_doc = loads_strict_json((REPO_ROOT / "tests" / "vault" / "golden_image_fanuc_siemens_haas_valid.json").read_text(encoding="utf-8"))
         for snap in vg_doc["snapshots"]:
             tb = snap["tpm_binding"]
             qt = bytes.fromhex(tb["tpms_attest_quote_hex"])
+            if len(qt) < 45:
+                raise ValueError(f"Truncated TPMS_ATTEST header on {snap['snapshot_id']}")
             magic, att_type = _struct.unpack_from(">IH", qt, 0)
             if magic != 0xFF544347 or att_type != 0x8018:
                 raise ValueError(f"Invalid TPMS_ATTEST magic/type on {snap['snapshot_id']}")
             off = 6
             qname_len = _struct.unpack_from(">H", qt, off)[0]
+            if off + 2 + qname_len + 2 > len(qt):
+                raise ValueError(f"TPMS_ATTEST qualifiedSigner length out of bounds on {snap['snapshot_id']}")
+            qname_b = qt[off + 2 : off + 2 + qname_len]
+            if qname_b != (b"\x00\x0b" + bytes.fromhex(tb["tpm_ak_fingerprint"])):
+                raise ValueError(f"TPMS_ATTEST qualifiedSigner does not match SHA-256 AK Name on {snap['snapshot_id']} (RT-09)")
             off += 2 + qname_len
             extra_len = _struct.unpack_from(">H", qt, off)[0]
+            if off + 2 + extra_len + 29 > len(qt):
+                raise ValueError(f"TPMS_ATTEST extraData/clockInfo out of bounds on {snap['snapshot_id']}")
             extra_data = qt[off + 2 : off + 2 + extra_len]
             off += 2 + extra_len
             if extra_data != hashlib.sha256(DOMAIN_TPM_QUOTE_NONCE + bytes.fromhex(snap["tree_merkle_root"])).digest():
@@ -286,36 +307,51 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
             off += 4
             has_sha256_pcr0_7 = False
             for _ in range(pcr_cnt):
+                if off + 3 > len(qt):
+                    raise ValueError(f"TPMS_ATTEST PCR selection header out of bounds on {snap['snapshot_id']}")
                 halg, sel_sz = _struct.unpack_from(">HB", qt, off)
+                if off + 3 + sel_sz > len(qt):
+                    raise ValueError(f"TPMS_ATTEST PCR selection mask out of bounds on {snap['snapshot_id']}")
                 sel_b = qt[off + 3 : off + 3 + sel_sz]
                 if halg == 0x000B and sel_sz >= 1 and (sel_b[0] & 0xFF) == 0xFF:
                     has_sha256_pcr0_7 = True
                 off += 3 + sel_sz
-            if not has_sha256_pcr0_7:
+            if not has_sha256_pcr0_7 or off + 2 > len(qt):
                 raise ValueError(f"TPMS_ATTEST missing SHA-256 PCR 0..7 selection mask on {snap['snapshot_id']}")
             pdig_len = _struct.unpack_from(">H", qt, off)[0]
+            if off + 2 + pdig_len != len(qt):
+                raise ValueError(f"TPMS_ATTEST trailing bytes or truncated pcrDigest on {snap['snapshot_id']} (RT-09)")
             if qt[off + 2 : off + 2 + pdig_len].hex() != tb["pcr_composite_digest"]:
                 raise ValueError(f"TPMS_ATTEST pcrDigest mismatch on {snap['snapshot_id']}")
             ak_sig = tb["tpm_quote_signature"]
+            if ak_sig["signer_key_fingerprint"] != tb["tpm_ak_fingerprint"]:
+                raise ValueError(f"TPM AK signer mismatch on {snap['snapshot_id']}")
             ak_pub = ks_keys[ak_sig["signer_key_fingerprint"]]["public_key"]
             ak_nums = ec.EllipticCurvePublicNumbers(int(ak_pub["p256_qx_hex"], 16), int(ak_pub["p256_qy_hex"], 16), ec.SECP256R1())
             r_i, s_i = int(ak_sig["signature_hex"][:64], 16), int(ak_sig["signature_hex"][64:], 16)
             ak_nums.public_key().verify(utils.encode_dss_signature(r_i, s_i), hashlib.sha256(qt).digest(), ec.ECDSA(utils.Prehashed(hashes.SHA256())))
 
-        # 12. Cryptographically verify `spec_v030` FIDO2 WebAuthn assertion (UP=1, UV=1, BE=0, BS=0, https origin, crossOrigin=False — M04, SEC-04)
+        # 12. Cryptographically verify `spec_v030` FIDO2 WebAuthn assertion + rpIdHash anti-phishing binding (M04, SEC-04, RT-04)
         fa = fv030["vc_and_infra_envelopes"][2]["fido2_approval"]
         ad_b = bytes.fromhex(fa["authenticator_data_hex"])
+        rp_id = str(fa["relying_party_id"])
         if len(ad_b) < 37 or hashlib.sha256(ad_b).hexdigest() != fa["webauthn_authenticator_data_sha256"]:
             raise ValueError("FIDO2 authenticatorData length or SHA-256 mismatch")
+        if ad_b[:32] != hashlib.sha256(rp_id.encode("utf-8")).digest():
+            raise ValueError("FIDO2 WebAuthn rpIdHash mismatch against relying_party_id (phishing blocked — RT-04)")
         f_flags, f_cnt = _struct.unpack_from(">BI", ad_b, 32)
         if (f_flags & 0x1D) != 0x05 or f_cnt != int(fa["fido2_sign_count"]):
             raise ValueError(f"FIDO2 AAL3 hardware-bound flags violated (flags=0x{f_flags:02x}; requires UP=1, UV=1, BE=0, BS=0)")
         cd_obj = loads_strict_json(fa["client_data_json_utf8"])
+        parsed_orig = _urlparse(str(cd_obj.get("origin", "")))
+        orig_host = (parsed_orig.hostname or "").lower()
+        if parsed_orig.scheme != "https" or not (orig_host == rp_id or orig_host.endswith("." + rp_id)):
+            raise ValueError(f"FIDO2 clientDataJSON origin `{cd_obj.get('origin')}` does not match relying_party_id `{rp_id}` (RT-04)")
         exp_chal = _b64.urlsafe_b64encode(
             hashlib.sha256(DOMAIN_FIDO2_MCP_HITL + bytes.fromhex(fa["mcp_draft_proposal_sha256"]) + bytes.fromhex(fa["shift_session_binding_digest"])).digest()
         ).rstrip(b"=").decode("ascii")
-        if cd_obj.get("type") != "webauthn.get" or cd_obj.get("challenge") != exp_chal or not str(cd_obj.get("origin", "")).startswith("https://") or cd_obj.get("crossOrigin") is not False:
-            raise ValueError("FIDO2 clientDataJSON challenge, origin, or crossOrigin verification failed")
+        if cd_obj.get("type") != "webauthn.get" or cd_obj.get("challenge") != exp_chal or cd_obj.get("crossOrigin") is not False:
+            raise ValueError("FIDO2 clientDataJSON challenge or crossOrigin verification failed")
         f_sig = fa["fido2_hardware_signature"]
         f_pub = ks_keys[f_sig["signer_key_fingerprint"]]["public_key"]
         f_nums = ec.EllipticCurvePublicNumbers(int(f_pub["p256_qx_hex"], 16), int(f_pub["p256_qy_hex"], 16), ec.SECP256R1())

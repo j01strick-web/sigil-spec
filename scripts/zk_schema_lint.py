@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
 """
-Zero-G-Code-Leakage, Prime-Field-Element & ONC-V3-08 ABI Binding Validator (SPEC-08.2 & SEC-06 — v0.4.4).
+Zero-G-Code-Leakage, Prime-Field-Element & ONC-V3-08 ABI Binding Validator (SPEC-08.2, SEC-06 & RT-07 — v0.5.2).
 """
 
 from __future__ import annotations
@@ -32,7 +32,9 @@ FORBIDDEN_ZK_KEY_PATTERNS = [
 ]
 
 FORBIDDEN_GCODE_VALUE_PATTERNS = [
-    re.compile(r"\bG0?[0-3]\s*[XYZ][-+]?\d", re.IGNORECASE),
+    re.compile(r"\bG0?[0-3]\s*[XYZABC]\s*=?\s*[-+]?\d", re.IGNORECASE),
+    re.compile(r"\bX\s*=?\s*[-+]?\d+(?:\.\d+)?\s+Y\s*=?\s*[-+]?\d+(?:\.\d+)?(?:\s+Z\s*=?\s*[-+]?\d+(?:\.\d+)?)?\b", re.IGNORECASE),
+    re.compile(r"\b[ABC]\s*=?\s*[-+]?\d+\.\d+\s+[ABCFS]\s*=?\s*[-+]?\d+", re.IGNORECASE),
     re.compile(r"\bN\d{2,5}\s+G\d{1,3}\b", re.IGNORECASE),
     re.compile(r"(?:^|\n)\s*%\s*\n\s*O\d{3,5}\b"),
     re.compile(r"\bO\d{4,5}\s*\([^)\n]{2,64}\)"),
@@ -42,6 +44,9 @@ FORBIDDEN_GCODE_VALUE_PATTERNS = [
     re.compile(r"\b(?:BLK\s+FORM|TOOL\s+CALL|CYCLE800|TRAORI)\b", re.IGNORECASE),
     re.compile(r"\bM0?[35689]\b.*\bS\d{3,5}\b", re.IGNORECASE),
     re.compile(r"ISO-10303-21|HEADER;\s*FILE_DESCRIPTION", re.IGNORECASE),
+    re.compile(r"\bfacet\s+normal\b[\s\S]{0,160}\bvertex\s+[-+]?\d", re.IGNORECASE),
+    re.compile(r"(?:^|\n)\s*v\s+[-+]?\d+\.\d+\s+[-+]?\d+\.\d+\s+[-+]?\d+\.\d+"),
+    re.compile(r"(?:^|\n)\s*0\s*\n\s*SECTION\s*\n\s*2\s*\n\s*(?:ENTITIES|BLOCKS)\b", re.IGNORECASE),
 ]
 
 PRIVATE_ONLY_WITNESS_KEYS = {
@@ -98,22 +103,27 @@ def _matches_gcode_pattern(s: str) -> bool:
     return False
 
 
-def scan_string_for_gcode_or_encoded_leak(s: str, path: str) -> list[str]:
-    folded = _fold_unicode_for_matching(s)
-    if _matches_gcode_pattern(folded):
-        return [f"[ZK G-Code Payload Leak] Raw or Unicode-obfuscated CNC G-code / STEP CAD detected at {path}"]
-
+def _decode_candidates_one_layer(folded: str) -> list[tuple[str, str]]:
+    out: list[tuple[str, str]] = []
     if "%" in folded:
-        url_dec = _fold_unicode_for_matching(unquote(folded))
-        if url_dec != folded and _matches_gcode_pattern(url_dec):
-            return [f"[ZK URL-Encoded G-Code Leak] URL-encoded CNC G-code / STEP CAD detected at {path}"]
+        u = _fold_unicode_for_matching(unquote(folded))
+        if u != folded:
+            out.append(("URL", u))
 
     if len(folded) >= 16 and len(folded) % 2 == 0 and re.fullmatch(r"[0-9a-fA-F]+", folded):
         try:
             raw_h = bytes.fromhex(folded)
             if all(b in (9, 10, 13) or 32 <= b <= 126 for b in raw_h):
-                if _matches_gcode_pattern(raw_h.decode("ascii")):
-                    return [f"[ZK Hex-Encoded G-Code Leak] Hex-encoded CNC G-code / STEP CAD detected at {path}"]
+                out.append(("Hex", raw_h.decode("ascii")))
+        except Exception:
+            pass
+
+    if len(folded) >= 16 and re.fullmatch(r"[A-Z2-7]+=*", folded):
+        pad32 = folded + ("=" * ((8 - (len(folded) % 8)) % 8))
+        try:
+            raw32 = base64.b32decode(pad32)
+            if all(b in (9, 10, 13) or 32 <= b <= 126 for b in raw32):
+                out.append(("Base32", raw32.decode("ascii")))
         except Exception:
             pass
 
@@ -123,13 +133,32 @@ def scan_string_for_gcode_or_encoded_leak(s: str, path: str) -> list[str]:
         and re.fullmatch(r"[A-Za-z0-9+/_-]+={0,2}", folded)
     ):
         padded = folded + ("=" * ((4 - (len(folded) % 4)) % 4))
-        for decoder in (base64.b64decode, base64.urlsafe_b64decode):
+        for tag, decoder in (("Base64", base64.b64decode), ("Base64url", base64.urlsafe_b64decode)):
             try:
-                decoded = decoder(padded).decode("utf-8")
-                if _matches_gcode_pattern(_fold_unicode_for_matching(decoded)):
-                    return [f"[ZK Base64 G-Code Leak] Base64/Base64url-encoded CNC G-code or STEP CAD detected at {path}"]
+                raw64 = decoder(padded)
+                txt64 = raw64.decode("utf-8")
+                if txt64 != folded:
+                    out.append((tag, _fold_unicode_for_matching(txt64)))
             except Exception:
                 pass
+    return out
+
+
+def scan_string_for_gcode_or_encoded_leak(s: str, path: str, max_layers: int = 3) -> list[str]:
+    frontier: list[tuple[str, str, int]] = [("Raw", _fold_unicode_for_matching(s), 0)]
+    seen: set[str] = set()
+
+    while frontier:
+        mode, cur, layer = frontier.pop()
+        if cur in seen:
+            continue
+        seen.add(cur)
+        if _matches_gcode_pattern(cur):
+            return [f"[ZK {mode} G-Code/CAD Leak] CNC toolpath or 3D CAD geometry detected at {path} (layer={layer})"]
+        if layer < max_layers:
+            for nxt_mode, nxt_txt in _decode_candidates_one_layer(cur):
+                if nxt_txt not in seen:
+                    frontier.append((nxt_mode, nxt_txt, layer + 1))
     return []
 
 
@@ -171,6 +200,12 @@ def lint_json_object(
                             errs.extend(check_field_element_hex(item, active_field, f"{nxt_path}[{idx}]"))
                 stack.append((v, active_field, nxt_path, depth + 1))
         elif isinstance(cur_obj, list):
+            if (
+                len(cur_obj) >= 12
+                and all(isinstance(x, int) and not isinstance(x, bool) and (x in (9, 10, 13) or 32 <= x <= 126) for x in cur_obj)
+            ):
+                ascii_str = bytes(cur_obj).decode("ascii")
+                errs.extend(scan_string_for_gcode_or_encoded_leak(ascii_str, f"{cur_path}[ascii_bytes]"))
             for idx in range(len(cur_obj) - 1, -1, -1):
                 stack.append((cur_obj[idx], cur_field, f"{cur_path}[{idx}]", depth + 1))
         elif isinstance(cur_obj, str) and not cur_path.endswith((".$comment", ".description", ".pattern")):
@@ -213,8 +248,9 @@ def verify_onc_v3_08_abi_binding() -> list[str]:
         return ["[ONC-V3-08] Missing abi/ISigilZkPomwVerifierV1.abi.json"]
     abi = loads_strict_json(abi_path.read_text(encoding="utf-8"))
     fns = {item["name"]: item for item in abi if item.get("type") == "function"}
-    if "verifyPomwProof" not in fns or "isNullifierConsumed" not in fns or "verifyPomwProofView" not in fns:
-        return ["[ONC-V3-08] Missing verifyPomwProof, verifyPomwProofView, or isNullifierConsumed in ISigilZkPomwVerifierV1"]
+    for req_fn in ("verifyPomwProof", "verifyPomwProofView", "isNullifierConsumed", "getVerifiedNullifierRecord"):
+        if req_fn not in fns:
+            return [f"[ONC-V3-08] Missing `{req_fn}` in ISigilZkPomwVerifierV1"]
     expected_inputs = [
         ("processArchetype", "uint8"),
         ("epochCommitmentId", "bytes32"),
@@ -270,7 +306,7 @@ def main() -> int:
             for e in errs:
                 print(f"  - {e}", file=sys.stderr)
             return 1
-        print("[ZK LINT OK] Zero G-code/cycle-time leaks, iterative depth cap, NFKC/Base64url/hex guards & ONC-V3-08 ABI verified.")
+        print("[ZK LINT OK] Zero G-code/CAD leaks (modal, Siemens, STL/DXF, multi-layer Base64/Base32/Hex/ASCII), prime bounds & ONC-V3-08 ABI verified.")
         return 0
 
     target = Path(args.scan_json)
