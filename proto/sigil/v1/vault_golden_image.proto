@@ -128,6 +128,8 @@ message TpmAttestationBinding {
   // Raw ISO/IEC 11889 TPMS_ATTEST structure signed by restricted AK (magic 0xff544347, type 0x8018,
   // extraData = SHA-256("SIGIL:V1:TPM_QUOTE_NONCE\x00" || tree_merkle_root)).
   bytes tpms_attest_quote_bytes = 7;
+  // SHA-256 digest of the AK/EK endorsement certificate chain anchoring this discrete TPM 2.0 to an HCL root CA (SEC-03).
+  Sha256Digest tpm_ak_endorsement_cert_chain_digest = 8;
 }
 
 // Canonical Mode-B Controller Golden-Image Snapshot & SHA-256 Tree Manifest (SPEC-07.1 — closes GAP-SP1).

@@ -1,6 +1,6 @@
 {
   "name": "@sigil-protocol/sigil-spec",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "license": "Apache-2.0",
   "protobuf_package": "sigil.v1",
   "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -136,7 +136,9 @@
     "unit_catalog": "schemas/units/si_unit_catalog.json",
     "verifiable_credentials_jsonld": "schemas/credentials/sigil_vc_v2_dpp.jsonld",
     "standards_traceability_matrix": "spec/standards/standards_traceability_matrix.json",
-    "conformance_runner": "scripts/verify_spec.py"
+    "conformance_runner": "scripts/verify_spec.py",
+    "mutation_test_suite": "scripts/test_mutations.py",
+    "property_fuzz_suite": "scripts/test_fuzz_properties.py"
   },
-  "phase_gate": "v0.4.3 Drop 1: Go-RE2 Safe, Complete ABI State Machines, Unique Domain Separation & Semantic Hardening"
+  "phase_gate": "v0.4.4 Drop 2: Hardware TPM/WebAuthn Hardening, Crypto Parity, Evidence-Graph, 16/16 Rego & Automated Mutation/Fuzz Suites"
 }

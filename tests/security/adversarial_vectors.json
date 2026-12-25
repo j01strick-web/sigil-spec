@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Adversarial Red-Team & Security Regression Vectors (Gate 10 \u2014 v0.1.0-rc.2)",
-  "spec_version": "0.4.3",
+  "spec_version": "0.4.4",
   "schema_rejection_cases": [
     {
       "id": "ADV-01-odd-129-hex-signature",
@@ -1619,7 +1619,7 @@
           "minimum_disclosure_tier": "BLINDED_DIGEST_ONLY"
         },
         "output_attestation_contract": {
-          "evidence_graph_context_sha256": "65bb8e0eb36c6c23146ab1a264d3195fa7e85ea6b3c43f98c4f71ad0e20c9810",
+          "evidence_graph_context_sha256": "78a28fb2018ab6550a853809b88faf3999adb4f20fb4a17fa2c64f73882155d1",
           "emits_w3c_vc_v2_jsonld": true
         }
       }
@@ -4046,7 +4046,7 @@
         "$comment": "SPDX-License-Identifier: Apache-2.0 | Reference Rulepack Cryptographic Lockfile (SPEC-10.2 \u2014 Born-Clean Synthetic)",
         "lockfile_format_version": 1,
         "spec_version": "0.4.0",
-        "evidence_graph_context_sha256": "65bb8e0eb36c6c23146ab1a264d3195fa7e85ea6b3c43f98c4f71ad0e20c9810",
+        "evidence_graph_context_sha256": "78a28fb2018ab6550a853809b88faf3999adb4f20fb4a17fa2c64f73882155d1",
         "zero_hardcoded_jurisdiction_branching": false,
         "trusted_publishers": [
           {
@@ -4078,7 +4078,7 @@
             "domain_category": "RULEPACK_DOMAIN_CATEGORY_QUALITY_FIRST_ARTICLE_FAIR",
             "manifest_sha256": "44992be964a65102bba086401171d7a99e1eb20a733e632ee1f5895c97f69b51",
             "bundle_merkle_root": "7c01522761413573501e1afa6875f8a06c600f0bfd83bb5097600a3feeef7138",
-            "evidence_graph_context_sha256": "65bb8e0eb36c6c23146ab1a264d3195fa7e85ea6b3c43f98c4f71ad0e20c9810",
+            "evidence_graph_context_sha256": "78a28fb2018ab6550a853809b88faf3999adb4f20fb4a17fa2c64f73882155d1",
             "modules": [
               {
                 "module_relative_path": "policies/fair_baseline.rego",
@@ -4122,7 +4122,7 @@
             "domain_category": "RULEPACK_DOMAIN_CATEGORY_CARBON_BORDER_ACCOUNTING",
             "manifest_sha256": "4242424242424242424242424242424242424242424242424242424242424242",
             "bundle_merkle_root": "5438d0bd1f451d4d9a8da92058c1b5bee4ab2fc68b172c583e4a40dbfd856520",
-            "evidence_graph_context_sha256": "65bb8e0eb36c6c23146ab1a264d3195fa7e85ea6b3c43f98c4f71ad0e20c9810",
+            "evidence_graph_context_sha256": "78a28fb2018ab6550a853809b88faf3999adb4f20fb4a17fa2c64f73882155d1",
             "modules": [
               {
                 "module_relative_path": "policies/carbon_transitional_2025.rego",
@@ -4167,7 +4167,7 @@
             "domain_category": "RULEPACK_DOMAIN_CATEGORY_CARBON_BORDER_ACCOUNTING",
             "manifest_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
             "bundle_merkle_root": "78e9856ad5f2f4751d386f01bda0a8c1882b3f250168d8f5957c376a6d60edb6",
-            "evidence_graph_context_sha256": "65bb8e0eb36c6c23146ab1a264d3195fa7e85ea6b3c43f98c4f71ad0e20c9810",
+            "evidence_graph_context_sha256": "78a28fb2018ab6550a853809b88faf3999adb4f20fb4a17fa2c64f73882155d1",
             "modules": [
               {
                 "module_relative_path": "policies/carbon_definitive_2026.rego",

@@ -1,5 +1,5 @@
 {
-  "$comment": "SPDX-License-Identifier: Apache-2.0 | Universal Evidence-Graph JSON-LD 1.1 Context & Contract (SPEC-10.1 \u2014 v0.2.0)",
+  "$comment": "SPDX-License-Identifier: Apache-2.0 | Universal Evidence-Graph JSON-LD 1.1 Context & Contract (SPEC-10.1 & FEAT-02 \u2014 v0.4.4)",
   "@context": {
     "@version": 1.1,
     "@protected": true,
@@ -89,6 +89,10 @@
       "@id": "sigil:toVertex",
       "@type": "@id"
     },
-    "relation": "sigil:edgeRelation"
+    "relation": "sigil:edgeRelation",
+    "WormLaborTimecardVertex": "sigil:WormLaborTimecardVertex",
+    "SafetyReflexAuditVertex": "sigil:SafetyReflexAuditVertex",
+    "ExternalOracleAttestationVertex": "sigil:ExternalOracleAttestationVertex",
+    "HumanFido2ApprovalVertex": "sigil:HumanFido2ApprovalVertex"
   }
 }

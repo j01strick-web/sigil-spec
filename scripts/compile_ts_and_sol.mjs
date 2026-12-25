@@ -73,7 +73,34 @@ if (!loneRejected) {
   console.error("[JCS SURROGATE FAIL] Lone UTF-16 surrogate was not rejected by TS jcsCanonicalize");
   process.exit(1);
 }
-console.log(`[JCS DIFFERENTIAL OK] Node.js V8 and Python RFC 8785 JCS SHA-256 matched (${nodeJcsSha.slice(0, 16)}...).`);
+const { isCanonicalP256LowSHex, isCanonicalEd25519Hex, isValidP256PublicKeyPoint, canonicalizeF64 } = cjsModule.exports;
+const p256V = stdVecs.eip7951_p256verify_vector;
+const edV = stdVecs.rfc8032_ed25519_vector;
+if (!isCanonicalP256LowSHex(p256V.signature_64_hex) || isCanonicalP256LowSHex(p256V.signature_64_hex + "\n")) {
+  console.error("[TS CRYPTO FAIL] isCanonicalP256LowSHex parity failed");
+  process.exit(1);
+}
+if (!isCanonicalEd25519Hex(edV.signature_64_hex) || isCanonicalEd25519Hex("33".repeat(32) + "ff".repeat(32))) {
+  console.error("[TS CRYPTO FAIL] isCanonicalEd25519Hex parity failed");
+  process.exit(1);
+}
+if (!isValidP256PublicKeyPoint(p256V.public_key.p256_qx_hex, p256V.public_key.p256_qy_hex) || isValidP256PublicKeyPoint("00".repeat(32), "00".repeat(32))) {
+  console.error("[TS CRYPTO FAIL] isValidP256PublicKeyPoint parity failed");
+  process.exit(1);
+}
+if (!Object.is(canonicalizeF64(-0), 0)) {
+  console.error("[TS CRYPTO FAIL] canonicalizeF64(-0) did not normalize to +0");
+  process.exit(1);
+}
+let deepObj = 1;
+for (let i = 0; i < 80; i++) deepObj = [deepObj];
+let depthRejected = false;
+try { jcsCanonicalize(deepObj); } catch { depthRejected = true; }
+if (!depthRejected) {
+  console.error("[TS DEPTH FAIL] jcsCanonicalize did not reject depth > 64");
+  process.exit(1);
+}
+console.log(`[JCS + CRYPTO PARITY OK] Node.js V8 and Python RFC 8785 JCS (${nodeJcsSha.slice(0, 16)}...) & P-256/Ed25519 helpers matched.`);
 
 // 3. Solidity ^0.8.24 compilation check across all gen/solidity/*.sol files
 const solDir = path.join(repoRoot, "gen", "solidity");

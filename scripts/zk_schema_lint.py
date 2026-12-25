@@ -2,14 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
 """
-Zero-G-Code-Leakage, Prime-Field-Element & ONC-V3-08 ABI Binding Validator (SPEC-08.2 & PEN-05/06 — v0.4.2).
-
-Enforces five security invariants across ZK schemas, .proto definitions, and proof/witness payloads:
-  1. Zero toolpath, G-code/M-code, 3D CAD coordinate, or part cycle-time fields (including camelCase/PascalCase/kebab-case).
-  2. Zero raw OR Base64-encoded RS-274 / Fanuc / Siemens / Heidenhain G-code or STEP CAD payloads inside string values.
-  3. Zero RFC 8259 duplicate JSON object keys.
-  4. Canonical prime scalar field reduction (0 <= fe < p_BN254 or p_Pallas) across all 32-byte field elements.
-  5. Zero private witness field leakage inside public `ZkPomwProofEnvelope` instances + ONC-V3-08 ABI parity.
+Zero-G-Code-Leakage, Prime-Field-Element & ONC-V3-08 ABI Binding Validator (SPEC-08.2 & SEC-06 — v0.4.4).
 """
 
 from __future__ import annotations
@@ -19,13 +12,18 @@ import base64
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 BN254_FR_MODULUS = 0x30644E72E131A029B85045B68181585D2833E84879B9709143E1F593F0000001
 PALLAS_FP_MODULUS = 0x40000000000000000000000000000000224698FC0994A8DD8C46EB2100000001
+MAX_NESTING_DEPTH = 64
+
+ZERO_WIDTH_RE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]")
 
 FORBIDDEN_ZK_KEY_PATTERNS = [
     re.compile(r"(?:^|_)(?:gcode|g_code|mcode|m_code|nc_program|nc_block|eia_iso)(?:$|_)", re.IGNORECASE),
@@ -39,6 +37,8 @@ FORBIDDEN_GCODE_VALUE_PATTERNS = [
     re.compile(r"(?:^|\n)\s*%\s*\n\s*O\d{3,5}\b"),
     re.compile(r"\bO\d{4,5}\s*\([^)\n]{2,64}\)"),
     re.compile(r"\bG9[01]\s+G5[4-9]\b", re.IGNORECASE),
+    re.compile(r"\bT\d{1,3}\s*M0?6\b", re.IGNORECASE),
+    re.compile(r"\bG43\s*H\d{1,3}\b", re.IGNORECASE),
     re.compile(r"\b(?:BLK\s+FORM|TOOL\s+CALL|CYCLE800|TRAORI)\b", re.IGNORECASE),
     re.compile(r"\bM0?[35689]\b.*\bS\d{3,5}\b", re.IGNORECASE),
     re.compile(r"ISO-10303-21|HEADER;\s*FILE_DESCRIPTION", re.IGNORECASE),
@@ -68,8 +68,16 @@ def loads_strict_json(text: str) -> Any:
     return json.loads(text, object_pairs_hook=_no_dups)
 
 
+def _fold_unicode_for_matching(s: str) -> str:
+    cleaned = ZERO_WIDTH_RE.sub("", s)
+    nfkc = unicodedata.normalize("NFKC", cleaned)
+    nfkd = unicodedata.normalize("NFKD", nfkc)
+    return "".join(ch for ch in nfkd if unicodedata.category(ch) != "Mn")
+
+
 def normalize_identifier_to_snake(key: str) -> str:
-    s1 = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", key.replace("-", "_").replace(".", "_"))
+    folded = _fold_unicode_for_matching(key)
+    s1 = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", folded.replace("-", "_").replace(".", "_"))
     return re.sub(r"([a-z0-9])([A-Z])", r"\1_\2", s1).lower()
 
 
@@ -83,58 +91,91 @@ def check_field_element_hex(fe_hex: str, scalar_field: str, ctx: str) -> list[st
     return []
 
 
-def scan_string_for_gcode_or_base64_leak(s: str, path: str) -> list[str]:
-    errs: list[str] = []
+def _matches_gcode_pattern(s: str) -> bool:
     for vpat in FORBIDDEN_GCODE_VALUE_PATTERNS:
         if vpat.search(s):
-            errs.append(f"[ZK G-Code Payload Leak] Raw CNC G-code or STEP CAD string detected at {path}")
-            return errs
-    # Inspect candidate Base64 blobs (skip lowercase hex digests/signatures)
-    if (
-        len(s) >= 16
-        and len(s) % 4 == 0
-        and not re.match(r"^[0-9a-f]+$", s)
-        and re.match(r"^[A-Za-z0-9+/]+={0,2}$", s)
-    ):
+            return True
+    return False
+
+
+def scan_string_for_gcode_or_encoded_leak(s: str, path: str) -> list[str]:
+    folded = _fold_unicode_for_matching(s)
+    if _matches_gcode_pattern(folded):
+        return [f"[ZK G-Code Payload Leak] Raw or Unicode-obfuscated CNC G-code / STEP CAD detected at {path}"]
+
+    if "%" in folded:
+        url_dec = _fold_unicode_for_matching(unquote(folded))
+        if url_dec != folded and _matches_gcode_pattern(url_dec):
+            return [f"[ZK URL-Encoded G-Code Leak] URL-encoded CNC G-code / STEP CAD detected at {path}"]
+
+    if len(folded) >= 16 and len(folded) % 2 == 0 and re.fullmatch(r"[0-9a-fA-F]+", folded):
         try:
-            decoded = base64.b64decode(s, validate=True).decode("utf-8")
-            for vpat in FORBIDDEN_GCODE_VALUE_PATTERNS:
-                if vpat.search(decoded):
-                    errs.append(f"[ZK Base64 G-Code Leak] Base64-encoded CNC G-code or STEP CAD detected at {path}")
-                    break
+            raw_h = bytes.fromhex(folded)
+            if all(b in (9, 10, 13) or 32 <= b <= 126 for b in raw_h):
+                if _matches_gcode_pattern(raw_h.decode("ascii")):
+                    return [f"[ZK Hex-Encoded G-Code Leak] Hex-encoded CNC G-code / STEP CAD detected at {path}"]
         except Exception:
             pass
-    return errs
+
+    if (
+        len(folded) >= 12
+        and not re.fullmatch(r"[0-9a-f]+", folded)
+        and re.fullmatch(r"[A-Za-z0-9+/_-]+={0,2}", folded)
+    ):
+        padded = folded + ("=" * ((4 - (len(folded) % 4)) % 4))
+        for decoder in (base64.b64decode, base64.urlsafe_b64decode):
+            try:
+                decoded = decoder(padded).decode("utf-8")
+                if _matches_gcode_pattern(_fold_unicode_for_matching(decoded)):
+                    return [f"[ZK Base64 G-Code Leak] Base64/Base64url-encoded CNC G-code or STEP CAD detected at {path}"]
+            except Exception:
+                pass
+    return []
 
 
-def lint_json_object(obj: Any, scalar_field: str = "ZK_SCALAR_FIELD_BN254_FR", is_public_proof: bool = False, path: str = "$") -> list[str]:
+def lint_json_object(
+    obj: Any,
+    scalar_field: str = "ZK_SCALAR_FIELD_BN254_FR",
+    is_public_proof: bool = False,
+    path: str = "$",
+    max_depth: int = MAX_NESTING_DEPTH,
+) -> list[str]:
     errs: list[str] = []
-    if isinstance(obj, dict):
-        active_field = obj.get("scalar_field", scalar_field)
-        if not isinstance(active_field, str) or not active_field.startswith("ZK_SCALAR_FIELD_"):
-            active_field = scalar_field
+    stack: list[tuple[Any, str, str, int]] = [(obj, scalar_field, path, 0)]
 
-        for k, v in obj.items():
-            cur = f"{path}.{k}"
-            norm_k = normalize_identifier_to_snake(k)
-            if k != "$comment":
-                for kpat in FORBIDDEN_ZK_KEY_PATTERNS:
-                    if kpat.search(norm_k):
-                        errs.append(f"[ZK Leak] Prohibited G-code / toolpath / cycle-time field `{k}` at {cur}")
-            if is_public_proof and norm_k in PRIVATE_ONLY_WITNESS_KEYS:
-                errs.append(f"[ZK Witness Leak] Private witness key `{k}` leaked inside public proof envelope at {cur}")
-            if norm_k.endswith("_fe") and isinstance(v, str):
-                errs.extend(check_field_element_hex(v, active_field, cur))
-            elif norm_k in ("merkle_authentication_path", "solidity_public_inputs") and isinstance(v, list):
-                for idx, item in enumerate(v):
-                    if isinstance(item, str):
-                        errs.extend(check_field_element_hex(item, active_field, f"{cur}[{idx}]"))
-            errs.extend(lint_json_object(v, active_field, is_public_proof, cur))
-    elif isinstance(obj, list):
-        for idx, item in enumerate(obj):
-            errs.extend(lint_json_object(item, scalar_field, is_public_proof, f"{path}[{idx}]"))
-    elif isinstance(obj, str) and not path.endswith((".$comment", ".description", ".pattern")):
-        errs.extend(scan_string_for_gcode_or_base64_leak(obj, path))
+    while stack:
+        cur_obj, cur_field, cur_path, depth = stack.pop()
+        if depth > max_depth:
+            errs.append(f"[ZK Depth DoS] Nesting depth exceeded limit ({max_depth}) at {cur_path}")
+            continue
+
+        if isinstance(cur_obj, dict):
+            active_field = cur_obj.get("scalar_field", cur_field)
+            if not isinstance(active_field, str) or not active_field.startswith("ZK_SCALAR_FIELD_"):
+                active_field = cur_field
+
+            for k, v in reversed(list(cur_obj.items())):
+                nxt_path = f"{cur_path}.{k}"
+                norm_k = normalize_identifier_to_snake(k)
+                if k != "$comment":
+                    for kpat in FORBIDDEN_ZK_KEY_PATTERNS:
+                        if kpat.search(norm_k):
+                            errs.append(f"[ZK Leak] Prohibited G-code / toolpath / cycle-time field `{k}` at {nxt_path}")
+                if is_public_proof and norm_k in PRIVATE_ONLY_WITNESS_KEYS:
+                    errs.append(f"[ZK Witness Leak] Private witness key `{k}` leaked inside public proof envelope at {nxt_path}")
+                if norm_k.endswith("_fe") and isinstance(v, str):
+                    errs.extend(check_field_element_hex(v, active_field, nxt_path))
+                elif norm_k in ("merkle_authentication_path", "solidity_public_inputs") and isinstance(v, list):
+                    for idx, item in enumerate(v):
+                        if isinstance(item, str):
+                            errs.extend(check_field_element_hex(item, active_field, f"{nxt_path}[{idx}]"))
+                stack.append((v, active_field, nxt_path, depth + 1))
+        elif isinstance(cur_obj, list):
+            for idx in range(len(cur_obj) - 1, -1, -1):
+                stack.append((cur_obj[idx], cur_field, f"{cur_path}[{idx}]", depth + 1))
+        elif isinstance(cur_obj, str) and not cur_path.endswith((".$comment", ".description", ".pattern")):
+            errs.extend(scan_string_for_gcode_or_encoded_leak(cur_obj, cur_path))
+
     return errs
 
 
@@ -172,8 +213,8 @@ def verify_onc_v3_08_abi_binding() -> list[str]:
         return ["[ONC-V3-08] Missing abi/ISigilZkPomwVerifierV1.abi.json"]
     abi = loads_strict_json(abi_path.read_text(encoding="utf-8"))
     fns = {item["name"]: item for item in abi if item.get("type") == "function"}
-    if "verifyPomwProof" not in fns or "isNullifierConsumed" not in fns:
-        return ["[ONC-V3-08] Missing verifyPomwProof or isNullifierConsumed in ISigilZkPomwVerifierV1"]
+    if "verifyPomwProof" not in fns or "isNullifierConsumed" not in fns or "verifyPomwProofView" not in fns:
+        return ["[ONC-V3-08] Missing verifyPomwProof, verifyPomwProofView, or isNullifierConsumed in ISigilZkPomwVerifierV1"]
     expected_inputs = [
         ("processArchetype", "uint8"),
         ("epochCommitmentId", "bytes32"),
@@ -229,7 +270,7 @@ def main() -> int:
             for e in errs:
                 print(f"  - {e}", file=sys.stderr)
             return 1
-        print("[ZK LINT OK] Zero G-code/cycle-time leaks, camelCase/Base64 guards, prime-field bounds & ONC-V3-08 ABI verified.")
+        print("[ZK LINT OK] Zero G-code/cycle-time leaks, iterative depth cap, NFKC/Base64url/hex guards & ONC-V3-08 ABI verified.")
         return 0
 
     target = Path(args.scan_json)

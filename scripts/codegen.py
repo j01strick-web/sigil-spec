@@ -331,7 +331,8 @@ impl ZkFieldElement {
 mod tests {
     use super::*;
     use crate::sigil_v1::{
-        KersBlackoutTelemetry, P256_HALF_ORDER_BE, RotarySubtractiveMetrics, is_canonical_p256_low_s,
+        ED25519_L_ORDER_BE, KersBlackoutTelemetry, P256_FIELD_PRIME_BE, P256_HALF_ORDER_BE,
+        RotarySubtractiveMetrics, is_canonical_ed25519, is_canonical_p256_low_s, is_valid_p256_coordinate_bounds,
     };
 
     #[test]
@@ -395,6 +396,19 @@ mod tests {
         let n = orig.encode_proto(&mut buf).expect("encode");
         buf[n] = 0x99;
         assert_eq!(Sha256Digest::decode_proto(&buf[..n + 1]), Err(WireError::TrailingBytes));
+
+        let mut ed_ok = [0x33u8; 64];
+        ed_ok[32..64].copy_from_slice(&[0x01; 32]);
+        ed_ok[63] = 0x00;
+        assert!(is_canonical_ed25519(&ed_ok));
+        let mut ed_bad = [0x33u8; 64];
+        for i in 0..32 {
+            ed_bad[63 - i] = ED25519_L_ORDER_BE[i];
+        }
+        assert!(!is_canonical_ed25519(&ed_bad));
+        assert!(!is_valid_p256_coordinate_bounds(&[0u8; 32], &[1u8; 32]));
+        assert!(!is_valid_p256_coordinate_bounds(&P256_FIELD_PRIME_BE, &[1u8; 32]));
+        assert!(is_valid_p256_coordinate_bounds(&[1u8; 32], &[2u8; 32]));
     }
 }
 """
@@ -577,6 +591,10 @@ pub const DOMAIN_CARFAX_SELLER_SIG: &[u8] = b"SIGIL:V1:CARFAX_SELLER_SIG\\x00";
 pub const DOMAIN_CARFAX_BUYER_SIG: &[u8] = b"SIGIL:V1:CARFAX_BUYER_SIG\\x00";
 pub const DOMAIN_OTA_PRIMARY_SIG: &[u8] = b"SIGIL:V1:OTA_PRIMARY_SIG\\x00";
 pub const DOMAIN_OTA_COSIGNER_SIG: &[u8] = b"SIGIL:V1:OTA_COSIGNER_SIG\\x00";
+pub const DOMAIN_PK_FP_P256: &[u8] = b"SIGIL:V1:PK_FP_P256\\x00";
+pub const DOMAIN_PK_FP_ED25519: &[u8] = b"SIGIL:V1:PK_FP_ED25519\\x00";
+pub const DOMAIN_PK_FP_RSAPSS: &[u8] = b"SIGIL:V1:PK_FP_RSAPSS\\x00";
+pub const DOMAIN_TPM_QUOTE_NONCE: &[u8] = b"SIGIL:V1:TPM_QUOTE_NONCE\\x00";
 
 pub const P256_ORDER_BE: [u8; 32] = [
     0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00,
@@ -614,6 +632,43 @@ pub fn is_canonical_p256_low_s(sig_64: &[u8]) -> bool {
         && r < P256_ORDER_BE.as_slice()
         && s > zero.as_slice()
         && s <= P256_HALF_ORDER_BE.as_slice()
+}
+
+pub const P256_FIELD_PRIME_BE: [u8; 32] = [
+    0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x01,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff,
+    0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+];
+
+pub const ED25519_L_ORDER_BE: [u8; 32] = [
+    0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x14, 0xde, 0xf9, 0xde, 0xa2, 0xf7, 0x9c, 0xd6,
+    0x58, 0x12, 0x63, 0x1a, 0x5c, 0xf5, 0xd3, 0xed,
+];
+
+/// Validates 64-byte Ed25519 signature (R || S_le) satisfies RFC 8032 canonical scalar bound S < L.
+#[inline]
+pub fn is_canonical_ed25519(sig_64: &[u8]) -> bool {
+    if sig_64.len() != 64 {
+        return false;
+    }
+    let mut s_be = [0u8; 32];
+    for i in 0..32 {
+        s_be[i] = sig_64[63 - i];
+    }
+    s_be.as_slice() < ED25519_L_ORDER_BE.as_slice()
+}
+
+/// Validates secp256r1 affine coordinates (qx, qy) satisfy 0 < qx, qy < p (field range guard in pure no_std).
+#[inline]
+pub fn is_valid_p256_coordinate_bounds(qx_be: &[u8; 32], qy_be: &[u8; 32]) -> bool {
+    let zero = [0u8; 32];
+    qx_be.as_slice() > zero.as_slice()
+        && qx_be.as_slice() < P256_FIELD_PRIME_BE.as_slice()
+        && qy_be.as_slice() > zero.as_slice()
+        && qy_be.as_slice() < P256_FIELD_PRIME_BE.as_slice()
 }
 """)
 
@@ -807,6 +862,10 @@ export const SIGIL_DOMAINS = {
   CARFAX_BUYER_SIG: "SIGIL:V1:CARFAX_BUYER_SIG\\x00",
   OTA_PRIMARY_SIG: "SIGIL:V1:OTA_PRIMARY_SIG\\x00",
   OTA_COSIGNER_SIG: "SIGIL:V1:OTA_COSIGNER_SIG\\x00",
+  PK_FP_P256: "SIGIL:V1:PK_FP_P256\\x00",
+  PK_FP_ED25519: "SIGIL:V1:PK_FP_ED25519\\x00",
+  PK_FP_RSAPSS: "SIGIL:V1:PK_FP_RSAPSS\\x00",
+  TPM_QUOTE_NONCE: "SIGIL:V1:TPM_QUOTE_NONCE\\x00",
 } as const;
 
 export const P256_ORDER = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;
@@ -819,11 +878,37 @@ export function canonicalizeF64(val: number): number {
   return Object.is(val, -0) ? 0 : val;
 }
 
+export const P256_FIELD_PRIME = 0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn;
+export const P256_CURVE_B = 0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604bn;
+export const ED25519_L_ORDER = 0x1000000000000000000000000000000014def9dea2f79cd65812631a5cf5d3edn;
+
 export function isCanonicalP256LowSHex(sigHex: string): boolean {
-  if (!/^[0-9a-f]{128}$/.test(sigHex)) return false;
+  if (sigHex.length !== 128 || !/^[0-9a-f]{128}$/.test(sigHex)) return false;
   const r = BigInt("0x" + sigHex.slice(0, 64));
   const s = BigInt("0x" + sigHex.slice(64, 128));
   return r >= 1n && r < P256_ORDER && s >= 1n && s <= P256_HALF_ORDER;
+}
+
+export function isCanonicalEd25519Hex(sigHex: string): boolean {
+  if (sigHex.length !== 128 || !/^[0-9a-f]{128}$/.test(sigHex)) return false;
+  let sBeHex = "";
+  for (let i = 126; i >= 64; i -= 2) {
+    sBeHex += sigHex.slice(i, i + 2);
+  }
+  const sLe = BigInt("0x" + sBeHex);
+  return sLe >= 0n && sLe < ED25519_L_ORDER;
+}
+
+export function isValidP256PublicKeyPoint(qxHex: string, qyHex: string): boolean {
+  if (qxHex.length !== 64 || qyHex.length !== 64) return false;
+  if (!/^[0-9a-f]{64}$/.test(qxHex) || !/^[0-9a-f]{64}$/.test(qyHex)) return false;
+  const qx = BigInt("0x" + qxHex);
+  const qy = BigInt("0x" + qyHex);
+  if (qx <= 0n || qx >= P256_FIELD_PRIME || qy <= 0n || qy >= P256_FIELD_PRIME) return false;
+  const lhs = (qy * qy) % P256_FIELD_PRIME;
+  const x3 = (((qx * qx) % P256_FIELD_PRIME) * qx) % P256_FIELD_PRIME;
+  const rhs = (x3 - (3n * qx) + P256_CURVE_B + (3n * P256_FIELD_PRIME)) % P256_FIELD_PRIME;
+  return lhs === rhs;
 }
 
 export function assertNoLoneSurrogates(s: string): void {
@@ -841,7 +926,10 @@ export function assertNoLoneSurrogates(s: string): void {
   }
 }
 
-export function jcsCanonicalize(val: unknown): string {
+export function jcsCanonicalize(val: unknown, depth = 0): string {
+  if (depth > 64) {
+    throw new RangeError("JSON nesting depth exceeded safe RFC 8785 limit (64)");
+  }
   if (val === null) return "null";
   if (typeof val === "boolean") return val ? "true" : "false";
   if (typeof val === "number") {
@@ -853,7 +941,7 @@ export function jcsCanonicalize(val: unknown): string {
     return JSON.stringify(val);
   }
   if (Array.isArray(val)) {
-    return "[" + val.map((item) => jcsCanonicalize(item)).join(",") + "]";
+    return "[" + val.map((item) => jcsCanonicalize(item, depth + 1)).join(",") + "]";
   }
   if (typeof val === "object") {
     const rec = val as Record<string, unknown>;
@@ -863,7 +951,7 @@ export function jcsCanonicalize(val: unknown): string {
     for (const k of keys) {
       assertNoLoneSurrogates(k);
     }
-    return "{" + keys.map((k) => JSON.stringify(k) + ":" + jcsCanonicalize(rec[k])).join(",") + "}";
+    return "{" + keys.map((k) => JSON.stringify(k) + ":" + jcsCanonicalize(rec[k], depth + 1)).join(",") + "}";
   }
   throw new TypeError("Unsupported value in RFC 8785 JCS serializer");
 }
@@ -1162,7 +1250,9 @@ def _assert_no_lone_surrogates(s: str) -> None:
             raise ValueError("Lone UTF-16 surrogate prohibited in RFC 8785 JCS")
 
 
-def jcs_canonicalize_str(val: Any) -> str:
+def jcs_canonicalize_str(val: Any, _depth: int = 0) -> str:
+    if _depth > 64:
+        raise ValueError("JSON nesting depth exceeded safe RFC 8785 limit (64)")
     if val is None:
         return "null"
     if isinstance(val, bool):
@@ -1177,14 +1267,14 @@ def jcs_canonicalize_str(val: Any) -> str:
         _assert_no_lone_surrogates(val)
         return _j.dumps(val, ensure_ascii=False)
     if isinstance(val, list):
-        return "[" + ",".join(jcs_canonicalize_str(x) for x in val) + "]"
+        return "[" + ",".join(jcs_canonicalize_str(x, _depth + 1) for x in val) + "]"
     if isinstance(val, dict):
         def _u16(k: str) -> list[int]:
             _assert_no_lone_surrogates(k)
             b = k.encode("utf-16-be")
             return [int.from_bytes(b[i:i+2], "big") for i in range(0, len(b), 2)]
         items = sorted(val.items(), key=lambda kv: _u16(kv[0]))
-        return "{" + ",".join(f"{_j.dumps(k, ensure_ascii=False)}:{jcs_canonicalize_str(v)}" for k, v in items) + "}"
+        return "{" + ",".join(f"{_j.dumps(k, ensure_ascii=False)}:{jcs_canonicalize_str(v, _depth + 1)}" for k, v in items) + "}"
     raise TypeError(f"Unsupported JCS type: {type(val)}")
 """)
 
@@ -1644,6 +1734,24 @@ pack_currently_in_force if {{
   input.pack.effectivity_window.effective_until_unix_ms > input.pack.effectivity_window.effective_from_unix_ms
   input.eval_unix_ms < input.pack.effectivity_window.effective_until_unix_ms
 }}
+
+default allow_rulepack_attestation := false
+
+allow_rulepack_attestation if {{
+  input.evaluated_vertex_count >= 1
+  valid_rulepack_compliance_verdict
+  crypto_primitives.valid_canonical_signature(input.evaluator_signature)
+}}
+
+valid_rulepack_compliance_verdict if {{
+  input.compliant == true
+  input.violation_count == 0
+  input.effectivity_status == "EFFECTIVITY_WINDOW_STATUS_ACTIVE_IN_FORCE"
+}}
+
+valid_rulepack_compliance_verdict if {{
+  input.compliant == false
+}}
 """
 
     zk_rego = f"""# SPDX-License-Identifier: Apache-2.0
@@ -1763,6 +1871,17 @@ allow_owner_recovery if {{
   count(unique_valid_guardian_fps) >= input.threshold_m
   input.lost_or_rotating_owner_key_fingerprint != input.replacement_owner_key_fingerprint
 }}
+
+default allow_dead_tpm_rotation := false
+
+allow_dead_tpm_rotation if {{
+  input.failed_tpm_ek_fingerprint != input.replacement_tpm_ek_fingerprint
+  input.failed_device_signing_key_fingerprint != input.replacement_device_signing_key_fingerprint
+  input.replacement_tpm_attestation_signature.signer_key_fingerprint == input.replacement_device_signing_key_fingerprint
+  input.owner_authorization_signature.signer_key_fingerprint != input.replacement_device_signing_key_fingerprint
+  crypto_primitives.valid_canonical_signature(input.replacement_tpm_attestation_signature)
+  crypto_primitives.valid_canonical_signature(input.owner_authorization_signature)
+}}
 """
 
     ecosystem_rego = f"""# SPDX-License-Identifier: Apache-2.0
@@ -1856,6 +1975,41 @@ allow_edge_ota_install if {{
   input.primary_release_signature.signer_key_fingerprint != input.secondary_cosigner_signature.signer_key_fingerprint
   crypto_primitives.valid_canonical_signature(input.primary_release_signature)
   crypto_primitives.valid_canonical_signature(input.secondary_cosigner_signature)
+}}
+
+default allow_pomw_frame := false
+
+allow_pomw_frame if {{
+  input.integration_window_s > 0
+  input.electrical.rms_line_voltage_v >= 100.0
+  input.electrical.fundamental_grid_freq_hz >= 47.0
+  input.electrical.fundamental_grid_freq_hz <= 63.0
+  input.electrical.apparent_power_va >= input.electrical.active_power_w
+}}
+
+default allow_genealogy_node := false
+
+allow_genealogy_node if {{
+  input.output_mass_kg >= 0
+  crypto_primitives.valid_canonical_signature(input.node_signature)
+  valid_optional_osp_time_order
+}}
+
+valid_optional_osp_time_order if {{
+  not crypto_primitives.has_field(input, "osp_hop")
+}}
+
+valid_optional_osp_time_order if {{
+  input.osp_hop.inbound_receipt_unix_ms >= input.osp_hop.outbound_dispatch_unix_ms
+}}
+
+default allow_machine_state_bridge := false
+
+allow_machine_state_bridge if {{
+  input.previous_state_dwell_s >= 0
+  count(input.active_protocol_mappings) >= 1
+  input.gateway_signature.signer_key_fingerprint == input.asset.hardware_key_fingerprint
+  crypto_primitives.valid_canonical_signature(input.gateway_signature)
 }}
 """
 
@@ -2003,6 +2157,40 @@ test_zk_guild_and_ecosystem_guards if {{
     "don_quorum_signers_m": 3,
     "don_total_nodes_n": 7,
     "oracle_quorum_signature": canon_low_s_sig,
+  }}
+  safety_hitl_and_ota_guard.allow_pomw_frame with input as {{
+    "integration_window_s": 0.2,
+    "electrical": {{"rms_line_voltage_v": 600.0, "fundamental_grid_freq_hz": 60.0, "active_power_w": 18500.0, "apparent_power_va": 19125.0}},
+  }}
+  not safety_hitl_and_ota_guard.allow_genealogy_node with input as {{
+    "output_mass_kg": 10.0,
+    "node_signature": canon_low_s_sig,
+    "osp_hop": {{"outbound_dispatch_unix_ms": 2000, "inbound_receipt_unix_ms": 1000}},
+  }}
+  safety_hitl_and_ota_guard.allow_machine_state_bridge with input as {{
+    "previous_state_dwell_s": 120.0,
+    "active_protocol_mappings": [{{"source_protocol": "INDUSTRIAL_FIELD_PROTOCOL_MTCONNECT_V2"}}],
+    "asset": {{"hardware_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}},
+    "gateway_signature": canon_low_s_sig,
+  }}
+  rulepack_lockfile_guard.allow_rulepack_attestation with input as {{
+    "evaluated_vertex_count": 5,
+    "compliant": true,
+    "violation_count": 0,
+    "effectivity_status": "EFFECTIVITY_WINDOW_STATUS_ACTIVE_IN_FORCE",
+    "evaluator_signature": canon_low_s_sig,
+  }}
+  guild_and_recovery_guard.allow_dead_tpm_rotation with input as {{
+    "failed_tpm_ek_fingerprint": "1111111111111111111111111111111111111111111111111111111111111111",
+    "replacement_tpm_ek_fingerprint": "2222222222222222222222222222222222222222222222222222222222222222",
+    "failed_device_signing_key_fingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+    "replacement_device_signing_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "replacement_tpm_attestation_signature": canon_low_s_sig,
+    "owner_authorization_signature": {{
+      "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+      "signer_key_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "signature_hex": canon_low_s_sig.signature_hex,
+    }},
   }}
 }}
 """

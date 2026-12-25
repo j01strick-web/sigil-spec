@@ -248,6 +248,9 @@
           "type": "string",
           "description": "Hex-encoded ISO/IEC 11889 TPMS_ATTEST structure beginning with magic ff544347 and type 8018 (TPM_ST_ATTEST_QUOTE).",
           "pattern": "^ff5443478018(?:[0-9a-f]{2}){43,512}$"
+        },
+        "tpm_ak_endorsement_cert_chain_digest": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
         }
       }
     }

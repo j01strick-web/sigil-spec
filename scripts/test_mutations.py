@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
+"""
+Permanent In-Memory Mutation Test Suite (`scripts/test_mutations.py` — v0.4.4).
+Injects targeted single-point cryptographic, physics, metrology, and graph defects into
+temporary clones (never touching the repo tree) to prove CI verifiers fail closed.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _flip_last_nibble(h: str) -> str:
+    return h[:-1] + ("1" if h[-1] == "0" else "0")
+
+
+def run_mutations() -> list[str]:
+    errs: list[str] = []
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    sys.path.insert(0, str(REPO_ROOT / "gen" / "python"))
+
+    import ci_verify
+    import verify_spec
+
+    with tempfile.TemporaryDirectory(prefix="sigil_mut_") as td:
+        tmp_root = Path(td) / "repo"
+        shutil.copytree(REPO_ROOT, tmp_root, ignore=shutil.ignore_patterns(".git", "__pycache__", "target", "node_modules", ".venv"))
+        orig_ci_root, orig_vs_root = ci_verify.REPO_ROOT, verify_spec.REPO_ROOT
+        ci_verify.REPO_ROOT = tmp_root
+        verify_spec.REPO_ROOT = tmp_root
+
+        try:
+            cases = [
+                ("M03-tpm-ak-sig-flip", "tests/vault/golden_image_fanuc_siemens_haas_valid.json",
+                 lambda d: d["snapshots"][0]["tpm_binding"]["tpm_quote_signature"].__setitem__("signature_hex", _flip_last_nibble(d["snapshots"][0]["tpm_binding"]["tpm_quote_signature"]["signature_hex"])),
+                 lambda: verify_spec.verify_jcs_cryptographic_signatures_and_binary_vectors()),
+                ("M04-fido2-sig-flip", "tests/conformance/spec_v030_ecosystem_gaps_vectors.json",
+                 lambda d: d["vc_and_infra_envelopes"][2]["fido2_approval"]["fido2_hardware_signature"].__setitem__("signature_hex", _flip_last_nibble(d["vc_and_infra_envelopes"][2]["fido2_approval"]["fido2_hardware_signature"]["signature_hex"])),
+                 lambda: verify_spec.verify_jcs_cryptographic_signatures_and_binary_vectors()),
+                ("M06-kienzle-aircut", "tests/conformance/spec_02_1_pomw_archetypes_valid.json",
+                 lambda d: d["frames"][0]["rotary_subtractive"].__setitem__("material_removal_rate_m3_per_s", 1e-9),
+                 lambda: ci_verify.check_gate_8_pomw_fft_and_metrology_time()),
+                ("M07-thermal-spread", "tests/conformance/spec_02_1_pomw_archetypes_valid.json",
+                 lambda d: d["frames"][1]["thermal_batch"].__setitem__("chamber_zone_temps_k", [1100.0, 1250.0, 1180.0]),
+                 lambda: ci_verify.check_gate_8_pomw_fft_and_metrology_time()),
+                ("M08-tcxo-drift-floor", "tests/conformance/spec_03_metrology_and_time_vectors.json",
+                 lambda d: (d["epoch_time_settlement_cases"][1]["envelope"].__setitem__("holdover_elapsed_ms", 200000000), d["epoch_time_settlement_cases"][1]["envelope"].__setitem__("time_uncertainty_ms", 1)),
+                 lambda: ci_verify.check_gate_8_pomw_fft_and_metrology_time()),
+                ("M09-revenue-expired", "tests/conformance/spec_03_metrology_and_time_vectors.json",
+                 lambda d: d["metrology_cases"][1]["tag"].__setitem__("calibration_status", "CALIBRATION_STATUS_EXPIRED_LOCKOUT"),
+                 lambda: ci_verify.check_gate_8_pomw_fft_and_metrology_time()),
+                ("M13-owner-pk-fp", "key_sovereignty.json",
+                 lambda d: d["owner_master_public_key"].__setitem__("p256_qx_hex", _flip_last_nibble(d["owner_master_public_key"]["p256_qx_hex"])),
+                 lambda: ci_verify.check_gate_9_crypto_privacy_and_hcl()),
+                ("M14-zk-energy-law", "tests/conformance/spec_08_zk_pomw_vectors.json",
+                 lambda d: d["witness_inputs"][0]["rotary_witness"].__setitem__("spindle_mechanical_work_mj", 99999999999999),
+                 lambda: ci_verify.check_gate_12_zk_witnesses_and_guilds_recovery()),
+                ("M18-guardian-pk-fp", "tests/conformance/spec_09_guild_and_recovery_vectors.json",
+                 lambda d: d["continuity_and_transfer_envelopes"][0]["owner_key_recovery"]["guardian_approvals"][0]["guardian_public_key"].__setitem__("p256_qx_hex", "01" * 32),
+                 lambda: ci_verify.check_gate_12_zk_witnesses_and_guilds_recovery()),
+                ("M19-eg-jcs-hash", "tests/conformance/spec_10_rulepack_and_evidence_vectors.json",
+                 lambda d: d["evidence_graph_bundle"]["vertices"][0]["si_metrics"].__setitem__("mass_kg", 99999.0),
+                 lambda: ci_verify.check_gate_11_vault_and_rulepack_spine()),
+                ("M20-eg-2node-cycle", "tests/conformance/spec_10_rulepack_and_evidence_vectors.json",
+                 lambda d: d["evidence_graph_bundle"]["edges"].append({"from_vertex_id": "urn:sigil:vertex:lot-root-001", "to_vertex_id": "urn:sigil:vertex:pomw-op10-002", "relation": "DERIVED_FROM_LOT"}),
+                 lambda: ci_verify.check_gate_11_vault_and_rulepack_spine()),
+                ("M21-dup-balloon", "tests/conformance/spec_v030_ecosystem_gaps_vectors.json",
+                 lambda d: d["dimensional_inspection_summary"]["characteristic_summaries"][1].__setitem__("balloon_number", 1),
+                 lambda: ci_verify.check_gate_13_whole_ecosystem_gaps_a_through_f()),
+                ("M22-vc-expired-before-valid", "tests/conformance/spec_v031_standards_crypto_vectors.json",
+                 lambda d: d["w3c_vc_v2_espr_dpp_credential"].__setitem__("validUntil", "2020-01-01T00:00:00Z"),
+                 lambda: ci_verify.check_gate_14_standards_and_cryptographic_compliance()),
+                ("M26-tpm-empty-pcr-mask", "tests/conformance/spec_v031_standards_crypto_vectors.json",
+                 lambda d: d["iso11889_tpm2_quote_vector"].__setitem__("tpms_attest_quote_hex", d["iso11889_tpm2_quote_vector"]["tpms_attest_quote_hex"].replace("000b03ff0000", "000b03000000", 1)),
+                 lambda: ci_verify.check_gate_14_standards_and_cryptographic_compliance()),
+                ("SEC04-webauthn-synced-be-flag", "tests/conformance/spec_v031_standards_crypto_vectors.json",
+                 lambda d: d["w3c_webauthn_fido2_hitl_vector"].__setitem__("authenticator_data_hex", d["w3c_webauthn_fido2_hitl_vector"]["authenticator_data_hex"][:64] + "1d" + d["w3c_webauthn_fido2_hitl_vector"]["authenticator_data_hex"][66:]),
+                 lambda: ci_verify.check_gate_14_standards_and_cryptographic_compliance()),
+            ]
+
+            for mid, rel_p, mut_fn, check_fn in cases:
+                target = tmp_root / rel_p
+                orig_raw = target.read_bytes()
+                try:
+                    doc = json.loads(orig_raw.decode("utf-8"))
+                    mut_fn(doc)
+                    target.write_bytes((json.dumps(doc, indent=2) + "\n").encode("utf-8"))
+                    found = []
+                    try:
+                        found = check_fn()
+                    except Exception as exc:
+                        found = [str(exc)]
+                    if not found:
+                        errs.append(f"[MUTATION SURVIVED] {mid} was NOT caught by verifier!")
+                finally:
+                    target.write_bytes(orig_raw)
+        finally:
+            ci_verify.REPO_ROOT = orig_ci_root
+            verify_spec.REPO_ROOT = orig_vs_root
+
+    return errs
+
+
+def main() -> int:
+    errs = run_mutations()
+    if errs:
+        print(f"[MUTATION TEST FAIL] {len(errs)} mutant(s) survived:", file=sys.stderr)
+        for e in errs:
+            print(f"  - {e}", file=sys.stderr)
+        return 1
+    print("[MUTATION TEST PASS] 15/15 targeted security, crypto, physics, and graph mutants killed.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

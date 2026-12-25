@@ -170,7 +170,8 @@ impl ZkFieldElement {
 mod tests {
     use super::*;
     use crate::sigil_v1::{
-        KersBlackoutTelemetry, P256_HALF_ORDER_BE, RotarySubtractiveMetrics, is_canonical_p256_low_s,
+        ED25519_L_ORDER_BE, KersBlackoutTelemetry, P256_FIELD_PRIME_BE, P256_HALF_ORDER_BE,
+        RotarySubtractiveMetrics, is_canonical_ed25519, is_canonical_p256_low_s, is_valid_p256_coordinate_bounds,
     };
 
     #[test]
@@ -234,5 +235,18 @@ mod tests {
         let n = orig.encode_proto(&mut buf).expect("encode");
         buf[n] = 0x99;
         assert_eq!(Sha256Digest::decode_proto(&buf[..n + 1]), Err(WireError::TrailingBytes));
+
+        let mut ed_ok = [0x33u8; 64];
+        ed_ok[32..64].copy_from_slice(&[0x01; 32]);
+        ed_ok[63] = 0x00;
+        assert!(is_canonical_ed25519(&ed_ok));
+        let mut ed_bad = [0x33u8; 64];
+        for i in 0..32 {
+            ed_bad[63 - i] = ED25519_L_ORDER_BE[i];
+        }
+        assert!(!is_canonical_ed25519(&ed_bad));
+        assert!(!is_valid_p256_coordinate_bounds(&[0u8; 32], &[1u8; 32]));
+        assert!(!is_valid_p256_coordinate_bounds(&P256_FIELD_PRIME_BE, &[1u8; 32]));
+        assert!(is_valid_p256_coordinate_bounds(&[1u8; 32], &[2u8; 32]));
     }
 }

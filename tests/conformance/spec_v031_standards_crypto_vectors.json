@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Real Cryptographic & Standards Conformance Test Suite (STD-01..STD-10 \u2014 v0.3.1)",
-  "spec_version": "0.4.2",
+  "spec_version": "0.4.4",
   "eip7951_p256verify_vector": {
     "precompile_address": "0x0000000000000000000000000000000000000100",
     "public_key": {
@@ -154,5 +154,44 @@
     "valid_uuid_v7": "019400a0-0000-7000-8000-000000000001",
     "valid_uuid_v4": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
     "valid_w3c_traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
+  },
+  "tpm2_rsapss_2048_vector": {
+    "public_key": {
+      "scheme": "SIGNATURE_SCHEME_TPM2_RSAPSS",
+      "rsa_spki_der_hex": "30820122300d06092a864886f70d01010105000382010f003082010a0282010100a48d906989ada99dcca9071e26451afe9eb42d72b02140bc9e3ad4f5e1a9dd017602dbeefe72bc7f5b55087cebdb9e864ab966797aec00e4a8ca84bf4ed8f1060d16fb0f5d4b8d8fc81b8568a9e664391117a9be2464b03a95bbf34f5a54e6f538beec949d7afe0b8db76b5829b29e55a18c7ab19e819f2100f9e528bf25ed80ba06de4675cfd5bb16f320fc95e60eb1e614af1e4758f87dd200e837dc55853a295ed103a010730894a41102c377b3457773e47b27af8fb6fa11db2b8d9a45581ef89fc051d20a4cc4819c1b8cf598aabbd7cf7c6e85bdd72992955eb6786279dbb50552944eb064a86d9a5dcb901f9636c922a025972698b7f9d001cb37986f0203010001"
+    },
+    "expected_key_fingerprint": "bef94c88924f821f322658e40649de0ec896ea383155af9a4f5b271fac93dce7",
+    "message_hex": "534947494c3a56313a54504d5f51554f54455f4e4f4e43450073796e7468657469632d74706d322d7273617073732d323034382d766563746f722d76302e342e34",
+    "signature_256_hex": "7d137450a423ebab8f79205c69fb201a80dfbec96c9c2717a8acaeeb3c58fca0cd5504cd353e432e6c242a4c484c485b2989b5437d3498884edcfec4247bec82a2bfcd8e5e8058aec9b77fa66a394daa78b6adf6cda8891633d1388d8a056f36453892213e7c9f20f2d1fc0619c94c920f9e7a20682b0ce238af68e3351e811405db13060b113f1685665d012892ffca667e5b3cb61765d398ab838109dfc9ba42615d969f34b58449b148a6148556bbb69d01ce2421cf839e8d0bbd90c56fde7d78029fcabd71811a98f65f6d2dbc943a355f4f9592e3269c1baa07d81e944bd9db5fb565109cda9275466c7512381f3bc2a49d3334ee3ceb06209957c63684",
+    "pss_salt_length_bytes": 32
+  },
+  "mode2_async_adc_resampling_vector": {
+    "fixed_adc_sample_rate_hz": 8000.0,
+    "grid_50hz_off_nominal_hz": 49.73,
+    "grid_60hz_off_nominal_hz": 60.29,
+    "resample_grid_samples": 1280,
+    "max_allowed_amplitude_diff": 0.0005,
+    "harmonic_recipe": [
+      {
+        "r": 1.0,
+        "amp_ratio": 1.0,
+        "phase_rad": 0.0
+      },
+      {
+        "r": 5.0,
+        "amp_ratio": 0.215,
+        "phase_rad": -1.12
+      },
+      {
+        "r": 7.0,
+        "amp_ratio": 0.138,
+        "phase_rad": 0.85
+      },
+      {
+        "r": 11.0,
+        "amp_ratio": 0.074,
+        "phase_rad": -0.63
+      }
+    ]
   }
 }

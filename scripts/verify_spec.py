@@ -238,12 +238,143 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
                 errs.append(f"[Binary Wire] Non-deterministic re-serialization on {bvec['vector_id']}")
 
         # 10. Cryptographically verify W3C VC v2.0 DataIntegrityProof (eddsa-jcs-2022 base58btc `proofValue` — PEN-07)
+        import struct as _struct
+        from cryptography.hazmat.primitives import serialization as _ser
+        from cryptography.hazmat.primitives.asymmetric import padding as _pad
+        from sigil_spec.v1.types import DOMAIN_FIDO2_MCP_HITL, DOMAIN_PK_FP_RSAPSS, DOMAIN_TPM_QUOTE_NONCE
+
         fv031 = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "spec_v031_standards_crypto_vectors.json").read_text(encoding="utf-8"))
         vc_doc = fv031["w3c_vc_v2_espr_dpp_credential"]
         vc_ed_pk = ed25519.Ed25519PublicKey.from_public_bytes(bytes.fromhex(fv031["rfc8032_ed25519_vector"]["public_key"]["ed25519_pk_hex"]))
         vc_unsigned = {k: v for k, v in vc_doc.items() if k != "proof"}
         vc_sig_raw = b58btc_decode_z(vc_doc["proof"]["proofValue"])
         vc_ed_pk.verify(vc_sig_raw, jcs_canonicalize_str(vc_unsigned).encode("utf-8"))
+
+        # 11. Cryptographically verify ALL 4 Mode-B Golden-Image `TPMS_ATTEST` quotes + SHA-256 PCR 0..7 mask + AK sigs (M03, SEC-03)
+        vg_doc = loads_strict_json((REPO_ROOT / "tests" / "vault" / "golden_image_fanuc_siemens_haas_valid.json").read_text(encoding="utf-8"))
+        for snap in vg_doc["snapshots"]:
+            tb = snap["tpm_binding"]
+            qt = bytes.fromhex(tb["tpms_attest_quote_hex"])
+            magic, att_type = _struct.unpack_from(">IH", qt, 0)
+            if magic != 0xFF544347 or att_type != 0x8018:
+                raise ValueError(f"Invalid TPMS_ATTEST magic/type on {snap['snapshot_id']}")
+            off = 6
+            qname_len = _struct.unpack_from(">H", qt, off)[0]
+            off += 2 + qname_len
+            extra_len = _struct.unpack_from(">H", qt, off)[0]
+            extra_data = qt[off + 2 : off + 2 + extra_len]
+            off += 2 + extra_len
+            if extra_data != hashlib.sha256(DOMAIN_TPM_QUOTE_NONCE + bytes.fromhex(snap["tree_merkle_root"])).digest():
+                raise ValueError(f"TPMS_ATTEST extraData mismatch on {snap['snapshot_id']}")
+            _, _, _, clk_safe = _struct.unpack_from(">QIIB", qt, off)
+            if clk_safe != 1:
+                raise ValueError(f"TPMS_ATTEST clockInfo.safe != 1 on {snap['snapshot_id']}")
+            off += 25
+            pcr_cnt = _struct.unpack_from(">I", qt, off)[0]
+            off += 4
+            has_sha256_pcr0_7 = False
+            for _ in range(pcr_cnt):
+                halg, sel_sz = _struct.unpack_from(">HB", qt, off)
+                sel_b = qt[off + 3 : off + 3 + sel_sz]
+                if halg == 0x000B and sel_sz >= 1 and (sel_b[0] & 0xFF) == 0xFF:
+                    has_sha256_pcr0_7 = True
+                off += 3 + sel_sz
+            if not has_sha256_pcr0_7:
+                raise ValueError(f"TPMS_ATTEST missing SHA-256 PCR 0..7 selection mask on {snap['snapshot_id']}")
+            pdig_len = _struct.unpack_from(">H", qt, off)[0]
+            if qt[off + 2 : off + 2 + pdig_len].hex() != tb["pcr_composite_digest"]:
+                raise ValueError(f"TPMS_ATTEST pcrDigest mismatch on {snap['snapshot_id']}")
+            ak_sig = tb["tpm_quote_signature"]
+            ak_pub = ks_keys[ak_sig["signer_key_fingerprint"]]["public_key"]
+            ak_nums = ec.EllipticCurvePublicNumbers(int(ak_pub["p256_qx_hex"], 16), int(ak_pub["p256_qy_hex"], 16), ec.SECP256R1())
+            r_i, s_i = int(ak_sig["signature_hex"][:64], 16), int(ak_sig["signature_hex"][64:], 16)
+            ak_nums.public_key().verify(utils.encode_dss_signature(r_i, s_i), hashlib.sha256(qt).digest(), ec.ECDSA(utils.Prehashed(hashes.SHA256())))
+
+        # 12. Cryptographically verify `spec_v030` FIDO2 WebAuthn assertion (UP=1, UV=1, BE=0, BS=0, https origin, crossOrigin=False — M04, SEC-04)
+        fa = fv030["vc_and_infra_envelopes"][2]["fido2_approval"]
+        ad_b = bytes.fromhex(fa["authenticator_data_hex"])
+        if len(ad_b) < 37 or hashlib.sha256(ad_b).hexdigest() != fa["webauthn_authenticator_data_sha256"]:
+            raise ValueError("FIDO2 authenticatorData length or SHA-256 mismatch")
+        f_flags, f_cnt = _struct.unpack_from(">BI", ad_b, 32)
+        if (f_flags & 0x1D) != 0x05 or f_cnt != int(fa["fido2_sign_count"]):
+            raise ValueError(f"FIDO2 AAL3 hardware-bound flags violated (flags=0x{f_flags:02x}; requires UP=1, UV=1, BE=0, BS=0)")
+        cd_obj = loads_strict_json(fa["client_data_json_utf8"])
+        exp_chal = _b64.urlsafe_b64encode(
+            hashlib.sha256(DOMAIN_FIDO2_MCP_HITL + bytes.fromhex(fa["mcp_draft_proposal_sha256"]) + bytes.fromhex(fa["shift_session_binding_digest"])).digest()
+        ).rstrip(b"=").decode("ascii")
+        if cd_obj.get("type") != "webauthn.get" or cd_obj.get("challenge") != exp_chal or not str(cd_obj.get("origin", "")).startswith("https://") or cd_obj.get("crossOrigin") is not False:
+            raise ValueError("FIDO2 clientDataJSON challenge, origin, or crossOrigin verification failed")
+        f_sig = fa["fido2_hardware_signature"]
+        f_pub = ks_keys[f_sig["signer_key_fingerprint"]]["public_key"]
+        f_nums = ec.EllipticCurvePublicNumbers(int(f_pub["p256_qx_hex"], 16), int(f_pub["p256_qy_hex"], 16), ec.SECP256R1())
+        rf_i, sf_i = int(f_sig["signature_hex"][:64], 16), int(f_sig["signature_hex"][64:], 16)
+        wa_digest = hashlib.sha256(ad_b + hashlib.sha256(fa["client_data_json_utf8"].encode("utf-8")).digest()).digest()
+        f_nums.public_key().verify(utils.encode_dss_signature(rf_i, sf_i), wa_digest, ec.ECDSA(utils.Prehashed(hashes.SHA256())))
+
+        # 13. Cryptographically verify real RSA-2048 PSS positive vector (`cryptographic_canonicalization.md:L56`)
+        rsa_v = fv031["tpm2_rsapss_2048_vector"]
+        rsa_der = bytes.fromhex(rsa_v["public_key"]["rsa_spki_der_hex"])
+        if hashlib.sha256(DOMAIN_PK_FP_RSAPSS + rsa_der).hexdigest() != rsa_v["expected_key_fingerprint"]:
+            raise ValueError("RSA-PSS public key fingerprint mismatch")
+        rsa_pub = _ser.load_der_public_key(rsa_der)
+        rsa_pub.verify(
+            bytes.fromhex(rsa_v["signature_256_hex"]),
+            bytes.fromhex(rsa_v["message_hex"]),
+            _pad.PSS(mgf=_pad.MGF1(hashes.SHA256()), salt_length=int(rsa_v["pss_salt_length_bytes"])),
+            hashes.SHA256(),
+        )
+
+        # 14. Verify Mode 2 Fixed-Rate Asynchronous ADC Resampling (`harmonic_normalization.md:L35`, f_s=8000 Hz, off-nominal 49.73/60.29 Hz)
+        m2 = fv031["mode2_async_adc_resampling_vector"]
+        fs_adc = float(m2["fixed_adc_sample_rate_hz"])
+        n_resamp = int(m2["resample_grid_samples"])
+        recipe = m2["harmonic_recipe"]
+        def _run_mode2(f0_hz: float) -> dict[float, float]:
+            t_win = 10.0 / f0_hz
+            n_adc = int(math.ceil(t_win * fs_adc)) + 16
+            t0 = 0.0031
+            raw_x = [
+                sum(float(c["amp_ratio"]) * math.cos(2.0 * math.pi * float(c["r"]) * f0_hz * (t0 + k / fs_adc) + float(c["phase_rad"])) for c in recipe)
+                for k in range(n_adc)
+            ]
+            W = 8
+            grid = []
+            for m_i in range(n_resamp):
+                u = ((m_i * t_win) / n_resamp) * fs_adc + 8.0
+                k0 = int(math.floor(u))
+                acc = 0.0
+                for j in range(k0 - W + 1, k0 + W + 1):
+                    d = u - j
+                    sinc = 1.0 if abs(d) < 1e-12 else math.sin(math.pi * d) / (math.pi * d)
+                    win = 0.5 * (1.0 + math.cos(math.pi * d / W))
+                    if 0 <= j < len(raw_x):
+                        acc += raw_x[j] * sinc * win
+                grid.append(acc)
+            def _mag(k_bin: int) -> float:
+                re_s = sum(x * math.cos(-2.0 * math.pi * k_bin * i / n_resamp) for i, x in enumerate(grid))
+                im_s = sum(x * math.sin(-2.0 * math.pi * k_bin * i / n_resamp) for i, x in enumerate(grid))
+                return math.hypot(re_s, im_s)
+            m_fund = _mag(10)
+            return {float(c["r"]): _mag(int(round(float(c["r"]) * 10))) / m_fund for c in recipe}
+
+        m2_50 = _run_mode2(float(m2["grid_50hz_off_nominal_hz"]))
+        m2_60 = _run_mode2(float(m2["grid_60hz_off_nominal_hz"]))
+        for c in recipe:
+            r_ord = float(c["r"])
+            if abs(m2_50[r_ord] - m2_60[r_ord]) > float(m2["max_allowed_amplitude_diff"]):
+                raise ValueError(f"Mode 2 async resampling drift exceeded 5e-4 at r={r_ord}")
+
+        # 15. Verify `spec_03` TCXO holdover drift floor & metrology calibration discipline (AUDIT2-05, M08, M09)
+        f03 = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "spec_03_metrology_and_time_vectors.json").read_text(encoding="utf-8"))
+        for mc in f03["metrology_cases"]:
+            if mc["expect_valid"] and mc["tag"]["legal_class"] == "METER_LEGAL_CLASS_TRADE_APPROVED_REVENUE":
+                if mc["tag"]["calibration_status"] != "CALIBRATION_STATUS_VALID":
+                    raise ValueError(f"Trade-approved revenue meter {mc['case_id']} must carry CALIBRATION_STATUS_VALID")
+        for tc_case in f03["epoch_time_settlement_cases"]:
+            ev = tc_case["envelope"]
+            min_drift_ms = int(math.floor(float(ev["oscillator_drift_ppm"]) * 1e-6 * float(ev["holdover_elapsed_ms"])))
+            if int(ev["time_uncertainty_ms"]) < min_drift_ms:
+                raise ValueError(f"Physically impossible time_uncertainty_ms < TCXO drift floor on {tc_case['case_id']}")
     except Exception as exc:
         errs.append(f"[VERIFY_SPEC Crypto/Wire] {type(exc).__name__}: {exc}")
 

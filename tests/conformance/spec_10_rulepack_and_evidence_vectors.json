@@ -1,11 +1,11 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic Universal Evidence-Graph & Statutory Effectivity Window Vectors (SPEC-10.1 & SPEC-10.2)",
-  "spec_version": "0.4.3",
+  "spec_version": "0.4.4",
   "evidence_graph_bundle": {
     "@context": "https://sigilprotocol.org/schemas/rulepack/evidence_graph.jsonld",
     "type": "EvidenceGraphBundle",
     "bundle_id": "urn:sigil:evidence:plant-alpha-01:fair-lot-0001",
-    "schema_version": "0.4.0",
+    "schema_version": "0.4.4",
     "facility_urn": "urn:sigil:synthetic:facility:plant-alpha-01",
     "evaluation_context": {
       "reference_unix_ms": 1798156800000,
@@ -65,6 +65,16 @@
           "expanded_uncertainty_u95_m": 3e-06,
           "all_characteristics_within_guardband": true
         }
+      },
+      {
+        "vertex_id": "urn:sigil:vertex:fido2-hitl-005",
+        "vertex_kind": "HumanFido2ApprovalVertex",
+        "content_sha256": "e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4",
+        "observed_unix_ms": 1798156800000,
+        "time_uncertainty_ms": 4,
+        "hardware_signer_fingerprint": "e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3",
+        "epoch_commitment_root": "5353535353535353535353535353535353535353535353535353535353535353",
+        "si_metrics": {}
       }
     ],
     "edges": [
@@ -82,6 +92,11 @@
         "from_vertex_id": "urn:sigil:vertex:cmm-insp-004",
         "to_vertex_id": "urn:sigil:vertex:pomw-op10-002",
         "relation": "VERIFIED_BY_METROLOGY"
+      },
+      {
+        "from_vertex_id": "urn:sigil:vertex:cmm-insp-004",
+        "to_vertex_id": "urn:sigil:vertex:fido2-hitl-005",
+        "relation": "APPROVED_BY_FIDO2_HITL"
       }
     ]
   },
@@ -115,7 +130,7 @@
     "schema_version": {
       "major": 0,
       "minor": 4,
-      "patch": 0
+      "patch": 4
     },
     "attestation_id": "rulepack-attest-fair-0001",
     "pack_id": "pack:intl-first-article-inspection-baseline:v1",
@@ -124,8 +139,8 @@
       "minor": 0,
       "patch": 0
     },
-    "pack_bundle_merkle_root": "7c01522761413573501e1afa6875f8a06c600f0bfd83bb5097600a3feeef7138",
-    "evidence_graph_sha256": "76ecdbd8dfe2f81c277d0215fe3cf3e662c8f128b153f635c6a82ad619d7e6b2",
+    "pack_bundle_merkle_root": "d5e141708e9ee1710b065a32d241d0df46f691041651215babfd904b3d43af78",
+    "evidence_graph_sha256": "30425df59f08c4798ed9f8245023e71f56782f78d61bdab3c0f27860725bc8c5",
     "evaluated_time": {
       "observed_unix_ms": 1798156800000,
       "monotonic_uptime_ms": 86400000,
@@ -141,12 +156,12 @@
     },
     "effectivity_status": "EFFECTIVITY_WINDOW_STATUS_ACTIVE_IN_FORCE",
     "compliant": true,
-    "evaluated_vertex_count": 4,
+    "evaluated_vertex_count": 5,
     "violation_count": 0,
     "evaluator_signature": {
       "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
       "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
-      "signature_hex": "afe16f838226cfb0f1182416e84ee054c3e05c14475d99427c1954083b7458dc621d02983b7b3d51d54eb71c7a74f165324216be64ef497b18c429b132c31f3f"
+      "signature_hex": "310069e044733070986354a61f11430fc7b4b3634b51513843243445956a334745973085f7fc60d819a37d9761bc939dc4cb9be2d64932d2f3ae84823447c9d9"
     }
   }
 }

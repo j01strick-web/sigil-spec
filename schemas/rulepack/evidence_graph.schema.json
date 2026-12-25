@@ -96,7 +96,11 @@
               "MetrologyInspectionVertex",
               "VaultIntegrityVertex",
               "OspCustodyVertex",
-              "EnergyReconciliationVertex"
+              "EnergyReconciliationVertex",
+              "WormLaborTimecardVertex",
+              "SafetyReflexAuditVertex",
+              "ExternalOracleAttestationVertex",
+              "HumanFido2ApprovalVertex"
             ]
           },
           "content_sha256": {
@@ -187,7 +191,11 @@
               "VERIFIED_BY_METROLOGY",
               "PROTECTED_BY_VAULT_SNAPSHOT",
               "PROCESSED_VIA_OSP_HOP",
-              "RECONCILED_TO_REVENUE_METER"
+              "RECONCILED_TO_REVENUE_METER",
+              "LOGGED_BY_WORM_TIMECARD",
+              "GUARDED_BY_SAFETY_REFLEX",
+              "ATTESTED_BY_EXTERNAL_ORACLE",
+              "APPROVED_BY_FIDO2_HITL"
             ]
           }
         }

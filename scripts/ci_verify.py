@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import re
 import subprocess
 import sys
@@ -424,6 +425,17 @@ def check_gate_8_pomw_fft_and_metrology_time() -> list[str]:
         expected_e = el["active_power_w"] * frame["integration_window_s"]
         if abs(el["window_energy_j"] - expected_e) > max(1.0, 0.05 * expected_e):
             errs.append(f"[Gate 8 Physics] Frame {idx}: window_energy_j inconsistent with active_power_w * integration_window_s")
+        if frame["process_archetype"] == "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE" and "rotary_subtractive" in frame:
+            rs_m = frame["rotary_subtractive"]
+            p_cut_w = float(rs_m["material_removal_rate_m3_per_s"]) * float(rs_m["specific_cutting_energy_j_per_m3"])
+            if float(frame["physics_consistency_ratio"]) >= 0.50 and p_cut_w < 0.05 * float(el["active_power_w"]):
+                errs.append(f"[Gate 8 M06] Frame {idx}: Kienzle cutting power ({p_cut_w:.1f} W) inconsistent with high physics_consistency_ratio")
+        if frame["process_archetype"] == "PROCESS_ARCHETYPE_THERMAL_BATCH" and "thermal_batch" in frame:
+            tb_m = frame["thermal_batch"]
+            zt = [float(t) for t in tb_m["chamber_zone_temps_k"]]
+            actual_spread = max(zt) - min(zt)
+            if abs(actual_spread - float(tb_m["thermal_uniformity_spread_k"])) > 0.25:
+                errs.append(f"[Gate 8 M07] Frame {idx}: thermal_uniformity_spread_k ({tb_m['thermal_uniformity_spread_k']}) != max-min zone spread ({actual_spread:.2f})")
         orders = [b["order_ratio_f_over_f0"] for b in el["normalized_harmonic_bins"]]
         if len(orders) != len(set(orders)) or orders != sorted(orders):
             errs.append(f"[Gate 8 Physics] Frame {idx}: duplicate or unsorted harmonic order_ratio_f_over_f0 bins")
@@ -509,12 +521,18 @@ def check_gate_8_pomw_fft_and_metrology_time() -> list[str]:
             met_val.validate(mc["tag"])
         except ValidationError:
             ok = False
+        if ok and mc["tag"]["legal_class"] == "METER_LEGAL_CLASS_TRADE_APPROVED_REVENUE":
+            if mc["tag"]["calibration_status"] != "CALIBRATION_STATUS_VALID":
+                ok = False
         if ok != mc["expect_valid"]:
-            errs.append(f"[Gate 8 SPEC-03.1] Metrology case {mc['case_id']} expected valid={mc['expect_valid']}, got {ok}")
+            errs.append(f"[Gate 8 SPEC-03.1/M09] Metrology case {mc['case_id']} expected valid={mc['expect_valid']}, got {ok}")
 
     for tc in s03_doc["epoch_time_settlement_cases"]:
         env_d = tc["envelope"]
         time_val.validate(env_d)
+        min_drift_ms = int(math.floor(float(env_d["oscillator_drift_ppm"]) * 1e-6 * float(env_d["holdover_elapsed_ms"])))
+        if int(env_d["time_uncertainty_ms"]) < min_drift_ms:
+            errs.append(f"[Gate 8 SPEC-03.2/M08] Impossible time_uncertainty_ms < TCXO drift floor ({min_drift_ms} ms) on {tc['case_id']}")
         verdict = evaluate_settlement_catchup(env_d)
         if verdict != env_d["catch_up_decision"]:
             errs.append(f"[Gate 8 SPEC-03.2] Decision mismatch in {tc['case_id']}: {verdict} != {env_d['catch_up_decision']}")
@@ -563,7 +581,7 @@ def check_gate_8_pomw_fft_and_metrology_time() -> list[str]:
 
 
 
-def parse_strict_hcl_yaml(text: str) -> dict:
+def parse_strict_hcl_yaml(text: str, require_pyyaml: bool | None = None) -> dict:
     """
     Hardened anti-DoS YAML parser for sigil-hcl profiles:
       1. Rejects YAML anchors, aliases, and custom tags (`&`, `*`, `!!`, `%TAG`) to prevent Billion-Laughs bombs.
@@ -584,12 +602,19 @@ def parse_strict_hcl_yaml(text: str) -> dict:
         val_str = val_str.strip()
         if val_str.startswith('"') and val_str.endswith('"'):
             return json.loads(val_str)
+        if val_str.startswith(("'", "[", "{")) or val_str in ("True", "False", "TRUE", "FALSE", "null", "NULL", "~", "yes", "no", "on", "off"):
+            raise ValueError(f"Non-canonical YAML scalar or flow collection prohibited in sigil-hcl: {val_str!r}")
         if val_str in ("true", "false"):
             return val_str == "true"
-        if re.match(r"^-?\d+$", val_str):
+        if re.fullmatch(r"-?0\d+", val_str):
+            raise ValueError(f"Ambiguous leading-zero unquoted integer prohibited: {val_str!r}")
+        if re.fullmatch(r"-?(?:0|[1-9]\d*)", val_str):
             return int(val_str)
-        if re.match(r"^-?\d+\.\d+$", val_str):
-            return float(val_str)
+        if re.fullmatch(r"-?(?:0|[1-9]\d*)\.\d+(?:[eE][+-]?\d+)?|-?(?:0|[1-9]\d*)[eE][+-]?\d+", val_str):
+            fval = float(val_str)
+            if not math.isfinite(fval):
+                raise ValueError("Non-finite float prohibited in sigil-hcl")
+            return fval
         return val_str
 
     def _strip_inline_comment(s: str) -> str:
@@ -610,12 +635,18 @@ def parse_strict_hcl_yaml(text: str) -> dict:
 
     clean_lines: list[tuple[int, str]] = []
     for raw_line in text.splitlines():
+        if "\t" in raw_line[: len(raw_line) - len(raw_line.lstrip(" \t"))]:
+            raise ValueError("Tab indentation prohibited in strict HCL YAML")
         no_ic = _strip_inline_comment(raw_line)
         stripped = no_ic.strip()
         if not stripped or stripped.startswith("#"):
             continue
         indent = len(no_ic) - len(no_ic.lstrip(" "))
+        if indent > 128:
+            raise ValueError("YAML nesting depth exceeded safe limit (64 levels)")
         clean_lines.append((indent, stripped))
+    if not clean_lines:
+        raise ValueError("Empty or comment-only YAML document prohibited")
 
     def _parse_block(idx: int, expected_indent: int):
         if idx >= len(clean_lines):
@@ -645,13 +676,16 @@ def parse_strict_hcl_yaml(text: str) -> dict:
                     while idx < len(clean_lines) and clean_lines[idx][0] == expected_indent + 2 and not clean_lines[idx][1].startswith("- "):
                         sk_line = clean_lines[idx][1]
                         sk, sv_rest = sk_line.split(":", 1)
+                        sk_clean = sk.strip()
+                        if sk_clean in item_dict:
+                            raise ValueError(f"Duplicate YAML mapping key inside list item: {sk_clean!r}")
                         sv_rest = sv_rest.strip()
                         idx += 1
                         if sv_rest:
-                            item_dict[sk.strip()] = _parse_scalar(sv_rest)
+                            item_dict[sk_clean] = _parse_scalar(sv_rest)
                         else:
                             sub_val, idx = _parse_block(idx, expected_indent + 4)
-                            item_dict[sk.strip()] = sub_val
+                            item_dict[sk_clean] = sub_val
                     arr.append(item_dict)
                 else:
                     arr.append(_parse_scalar(item_body))
@@ -686,8 +720,12 @@ def parse_strict_hcl_yaml(text: str) -> dict:
         pyyaml_loaded = yaml.safe_load(text)
         if pyyaml_loaded != parsed:
             raise ValueError("Parser differential detected between strict HCL parser and PyYAML safe_load")
-    except ImportError:
-        pass
+    except ImportError as exc:
+        must_have_yaml = require_pyyaml if require_pyyaml is not None else (
+            os.environ.get("CI", "").lower() == "true" or os.environ.get("GITHUB_ACTIONS", "").lower() == "true"
+        )
+        if must_have_yaml:
+            raise RuntimeError("PyYAML is required for strict HCL differential parsing in CI (fail-closed)") from exc
     return parsed
 
 
@@ -774,6 +812,20 @@ def check_gate_9_crypto_privacy_and_hcl() -> list[str]:
     Draft202012Validator(schemas["schemas/json/v1/key_sovereignty.schema.json"], registry=registry).validate(ks_doc)
     for sem_e in validate_sovereignty_semantics(ks_doc):
         errs.append(f"[Gate 9 SPEC-04.2] {sem_e}")
+    sys.path.insert(0, str(REPO_ROOT / "gen" / "python"))
+    from sigil_spec.v1.types import DOMAIN_PK_FP_P256 as _G9_P256_DOM, is_valid_p256_public_key_point as _g9_on_curve
+    if "owner_master_public_key" in ks_doc:
+        ompk = ks_doc["owner_master_public_key"]
+        if ompk["scheme"] == "SIGNATURE_SCHEME_ECDSA_P256_EIP7951":
+            qx_b, qy_b = bytes.fromhex(ompk["p256_qx_hex"]), bytes.fromhex(ompk["p256_qy_hex"])
+            if not _g9_on_curve(int.from_bytes(qx_b, "big"), int.from_bytes(qy_b, "big")) or hashlib.sha256(_G9_P256_DOM + b"\x04" + qx_b + qy_b).hexdigest() != ks_doc["owner_master_key_fingerprint"]:
+                errs.append("[Gate 9 M13] owner_master_public_key does not match owner_master_key_fingerprint or secp256r1 curve")
+    for gr in ks_doc.get("delegated_device_grants", []):
+        if "device_public_key" in gr and gr["device_public_key"]["scheme"] == "SIGNATURE_SCHEME_ECDSA_P256_EIP7951":
+            dpk = gr["device_public_key"]
+            qx_b, qy_b = bytes.fromhex(dpk["p256_qx_hex"]), bytes.fromhex(dpk["p256_qy_hex"])
+            if not _g9_on_curve(int.from_bytes(qx_b, "big"), int.from_bytes(qy_b, "big")) or hashlib.sha256(_G9_P256_DOM + b"\x04" + qx_b + qy_b).hexdigest() != gr["device_public_key_fingerprint"]:
+                errs.append(f"[Gate 9 M13] device_public_key mismatch on grant {gr['grant_id']}")
 
     # 9B. Validate Genealogy DAG trace (acyclic topological depth + SI mass conservation + OSP delay check) & Fixed-Cadence Commitments
     s04_doc = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_04_crypto_genealogy_and_commitment_vectors.json").read_text(encoding="utf-8"))
@@ -1075,8 +1127,8 @@ def check_gate_10_adversarial_and_crypto_security() -> list[str]:
             pass
         if tamper_ok:
             errs.append("[Gate 10 Minisign] Tampered artifact passed verify_minisign_bytes")
-    except ImportError:
-        pass
+    except ImportError as exc:
+        errs.append(f"[Gate 10 Minisign] cryptography package required (fail-closed): {exc}")
 
     # 10E. Semantic authorization & OSP anti-tamper negative tests
     ks_base = json.loads((REPO_ROOT / "key_sovereignty.json").read_text(encoding="utf-8"))
@@ -1347,11 +1399,37 @@ def check_gate_11_vault_and_rulepack_spine() -> list[str]:
     if len(v_ids) != len(set(v_ids)):
         errs.append("[Gate 11 SPEC-10.1] Duplicate vertex_id in EvidenceGraphBundle")
     v_set = set(v_ids)
+    in_deg = {vid: 0 for vid in v_ids}
+    adj: dict[str, list[str]] = {vid: [] for vid in v_ids}
     for edge in eg_bundle["edges"]:
-        if edge["from_vertex_id"] not in v_set or edge["to_vertex_id"] not in v_set:
+        u, v = edge["from_vertex_id"], edge["to_vertex_id"]
+        if u not in v_set or v not in v_set:
             errs.append(f"[Gate 11 SPEC-10.1] Dangling Evidence-Graph edge {edge}")
-        if edge["from_vertex_id"] == edge["to_vertex_id"]:
+        elif u == v:
             errs.append(f"[Gate 11 SPEC-10.1] Self-loop prohibited in Evidence-Graph edge {edge}")
+        else:
+            adj[u].append(v)
+            in_deg[v] += 1
+    q_kahn = [vid for vid, deg in in_deg.items() if deg == 0]
+    visited_cnt = 0
+    while q_kahn:
+        cur = q_kahn.pop()
+        visited_cnt += 1
+        for nxt in adj[cur]:
+            in_deg[nxt] -= 1
+            if in_deg[nxt] == 0:
+                q_kahn.append(nxt)
+    if visited_cnt != len(v_ids):
+        errs.append("[Gate 11 M20] Multi-node directed cycle detected in EvidenceGraphBundle edges")
+
+    if "rulepack_evidence_attestation" in s10_doc:
+        from sigil_spec.v1.types import jcs_canonicalize_str as _g11_jcs
+        att = s10_doc["rulepack_evidence_attestation"]
+        att_s = {"$schema": "https://json-schema.org/draft/2020-12/schema", "$ref": "https://sigilprotocol.org/schemas/v1/pack_signature.schema.json#/$defs/RulepackEvidenceAttestation"}
+        Draft202012Validator(att_s, registry=registry).validate(att)
+        exp_eg_sha = hashlib.sha256(_g11_jcs(eg_bundle).encode("utf-8")).hexdigest()
+        if att["evidence_graph_sha256"] != exp_eg_sha:
+            errs.append("[Gate 11 M19] rulepack_evidence_attestation.evidence_graph_sha256 != SHA-256(JCS(evidence_graph_bundle))")
 
     for rc in s10_doc["effectivity_resolution_cases"]:
         act_id, st = resolve_active_rulepack(lock_doc, rc["jurisdiction_code"], rc["statutory_framework_urn"], int(rc["eval_unix_ms"]))
@@ -1432,6 +1510,8 @@ def validate_continuity_and_guild_semantics(s09_doc: dict) -> list[str]:
             if not dq:
                 errs.append(f"Tier A bid {bid_id} missing as9102_dual_qualification")
             else:
+                if dq["qualified_at_unix_ms"] >= dq["qualification_expiry_unix_ms"]:
+                    errs.append(f"Tier A bid {bid_id} AS9102 qualified_at_unix_ms >= qualification_expiry_unix_ms")
                 if dq["qualification_expiry_unix_ms"] <= bid["window_latest_completion_unix_ms"]:
                     errs.append(f"Tier A bid {bid_id} AS9102 dual qualification expires before work completion")
                 if "independent_reviewer_signature" in dq and dq["independent_reviewer_signature"]["signer_key_fingerprint"] == dq["quality_authority_signature"]["signer_key_fingerprint"]:
@@ -1459,6 +1539,11 @@ def validate_continuity_and_guild_semantics(s09_doc: dict) -> list[str]:
             for a in approvals:
                 if a["guardian_signature"]["signer_key_fingerprint"] != a["guardian_public_key_fingerprint"]:
                     errs.append(f"Recovery {oid} guardian signature signer mismatch on {a['guardian_id']}")
+                if "guardian_public_key" in a and a["guardian_public_key"]["scheme"] == "SIGNATURE_SCHEME_ECDSA_P256_EIP7951":
+                    gpk = a["guardian_public_key"]
+                    calc_gfp = hashlib.sha256(b"SIGIL:V1:PK_FP_P256\x00\x04" + bytes.fromhex(gpk["p256_qx_hex"]) + bytes.fromhex(gpk["p256_qy_hex"])).hexdigest()
+                    if calc_gfp != a["guardian_public_key_fingerprint"]:
+                        errs.append(f"Recovery {oid} guardian_public_key fingerprint mismatch on {a['guardian_id']} (M18)")
         elif kind == "LIFECYCLE_CONTINUITY_KIND_DEAD_TPM_HARDWARE_ROTATION":
             rot = env["dead_tpm_rotation"]
             if rot["failed_tpm_ek_fingerprint"] == rot["replacement_tpm_ek_fingerprint"]:
@@ -1548,6 +1633,16 @@ def check_gate_12_zk_witnesses_and_guilds_recovery() -> list[str]:
         seen_w_arch.add(arch)
         if w["merkle_leaf_index"] >= (1 << len(w["merkle_authentication_path"])):
             errs.append(f"[Gate 12 SPEC-08.1] merkle_leaf_index out of bounds for tree depth in {arch}")
+        e_in = int(w["electrical_input_energy_mj"])
+        work_key_map = {
+            "rotary_witness": "spindle_mechanical_work_mj",
+            "thermal_witness": "thermal_enthalpy_work_mj",
+            "arc_witness": "arc_delivery_work_mj",
+            "cyclic_witness": "mechanical_stroke_work_mj",
+        }
+        for wk, fk in work_key_map.items():
+            if wk in w and int(w[wk][fk]) > int(e_in * 1.25):
+                errs.append(f"[Gate 12 M14] ZK witness {wk}.{fk} violates conservation of energy (> 1.25 * electrical_input_energy_mj)")
     if len(seen_w_arch) != 4:
         errs.append(f"[Gate 12 SPEC-08.1] Expected all 4 PoMW archetypes in witness vectors, got {seen_w_arch}")
 
@@ -1555,6 +1650,30 @@ def check_gate_12_zk_witnesses_and_guilds_recovery() -> list[str]:
     for p in s08_doc["proof_envelopes"]:
         p_val.validate(p)
         seen_p_arch.add(p["process_archetype"])
+        arch_enum_num = {
+            "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE": 1,
+            "PROCESS_ARCHETYPE_THERMAL_BATCH": 2,
+            "PROCESS_ARCHETYPE_ARC_DEPOSITION": 3,
+            "PROCESS_ARCHETYPE_CYCLIC_MECHANICAL": 4,
+        }[p["structured_public_inputs"]["process_archetype"]]
+        tier_enum_num = {
+            "VERIFIED_WORK_MAGNITUDE_TIER_MICRO_10KJ_TO_1MJ": 1,
+            "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ": 2,
+            "VERIFIED_WORK_MAGNITUDE_TIER_HEAVY_50MJ_TO_500MJ": 3,
+            "VERIFIED_WORK_MAGNITUDE_TIER_INDUSTRIAL_500MJ_PLUS": 4,
+        }[p["structured_public_inputs"]["work_magnitude_tier"]]
+        spi = p["structured_public_inputs"]
+        expected_sol = [
+            spi["blinded_epoch_root_fe"],
+            spi["nullifier_hash_fe"],
+            spi["circuit_vk_hash_fe"],
+            spi["policy_or_alloy_commitment_fe"],
+            format(arch_enum_num, "064x"),
+            format(tier_enum_num, "064x"),
+            format(int(spi["target_chain_id"]), "064x"),
+        ]
+        if p["solidity_public_inputs"] != expected_sol:
+            errs.append(f"[Gate 12 M15/M16] solidity_public_inputs[0..6] disagrees with structured_public_inputs in {p['proof_id']}")
         if p["solidity_public_inputs"][0] != p["structured_public_inputs"]["blinded_epoch_root_fe"]:
             errs.append(f"[Gate 12 SPEC-08.2] solidity_public_inputs[0] mismatch in {p['proof_id']}")
         if p["solidity_public_inputs"][1] != p["nullifier_hash_fe"]:
@@ -1578,6 +1697,10 @@ def check_gate_12_zk_witnesses_and_guilds_recovery() -> list[str]:
 
     for sem_e in validate_continuity_and_guild_semantics(s09_doc):
         errs.append(f"[Gate 12 SPEC-09] {sem_e}")
+    ks_prev_seq = int(json.loads((REPO_ROOT / "key_sovereignty.json").read_text(encoding="utf-8"))["policy_sequence"])
+    rec_new_seq = int(s09_doc["continuity_and_transfer_envelopes"][0]["owner_key_recovery"]["new_policy_sequence"])
+    if rec_new_seq != ks_prev_seq + 1:
+        errs.append(f"[Gate 12 RFC2119] new_policy_sequence ({rec_new_seq}) != key_sovereignty.policy_sequence + 1 ({ks_prev_seq + 1})")
 
     # Negative semantic tests on duplicate guardian signers & self-dealing Carfax sale
     bad_dup_guardian = json.loads(json.dumps(s09_doc))
@@ -1729,6 +1852,9 @@ def check_gate_13_whole_ecosystem_gaps_a_through_f() -> list[str]:
     count_sum = cmm["accepted_within_guardband_count"] + cmm["guardband_referee_hold_count"] + cmm["out_of_tolerance_count"]
     if count_sum != cmm["total_characteristics_inspected"] or len(cmm["characteristic_summaries"]) != cmm["total_characteristics_inspected"]:
         errs.append("[Gate 13 Gap-D] CMM characteristic counts do not sum to total_characteristics_inspected")
+    balloons = [int(cs["balloon_number"]) for cs in cmm["characteristic_summaries"]]
+    if len(balloons) != len(set(balloons)):
+        errs.append("[Gate 13 M21] Duplicate AS9102 Form 3 balloon_number in DimensionalInspectionSummary")
     if cmm["guardband_referee_hold_count"] > 0 and cmm["out_of_tolerance_count"] == 0:
         if cmm["overall_disposition"] != "INSPECTION_LOT_DISPOSITION_OPTICAL_REFEREE_GUARDBAND_HOLD":
             errs.append("[Gate 13 Gap-D] Guardband hold count > 0 must escalate overall_disposition to OPTICAL_REFEREE_GUARDBAND_HOLD")
@@ -1888,9 +2014,15 @@ def check_gate_14_standards_and_cryptographic_compliance() -> list[str]:
     off += 17 + 8  # clockInfo (17) + firmwareVersion (8)
     pcr_count = _struct.unpack_from(">I", qt, off)[0]
     off += 4
+    pcr_sha256_0_7_ok = False
     for _ in range(pcr_count):
-        _, sel_sz = _struct.unpack_from(">HB", qt, off)
+        halg, sel_sz = _struct.unpack_from(">HB", qt, off)
+        sel_bytes = qt[off + 3 : off + 3 + sel_sz]
+        if halg == 0x000B and sel_sz >= 1 and (sel_bytes[0] & 0xFF) == 0xFF:
+            pcr_sha256_0_7_ok = True
         off += 3 + sel_sz
+    if pcr_count < 1 or not pcr_sha256_0_7_ok:
+        errs.append("[Gate 14 SEC-03/M26] TPMS_ATTEST must select SHA-256 (0x000b) PCR 0..7 mask (0xff)")
     pcr_dig_len = _struct.unpack_from(">H", qt, off)[0]
     pcr_dig = qt[off + 2 : off + 2 + pcr_dig_len]
     if pcr_dig.hex() != tpm_v["pcr_composite_digest_hex"]:
@@ -1902,8 +2034,8 @@ def check_gate_14_standards_and_cryptographic_compliance() -> list[str]:
     if len(ad_b) < 37 or ad_b[:32] != hashlib.sha256(fido_v["rp_id"].encode("utf-8")).digest():
         errs.append("[Gate 14 STD-03] WebAuthn rpIdHash or length invalid")
     flags_b, sign_cnt = _struct.unpack_from(">BI", ad_b, 32)
-    if (flags_b & 0x05) != 0x05 or sign_cnt != fido_v["fido2_sign_count"]:
-        errs.append("[Gate 14 STD-03] WebAuthn UP (0x01) + UV (0x04) AAL3 flags or signCount invalid")
+    if (flags_b & 0x1D) != 0x05 or sign_cnt != fido_v["fido2_sign_count"]:
+        errs.append("[Gate 14 SEC-04] WebAuthn AAL3 hardware-bound flags invalid (require UP=1, UV=1, BE=0, BS=0)")
     cd_obj = json.loads(fido_v["client_data_json_utf8"])
     exp_chal = _b64.urlsafe_b64encode(
         hashlib.sha256(
@@ -1912,8 +2044,8 @@ def check_gate_14_standards_and_cryptographic_compliance() -> list[str]:
             + bytes.fromhex(fido_v["shift_session_binding_digest"])
         ).digest()
     ).rstrip(b"=").decode("ascii")
-    if cd_obj.get("type") != "webauthn.get" or cd_obj.get("challenge") != exp_chal:
-        errs.append("[Gate 14 STD-03] WebAuthn clientDataJSON challenge binding mismatch")
+    if cd_obj.get("type") != "webauthn.get" or cd_obj.get("challenge") != exp_chal or not str(cd_obj.get("origin", "")).startswith("https://") or cd_obj.get("crossOrigin") is not False:
+        errs.append("[Gate 14 SEC-04] WebAuthn clientDataJSON challenge, https origin, or crossOrigin check failed")
 
     # Live asymmetric cryptographic signature checks via `cryptography` when installed
     try:
@@ -1933,8 +2065,8 @@ def check_gate_14_standards_and_cryptographic_compliance() -> list[str]:
 
         ed_pk = _ed.Ed25519PublicKey.from_public_bytes(ed_pk_b)
         ed_pk.verify(bytes.fromhex(ed_v["signature_64_hex"]), bytes.fromhex(ed_v["message_hex"]))
-    except ImportError:
-        pass
+    except ImportError as exc:
+        errs.append(f"[Gate 14 Crypto] cryptography package required (fail-closed): {exc}")
     except Exception as exc:
         errs.append(f"[Gate 14 Crypto] Real asymmetric signature verification failed: {exc}")
 
@@ -1978,6 +2110,8 @@ def check_gate_14_standards_and_cryptographic_compliance() -> list[str]:
     # 14G. STD-07: W3C VC Data Model v2.0 (15 May 2025 Rec) Validation + DataIntegrityProof Verification
     vc_doc = vec["w3c_vc_v2_espr_dpp_credential"]
     Draft202012Validator(schemas["schemas/credentials/w3c_vc_v2_credential.schema.json"], registry=registry).validate(vc_doc)
+    if "validUntil" in vc_doc and vc_doc["validUntil"] <= vc_doc["validFrom"]:
+        errs.append("[Gate 14 M22] W3C VC v2.0 validUntil must be strictly after validFrom")
     dpp_ctx_txt = (REPO_ROOT / "schemas" / "credentials" / "sigil_vc_v2_dpp.jsonld").read_text(encoding="utf-8")
     if "2018/credentials" in dpp_ctx_txt:
         errs.append("[Gate 14 STD-07] Legacy 2018 VC v1 namespace found in sigil_vc_v2_dpp.jsonld")

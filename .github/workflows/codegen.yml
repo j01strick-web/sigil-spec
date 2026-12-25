@@ -126,6 +126,8 @@ jobs:
           set -euo pipefail
           "$RUNNER_TEMP/venv/bin/python" scripts/zk_schema_lint.py --check
           "$RUNNER_TEMP/venv/bin/python" scripts/verify_spec.py
+          "$RUNNER_TEMP/venv/bin/python" scripts/test_mutations.py
+          "$RUNNER_TEMP/venv/bin/python" scripts/test_fuzz_properties.py
           "$RUNNER_TEMP/venv/bin/python" scripts/ci_verify.py
           sha256sum -c SHA256SUMS
           git diff --exit-code
