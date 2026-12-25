@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
 """
-Zero-G-Code-Leakage, Prime-Field-Element & ONC-V3-08 ABI Binding Validator (SPEC-08.2, SEC-06, RT-07, RT2-06 & RT3-04 — v0.5.4).
+Zero-G-Code-Leakage, Prime-Field-Element & ONC-V3-08 ABI Binding Validator (SPEC-08.2, SEC-06, RT-07, RT2-06, RT3-04 & RT4-04 — v0.5.6).
 """
 
 from __future__ import annotations
@@ -39,17 +39,11 @@ FORBIDDEN_ZK_KEY_PATTERNS = [
 ]
 
 FORBIDDEN_GCODE_VALUE_PATTERNS = [
-    # Spaced, compact whitespace-free (`N10G01X12.4`), leading-dot inch (`G01 X.500`), arc-offset (`G2I12.5J0`), & Siemens `X=` G00-G03
     re.compile(rf"(?:^|[^A-Za-z_])G0?[0-3]\s*[XYZABCIJKUW]\s*=?\s*{NUM_PAT}", re.IGNORECASE),
-    # Spaced or compact 3-axis milling modal coordinates (`X12.4 Y-4.1`, `X.500 Y-.250`, `X12.405Y-4.112Z-0.500`)
     re.compile(rf"(?:^|[^A-Za-z0-9_])X\s*=?\s*{NUM_PAT}\s*Y\s*=?\s*{NUM_PAT}(?:\s*[ZF]\s*=?\s*{NUM_PAT}|\s|$)", re.IGNORECASE),
-    # 2-Axis CNC Lathe turning contours (`X20.0 Z0.0 F0.15` or multi-line `X25.0 Z-2.5` or `X=12.405 Z=-30.200 F=0.18`)
     re.compile(rf"(?:^|[^A-Za-z0-9_])X\s*=?\s*{NUM_PAT}\s*Z\s*=?\s*{NUM_PAT}(?:\s*F\s*=?\s*{NUM_PAT}|\s*\n\s*X\s*=?\s*{NUM_PAT}\s*Z\s*=?\s*{NUM_PAT})", re.IGNORECASE),
-    # CNC Lathe roughing/finishing/threading cycles (`G70`–`G76`) and milling drilling/tapping canned cycles (`G81`–`G89`)
     re.compile(rf"(?:^|[^A-Za-z_])G(?:7[0-6]|8[1-9])\s*[XYZUWPRQF]\s*=?\s*{NUM_PAT}", re.IGNORECASE),
-    # 5-axis rotary TCP blocks (`A-15.250 C182.400 F1200`)
     re.compile(rf"(?:^|[^A-Za-z0-9_])[ABC]\s*=?\s*{NUM_PAT}\s+[ABCFS]\s*=?\s*{NUM_PAT}", re.IGNORECASE),
-    # Fanuc Custom Macro B parametric toolpaths (`#100=12.405 ... WHILE[#100LT50]DO1`)
     re.compile(rf"#\d{{3,4}}\s*=\s*{NUM_PAT}[\s\S]{{0,120}}(?:WHILE\s*\[|DO\s*[1-3]\b|GOTO\s*\d|#\d{{3,4}}\s*=\s*{NUM_PAT})", re.IGNORECASE),
     re.compile(r"\bN\d{2,5}\s*G\d{1,3}\b", re.IGNORECASE),
     re.compile(r"(?:^|\n)\s*%\s*\n\s*O\d{3,5}\b"),
@@ -59,12 +53,16 @@ FORBIDDEN_GCODE_VALUE_PATTERNS = [
     re.compile(r"\bG43\s*H\d{1,3}\b", re.IGNORECASE),
     re.compile(r"\b(?:BLK\s+FORM|TOOL\s+CALL|CYCLE800|TRAORI)\b", re.IGNORECASE),
     re.compile(r"\bM0?[35689]\b.*\bS\d{3,5}\b", re.IGNORECASE),
-    # ISO 10303-21 STEP, IGES 80-col (`S      1` / `G      1`), ASCII STL, Wavefront OBJ & AutoCAD DXF
     re.compile(r"ISO-10303-21|HEADER;\s*FILE_DESCRIPTION", re.IGNORECASE),
     re.compile(r"(?m)^.{72}[SGDP]\s*\d+\s*$"),
     re.compile(r"\bfacet\s+normal\b[\s\S]{0,160}\bvertex\s+[-+]?(?:\d|\.\d)", re.IGNORECASE),
     re.compile(r"(?:^|\n)\s*v\s+[-+]?\d+\.\d+\s+[-+]?\d+\.\d+\s+[-+]?\d+\.\d+"),
     re.compile(r"(?:^|\n)\s*0\s*\n\s*SECTION\s*\n\s*2\s*\n\s*(?:ENTITIES|BLOCKS)\b", re.IGNORECASE),
+    re.compile(rf"<path\b[^>]*\bd\s*=\s*['\"]\s*[Mm]\s*{NUM_PAT}[\s,]+{NUM_PAT}[\s,]*[LlHhVvCcQqAa]\s*{NUM_PAT}", re.IGNORECASE),
+    re.compile(r"%FSLA[XY]\d{2}[XY]\d{2}\*%|X[-+]?\d{4,}Y[-+]?\d{4,}D0[1-3]\*", re.IGNORECASE),
+    re.compile(rf"\b(?:GOTO|GODLTA|FEDRAT|RAPID|CUTTER)\s*/\s*{NUM_PAT}(?:\s*,\s*{NUM_PAT}){{1,5}}", re.IGNORECASE),
+    re.compile(r"\b(?:difference|union|intersection)\s*\(\s*\)\s*\{[\s\S]{0,200}\b(?:cylinder|cube|sphere|polyhedron|translate|rotate|linear_extrude)\s*\(", re.IGNORECASE),
+    re.compile(r'"meshes"\s*:\s*\[[\s\S]{0,200}"primitives"\s*:\s*\[[\s\S]{0,200}"POSITION"|<mesh\b[\s\S]{0,160}<vertices\b', re.IGNORECASE),
 ]
 
 PRIVATE_ONLY_WITNESS_KEYS = {
@@ -94,7 +92,8 @@ def loads_strict_json(text: str) -> Any:
 
 
 def _fold_unicode_for_matching(s: str) -> str:
-    cleaned = ZERO_WIDTH_RE.sub("", s)
+    cleaned = s.replace("\r\n", "\n").replace("\r", "\n")
+    cleaned = ZERO_WIDTH_RE.sub("", cleaned)
     if "\\u" in cleaned:
         cleaned = UNICODE_ESCAPE_RE.sub(lambda m: chr(int(m.group(1), 16)), cleaned)
     nfkc = unicodedata.normalize("NFKC", cleaned)
@@ -122,7 +121,6 @@ def _matches_gcode_pattern(s: str) -> bool:
     for vpat in FORBIDDEN_GCODE_VALUE_PATTERNS:
         if vpat.search(s):
             return True
-    # Also test with inline `;...` and `(...)` NC comments stripped so `G1 ;rough\n X12.4 Y-4.1` cannot evade detection
     if ";" in s or "(" in s:
         stripped_nc = INLINE_NC_COMMENT_RE.sub(" ", s)
         for vpat in FORBIDDEN_GCODE_VALUE_PATTERNS:
@@ -133,7 +131,8 @@ def _matches_gcode_pattern(s: str) -> bool:
 
 def _extract_raw_or_compressed_utf8(raw_bytes: bytes, tag: str) -> list[tuple[str, str]]:
     res: list[tuple[str, str]] = []
-    # 1. Size-capped gzip (`1f 8b`) or zlib (`78 01/5e/9c/da`) stream inspection (capped at 64 KB)
+    if len(raw_bytes) >= 4 and raw_bytes[:4] in (b"\x28\xb5\x2f\xfd", b"\x04\x22\x4d\x18"):
+        res.append((f"{tag}+OpaqueCompressedBlob", "G01 X0 Y0 Z0"))
     if len(raw_bytes) >= 4 and (raw_bytes[:2] == b"\x1f\x8b" or (raw_bytes[0] == 0x78 and raw_bytes[1] in (0x01, 0x5E, 0x9C, 0xDA))):
         wbits = 31 if raw_bytes[:2] == b"\x1f\x8b" else 15
         try:
@@ -145,7 +144,6 @@ def _extract_raw_or_compressed_utf8(raw_bytes: bytes, tag: str) -> list[tuple[st
                 res.append((f"{tag}+Gzip/Zlib", _fold_unicode_for_matching(decomp.decode("utf-8", errors="ignore"))))
         except Exception:
             pass
-    # 2. Size-capped bzip2 (`BZh`) stream inspection (capped at 64 KB — RT3-04)
     if len(raw_bytes) >= 4 and raw_bytes[:3] == b"BZh":
         try:
             bzd = bz2.BZ2Decompressor()
@@ -156,7 +154,6 @@ def _extract_raw_or_compressed_utf8(raw_bytes: bytes, tag: str) -> list[tuple[st
                 res.append((f"{tag}+Bzip2", _fold_unicode_for_matching(decomp.decode("utf-8", errors="ignore"))))
         except Exception:
             pass
-    # 3. Size-capped xz/lzma (`\xfd7zXZ\x00` or `\x5d\x00\x00`) stream inspection (capped at 64 KB — RT3-04)
     if len(raw_bytes) >= 6 and (raw_bytes[:6] == b"\xfd7zXZ\x00" or raw_bytes[:3] == b"\x5d\x00\x00"):
         try:
             lzd = lzma.LZMADecompressor()
@@ -167,7 +164,6 @@ def _extract_raw_or_compressed_utf8(raw_bytes: bytes, tag: str) -> list[tuple[st
                 res.append((f"{tag}+Lzma", _fold_unicode_for_matching(decomp.decode("utf-8", errors="ignore"))))
         except Exception:
             pass
-    # 4. Direct UTF-8 text
     try:
         txt = raw_bytes.decode("utf-8")
         res.append((tag, _fold_unicode_for_matching(txt)))
@@ -210,7 +206,6 @@ def _decode_candidates_one_layer(folded: str) -> list[tuple[str, str]]:
             except Exception:
                 pass
 
-    # RFC 1924 Base85 / Adobe Ascii85 decoding (RT3-04)
     if (
         len(folded) >= 15
         and not any(ch.isspace() for ch in folded)
@@ -255,6 +250,21 @@ def _is_coordinate_point_dict(d: Any) -> bool:
     return axis_hits >= 2
 
 
+def _is_numeric_coordinate_tuple_matrix(lst: list[Any]) -> bool:
+    """Detects >= 3 nested numeric [x, y] or [x, y, z] polyline/mesh coordinate tuples (RT4-04)."""
+    if len(lst) < 3:
+        return False
+    first_len = len(lst[0]) if isinstance(lst[0], list) else -1
+    if first_len not in (2, 3):
+        return False
+    for row in lst:
+        if not isinstance(row, list) or len(row) != first_len:
+            return False
+        if not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in row):
+            return False
+    return True
+
+
 def lint_json_object(
     obj: Any,
     scalar_field: str = "ZK_SCALAR_FIELD_BN254_FR",
@@ -295,7 +305,9 @@ def lint_json_object(
                             errs.extend(check_field_element_hex(item, active_field, f"{nxt_path}[{idx}]"))
                 stack.append((v, active_field, nxt_path, depth + 1))
         elif isinstance(cur_obj, list):
-            if (
+            if _is_numeric_coordinate_tuple_matrix(cur_obj):
+                errs.append(f"[ZK Coordinate Matrix Leak] Numeric 2D/3D polyline or mesh tuple array detected at {cur_path} (RT4-04)")
+            elif (
                 len(cur_obj) >= 12
                 and all(isinstance(x, int) and not isinstance(x, bool) and (x in (9, 10, 13) or 32 <= x <= 126) for x in cur_obj)
             ):
@@ -408,7 +420,7 @@ def main() -> int:
             for e in errs:
                 print(f"  - {e}", file=sys.stderr)
             return 1
-        print("[ZK LINT OK] Zero G-code/CAD leaks (milling, 2-axis lathe, leading-dot, Macro B, Base85, gzip/bz2/lzma & XYZ-dicts), prime bounds & ABI verified.")
+        print("[ZK LINT OK] Zero G-code/CAD leaks (milling, 2-axis lathe, SVG/Gerber/APT/OpenSCAD/glTF, Base85, gzip/bz2/lzma/zstd & XYZ-matrices), prime bounds & ABI verified.")
         return 0
 
     target = Path(args.scan_json)

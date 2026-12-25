@@ -100,11 +100,13 @@
         },
         "supercap_available_energy_j": {
           "type": "number",
-          "exclusiveMinimum": 0.0
+          "exclusiveMinimum": 0.0,
+          "maximum": 1000000000000000.0
         },
         "retract_consumed_energy_j": {
           "type": "number",
-          "exclusiveMinimum": 0.0
+          "exclusiveMinimum": 0.0,
+          "maximum": 1000000000000000.0
         },
         "z_retract_displacement_m": {
           "type": "number",
@@ -213,6 +215,47 @@
         "required": [
           "robot_safety_telemetry"
         ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "actuation_response": {
+            "const": "PHYSICAL_ACTUATION_RESPONSE_KERS_G10_6_Z_RETRACT"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "kers_telemetry"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "robot_safety_telemetry"
+        ],
+        "properties": {
+          "robot_safety_telemetry": {
+            "properties": {
+              "cip_safety_or_profisafe_black_channel_healthy": {
+                "const": false
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "actuation_response": {
+            "enum": [
+              "PHYSICAL_ACTUATION_RESPONSE_SAFE_TORQUE_OFF_STO",
+              "PHYSICAL_ACTUATION_RESPONSE_SAFETY_LIMITED_SPEED_SLS",
+              "PHYSICAL_ACTUATION_RESPONSE_ZERO_ENERGY_POSE_COLLAPSE"
+            ]
+          }
+        }
       }
     }
   ]

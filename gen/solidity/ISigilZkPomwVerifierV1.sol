@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// DO NOT EDIT — Deterministically generated from abi/ISigilZkPomwVerifierV1.abi.json (sigil-spec 0.5.5).
+// DO NOT EDIT — Deterministically generated from abi/ISigilZkPomwVerifierV1.abi.json (sigil-spec 0.5.6).
 pragma solidity ^0.8.24;
 
 interface ISigilZkPomwVerifierV1 {

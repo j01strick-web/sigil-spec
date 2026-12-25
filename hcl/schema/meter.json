@@ -170,7 +170,8 @@
         },
         "frequency_tracking_max_hz": {
           "type": "number",
-          "minimum": 63.0
+          "minimum": 63.0,
+          "maximum": 100000000.0
         },
         "supports_600v_canadian_industrial": {
           "type": "boolean"
@@ -319,7 +320,8 @@
         },
         "galvanic_isolation_vrms": {
           "type": "number",
-          "minimum": 2500.0
+          "minimum": 2500.0,
+          "maximum": 1000000.0
         }
       }
     },
@@ -346,7 +348,8 @@
         },
         "operating_temp_max_k": {
           "type": "number",
-          "minimum": 338.15
+          "minimum": 338.15,
+          "maximum": 5000.0
         }
       }
     },

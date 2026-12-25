@@ -86,11 +86,13 @@
           },
           "modeled_expected_energy_j": {
             "type": "number",
-            "exclusiveMinimum": 0.0
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000000000.0
           },
           "observed_electrical_energy_j": {
             "type": "number",
-            "minimum": 0.0
+            "minimum": 0.0,
+            "maximum": 1000000000000000.0
           },
           "energy_deficit_ratio": {
             "type": "number",
@@ -112,7 +114,92 @@
               "VAULT_OT_AIRLOCK_ISOLATED_RANSOMWARE"
             ]
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "injected_condition": {
+                  "const": "HONEST_PRODUCTION_LOAD"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "expected_system_verdict": {
+                  "const": "POMW_ACCEPTED_WITHIN_8PCT_TOLERANCE"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "injected_condition": {
+                  "enum": [
+                    "AIR_CUT_ZERO_MRR_SPOOF",
+                    "DRY_CYCLE_HEATER_OFF_SPOOF"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "expected_system_verdict": {
+                  "const": "POMW_REJECTED_ANTI_SYBIL_ENERGY_DEFICIT"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "injected_condition": {
+                  "const": "SPINDLE_24KRPM_OVERLOAD_CRASH"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "expected_system_verdict": {
+                  "const": "EDGE_REFLEX_FEED_HOLD_CONTAINED_UNDER_5MS"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "injected_condition": {
+                  "const": "KERS_DC_BUS_BLACKOUT_SAG"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "expected_system_verdict": {
+                  "const": "EDGE_REFLEX_KERS_Z_RETRACT_UNDER_10MS"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "injected_condition": {
+                  "const": "RANSOMWARE_HIGH_ENTROPY_PARAM_WIPE"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "expected_system_verdict": {
+                  "const": "VAULT_OT_AIRLOCK_ISOLATED_RANSOMWARE"
+                }
+              }
+            }
+          }
+        ]
       }
     }
   }

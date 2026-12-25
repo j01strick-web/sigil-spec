@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic Universal Evidence-Graph & Statutory Effectivity Window Vectors (SPEC-10.1 & SPEC-10.2)",
-  "spec_version": "0.5.5",
+  "spec_version": "0.5.6",
   "evidence_graph_bundle": {
     "@context": "https://sigilprotocol.org/schemas/rulepack/evidence_graph.jsonld",
     "type": "EvidenceGraphBundle",
@@ -20,7 +20,7 @@
         "content_sha256": "1010101010101010101010101010101010101010101010101010101010101010",
         "observed_unix_ms": 1798150000000,
         "time_uncertainty_ms": 4,
-        "hardware_signer_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "hardware_signer_fingerprint": "35709516bb50c3690e1ffe5ac4df69ec7886f8174d0a9fd998dc567b8a4356fd",
         "epoch_commitment_root": "5151515151515151515151515151515151515151515151515151515151515151",
         "si_metrics": {
           "mass_kg": 39.5
@@ -32,7 +32,7 @@
         "content_sha256": "2020202020202020202020202020202020202020202020202020202020202020",
         "observed_unix_ms": 1798153200000,
         "time_uncertainty_ms": 4,
-        "hardware_signer_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+        "hardware_signer_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
         "epoch_commitment_root": "5252525252525252525252525252525252525252525252525252525252525252",
         "si_metrics": {
           "energy_j": 6660000.0,
@@ -46,7 +46,7 @@
         "content_sha256": "bbd43360f6ea39f3313f0b3d4bf23ede5b34933f008c206dfdca8cd3ce084e69",
         "observed_unix_ms": 1798153000000,
         "time_uncertainty_ms": 4,
-        "hardware_signer_fingerprint": "8181818181818181818181818181818181818181818181818181818181818181",
+        "hardware_signer_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
         "epoch_commitment_root": "5252525252525252525252525252525252525252525252525252525252525252",
         "si_metrics": {
           "golden_image_clean": true
@@ -58,7 +58,7 @@
         "content_sha256": "3030303030303030303030303030303030303030303030303030303030303030",
         "observed_unix_ms": 1798156800000,
         "time_uncertainty_ms": 4,
-        "hardware_signer_fingerprint": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+        "hardware_signer_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
         "epoch_commitment_root": "5353535353535353535353535353535353535353535353535353535353535353",
         "si_metrics": {
           "temperature_k": 293.25,
@@ -72,7 +72,7 @@
         "content_sha256": "e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4",
         "observed_unix_ms": 1798156800000,
         "time_uncertainty_ms": 4,
-        "hardware_signer_fingerprint": "e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3",
+        "hardware_signer_fingerprint": "0e2bd55e154a4c3f01f2d07ceec1bf1e0173cd63e1b6b098110431cdb7a88990",
         "epoch_commitment_root": "5353535353535353535353535353535353535353535353535353535353535353",
         "si_metrics": {}
       }
@@ -140,7 +140,7 @@
       "patch": 0
     },
     "pack_bundle_merkle_root": "04152907e5314fb38276749c5e216b0e21f33e2e0eef4fa3b8c55e5d59008eb9",
-    "evidence_graph_sha256": "b7533ddfd24c22d26a326fbc3d0fef733ee64f53fdd4a2b0162c2edb3560f3d1",
+    "evidence_graph_sha256": "0e3ebc046d4dd5c83b2a89f9a6656846cea33f85e54e241e96c7e6277d1d7a38",
     "evaluated_time": {
       "observed_unix_ms": 1798156800000,
       "monotonic_uptime_ms": 86400000,
@@ -161,7 +161,7 @@
     "evaluator_signature": {
       "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
       "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
-      "signature_hex": "bb9752a92918bdab598e026ecbe592decc01b66210982a5c2047fe29a94e4fb674413b50a4b1015048b83dff7678d449f37e4fc9ea46c81102a2133759a075a5"
+      "signature_hex": "ea8fc7d978f36a92dcf72e85ffca661728d107decbdef69287d9de49048d55547f589ae749534b217490b06f4e027843ff2664cc614db81fe15d27fd0bbe41f8"
     }
   }
 }

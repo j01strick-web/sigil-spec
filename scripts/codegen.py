@@ -2811,7 +2811,23 @@ allow_settlement_proof if {{
   input.sync_source in trusted_sync_sources
   input.holdover_elapsed_ms <= max_island_mode_holdover_ms
   input.time_uncertainty_ms <= input.configured_max_uncertainty_ms
+  valid_optional_holdover_sync_delta
   valid_catchup_decision
+}}
+
+valid_optional_holdover_sync_delta if {{
+  not crypto_primitives.has_field(input, "observed_unix_ms")
+}}
+
+valid_optional_holdover_sync_delta if {{
+  not crypto_primitives.has_field(input, "last_authenticated_sync_unix_ms")
+}}
+
+valid_optional_holdover_sync_delta if {{
+  is_number(input.observed_unix_ms)
+  is_number(input.last_authenticated_sync_unix_ms)
+  input.observed_unix_ms >= input.last_authenticated_sync_unix_ms
+  abs((input.observed_unix_ms - input.last_authenticated_sync_unix_ms) - input.holdover_elapsed_ms) <= 1000
 }}
 
 valid_catchup_decision if {{
@@ -2912,6 +2928,9 @@ allow_golden_image if {{
   input.retention.zero_part_program_gcode_included == true
   input.retention.retain_until_unix_ms > input.captured_time.observed_unix_ms
   input.tpm_binding.tpm_clock_safe == true
+  input.tpm_binding.tpm_ak_fingerprint == input.vault_ipc_asset.hardware_key_fingerprint
+  input.tpm_binding.tpm_quote_signature.signer_key_fingerprint == input.tpm_binding.tpm_ak_fingerprint
+  input.tpm_binding.tpm_ek_fingerprint != input.tpm_binding.tpm_ak_fingerprint
   count(input.tree_entries) >= 1
   crypto_primitives.valid_canonical_signature(input.tpm_binding.tpm_quote_signature)
 }}
@@ -2922,6 +2941,11 @@ allow_param_drift_alert if {{
   input.vault_ipc_asset.deployment_mode == "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT"
   input.baseline_tree_merkle_root != input.observed_tree_merkle_root
   input.total_mutated_bytes >= 1
+  is_array(input.diff_hunks)
+  count(input.diff_hunks) >= 1
+  every hunk in input.diff_hunks {{
+    is_number(hunk.observed_shannon_entropy_bpb)
+  }}
   input.vault_hardware_signature.signer_key_fingerprint == input.vault_ipc_asset.hardware_key_fingerprint
   crypto_primitives.valid_canonical_signature(input.vault_hardware_signature)
   valid_maintenance_authorization
@@ -3042,6 +3066,7 @@ valid_optional_blinded_proof_id if {{
 }}
 
 valid_optional_blinded_proof_id if {{
+  is_string(input.proof_id)
   not regex.match("[0-9a-fA-F]{{8}}-[0-9a-fA-F]{{4}}-7[0-9a-fA-F]{{3}}-[89abAB][0-9a-fA-F]{{3}}-[0-9a-fA-F]{{12}}", input.proof_id)
 }}
 
@@ -3125,12 +3150,15 @@ min_recovery_timelock_s := 86400
 default allow_guild_clearing_bid := false
 
 allow_guild_clearing_bid if {{
+  is_string(input.bid_id)
   not regex.match("[0-9a-fA-F]{{8}}-[0-9a-fA-F]{{4}}-7[0-9a-fA-F]{{3}}-[89abAB][0-9a-fA-F]{{3}}-[0-9a-fA-F]{{12}}", input.bid_id)
   input.k_anonymity_cohort.anonymity_set_size_k >= min_k_anonymity
   regex.match("^[0-9bcdefghjkmnpqrstuvwxyz]{{2,4}}$", input.k_anonymity_cohort.coarse_region_geohash_prefix)
   input.window_latest_completion_unix_ms > input.window_earliest_start_unix_ms
   (input.window_earliest_start_unix_ms % 3600000) == 0
   (input.window_latest_completion_unix_ms % 3600000) == 0
+  input.bid_scoped_nullifier_verified == true
+  crypto_primitives.valid_pallas_fe(input.historical_capacity_nullifier_fe)
   crypto_primitives.valid_canonical_signature(input.bidder_ephemeral_signature)
   valid_tier_a_dual_qualification
 }}
@@ -3180,13 +3208,30 @@ allow_owner_recovery if {{
   input.total_guardians_n <= 15
   input.contestation_timelock_s >= min_recovery_timelock_s
   count(input.guardian_approvals) >= input.threshold_m
-  unique_valid_guardian_fps := {{ga.guardian_public_key_fingerprint |
+  valid_guardian_approvals := [ga |
     some ga in input.guardian_approvals
+    is_string(ga.guardian_id)
     ga.guardian_signature.signer_key_fingerprint == ga.guardian_public_key_fingerprint
     crypto_primitives.valid_canonical_signature(ga.guardian_signature)
-  }}
+    valid_guardian_approval_timestamp(ga)
+  ]
+  unique_valid_guardian_fps := {{ga.guardian_public_key_fingerprint | some ga in valid_guardian_approvals}}
+  unique_valid_guardian_ids := {{ga.guardian_id | some ga in valid_guardian_approvals}}
+  unique_valid_guardian_sigs := {{ga.guardian_signature.signature_hex | some ga in valid_guardian_approvals}}
   count(unique_valid_guardian_fps) >= input.threshold_m
+  count(unique_valid_guardian_ids) >= input.threshold_m
+  count(unique_valid_guardian_sigs) >= input.threshold_m
   input.lost_or_rotating_owner_key_fingerprint != input.replacement_owner_key_fingerprint
+}}
+
+valid_guardian_approval_timestamp(_) if {{
+  not crypto_primitives.has_field(input, "effective_after_unix_ms")
+}}
+
+valid_guardian_approval_timestamp(ga) if {{
+  is_number(input.effective_after_unix_ms)
+  is_number(ga.signed_at_unix_ms)
+  ga.signed_at_unix_ms < input.effective_after_unix_ms
 }}
 
 default allow_dead_tpm_rotation := false
@@ -3220,14 +3265,39 @@ allow_edge_reflex_event if {{
   input.hardware_signature.signer_key_fingerprint == input.vault_or_cell_asset.hardware_key_fingerprint
   crypto_primitives.valid_canonical_signature(input.hardware_signature)
   valid_optional_kers_energy
+  valid_optional_robot_safety_telemetry
 }}
 
 valid_optional_kers_energy if {{
   not crypto_primitives.has_field(input, "kers_telemetry")
+  input.trigger_kind != "REFLEX_TRIGGER_KIND_DC_BUS_KERS_BLACKOUT_RETRACT"
+  input.actuation_response != "PHYSICAL_ACTUATION_RESPONSE_KERS_G10_6_Z_RETRACT"
 }}
 
 valid_optional_kers_energy if {{
   input.kers_telemetry.retract_consumed_energy_j < input.kers_telemetry.supercap_available_energy_j
+}}
+
+robot_failsafe_responses := {{
+  "PHYSICAL_ACTUATION_RESPONSE_SAFE_TORQUE_OFF_STO",
+  "PHYSICAL_ACTUATION_RESPONSE_SAFETY_LIMITED_SPEED_SLS",
+  "PHYSICAL_ACTUATION_RESPONSE_ZERO_ENERGY_POSE_COLLAPSE",
+}}
+
+valid_optional_robot_safety_telemetry if {{
+  not crypto_primitives.has_field(input, "robot_safety_telemetry")
+  not (input.trigger_kind in {{"REFLEX_TRIGGER_KIND_ROBOT_SSM_SLS_OR_STO_ZONE_BREACH", "REFLEX_TRIGGER_KIND_HUMANOID_ZERO_ENERGY_POSE_COLLAPSE"}})
+}}
+
+valid_optional_robot_safety_telemetry if {{
+  rt := input.robot_safety_telemetry
+  rt.cip_safety_or_profisafe_black_channel_healthy == true
+  rt.observed_human_separation_m >= rt.required_protective_separation_sp_m
+}}
+
+valid_optional_robot_safety_telemetry if {{
+  crypto_primitives.has_field(input, "robot_safety_telemetry")
+  input.actuation_response in robot_failsafe_responses
 }}
 
 default allow_cmm_inspection := false
@@ -3237,7 +3307,23 @@ allow_cmm_inspection if {{
   input.instrument_metrology.calibration_status in ["CALIBRATION_STATUS_VALID", "CALIBRATION_STATUS_EXPIRING_WARNING"]
   (input.accepted_within_guardband_count + input.guardband_referee_hold_count + input.out_of_tolerance_count) == input.total_characteristics_inspected
   valid_cmm_disposition_consistency
+  valid_optional_cmm_balloon_tallies
   crypto_primitives.valid_canonical_signature(input.inspector_or_cmm_signature)
+}}
+
+valid_optional_cmm_balloon_tallies if {{
+  not crypto_primitives.has_field(input, "characteristic_summaries")
+}}
+
+valid_optional_cmm_balloon_tallies if {{
+  is_array(input.characteristic_summaries)
+  count(input.characteristic_summaries) == input.total_characteristics_inspected
+  acc_n := count([cs | some cs in input.characteristic_summaries; cs.characteristic_disposition == "INSPECTION_LOT_DISPOSITION_ACCEPTED_WITHIN_GUARDBAND"; cs.remaining_guardband_margin_m > 0])
+  hold_n := count([cs | some cs in input.characteristic_summaries; cs.characteristic_disposition == "INSPECTION_LOT_DISPOSITION_OPTICAL_REFEREE_GUARDBAND_HOLD"])
+  oot_n := count([cs | some cs in input.characteristic_summaries; cs.characteristic_disposition in {{"INSPECTION_LOT_DISPOSITION_MRB_QUARANTINE_REWORK_OR_SCRAP", "INSPECTION_LOT_DISPOSITION_REJECTED_EXPIRED_GAGE_LOCKOUT"}}])
+  acc_n == input.accepted_within_guardband_count
+  hold_n == input.guardband_referee_hold_count
+  oot_n == input.out_of_tolerance_count
 }}
 
 valid_cmm_disposition_consistency if {{
@@ -3298,6 +3384,16 @@ valid_optional_webauthn_aal3_flags if {{
   count(input.authenticator_data_hex) >= 74
   regex.match("^[0-9a-f]+$", input.authenticator_data_hex)
   regex.match("^[02468ace][57]$", substring(input.authenticator_data_hex, 64, 2))
+  valid_optional_webauthn_rpid_hash
+}}
+
+valid_optional_webauthn_rpid_hash if {{
+  not crypto_primitives.has_field(input, "relying_party_id")
+}}
+
+valid_optional_webauthn_rpid_hash if {{
+  is_string(input.relying_party_id)
+  substring(input.authenticator_data_hex, 0, 64) == crypto.sha256(input.relying_party_id)
 }}
 
 default allow_edge_ota_install := false
@@ -3341,9 +3437,18 @@ default allow_machine_state_bridge := false
 
 allow_machine_state_bridge if {{
   input.previous_state_dwell_s >= 0
+  valid_optional_state_transition
   count(input.active_protocol_mappings) >= 1
   input.gateway_signature.signer_key_fingerprint == input.asset.hardware_key_fingerprint
   crypto_primitives.valid_canonical_signature(input.gateway_signature)
+}}
+
+valid_optional_state_transition if {{
+  not crypto_primitives.has_field(input, "previous_state")
+}}
+
+valid_optional_state_transition if {{
+  input.previous_state != input.current_state
 }}
 """
 
@@ -3628,6 +3733,64 @@ test_zk_guild_and_ecosystem_guards if {{
       "signer_key_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "signature_hex": canon_low_s_sig.signature_hex,
     }},
+  }}
+  # RT7-01: Omitting diff_hunks or passing [] MUST NOT bypass ransomware lockout via negation-as-failure
+  not vault_drift_guard.allow_param_drift_alert with input as {{
+    "vault_ipc_asset": {{"deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT", "hardware_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}},
+    "baseline_tree_merkle_root": "1111111111111111111111111111111111111111111111111111111111111111",
+    "observed_tree_merkle_root": "2222222222222222222222222222222222222222222222222222222222222222",
+    "total_mutated_bytes": 1024,
+    "authorized_maintenance_window_active": false,
+    "severity": "DRIFT_SEVERITY_WARN_NON_CRITICAL_SETTING",
+    "recommended_containment": "VAULT_CONTAINMENT_ACTION_LOG_AND_ALERT_ONLY",
+    "diff_hunks": [],
+    "vault_hardware_signature": canon_low_s_sig,
+  }}
+  # RT4-05: WebAuthn rpIdHash mismatch MUST be rejected in Rego
+  not safety_hitl_and_ota_guard.allow_mcp_copilot_commit with input as {{
+    "autonomous_unapproved_write_prohibited": true,
+    "fido2_authenticator_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "fido2_hardware_signature": canon_low_s_sig,
+    "approved_at_unix_ms": 1000,
+    "shift_bound_expires_unix_ms": 5000,
+    "relying_party_id": "mrp.sigilprotocol.org",
+    "authenticator_data_hex": "00000000000000000000000000000000000000000000000000000000000000000500000001",
+  }}
+  # RT6-03: Dead PROFIsafe black-channel without STO/SLS/PoseCollapse MUST be rejected
+  not safety_hitl_and_ota_guard.allow_edge_reflex_event with input as {{
+    "behind_certified_physical_safety_relays": true,
+    "sense_to_actuate_latency_s": 0.002,
+    "configured_latency_budget_s": 0.005,
+    "observed_threshold_ratio": 1.2,
+    "trigger_kind": "REFLEX_TRIGGER_KIND_ROBOT_SSM_SLS_OR_STO_ZONE_BREACH",
+    "actuation_response": "PHYSICAL_ACTUATION_RESPONSE_HARDWARE_FEED_HOLD",
+    "vault_or_cell_asset": {{"hardware_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}},
+    "hardware_signature": canon_low_s_sig,
+    "robot_safety_telemetry": {{
+      "observed_human_separation_m": 0.10,
+      "required_protective_separation_sp_m": 1.25,
+      "cip_safety_or_profisafe_black_channel_healthy": false,
+    }},
+  }}
+  # RT7-05: Bridge self-transition (previous_state == current_state) MUST be rejected
+  not safety_hitl_and_ota_guard.allow_machine_state_bridge with input as {{
+    "previous_state": "MACHINE_EXECUTION_STATE_ACTIVE_EXECUTING",
+    "current_state": "MACHINE_EXECUTION_STATE_ACTIVE_EXECUTING",
+    "previous_state_dwell_s": 10.0,
+    "active_protocol_mappings": [{{"source_protocol": "INDUSTRIAL_FIELD_PROTOCOL_MTCONNECT_V2"}}],
+    "asset": {{"hardware_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}},
+    "gateway_signature": canon_low_s_sig,
+  }}
+  # RT5-07: Forged holdover_elapsed_ms != (observed - last_sync) MUST be rejected
+  not settlement_time_guard.allow_settlement_proof with input as {{
+    "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+    "observed_unix_ms": 1798156800000,
+    "last_authenticated_sync_unix_ms": 1795564800000,
+    "holdover_elapsed_ms": 5000,
+    "time_uncertainty_ms": 4,
+    "configured_max_uncertainty_ms": 250,
+    "replayed_during_offline_catchup": false,
+    "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
   }}
 }}
 """

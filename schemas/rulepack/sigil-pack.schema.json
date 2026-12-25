@@ -43,10 +43,10 @@
       "type": "string",
       "minLength": 3,
       "maxLength": 64,
-      "description": "Permissive OSS or commercial SPDX license tag; copyleft GPL/AGPL/SSPL/EUPL prohibited (RE2-portable).",
+      "description": "Permissive OSS or commercial SPDX license tag; copyleft/source-available GPL/AGPL/LGPL/SSPL/EUPL/BSL/BUSL/CC-BY-NC/OSL/RPL/CPAL prohibited (RE2-portable).",
       "pattern": "^[A-Za-z0-9.-]{3,64}$",
       "not": {
-        "pattern": "(?:GPL|AGPL|SSPL|EUPL)"
+        "pattern": "(?:GPL|AGPL|LGPL|SSPL|EUPL|BSL|BUSL|CC-BY-NC|CC-BY-SA|OSL|RPL|CPAL|Commons-Clause)"
       }
     },
     "publisher_urn": {

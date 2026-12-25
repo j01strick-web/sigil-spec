@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic 1-Byte Parameter-Drift & Ransomware Diff Alerts (SPEC-07.2 \u2014 NRV-V3-09)",
-  "spec_version": "0.5.5",
+  "spec_version": "0.5.6",
   "alerts": [
     {
       "schema_version": {
@@ -154,7 +154,7 @@
       "baseline_tree_merkle_root": "4f7f5c9e5a3ec5b0e20f5b13b641d860f4d60bbae5d6f49c649d99660034d780",
       "observed_tree_merkle_root": "f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3",
       "authorized_maintenance_window_active": true,
-      "fido2_maintenance_approval_digest": "9999999999999999999999999999999999999999999999999999999999999999",
+      "fido2_maintenance_approval_digest": "2c3dc56aca7c615e4c5890e6035c2e86d736aaac8f3a86373936bdbe906f72c5",
       "severity": "DRIFT_SEVERITY_INFO_AUTHORIZED_ECN",
       "threat_classification": "DRIFT_THREAT_CLASSIFICATION_MULTI_REGISTER_KINEMATIC_DRIFT",
       "recommended_containment": "VAULT_CONTAINMENT_ACTION_LOG_AND_ALERT_ONLY",
@@ -177,7 +177,7 @@
       "vault_hardware_signature": {
         "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
         "signer_key_fingerprint": "c166cc02deba45a1a52332142bee1423e55d0cad2ce57514e8a71e866ff6f7eb",
-        "signature_hex": "4fccc1d67790437329cd21cbc9ed1f50ce0e3453bafbe0e9be2ba0ed74d6035362ba3a461bf63d86d3af00349042b7d661df390d3e85512191c636909c5e1d15"
+        "signature_hex": "f447f4d467f54651753042884a1ad710999811e580cb2a52581dbffa6eecb6000784db48931d9387073c6b08acd67091a172e5025bd3e1ce328f2b70e68c9ace"
       }
     }
   ]

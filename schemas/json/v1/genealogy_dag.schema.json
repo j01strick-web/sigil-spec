@@ -57,11 +57,13 @@
           },
           "allocated_mass_kg": {
             "type": "number",
-            "exclusiveMinimum": 0.0
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000000.0
           },
           "kerf_or_scrap_loss_kg": {
             "type": "number",
-            "minimum": 0.0
+            "minimum": 0.0,
+            "maximum": 100000000000000.0
           }
         }
       },
@@ -118,7 +120,8 @@
         },
         "verified_mass_kg": {
           "type": "number",
-          "exclusiveMinimum": 0.0
+          "exclusiveMinimum": 0.0,
+          "maximum": 1000000000000.0
         },
         "chemistry_within_spec_limits": {
           "const": true
@@ -179,7 +182,8 @@
     },
     "output_mass_kg": {
       "type": "number",
-      "minimum": 0.0
+      "minimum": 0.0,
+      "maximum": 1000000000000.0
     },
     "bound_pomw_envelope_digests": {
       "type": "array",

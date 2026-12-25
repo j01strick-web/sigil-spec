@@ -229,14 +229,18 @@
         },
         "revenue_meter_energy_j": {
           "type": "number",
-          "exclusiveMinimum": 0.0
+          "exclusiveMinimum": 0.0,
+          "maximum": 1000000000000000.0
         },
         "summed_submeter_energy_j": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 1000000000000000.0
         },
         "unmetered_balance_energy_j": {
-          "type": "number"
+          "type": "number",
+          "maximum": 1000000000000000.0,
+          "minimum": -1000000000000000.0
         },
         "reconciliation_residual_ratio": {
           "type": "number",

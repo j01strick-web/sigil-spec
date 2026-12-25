@@ -71,6 +71,25 @@ def verify_ieee1459_three_phase_physics() -> list[str]:
             errs.append(f"[IEEE-1459] Frame {idx}: apparent_power_va ({s_va}) exceeds V_LL * I_phase ceiling ({max_physical_s:.1f})")
         if s_va > 0.0 and abs((p_w / s_va) - pf) > 0.015:
             errs.append(f"[IEEE-1459] Frame {idx}: true_power_factor ({pf}) inconsistent with P / S ({p_w / s_va:.4f})")
+        arch = frame.get("process_archetype")
+        obs_ms = int(frame["epoch_time"]["observed_unix_ms"])
+        ratio = float(frame.get("physics_consistency_ratio", 0.0))
+        if arch == "PROCESS_ARCHETYPE_THERMAL_BATCH" and "thermal_batch" in frame:
+            tb = frame["thermal_batch"]
+            if int(tb["tus_expiry_unix_ms"]) <= obs_ms or int(tb["sat_expiry_unix_ms"]) <= obs_ms:
+                errs.append(f"[AMS2750H RT5-05] Frame {idx}: expired TUS/SAT calibration timestamp on ThermalBatch")
+        elif arch == "PROCESS_ARCHETYPE_ARC_DEPOSITION" and "arc_deposition" in frame:
+            ad = frame["arc_deposition"]
+            p_arc = float(ad["arc_or_beam_voltage_v"]) * float(ad["arc_or_beam_current_a"]) * float(ad["duty_cycle_ratio"])
+            p_heat = float(ad["linear_heat_input_j_per_m"]) * float(ad["travel_scan_velocity_m_per_s"])
+            if ratio >= 0.50 and (p_arc < 0.15 * p_w or p_heat < 0.15 * p_w):
+                errs.append(f"[ArcDeposition RT5-05] Frame {idx}: air-weld spoof (P_arc={p_arc:.1f} W, P_heat={p_heat:.1f} W vs P_active={p_w:.1f} W)")
+        elif arch == "PROCESS_ARCHETYPE_CYCLIC_MECHANICAL" and "cyclic_mechanical" in frame:
+            cm = frame["cyclic_mechanical"]
+            p_cyc = float(cm["mechanical_work_per_cycle_j"]) / float(cm["cycle_period_s"])
+            max_stroke_w = float(cm["peak_cycle_force_n"]) * float(cm["stroke_displacement_m"]) * 1.05
+            if ratio >= 0.50 and (p_cyc < 0.15 * p_w or float(cm["mechanical_work_per_cycle_j"]) > max_stroke_w):
+                errs.append(f"[CyclicMechanical RT5-05] Frame {idx}: dry-press or work>F*d spoof (P_cyc={p_cyc:.1f} W vs P_active={p_w:.1f} W)")
     return errs
 
 
@@ -239,6 +258,12 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
             )
             _verify_sig(DOMAIN_EPOCH_COMMITMENT_SIG, cm, "gateway_hardware_signature", allowed_role_prefixes=DEVICE_ROLES)
 
+        fv30_for_pda = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "spec_v030_ecosystem_gaps_vectors.json").read_text(encoding="utf-8"))
+        fido2_valid_digests = {
+            hashlib.sha256(jcs_canonicalize_str(item["fido2_approval"]).encode("utf-8")).hexdigest()
+            for item in fv30_for_pda["vc_and_infra_envelopes"]
+            if "fido2_approval" in item
+        }
         pd = loads_strict_json((REPO_ROOT / "tests" / "vault" / "param_drift_1byte_and_ransomware_vectors.json").read_text(encoding="utf-8"))
         for al in pd["alerts"]:
             _assert_active_delegated_device(
@@ -247,6 +272,8 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
                 f"ParamDriftAlert[{al['alert_id']}]",
                 al["vault_ipc_asset"],
             )
+            if al.get("authorized_maintenance_window_active") and al.get("fido2_maintenance_approval_digest") not in fido2_valid_digests:
+                raise PermissionError(f"ParamDriftAlert[{al['alert_id']}] fido2_maintenance_approval_digest does not match verified Fido2HumanApprovalAssertion (RT6-08)")
             _verify_sig(DOMAIN_PARAM_DRIFT_SIG, al, "vault_hardware_signature", allowed_role_prefixes=DEVICE_ROLES)
 
         lock = loads_strict_json((REPO_ROOT / "schemas" / "rulepack" / "lockfile.json").read_text(encoding="utf-8"))
@@ -254,6 +281,16 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
             _verify_sig(DOMAIN_RULEPACK_SIG, rp, "publisher_signature", allowed_role_prefixes=PUBLISHER_ROLES)
         f10 = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "spec_10_rulepack_and_evidence_vectors.json").read_text(encoding="utf-8"))
         ra = f10["rulepack_evidence_attestation"]
+        lf_roots = {rp["bundle_merkle_root"] for rp in lock["pinned_rulepacks"]}
+        if ra["pack_bundle_merkle_root"] not in lf_roots:
+            raise PermissionError(f"RulepackEvidenceAttestation pack_bundle_merkle_root {ra['pack_bundle_merkle_root']} not pinned in lockfile.json (RT4-02)")
+        if int(ra["evaluated_vertex_count"]) != len(f10["evidence_graph_bundle"]["vertices"]):
+            raise ValueError("RulepackEvidenceAttestation evaluated_vertex_count != evidence_graph_bundle vertex count (RT4-02)")
+        fido2_fps = {fp for fp, rec in ks_keys.items() if str(rec.get("role", "")).startswith("fido2_supervisor")}
+        for vtx in f10["evidence_graph_bundle"]["vertices"]:
+            vfp = vtx["hardware_signer_fingerprint"]
+            if vfp in revoked_device_fps or (vfp not in active_device_grants and vfp not in fido2_fps):
+                raise PermissionError(f"EvidenceGraphBundle vertex {vtx['vertex_id']} signed by revoked or unauthorized key {vfp} (RT5-04)")
         _assert_active_delegated_device(
             ra["evaluator_signature"]["signer_key_fingerprint"],
             int(ra["evaluated_time"]["observed_unix_ms"]),
@@ -282,6 +319,9 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
         rec_b = env_rec["owner_key_recovery"]
         if rec_b["operation_id"] != env_rec["operation_id"] or rec_b["target_chain_id"] != env_rec["target_chain_id"]:
             raise ValueError("OwnerMOfNKeyRecoveryBundle operation_id / target_chain_id mismatch vs outer envelope (RT2-03)")
+        g_ids_vs = [ga["guardian_id"] for ga in rec_b["guardian_approvals"]]
+        if len(g_ids_vs) != len(set(g_ids_vs)):
+            raise PermissionError("Duplicate guardian_id in OwnerMOfNKeyRecoveryBundle (RT7-07)")
         rec_hdr = {k: v for k, v in rec_b.items() if k != "guardian_approvals"}
         for ga in rec_b["guardian_approvals"]:
             approval_binding = {k: v for k, v in ga.items() if k != "guardian_signature"}
@@ -540,6 +580,28 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
             min_drift_ms = int(math.floor(float(ev["oscillator_drift_ppm"]) * 1e-6 * float(ev["holdover_elapsed_ms"])))
             if int(ev["time_uncertainty_ms"]) < min_drift_ms:
                 raise ValueError(f"Physically impossible time_uncertainty_ms < TCXO drift floor on {tc_case['case_id']}")
+            if ev["sync_source"] not in ("TIME_SYNC_SOURCE_UNSPECIFIED", "TIME_SYNC_SOURCE_UNTRUSTED_RTC"):
+                obs_t, sync_t, hold_t = int(ev["observed_unix_ms"]), int(ev["last_authenticated_sync_unix_ms"]), int(ev["holdover_elapsed_ms"])
+                if obs_t < sync_t or abs((obs_t - sync_t) - hold_t) > 1000:
+                    raise ValueError(f"EpochTimeEnvelope holdover_elapsed_ms ({hold_t}) inconsistent with observed - last_sync ({obs_t - sync_t}) on {tc_case['case_id']} (RT5-07)")
+        for rc_case in f03.get("metrology_reconciliation_cases", []):
+            fr = rc_case["frame"]
+            tag_ok = (
+                fr["revenue_meter_tag"]["legal_class"] == "METER_LEGAL_CLASS_TRADE_APPROVED_REVENUE"
+                and fr["revenue_meter_tag"]["authority"] != "LEGAL_METROLOGY_AUTHORITY_NONE_OPERATIONAL"
+                and fr["revenue_meter_tag"]["calibration_status"] == "CALIBRATION_STATUS_VALID"
+            )
+            rev_e = float(fr["revenue_meter_energy_j"])
+            sub_e = float(fr["summed_submeter_energy_j"])
+            unm_e = float(fr["unmetered_balance_energy_j"])
+            calc_res = (rev_e - sub_e) / rev_e
+            math_ok = (
+                int(fr["period_end_unix_ms"]) > int(fr["period_start_unix_ms"])
+                and abs((sub_e + unm_e) - rev_e) <= max(1.0, 1e-5 * rev_e)
+                and abs(calc_res - float(fr["reconciliation_residual_ratio"])) <= 1e-6
+            )
+            if (tag_ok and math_ok) != bool(rc_case["expect_valid"]):
+                raise ValueError(f"MetrologyReconciliationFrame case {rc_case['case_id']} validation mismatch (RT7-03)")
     except Exception as exc:
         errs.append(f"[VERIFY_SPEC Crypto/Wire] {type(exc).__name__}: {exc}")
 

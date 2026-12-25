@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic Metrology Split & Offline Catch-Up Settlement Vectors (SPEC-03.1 & SPEC-03.2)",
-  "spec_version": "0.5.5",
+  "spec_version": "0.5.6",
   "metrology_cases": [
     {
       "case_id": "metrology-valid-submeter-operational",
@@ -116,6 +116,72 @@
         "configured_max_uncertainty_ms": 250,
         "replayed_during_offline_catchup": true,
         "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_REJECTED_UNTRUSTED_CLOCK"
+      }
+    }
+  ],
+  "metrology_reconciliation_cases": [
+    {
+      "case_id": "reconcile-valid-plant-alpha-shift-01",
+      "expect_valid": true,
+      "frame": {
+        "facility_urn": "urn:sigil:synthetic:facility:plant-alpha-01",
+        "period_start_unix_ms": 1798153200000,
+        "period_end_unix_ms": 1798156800000,
+        "revenue_meter_tag": {
+          "legal_class": "METER_LEGAL_CLASS_TRADE_APPROVED_REVENUE",
+          "authority": "LEGAL_METROLOGY_AUTHORITY_CA_MC",
+          "accuracy_tier": "METER_ACCURACY_TIER_ANSI_CLASS_0_2",
+          "calibration_status": "CALIBRATION_STATUS_VALID",
+          "pattern_approval_id": "MC-AE-2491-REV2",
+          "calibration_expiry_unix_ms": 1956528000000
+        },
+        "revenue_meter_energy_j": 500000000.0,
+        "summed_submeter_energy_j": 420000000.0,
+        "unmetered_balance_energy_j": 80000000.0,
+        "reconciliation_residual_ratio": 0.16,
+        "submeter_channel_count": 8
+      }
+    },
+    {
+      "case_id": "reconcile-invalid-submeter-disguised-as-revenue",
+      "expect_valid": false,
+      "frame": {
+        "facility_urn": "urn:sigil:synthetic:facility:plant-alpha-01",
+        "period_start_unix_ms": 1798153200000,
+        "period_end_unix_ms": 1798156800000,
+        "revenue_meter_tag": {
+          "legal_class": "METER_LEGAL_CLASS_OPERATIONAL_SUBMETER",
+          "authority": "LEGAL_METROLOGY_AUTHORITY_NONE_OPERATIONAL",
+          "accuracy_tier": "METER_ACCURACY_TIER_IEC_CLASS_1_0",
+          "calibration_status": "CALIBRATION_STATUS_VALID"
+        },
+        "revenue_meter_energy_j": 500000000.0,
+        "summed_submeter_energy_j": 420000000.0,
+        "unmetered_balance_energy_j": 80000000.0,
+        "reconciliation_residual_ratio": 0.16,
+        "submeter_channel_count": 8
+      }
+    },
+    {
+      "case_id": "reconcile-invalid-forged-residual-ratio",
+      "expect_valid": false,
+      "frame": {
+        "facility_urn": "urn:sigil:synthetic:facility:plant-alpha-01",
+        "period_start_unix_ms": 1798153200000,
+        "period_end_unix_ms": 1798156800000,
+        "revenue_meter_tag": {
+          "legal_class": "METER_LEGAL_CLASS_TRADE_APPROVED_REVENUE",
+          "authority": "LEGAL_METROLOGY_AUTHORITY_CA_MC",
+          "accuracy_tier": "METER_ACCURACY_TIER_ANSI_CLASS_0_2",
+          "calibration_status": "CALIBRATION_STATUS_VALID",
+          "pattern_approval_id": "MC-AE-2491-REV2",
+          "calibration_expiry_unix_ms": 1956528000000
+        },
+        "revenue_meter_energy_j": 500000000.0,
+        "summed_submeter_energy_j": 420000000.0,
+        "unmetered_balance_energy_j": 80000000.0,
+        "reconciliation_residual_ratio": 0.01,
+        "submeter_channel_count": 8
       }
     }
   ]

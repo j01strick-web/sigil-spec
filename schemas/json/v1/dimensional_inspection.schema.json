@@ -141,7 +141,25 @@
           "qif_characteristic_qpid_commitment": {
             "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "characteristic_disposition": {
+                  "const": "INSPECTION_LOT_DISPOSITION_ACCEPTED_WITHIN_GUARDBAND"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "remaining_guardband_margin_m": {
+                  "exclusiveMinimum": 0.0
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "zero_raw_cad_coordinates_exposed": {

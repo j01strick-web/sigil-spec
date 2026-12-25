@@ -139,10 +139,13 @@
           },
           "scale_to_si_factor": {
             "type": "number",
-            "exclusiveMinimum": 0.0
+            "exclusiveMinimum": 0.0,
+            "maximum": 1000000000000000.0
           },
           "pre_scale_offset": {
-            "type": "number"
+            "type": "number",
+            "maximum": 1000000000000000.0,
+            "minimum": -1000000000000000.0
           }
         }
       }

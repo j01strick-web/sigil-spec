@@ -79,15 +79,18 @@
         },
         "phase_a_current_a": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 1000000.0
         },
         "phase_b_current_a": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 1000000.0
         },
         "phase_c_current_a": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 1000000.0
         },
         "fundamental_grid_freq_hz": {
           "type": "number",
@@ -100,7 +103,9 @@
           "maximum": 50000000.0
         },
         "reactive_power_var": {
-          "type": "number"
+          "type": "number",
+          "maximum": 100000000000.0,
+          "minimum": -100000000000.0
         },
         "apparent_power_va": {
           "type": "number",
@@ -114,11 +119,13 @@
         },
         "total_harmonic_distortion_ratio": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 10000.0
         },
         "window_energy_j": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 1000000000000000.0
         },
         "normalized_harmonic_bins": {
           "type": "array",
@@ -139,7 +146,8 @@
               },
               "magnitude_ratio": {
                 "type": "number",
-                "minimum": 0.0
+                "minimum": 0.0,
+                "maximum": 10000.0
               },
               "phase_rad": {
                 "type": "number",
@@ -253,23 +261,28 @@
       "properties": {
         "accel_rms_x_m_per_s2": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 100000000000000.0
         },
         "accel_rms_y_m_per_s2": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 100000000000000.0
         },
         "accel_rms_z_m_per_s2": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 100000000000000.0
         },
         "velocity_rms_m_per_s": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 100000000000000.0
         },
         "peak_dominant_freq_hz": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 100000000.0
         },
         "chassis_temp_k": {
           "type": "number",
@@ -296,31 +309,38 @@
       "properties": {
         "spindle_angular_velocity_rad_per_s": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 100000000000000.0
         },
         "spindle_torque_n_m": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 1000000000.0
         },
         "feed_velocity_m_per_s": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 100000000000000.0
         },
         "material_removal_rate_m3_per_s": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 100000000000000.0
         },
         "specific_cutting_energy_j_per_m3": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 1000000000000000.0
         },
         "acoustic_emission_rms_pa": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 1000000000000.0
         },
         "coolant_flow_m3_per_s": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 100000000000000.0
         },
         "coolant_temp_k": {
           "type": "number",
@@ -346,32 +366,40 @@
           "minItems": 1,
           "items": {
             "type": "number",
-            "minimum": 1.0
+            "minimum": 1.0,
+            "maximum": 5000.0
           },
           "maxItems": 64
         },
         "setpoint_temp_k": {
           "type": "number",
-          "minimum": 1.0
+          "minimum": 1.0,
+          "maximum": 5000.0
         },
         "thermal_uniformity_spread_k": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 100000000000000.0
         },
         "chamber_pressure_pa": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 1000000000000.0
         },
         "heating_rate_k_per_s": {
-          "type": "number"
+          "type": "number",
+          "maximum": 100000.0,
+          "minimum": -100000.0
         },
         "soak_elapsed_s": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 100000000000000.0
         },
         "protective_gas_flow_m3_per_s": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 100000000000000.0
         },
         "ams2750h_furnace_class": {
           "type": "string",
@@ -415,31 +443,38 @@
       "properties": {
         "arc_or_beam_voltage_v": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 1000000.0
         },
         "arc_or_beam_current_a": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 1000000.0
         },
         "travel_scan_velocity_m_per_s": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 100000000000000.0
         },
         "linear_heat_input_j_per_m": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 100000000000000.0
         },
         "wire_or_powder_feed_kg_per_s": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 100000000000000.0
         },
         "shielding_gas_flow_m3_per_s": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 100000000000000.0
         },
         "pulse_frequency_hz": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 100000000.0
         },
         "duty_cycle_ratio": {
           "type": "number",
@@ -461,23 +496,28 @@
       "properties": {
         "peak_cycle_force_n": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 100000000000.0
         },
         "stroke_displacement_m": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 100000000000000.0
         },
         "mechanical_work_per_cycle_j": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 1000000000000000.0
         },
         "cycle_period_s": {
           "type": "number",
-          "exclusiveMinimum": 0.0
+          "exclusiveMinimum": 0.0,
+          "maximum": 100000000000000.0
         },
         "hydraulic_manifold_pressure_pa": {
           "type": "number",
-          "minimum": 0.0
+          "minimum": 0.0,
+          "maximum": 1000000000000.0
         },
         "completed_cycle_count": {
           "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SafeUint64"

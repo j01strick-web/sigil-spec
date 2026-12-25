@@ -87,19 +87,24 @@
                   "type": "boolean"
                 },
                 "pre_scale_offset": {
-                  "type": "number"
+                  "type": "number",
+                  "maximum": 1000000000000000.0,
+                  "minimum": -1000000000000000.0
                 },
                 "scale_to_si_numerator": {
                   "type": "number",
-                  "exclusiveMinimum": 0.0
+                  "exclusiveMinimum": 0.0,
+                  "maximum": 1e+20
                 },
                 "scale_to_si_denominator": {
                   "type": "number",
-                  "exclusiveMinimum": 0.0
+                  "exclusiveMinimum": 0.0,
+                  "maximum": 1e+20
                 },
                 "scale_to_si_float64": {
                   "type": "number",
-                  "exclusiveMinimum": 0.0
+                  "exclusiveMinimum": 0.0,
+                  "maximum": 1000000000000000.0
                 },
                 "ucum_code": {
                   "type": "string",

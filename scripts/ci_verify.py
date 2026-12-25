@@ -40,8 +40,10 @@ FORBIDDEN_EXTENSIONS = {
 }
 
 COPYLEFT_PATTERNS = [
-    re.compile(r"SPDX-License-Identifier:\s*(?:A?GPL|SSPL|LGPL|EUPL)", re.IGNORECASE),
+    re.compile(r"SPDX-License-Identifier:\s*(?:A?GPL|SSPL|LGPL|EUPL|BSL|BUSL|CC-BY-NC|CC-BY-SA|OSL|RPL|CPAL)", re.IGNORECASE),
     re.compile(r"GNU\s+(?:AFFERO\s+|GENERAL\s+|LESSER\s+)PUBLIC\s+LICENSE", re.IGNORECASE),
+    re.compile(r"\b(?:BSL-1\.1|BUSL-1\.1|All\s+Rights\s+Reserved)\b", re.IGNORECASE),
+    re.compile(r"(?:licensed|relicensed|license\s*:|spdx_license\s*:)[^\n]{0,80}\b(?:BSL|BUSL|CC-BY-NC|CC-BY-SA|Commons[- ]Clause)\b", re.IGNORECASE),
 ]
 
 SECRET_PATTERNS = [
@@ -56,6 +58,7 @@ SECRET_PATTERNS = [
 
 # CVE-2021-42574 Trojan Source bidirectional & invisible Unicode control characters
 TROJAN_SOURCE_CODEPOINTS = {
+    "\u061c", "\u200b", "\u200c", "\u200d", "\u2060",
     "\u202a", "\u202b", "\u202c", "\u202d", "\u202e",
     "\u2066", "\u2067", "\u2068", "\u2069", "\u200e", "\u200f",
 }
@@ -64,16 +67,21 @@ TROJAN_SOURCE_CODEPOINTS = {
 INTERNAL_REDACTION_PATTERNS = [
     re.compile(r"\bSD-0[1-9]\b"),
     re.compile(r"\b(?:PHD|SHR)-\d+\.\d+-\d+[A-Z]?\b"),
-    re.compile(r"\b(?:Fortuna Holdings|Daedalus|Valkyr|Raider Munitions|pullout-king)\b", re.IGNORECASE),
+    re.compile(r"\b(?:SIG-SPEC-00[1-4]|SIG-1\.[12]-\d+[A-Z]?|PAT-PROV-[A-Z0-9-]+)\b"),
+    re.compile(r"\b(?:Fortuna|Daedalus|Valkyr|Raider Munitions|pullout-king|UNSW|CSIRO)\b", re.IGNORECASE),
+    re.compile(r"\b(?:216,050|187,870|7,025,611|11,500,000|9,500,000)\b"),
+    re.compile(r"\b(?:CUI//[A-Z-]+|NOFORN|ITAR\s+CUI)\b"),
 ]
 
 
 def iter_tracked_files(root: Path) -> list[Path]:
     files: list[Path] = []
     for p in root.rglob("*"):
-        if p.is_dir():
-            continue
         if any(part in SKIP_DIRS for part in p.relative_to(root).parts) or p.name in SKIP_FILENAMES or p.suffix == ".tsbuildinfo":
+            continue
+        if p.is_symlink():
+            raise ValueError(f"[Gate 3 RT6-05] Symlink prohibited in tracked repository tree: {p.relative_to(root).as_posix()}")
+        if p.is_dir():
             continue
         files.append(p)
     return sorted(files, key=lambda x: x.relative_to(root).as_posix())
@@ -289,7 +297,11 @@ def check_gate_5_json_schemas_and_abis() -> list[str]:
 
     schemas = {}
     resources = []
-    for sp in sorted((REPO_ROOT / "schemas").rglob("*.schema.json")):
+    for sp in sorted(
+        list((REPO_ROOT / "schemas").rglob("*.schema.json"))
+        + list((REPO_ROOT / "schemas" / "zk").glob("*.json"))
+        + list((REPO_ROOT / "hcl" / "schema").glob("*.json"))
+    ):
         rel = sp.relative_to(REPO_ROOT).as_posix()
         data = json.loads(sp.read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(data)
@@ -315,6 +327,8 @@ def check_gate_5_json_schemas_and_abis() -> list[str]:
                     pat = o.get("pattern", "")
                     if not (pat.startswith("^") and pat.endswith("$") and "+" not in pat and "*" not in pat):
                         errs.append(f"[Gate 5 RT3-07] Unbounded string missing maxLength in {rel_s}:{loc}")
+                elif t == "number" and "maximum" not in o and "exclusiveMaximum" not in o:
+                    errs.append(f"[Gate 5 RT7-08] Uncapped float missing maximum ceiling in {rel_s}:{loc}")
                 for k_s, v_s in o.items():
                     if k_s not in ("if", "then", "else", "not", "contains"):
                         _audit_bounds(v_s, f"{loc}.{k_s}")
@@ -484,6 +498,22 @@ def check_gate_8_pomw_fft_and_metrology_time() -> list[str]:
             actual_spread = max(zt) - min(zt)
             if abs(actual_spread - float(tb_m["thermal_uniformity_spread_k"])) > 0.25:
                 errs.append(f"[Gate 8 M07] Frame {idx}: thermal_uniformity_spread_k ({tb_m['thermal_uniformity_spread_k']}) != max-min zone spread ({actual_spread:.2f})")
+            obs_f_ms = int(frame["epoch_time"]["observed_unix_ms"])
+            if int(tb_m["tus_expiry_unix_ms"]) <= obs_f_ms or int(tb_m["sat_expiry_unix_ms"]) <= obs_f_ms:
+                errs.append(f"[Gate 8 RT5-05] Frame {idx}: expired SAE AMS2750H TUS/SAT calibration timestamp")
+        if frame["process_archetype"] == "PROCESS_ARCHETYPE_ARC_DEPOSITION" and "arc_deposition" in frame:
+            ad_m = frame["arc_deposition"]
+            p_arc = float(ad_m["arc_or_beam_voltage_v"]) * float(ad_m["arc_or_beam_current_a"]) * float(ad_m["duty_cycle_ratio"])
+            p_heat = float(ad_m["linear_heat_input_j_per_m"]) * float(ad_m["travel_scan_velocity_m_per_s"])
+            if float(frame["physics_consistency_ratio"]) >= 0.50 and (p_arc < 0.15 * p_w or p_heat < 0.15 * p_w):
+                errs.append(f"[Gate 8 RT5-05] Frame {idx}: ArcDeposition air-weld spoof (P_arc={p_arc:.1f} W, P_heat={p_heat:.1f} W vs P={p_w:.1f} W)")
+        if frame["process_archetype"] == "PROCESS_ARCHETYPE_CYCLIC_MECHANICAL" and "cyclic_mechanical" in frame:
+            cm_m = frame["cyclic_mechanical"]
+            p_cyc = float(cm_m["mechanical_work_per_cycle_j"]) / float(cm_m["cycle_period_s"])
+            if float(frame["physics_consistency_ratio"]) >= 0.50 and (
+                p_cyc < 0.15 * p_w or float(cm_m["mechanical_work_per_cycle_j"]) > float(cm_m["peak_cycle_force_n"]) * float(cm_m["stroke_displacement_m"]) * 1.05
+            ):
+                errs.append(f"[Gate 8 RT5-05] Frame {idx}: CyclicMechanical dry-press or work>F*d spoof (P_cyc={p_cyc:.1f} W vs P={p_w:.1f} W)")
         orders = [b["order_ratio_f_over_f0"] for b in el["normalized_harmonic_bins"]]
         if len(orders) != len(set(orders)) or orders != sorted(orders):
             errs.append(f"[Gate 8 Physics] Frame {idx}: duplicate or unsorted harmonic order_ratio_f_over_f0 bins")
@@ -581,6 +611,10 @@ def check_gate_8_pomw_fft_and_metrology_time() -> list[str]:
         min_drift_ms = int(math.floor(float(env_d["oscillator_drift_ppm"]) * 1e-6 * float(env_d["holdover_elapsed_ms"])))
         if int(env_d["time_uncertainty_ms"]) < min_drift_ms:
             errs.append(f"[Gate 8 SPEC-03.2/M08] Impossible time_uncertainty_ms < TCXO drift floor ({min_drift_ms} ms) on {tc['case_id']}")
+        if env_d["sync_source"] not in ("TIME_SYNC_SOURCE_UNSPECIFIED", "TIME_SYNC_SOURCE_UNTRUSTED_RTC"):
+            obs_t, sync_t, hold_t = int(env_d["observed_unix_ms"]), int(env_d["last_authenticated_sync_unix_ms"]), int(env_d["holdover_elapsed_ms"])
+            if obs_t < sync_t or abs((obs_t - sync_t) - hold_t) > 1000:
+                errs.append(f"[Gate 8 RT5-07] Holdover lie: holdover_elapsed_ms ({hold_t}) != observed - last_sync ({obs_t - sync_t}) on {tc['case_id']}")
         verdict = evaluate_settlement_catchup(env_d)
         if verdict != env_d["catch_up_decision"]:
             errs.append(f"[Gate 8 SPEC-03.2] Decision mismatch in {tc['case_id']}: {verdict} != {env_d['catch_up_decision']}")
@@ -590,6 +624,33 @@ def check_gate_8_pomw_fft_and_metrology_time() -> list[str]:
         )
         if accepted != tc["expect_settlement_accepted"]:
             errs.append(f"[Gate 8 SPEC-03.2] Settlement gate failed on {tc['case_id']}: accepted={accepted}")
+
+    # 8C-2. RT7-03: Verify Pillar 3 MetrologyReconciliationFrame positive & negative vectors
+    rec_schema = {"$schema": met_s["$schema"], "$defs": met_s["$defs"], "$ref": "#/$defs/MetrologyReconciliationFrame"}
+    rec_val = Draft202012Validator(rec_schema, registry=registry)
+    rec_cases = s03_doc.get("metrology_reconciliation_cases", [])
+    if len(rec_cases) < 2:
+        errs.append("[Gate 8 RT7-03] Missing MetrologyReconciliationFrame conformance vectors in spec_03")
+    for rc in rec_cases:
+        fr = rc["frame"]
+        ok = True
+        try:
+            rec_val.validate(fr)
+        except ValidationError:
+            ok = False
+        if ok:
+            rev_e, sub_e, unm_e = float(fr["revenue_meter_energy_j"]), float(fr["summed_submeter_energy_j"]), float(fr["unmetered_balance_energy_j"])
+            if (
+                fr["revenue_meter_tag"]["legal_class"] != "METER_LEGAL_CLASS_TRADE_APPROVED_REVENUE"
+                or fr["revenue_meter_tag"]["authority"] == "LEGAL_METROLOGY_AUTHORITY_NONE_OPERATIONAL"
+                or fr["revenue_meter_tag"]["calibration_status"] != "CALIBRATION_STATUS_VALID"
+                or int(fr["period_end_unix_ms"]) <= int(fr["period_start_unix_ms"])
+                or abs((sub_e + unm_e) - rev_e) > max(1.0, 1e-5 * rev_e)
+                or abs(((rev_e - sub_e) / rev_e) - float(fr["reconciliation_residual_ratio"])) > 1e-6
+            ):
+                ok = False
+        if ok != bool(rc["expect_valid"]):
+            errs.append(f"[Gate 8 RT7-03] MetrologyReconciliationFrame case {rc['case_id']} expected valid={rc['expect_valid']}, got {ok}")
 
     # 8D. Binary Protobuf v3 wire serialization roundtrip on PomwTelemetryFrame!
     sys.path.insert(0, str(REPO_ROOT / "gen" / "python"))
@@ -923,6 +984,8 @@ def check_gate_9_crypto_privacy_and_hcl() -> list[str]:
                     errs.append(f"[Gate 9 SPEC-04.1] Topological cycle or unknown parent {pd} in {nd}")
                 else:
                     max_p_depth = max(max_p_depth, nodes_by_digest[pd]["dag_depth"])
+                    if int(node["event_time"]["observed_unix_ms"]) < int(nodes_by_digest[pd]["event_time"]["observed_unix_ms"]):
+                        errs.append(f"[Gate 9 RT5-04] Causal time-travel violation: child {nd} observed before parent {pd}")
                     expected_alloc = nodes_by_digest[pd]["output_mass_kg"] * pe["allocated_parent_mass_ratio"]
                     if abs(expected_alloc - pe["allocated_mass_kg"]) > 1e-6:
                         errs.append(f"[Gate 9 SPEC-04.1] Parent mass allocation mismatch on {nd}")
@@ -997,6 +1060,21 @@ def check_gate_9_crypto_privacy_and_hcl() -> list[str]:
                 errs.append(f"[Gate 9 SPEC-05.2] Gateway {gf.name} SKU {sku['regional_sku']} uses bands unsupported by modem: {ab - modem_bands}")
             if rc in region_allowed_bands and not ab.issubset(region_allowed_bands[rc]):
                 errs.append(f"[Gate 9 SPEC-05.2] Gateway {gf.name} SKU {sku['regional_sku']} uses bands outside {rc} homologation map: {ab - region_allowed_bands[rc]}")
+
+    # RT7-04: Global HCL `hcl_profile_id` and `verified_firmware.sha256_digest` uniqueness across meters, gateways & sensors
+    seen_hcl_ids: dict[str, str] = {}
+    seen_fw_digests: dict[str, str] = {}
+    for h_sub in ("meters", "gateways", "sensors"):
+        for hf in sorted((REPO_ROOT / "hcl" / h_sub).glob("*.yaml")):
+            hdoc = parse_strict_hcl_yaml(hf.read_text(encoding="utf-8"))
+            hid = hdoc["hcl_profile_id"]
+            if hid in seen_hcl_ids:
+                errs.append(f"[Gate 9 RT7-04] Duplicate hcl_profile_id `{hid}` across {seen_hcl_ids[hid]} and {hf.name}")
+            seen_hcl_ids[hid] = hf.name
+            fdig = hdoc["verified_firmware"]["sha256_digest"]
+            if fdig in seen_fw_digests:
+                errs.append(f"[Gate 9 RT7-04] Duplicate verified_firmware.sha256_digest across {seen_fw_digests[fdig]} and {hf.name}")
+            seen_fw_digests[fdig] = hf.name
 
     # 9D. Runtime Protobuf v3 binary wire roundtrip on GenealogyDagNode & FixedCadenceEpochCommitment
     sys.path.insert(0, str(REPO_ROOT / "gen" / "python"))
@@ -1408,6 +1486,13 @@ def check_gate_11_vault_and_rulepack_spine() -> list[str]:
     # 11B. Verify SPEC-07.2 1-byte Parameter-Drift & Ransomware Diff Alerts
     pd_val = Draft202012Validator(schemas["schemas/json/v1/param_drift_alert.schema.json"], registry=registry)
     pd_doc = json.loads((REPO_ROOT / "tests" / "vault" / "param_drift_1byte_and_ransomware_vectors.json").read_text(encoding="utf-8"))
+    from sigil_spec.v1.types import jcs_canonicalize_str as _g11_jcs_top
+    v030_fido_doc = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_v030_ecosystem_gaps_vectors.json").read_text(encoding="utf-8"))
+    valid_fido2_digests = {
+        hashlib.sha256(_g11_jcs_top(item["fido2_approval"]).encode("utf-8")).hexdigest()
+        for item in v030_fido_doc["vc_and_infra_envelopes"]
+        if "fido2_approval" in item
+    }
     has_1byte_vector = False
     for al in pd_doc["alerts"]:
         pd_val.validate(al)
@@ -1418,6 +1503,8 @@ def check_gate_11_vault_and_rulepack_spine() -> list[str]:
             errs.append(f"[Gate 11 SPEC-07.2] Alert {aid} baseline_tree_merkle_root does not match {al['baseline_snapshot_id']}")
         if al["vault_hardware_signature"]["signer_key_fingerprint"] != al["vault_ipc_asset"]["hardware_key_fingerprint"]:
             errs.append(f"[Gate 11 SPEC-07.2] Signer key mismatch on alert {aid}")
+        if al.get("authorized_maintenance_window_active") and al.get("fido2_maintenance_approval_digest") not in valid_fido2_digests:
+            errs.append(f"[Gate 11 RT6-08] Authorized maintenance alert {aid} fido2_maintenance_approval_digest does not match verified Fido2HumanApprovalAssertion")
         hunk_sum = sum(int(h["changed_byte_length"]) for h in al["diff_hunks"])
         tot_mut = int(al["total_mutated_bytes"])
         if al["threat_classification"] == "DRIFT_THREAT_CLASSIFICATION_RANSOMWARE_HIGH_ENTROPY_ENCRYPTION":
@@ -1464,10 +1551,13 @@ def check_gate_11_vault_and_rulepack_spine() -> list[str]:
     if ctx_json.get("@context", {}).get("@version") != 1.1 or not ctx_json.get("@context", {}).get("@protected"):
         errs.append("[Gate 11 SPEC-10.1] evidence_graph.jsonld must enforce JSON-LD 1.1 with @protected: true")
 
-    pack_yaml_doc = parse_strict_hcl_yaml((REPO_ROOT / "tests" / "rulepack" / "sigil-pack.sample.yaml").read_text(encoding="utf-8"))
+    pack_yaml_bytes = (REPO_ROOT / "tests" / "rulepack" / "sigil-pack.sample.yaml").read_bytes()
+    pack_yaml_doc = parse_strict_hcl_yaml(pack_yaml_bytes.decode("utf-8"))
     Draft202012Validator(schemas["schemas/rulepack/sigil-pack.schema.json"], registry=registry).validate(pack_yaml_doc)
 
     lock_doc = json.loads((REPO_ROOT / "schemas" / "rulepack" / "lockfile.json").read_text(encoding="utf-8"))
+    if hashlib.sha256(pack_yaml_bytes).hexdigest() != lock_doc["pinned_rulepacks"][0]["manifest_sha256"]:
+        errs.append("[Gate 11 RT4-02] On-disk tests/rulepack/sigil-pack.sample.yaml SHA-256 drifted from lockfile.json manifest_sha256")
     Draft202012Validator(schemas["schemas/rulepack/lockfile.schema.json"], registry=registry).validate(lock_doc)
     for l_err in validate_rulepack_lockfile_semantics(lock_doc, ctx_sha):
         errs.append(f"[Gate 11 SPEC-10.2] {l_err}")
@@ -1533,6 +1623,30 @@ def check_gate_11_vault_and_rulepack_spine() -> list[str]:
         exp_eg_sha = hashlib.sha256(_g11_jcs(eg_bundle).encode("utf-8")).hexdigest()
         if att["evidence_graph_sha256"] != exp_eg_sha:
             errs.append("[Gate 11 M19] rulepack_evidence_attestation.evidence_graph_sha256 != SHA-256(JCS(evidence_graph_bundle))")
+        pinned_roots = {rp["bundle_merkle_root"] for rp in lock_doc["pinned_rulepacks"]}
+        if att["pack_bundle_merkle_root"] not in pinned_roots:
+            errs.append(f"[Gate 11 RT4-02] Attestation pack_bundle_merkle_root `{att['pack_bundle_merkle_root']}` is not pinned in lockfile.json")
+        if int(att["evaluated_vertex_count"]) != len(eg_bundle["vertices"]):
+            errs.append(f"[Gate 11 RT4-02] Attestation evaluated_vertex_count ({att['evaluated_vertex_count']}) != vertices len ({len(eg_bundle['vertices'])})")
+        ks_g11 = json.loads((REPO_ROOT / "key_sovereignty.json").read_text(encoding="utf-8"))
+        ks_test_g11 = json.loads((REPO_ROOT / "tests" / "conformance" / "synthetic_test_keystore.json").read_text(encoding="utf-8"))
+        revoked_g11 = {r["revoked_device_key_fingerprint"] for r in ks_g11["active_revocations"]}
+        active_g11 = {
+            g["device_public_key_fingerprint"]
+            for g in ks_g11["delegated_device_grants"]
+            if g["status"] == "DELEGATED_KEY_STATUS_ACTIVE" and g["device_public_key_fingerprint"] not in revoked_g11
+        } | {
+            fp for fp, rec in ks_test_g11["keys_by_fingerprint"].items()
+            if str(rec.get("role", "")).startswith("fido2_supervisor")
+        }
+        v_ts_map = {v["vertex_id"]: int(v["observed_unix_ms"]) for v in eg_bundle["vertices"]}
+        for vtx in eg_bundle["vertices"]:
+            if vtx["hardware_signer_fingerprint"] in revoked_g11 or vtx["hardware_signer_fingerprint"] not in active_g11:
+                errs.append(f"[Gate 11 RT5-04] EvidenceGraphBundle vertex {vtx['vertex_id']} signed by revoked or unauthorized key")
+        for edge in eg_bundle["edges"]:
+            u, v = edge["from_vertex_id"], edge["to_vertex_id"]
+            if u in v_ts_map and v in v_ts_map and v_ts_map[u] < v_ts_map[v]:
+                errs.append(f"[Gate 11 RT5-04] Causal time-inversion in EvidenceGraphBundle edge {u} -> {v} ({v_ts_map[u]} < {v_ts_map[v]})")
 
     for rc in s10_doc["effectivity_resolution_cases"]:
         act_id, st = resolve_active_rulepack(lock_doc, rc["jurisdiction_code"], rc["statutory_framework_urn"], int(rc["eval_unix_ms"]))
@@ -1615,6 +1729,8 @@ def validate_continuity_and_guild_semantics(s09_doc: dict) -> list[str]:
             else:
                 if dq["qualified_at_unix_ms"] >= dq["qualification_expiry_unix_ms"]:
                     errs.append(f"Tier A bid {bid_id} AS9102 qualified_at_unix_ms >= qualification_expiry_unix_ms")
+                if (int(dq["qualification_expiry_unix_ms"]) - int(dq["qualified_at_unix_ms"])) > 63_072_000_000:
+                    errs.append(f"Tier A bid {bid_id} AS9102 qualification window exceeds 730-day statutory ceiling (RT4-07)")
                 if dq["qualification_expiry_unix_ms"] <= bid["window_latest_completion_unix_ms"]:
                     errs.append(f"Tier A bid {bid_id} AS9102 dual qualification expires before work completion")
                 if "independent_reviewer_signature" in dq and dq["independent_reviewer_signature"]["signer_key_fingerprint"] == dq["quality_authority_signature"]["signer_key_fingerprint"]:
@@ -1643,6 +1759,12 @@ def validate_continuity_and_guild_semantics(s09_doc: dict) -> list[str]:
             g_fps = [a["guardian_public_key_fingerprint"] for a in approvals]
             if len(g_fps) != len(set(g_fps)):
                 errs.append(f"Recovery {oid} duplicate guardian signer fingerprints prohibited")
+            g_ids = [a["guardian_id"] for a in approvals]
+            if len(g_ids) != len(set(g_ids)):
+                errs.append(f"Recovery {oid} duplicate guardian_id prohibited (RT7-07)")
+            g_sigs = [a["guardian_signature"]["signature_hex"] for a in approvals]
+            if len(g_sigs) != len(set(g_sigs)):
+                errs.append(f"Recovery {oid} duplicate guardian signature_hex prohibited (RT4-05)")
             for a in approvals:
                 if a["guardian_signature"]["signer_key_fingerprint"] != a["guardian_public_key_fingerprint"]:
                     errs.append(f"Recovery {oid} guardian signature signer mismatch on {a['guardian_id']}")
@@ -1661,6 +1783,11 @@ def validate_continuity_and_guild_semantics(s09_doc: dict) -> list[str]:
                 errs.append(f"Dead-TPM rotation {oid} replacement quote signer mismatch")
             if rot["owner_authorization_signature"]["signer_key_fingerprint"] == rot["replacement_device_signing_key_fingerprint"]:
                 errs.append(f"Dead-TPM rotation {oid} cannot self-authorize without Owner Master Key")
+            if rot["affected_asset"]["hardware_key_fingerprint"] not in (
+                rot["failed_device_signing_key_fingerprint"],
+                rot["replacement_device_signing_key_fingerprint"],
+            ):
+                errs.append(f"Dead-TPM rotation {oid} affected_asset key fingerprint unbound to failed/replacement key (RT4-07)")
         elif kind == "LIFECYCLE_CONTINUITY_KIND_ASSET_SALE_CARFAX_TRANSFER":
             cfx = env["asset_sale_transfer"]
             if cfx["seller_owner_key_fingerprint"] == cfx["buyer_owner_key_fingerprint"]:
@@ -1671,6 +1798,8 @@ def validate_continuity_and_guild_semantics(s09_doc: dict) -> list[str]:
                 errs.append(f"Carfax transfer {oid} seller_release_signature signer mismatch")
             if cfx["buyer_acceptance_signature"]["signer_key_fingerprint"] != cfx["buyer_owner_key_fingerprint"]:
                 errs.append(f"Carfax transfer {oid} buyer_acceptance_signature signer mismatch")
+            if cfx["buyer_bound_device_key_fingerprint"] in (cfx["seller_owner_key_fingerprint"], cfx["buyer_owner_key_fingerprint"]):
+                errs.append(f"Carfax transfer {oid} buyer_bound_device_key_fingerprint must be distinct from owner master keys (RT4-07)")
     return errs
 
 
@@ -1787,6 +1916,34 @@ def check_gate_12_zk_witnesses_and_guilds_recovery() -> list[str]:
             errs.append(f"[Gate 12 SPEC-08.2] solidity_public_inputs[1] != nullifier_hash_fe in {p['proof_id']}")
     if len(seen_p_arch) != 4:
         errs.append(f"[Gate 12 SPEC-08.2] Expected all 4 PoMW archetypes in proof envelopes, got {seen_p_arch}")
+    # RT4-03: Pair witness_inputs[i] <-> proof_envelopes[i] and verify physical work falls inside declared VerifiedWorkMagnitudeTier!
+    tier_mj_bounds = {
+        "VERIFIED_WORK_MAGNITUDE_TIER_MICRO_10KJ_TO_1MJ": (10_000_000, 1_000_000_000),
+        "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ": (1_000_000_000, 50_000_000_000),
+        "VERIFIED_WORK_MAGNITUDE_TIER_HEAVY_50MJ_TO_500MJ": (50_000_000_000, 500_000_000_000),
+        "VERIFIED_WORK_MAGNITUDE_TIER_INDUSTRIAL_500MJ_PLUS": (500_000_000_000, 10**18),
+    }
+    if len(s08_doc["witness_inputs"]) < len(s08_doc["proof_envelopes"]):
+        errs.append("[Gate 12 RT4-03] Fewer witness_inputs than proof_envelopes")
+    else:
+        for idx_wp, p_i in enumerate(s08_doc["proof_envelopes"]):
+            w_i = s08_doc["witness_inputs"][idx_wp]
+            if w_i["public_inputs"] != p_i["structured_public_inputs"]:
+                errs.append(f"[Gate 12 RT4-03] witness_inputs[{idx_wp}].public_inputs != proof_envelopes[{idx_wp}].structured_public_inputs")
+            if w_i["proof_system"] != p_i["proof_system"] or w_i["scalar_field"] != p_i["scalar_field"]:
+                errs.append(f"[Gate 12 RT4-03] witness_inputs[{idx_wp}] proof_system/scalar_field disagrees with proof_envelopes[{idx_wp}]")
+        for idx_w, w_i in enumerate(s08_doc["witness_inputs"]):
+            tier_lo, tier_hi = tier_mj_bounds[w_i["public_inputs"]["work_magnitude_tier"]]
+            for wk_n, fk_n in (
+                ("rotary_witness", "spindle_mechanical_work_mj"),
+                ("thermal_witness", "thermal_enthalpy_work_mj"),
+                ("arc_witness", "arc_delivery_work_mj"),
+                ("cyclic_witness", "mechanical_stroke_work_mj"),
+            ):
+                if wk_n in w_i:
+                    w_mj = int(w_i[wk_n][fk_n])
+                    if not (tier_lo <= w_mj < tier_hi):
+                        errs.append(f"[Gate 12 RT4-03] witness_inputs[{idx_w}] {wk_n}.{fk_n}={w_mj} mJ outside tier bounds [{tier_lo}, {tier_hi})")
 
     # 12C. Validate SPEC-09.1 Guild Clearing & SPEC-09.2 Key-Recovery / Dead-TPM / Carfax Transfer
     g_val = Draft202012Validator(schemas["schemas/json/v1/guild_clearing.schema.json"], registry=registry)
@@ -1804,6 +1961,15 @@ def check_gate_12_zk_witnesses_and_guilds_recovery() -> list[str]:
 
     for sem_e in validate_continuity_and_guild_semantics(s09_doc):
         errs.append(f"[Gate 12 SPEC-09] {sem_e}")
+    valid_gw_hcl_ids = {
+        parse_strict_hcl_yaml(gf.read_text(encoding="utf-8"))["hcl_profile_id"]
+        for gf in (REPO_ROOT / "hcl" / "gateways").glob("*.yaml")
+    }
+    for env_c in s09_doc["continuity_and_transfer_envelopes"]:
+        if "dead_tpm_rotation" in env_c:
+            rhid = env_c["dead_tpm_rotation"].get("replacement_hcl_profile_id")
+            if rhid not in valid_gw_hcl_ids:
+                errs.append(f"[Gate 12 RT5-03] Dead-TPM replacement_hcl_profile_id `{rhid}` not listed in hcl/gateways/*.yaml")
     ks_prev_seq = int(json.loads((REPO_ROOT / "key_sovereignty.json").read_text(encoding="utf-8"))["policy_sequence"])
     rec_new_seq = int(s09_doc["continuity_and_transfer_envelopes"][0]["owner_key_recovery"]["new_policy_sequence"])
     if rec_new_seq != ks_prev_seq + 1:
@@ -1921,6 +2087,8 @@ def check_gate_13_whole_ecosystem_gaps_a_through_f() -> list[str]:
     v030_doc = json.loads((REPO_ROOT / "tests" / "conformance" / "spec_v030_ecosystem_gaps_vectors.json").read_text(encoding="utf-8"))
     ms_frame = v030_doc["machine_state_bridge_frame"]
     Draft202012Validator(schemas["schemas/json/v1/telemetry_bridge.schema.json"], registry=registry).validate(ms_frame)
+    if ms_frame["previous_state"] == ms_frame["current_state"]:
+        errs.append("[Gate 13 RT7-05] MachineStateAndBridgeFrame self-transition (previous_state == current_state) prohibited")
     for mp in ms_frame["active_protocol_mappings"]:
         uc = mp["source_native_unit_code"]
         if uc not in unit_lookup:
@@ -1942,6 +2110,14 @@ def check_gate_13_whole_ecosystem_gaps_a_through_f() -> list[str]:
             rt = rx["robot_safety_telemetry"]
             if rt["humanoid_com_height_before_m"] > 0 and rt["humanoid_com_height_after_m"] >= rt["humanoid_com_height_before_m"]:
                 errs.append(f"[Gate 13 Gap-B] ISO 25785-1 Zero-Energy Pose Collapse failed to lower CoM in {rx['interrupt_id']}")
+            failsafe_resps = {
+                "PHYSICAL_ACTUATION_RESPONSE_SAFE_TORQUE_OFF_STO",
+                "PHYSICAL_ACTUATION_RESPONSE_SAFETY_LIMITED_SPEED_SLS",
+                "PHYSICAL_ACTUATION_RESPONSE_ZERO_ENERGY_POSE_COLLAPSE",
+            }
+            if (float(rt["observed_human_separation_m"]) < float(rt["required_protective_separation_sp_m"]) or not rt["cip_safety_or_profisafe_black_channel_healthy"]):
+                if rx["actuation_response"] not in failsafe_resps:
+                    errs.append(f"[Gate 13 RT6-03] Separation breach or dead PROFIsafe black-channel requires STO/SLS/PoseCollapse in {rx['interrupt_id']}")
 
     # 13C. Gap C: sigil-hcl Vibration, 2 MSPS Acoustic Emission & Tamper Sensor YAML validation
     sens_val = Draft202012Validator(schemas["hcl/schema/sensor.json"], registry=registry)
@@ -1949,6 +2125,9 @@ def check_gate_13_whole_ecosystem_gaps_a_through_f() -> list[str]:
     for sf in sorted((REPO_ROOT / "hcl" / "sensors").glob("*.yaml")):
         sdoc = parse_strict_hcl_yaml(sf.read_text(encoding="utf-8"))
         sens_val.validate(sdoc)
+        se = sdoc["sensing_envelope_si"]
+        if float(se["sample_rate_max_hz"]) < 2.0 * float(se["bandwidth_max_hz"]):
+            errs.append(f"[Gate 13 RT7-04] Sensor {sf.name} violates Shannon-Nyquist floor (fs={se['sample_rate_max_hz']} < 2*BW={2.0*se['bandwidth_max_hz']})")
         seen_modalities.add(sdoc["sensor_modality"])
     if len(seen_modalities) != 3:
         errs.append(f"[Gate 13 Gap-C] Expected all 3 sensor modalities in hcl/sensors/*.yaml, got {seen_modalities}")
@@ -1965,6 +2144,14 @@ def check_gate_13_whole_ecosystem_gaps_a_through_f() -> list[str]:
     if cmm["guardband_referee_hold_count"] > 0 and cmm["out_of_tolerance_count"] == 0:
         if cmm["overall_disposition"] != "INSPECTION_LOT_DISPOSITION_OPTICAL_REFEREE_GUARDBAND_HOLD":
             errs.append("[Gate 13 Gap-D] Guardband hold count > 0 must escalate overall_disposition to OPTICAL_REFEREE_GUARDBAND_HOLD")
+    acc_b = sum(1 for cs in cmm["characteristic_summaries"] if cs["characteristic_disposition"] == "INSPECTION_LOT_DISPOSITION_ACCEPTED_WITHIN_GUARDBAND")
+    hold_b = sum(1 for cs in cmm["characteristic_summaries"] if cs["characteristic_disposition"] == "INSPECTION_LOT_DISPOSITION_OPTICAL_REFEREE_GUARDBAND_HOLD")
+    oot_b = sum(1 for cs in cmm["characteristic_summaries"] if cs["characteristic_disposition"] in ("INSPECTION_LOT_DISPOSITION_MRB_QUARANTINE_REWORK_OR_SCRAP", "INSPECTION_LOT_DISPOSITION_REJECTED_EXPIRED_GAGE_LOCKOUT"))
+    if (acc_b, hold_b, oot_b) != (cmm["accepted_within_guardband_count"], cmm["guardband_referee_hold_count"], cmm["out_of_tolerance_count"]):
+        errs.append(f"[Gate 13 RT5-03] CMM per-balloon disposition tally {(acc_b, hold_b, oot_b)} != header counters")
+    for cs in cmm["characteristic_summaries"]:
+        if cs["characteristic_disposition"] == "INSPECTION_LOT_DISPOSITION_ACCEPTED_WITHIN_GUARDBAND" and float(cs["remaining_guardband_margin_m"]) <= 0.0:
+            errs.append(f"[Gate 13 RT5-03] CMM balloon {cs['balloon_number']} ACCEPTED_WITHIN_GUARDBAND requires remaining_guardband_margin_m > 0")
 
     # 13E. Gap E: sigil-sdk ~200-line adapter manifest & sigil-sim anti-spoofing scenario validation
     ad_doc = parse_strict_hcl_yaml((REPO_ROOT / "tests" / "sdk" / "sigil-adapter.sample.yaml").read_text(encoding="utf-8"))
@@ -1999,10 +2186,25 @@ def check_gate_13_whole_ecosystem_gaps_a_through_f() -> list[str]:
                 errs.append(f"[Gate 13 Gap-F] Invalid shift-bound TTL ({ttl} ms) on {fa['assertion_id']}")
             if fa["fido2_hardware_signature"]["signer_key_fingerprint"] != fa["fido2_authenticator_key_fingerprint"]:
                 errs.append(f"[Gate 13 Gap-F] FIDO2 key mismatch on {fa['assertion_id']}")
+        if "dpp_credential" in item:
+            dpp_uri = item["dpp_credential"].get("persistent_product_id_uri", "")
+            m_gtin = re.search(r"/01/(\d{14})(?:/|$)", dpp_uri)
+            if m_gtin:
+                gt = m_gtin.group(1)
+                chk = (10 - (sum(int(gt[i]) * (3 if i % 2 == 0 else 1) for i in range(13)) % 10)) % 10
+                if chk != int(gt[13]):
+                    errs.append(f"[Gate 13 RT6-07] Invalid GS1 Mod-10 GTIN-14 check digit on DPP URI `{dpp_uri}`")
         if "ota_residency_manifest" in item:
             ota = item["ota_residency_manifest"]
             if ota["primary_release_signature"]["signer_key_fingerprint"] == ota["secondary_cosigner_signature"]["signer_key_fingerprint"]:
                 errs.append(f"[Gate 13 Gap-F] Dual-control OTA requires two distinct signers on {ota['release_id']}")
+            all_hcl_ids = {
+                parse_strict_hcl_yaml(hf.read_text(encoding="utf-8"))["hcl_profile_id"]
+                for h_sub in ("gateways", "meters", "sensors")
+                for hf in (REPO_ROOT / "hcl" / h_sub).glob("*.yaml")
+            }
+            if ota["target_hcl_profile_id"] not in all_hcl_ids:
+                errs.append(f"[Gate 13 RT5-03] OTA target_hcl_profile_id `{ota['target_hcl_profile_id']}` not registered in sigil-hcl")
 
     # 13G. Runtime Protobuf v3 binary wire roundtrips on all 4 new v0.3.0 packages
     sys.path.insert(0, str(REPO_ROOT / "gen" / "python"))
@@ -2285,6 +2487,15 @@ def check_gate_14_standards_and_cryptographic_compliance() -> list[str]:
     dpp_ctx_txt = (REPO_ROOT / "schemas" / "credentials" / "sigil_vc_v2_dpp.jsonld").read_text(encoding="utf-8")
     if "2018/credentials" in dpp_ctx_txt:
         errs.append("[Gate 14 STD-07] Legacy 2018 VC v1 namespace found in sigil_vc_v2_dpp.jsonld")
+    vc_pid_uri = str(vc_doc["credentialSubject"].get("persistent_product_id_uri", ""))
+    m_vc_gtin = re.search(r"/01/(\d{14})(?:/|$)", vc_pid_uri)
+    if m_vc_gtin:
+        gt_v = m_vc_gtin.group(1)
+        chk_v = (10 - (sum(int(gt_v[i]) * (3 if i % 2 == 0 else 1) for i in range(13)) % 10)) % 10
+        if chk_v != int(gt_v[13]):
+            errs.append(f"[Gate 14 RT6-07] Invalid GS1 Mod-10 GTIN-14 check digit in W3C VC DPP URI `{vc_pid_uri}`")
+    if vc_doc["credentialSubject"].get("granularity_level") == "DPP_GRANULARITY_LEVEL_ITEM" and "/21/" not in vc_pid_uri:
+        errs.append("[Gate 14 RT6-07] ITEM-level W3C VC DPP URI must include /21/<serial> segment")
 
     # 14H. STD-08 & STD-09: AS9102 Rev C Reviewer != Approver Semantic Check & RFC 9562 UUIDv7/v4 + Traceparent Check
     u_ex = vec["rfc9562_uuid_and_trace_examples"]

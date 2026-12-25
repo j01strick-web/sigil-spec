@@ -157,6 +157,14 @@ def run_fuzz_suite() -> list[str]:
         {"bz": base64.b64encode(bz2.compress(b"G01 X12.4 Y-4.1 Z-0.5 F400")).decode("ascii")},
         {"xz": base64.b64encode(lzma.compress(b"G01 X12.4 Y-4.1 Z-0.5 F400")).decode("ascii")},
         {"pts": [{"x": 12.4, "y": -4.1, "z": -0.5}, {"x": 15.0, "y": -4.1, "z": -0.8}]},
+        {"pts": [[12.405, -4.112, -0.500], [15.010, -4.112, -0.800], [18.220, -3.950, -1.000]]},
+        {"svg": '<path d="M 12.4 -4.1 L 15.0 -4.1 L 18.2 10.5 Z"/>'},
+        {"gerber": "%FSLAX24Y24*%\nX124000Y-41000D01*\nX150000Y-41000D01*"},
+        {"apt": "FEDRAT / 400.0\nGOTO / 12.405, -4.112, -0.500\nGOTO / 15.010, -4.112, -0.800"},
+        {"scad": "difference() { cylinder(h=25, r=10); translate([0,0,-1]) cylinder(h=27, r=6); }"},
+        {"gltf": '{"asset":{"version":"2.0"},"meshes":[{"primitives":[{"attributes":{"POSITION":0}}]}]}'},
+        {"zst": base64.b64encode(b"\x28\xb5\x2f\xfd\x20\x15\xa9\x00\x00G01 X12.4 Y-4.1 Z-0.5").decode("ascii")},
+        {"dnc": "X20.0 Z0.0\rX25.0 Z-2.5\rX25.0 Z-40.0"},
     ]
     for ev in evasions:
         if not zk_schema_lint.lint_json_object(ev, is_public_proof=True):
