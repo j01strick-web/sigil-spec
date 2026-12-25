@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// DO NOT EDIT — Deterministically generated from abi/ISigilMilestoneEscrowV1.abi.json (sigil-spec 0.5.2).
+// DO NOT EDIT — Deterministically generated from abi/ISigilMilestoneEscrowV1.abi.json (sigil-spec 0.5.3).
 pragma solidity ^0.8.24;
 
 interface ISigilMilestoneEscrowV1 {
-    function createMilestoneEscrow(bytes32 escrowId, bytes32 supplierFacilityKeyHash, uint8 requiredArchetype, uint8 requiredWorkMagnitudeTier, bytes32 blindedPartSpecCommitment, address settlementToken, uint256 principalMinorUnits, uint64 deadlineTimestamp) external returns (bool created);
-    function submitCreExternalOracleAttestation(bytes32 attestationId, uint8 oracleSourceKind, bytes32 externalRecordCommitment, uint8 quorumSignersM, uint8 totalOracleNodesN, bytes calldata donAggregateProof) external returns (bool recorded);
+    function createMilestoneEscrow(bytes32 escrowId, bytes32 buyerFacilityKeyHash, bytes32 supplierFacilityKeyHash, uint8 requiredArchetype, uint8 requiredWorkMagnitudeTier, bytes32 blindedPartSpecCommitment, address settlementToken, uint256 principalMinorUnits, uint64 deadlineTimestamp) external returns (bool created);
+    function submitCreExternalOracleAttestation(bytes32 attestationId, uint8 oracleSourceKind, bytes32 externalRecordCommitment, uint32 observedMetricOrDriftPpm, uint64 attestedAtUnixMs, uint8 quorumSignersM, uint8 totalOracleNodesN, bytes calldata donAggregateProof) external returns (bool recorded);
     function releaseMilestoneWithZkPomw(bytes32 escrowId, uint8 processArchetype, uint8 provenWorkMagnitudeTier, bytes32 epochCommitmentId, bytes32 pomwNullifierHash, bytes32 provenPartSpecCommitment, bytes32 creAttestationId) external returns (uint256 releasedMinorUnits);
-    function triggerProofOfReserveCircuitBreaker(bytes32 creReserveAttestationId, uint32 observedReserveDriftPpm) external returns (bool vaultPaused);
+    function triggerProofOfReserveCircuitBreaker(bytes32 creReserveAttestationId) external returns (bool vaultPaused);
     event MilestoneSettledFastPay(bytes32 indexed escrowId, bytes32 indexed pomwNullifierHash, bytes32 indexed creAttestationId, uint256 releasedMinorUnits);
     event ProofOfReserveCircuitBreakerTripped(bytes32 indexed creReserveAttestationId, uint32 observedReserveDriftPpm);
     error OracleQuorumInsufficient(uint8 quorumSignersM, uint8 totalOracleNodesN);
@@ -21,4 +21,5 @@ interface ISigilMilestoneEscrowV1 {
     event ProofOfReserveCircuitBreakerResumed(bytes32 indexed creReserveAttestationId);
     error EscrowDeadlineNotReached(uint64 deadlineTimestamp);
     error NullifierClaimMismatch(bytes32 nullifierHash, bytes32 expectedPartSpecCommitment, uint8 requiredWorkMagnitudeTier);
+    error ReserveDriftWithinHealthyBounds(uint32 attestedDriftPpm);
 }

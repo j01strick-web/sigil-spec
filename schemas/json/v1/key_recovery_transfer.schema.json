@@ -47,7 +47,9 @@
         "new_policy_sequence",
         "contestation_timelock_s",
         "effective_after_unix_ms",
-        "guardian_approvals"
+        "guardian_approvals",
+        "operation_id",
+        "target_chain_id"
       ],
       "properties": {
         "facility_urn": {
@@ -123,6 +125,13 @@
               }
             }
           }
+        },
+        "operation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+        },
+        "target_chain_id": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SafeUint64"
         }
       },
       "oneOf": [
@@ -352,7 +361,9 @@
         "replacement_device_signing_key_fingerprint",
         "replacement_hcl_profile_id",
         "replacement_tpm_attestation_signature",
-        "owner_authorization_signature"
+        "owner_authorization_signature",
+        "operation_id",
+        "target_chain_id"
       ],
       "properties": {
         "affected_asset": {
@@ -393,6 +404,13 @@
         },
         "owner_authorization_signature": {
           "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+        },
+        "operation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+        },
+        "target_chain_id": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SafeUint64"
         }
       }
     },
@@ -410,7 +428,9 @@
         "seller_jobs_and_customer_history_purged",
         "seller_local_keys_and_buffers_zeroized",
         "seller_release_signature",
-        "buyer_acceptance_signature"
+        "buyer_acceptance_signature",
+        "operation_id",
+        "target_chain_id"
       ],
       "properties": {
         "equipment_chassis_commitment": {
@@ -492,6 +512,13 @@
         },
         "buyer_acceptance_signature": {
           "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+        },
+        "operation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._:-]{8,128}$"
+        },
+        "target_chain_id": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SafeUint64"
         }
       }
     }

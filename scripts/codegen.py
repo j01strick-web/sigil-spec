@@ -702,10 +702,8 @@ where
         "        Ok(if self.raw_bytes == [0u8; 32] { 0 } else { 34 })",
         "    }",
         "",
-        "    pub fn encode_proto(&self, out: &mut [u8]) -> Result<usize, WireError> {",
-        "        if self.raw_bytes == [0u8; 32] {",
-        "            return Ok(0);",
-        "        }",
+        "    #[inline]",
+        "    pub fn encode_always_32(&self, out: &mut [u8]) -> Result<usize, WireError> {",
         "        let mut off = encode_tag(1, WIRE_TYPE_LEN, out)?; ",
         "        off += encode_varint(32, &mut out[off..])?; ",
         "        if off + 32 > out.len() {",
@@ -713,6 +711,13 @@ where
         "        }",
         "        out[off..off + 32].copy_from_slice(&self.raw_bytes);",
         "        Ok(off + 32)",
+        "    }",
+        "",
+        "    pub fn encode_proto(&self, out: &mut [u8]) -> Result<usize, WireError> {",
+        "        if self.raw_bytes == [0u8; 32] {",
+        "            return Ok(0);",
+        "        }",
+        "        self.encode_always_32(out)",
         "    }",
         "",
         '    #[cfg(feature = "alloc")]',
@@ -739,9 +744,6 @@ where
         "                    if b.len() != 32 {",
         "                        return Err(WireError::InvalidLength);",
         "                    }",
-        "                    if b == [0u8; 32].as_slice() {",
-        "                        return Err(WireError::InvalidValue);",
-        "                    }",
         "                    self.raw_bytes.copy_from_slice(b);",
         "                }",
         "                _ => {",
@@ -765,10 +767,8 @@ where
         "        Ok(if self.be_bytes_32 == [0u8; 32] { 0 } else { 34 })",
         "    }",
         "",
-        "    pub fn encode_proto(&self, out: &mut [u8]) -> Result<usize, WireError> {",
-        "        if self.be_bytes_32 == [0u8; 32] {",
-        "            return Ok(0);",
-        "        }",
+        "    #[inline]",
+        "    pub fn encode_always_32(&self, out: &mut [u8]) -> Result<usize, WireError> {",
         "        let mut off = encode_tag(1, WIRE_TYPE_LEN, out)?; ",
         "        off += encode_varint(32, &mut out[off..])?; ",
         "        if off + 32 > out.len() {",
@@ -776,6 +776,13 @@ where
         "        }",
         "        out[off..off + 32].copy_from_slice(&self.be_bytes_32);",
         "        Ok(off + 32)",
+        "    }",
+        "",
+        "    pub fn encode_proto(&self, out: &mut [u8]) -> Result<usize, WireError> {",
+        "        if self.be_bytes_32 == [0u8; 32] {",
+        "            return Ok(0);",
+        "        }",
+        "        self.encode_always_32(out)",
         "    }",
         "",
         '    #[cfg(feature = "alloc")]',
@@ -853,6 +860,8 @@ where
                         wire_lines.append(f"            let payload_len = self.{fn_rs}.len() * 8;")
                         wire_lines.append(f"            total += tag_len({num}) + varint_len(payload_len as u64) + payload_len;")
                         wire_lines.append("        }")
+                    elif ft in STACK_FIXED_BYTES_MSGS:
+                        wire_lines.append(f"        total += self.{fn_rs}.len() * (tag_len({num}) + varint_len(34) + 34);")
                     else:
                         wire_lines.append(f"        for elem in &self.{fn_rs} {{")
                         wire_lines.append("            let sub_len = elem.encoded_len()?;")
@@ -935,6 +944,13 @@ where
                         wire_lines.append("                out[off..off + 8].copy_from_slice(&canon.to_le_bytes());")
                         wire_lines.append("                off += 8;")
                         wire_lines.append("            }")
+                        wire_lines.append("        }")
+                    elif ft in STACK_FIXED_BYTES_MSGS:
+                        wire_lines.append(f"        for elem in &self.{fn_rs} {{")
+                        wire_lines.append(f"            off += encode_tag({num}, WIRE_TYPE_LEN, &mut out[off..])?;")
+                        wire_lines.append("            off += encode_varint(34, &mut out[off..])?;")
+                        wire_lines.append("            if off + 34 > out.len() { return Err(WireError::BufferTooSmall); }")
+                        wire_lines.append("            off += elem.encode_always_32(&mut out[off..off + 34])?;")
                         wire_lines.append("        }")
                     else:
                         wire_lines.append(f"        for elem in &self.{fn_rs} {{")
@@ -1287,6 +1303,14 @@ mod tests {
             bomb.push(0x00);
         }
         assert_eq!(ThreePhaseElectricalFrame::decode_proto(&bomb), Err(WireError::TooManyRepeatedElements));
+
+        // RT2-01: Off-chain ZK proof (`target_chain_id = 0`, `solidity_public_inputs[6] == [0u8; 32]`) exact protoc roundtrip parity!
+        let bin09 = hex_to_vec("12167a6b2d6f6666636861696e2d6775696c642d3030303918012001280132220a2022222222222222222222222222222222222222222222222222222222222222223a220a2002020202020202020202020202020202020202020202020202020202020202024a4c0a220a20222222222222222222222222222222222222222222222222222222222222222212220a2002020202020202020202020202020202020202020202020202020202020202022801300352220a20000000000000000000000000000000000000000000000000000000000000000152220a20000000000000000000000000000000000000000000000000000000000000000252220a20000000000000000000000000000000000000000000000000000000000000000352220a20000000000000000000000000000000000000000000000000000000000000000452220a20000000000000000000000000000000000000000000000000000000000000000552220a20000000000000000000000000000000000000000000000000000000000000000652220a2000000000000000000000000000000000000000000000000000000000000000006220cafebabecafebabecafebabecafebabecafebabecafebabecafebabecafebabe7801");
+        let zk0_msg = ZkPomwProofEnvelope::decode_proto(&bin09).expect("decode bin-09");
+        assert_eq!(zk0_msg.target_chain_id, 0);
+        assert_eq!(zk0_msg.solidity_public_inputs.len(), 7);
+        assert_eq!(zk0_msg.solidity_public_inputs[6].be_bytes_32, [0u8; 32]);
+        assert_eq!(zk0_msg.encode_proto_vec().expect("re-encode bin-09"), bin09);
     }
 
     #[test]
@@ -1315,10 +1339,10 @@ mod tests {
         let unk_n = encode_u64_field(99, 7, &mut buf[n..]).expect("unk");
         assert_eq!(Sha256Digest::decode_proto(&buf[..n + unk_n]), Ok(orig));
 
-        let mut non_canon_zero = [0u8; 34];
-        non_canon_zero[0] = 0x0a;
-        non_canon_zero[1] = 0x20;
-        assert_eq!(Sha256Digest::decode_proto(&non_canon_zero), Err(WireError::InvalidValue));
+        let mut explicit_zero_32 = [0u8; 34];
+        explicit_zero_32[0] = 0x0a;
+        explicit_zero_32[1] = 0x20;
+        assert_eq!(Sha256Digest::decode_proto(&explicit_zero_32), Ok(Sha256Digest { raw_bytes: [0u8; 32] }));
 
         let mut ed_ok = [0x33u8; 64];
         ed_ok[32..64].copy_from_slice(&[0x01; 32]);
@@ -1640,13 +1664,19 @@ export function jcsCanonicalize(val: unknown, depth = 0): string {
     return "[" + val.map((item) => jcsCanonicalize(item, depth + 1)).join(",") + "]";
   }
   if (typeof val === "object") {
+    const proto = Object.getPrototypeOf(val);
+    if (proto !== null && proto !== Object.prototype) {
+      throw new TypeError("Non-plain object prototype prohibited in RFC 8785 JCS serializer");
+    }
     const rec = val as Record<string, unknown>;
-    const keys = Object.keys(rec)
-      .filter((k) => rec[k] !== undefined)
-      .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
-    for (const k of keys) {
+    const rawKeys = Object.keys(rec);
+    for (const k of rawKeys) {
+      if (rec[k] === undefined) {
+        throw new TypeError("Undefined property value prohibited in strict RFC 8785 JCS input");
+      }
       assertNoLoneSurrogates(k);
     }
+    const keys = rawKeys.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
     return "{" + keys.map((k) => JSON.stringify(k) + ":" + jcsCanonicalize(rec[k], depth + 1)).join(",") + "}";
   }
   throw new TypeError("Unsupported value in RFC 8785 JCS serializer");
@@ -2305,20 +2335,31 @@ allow_dispatched_envelope_and_payload if {{
 
 inner_payload_asset_fields := ["asset", "executing_asset", "vault_ipc_asset", "vault_or_cell_asset", "metrology_asset"]
 
-has_any_inner_asset(p) if {{
-  some f in inner_payload_asset_fields
+asset_field_matches_envelope(_, p, f) if {{
+  not crypto_primitives.has_field(p, f)
+}}
+
+asset_field_matches_envelope(env, p, f) if {{
   crypto_primitives.has_field(p, f)
+  p[f].hardware_key_fingerprint == env.header.source_asset.hardware_key_fingerprint
+}}
+
+optional_epoch_commitment_signer_matches(env, _) if {{
+  env.payload_kind != "ENVELOPE_PAYLOAD_KIND_EPOCH_COMMITMENT"
+}}
+
+optional_epoch_commitment_signer_matches(env, p) if {{
+  env.payload_kind == "ENVELOPE_PAYLOAD_KIND_EPOCH_COMMITMENT"
+  p.gateway_hardware_signature.signer_key_fingerprint == env.header.source_asset.hardware_key_fingerprint
 }}
 
 valid_dispatched_source_binding(env, p) if {{
   is_object(env)
-  not has_any_inner_asset(p)
-}}
-
-valid_dispatched_source_binding(env, p) if {{
-  some f in inner_payload_asset_fields
-  crypto_primitives.has_field(p, f)
-  p[f].hardware_key_fingerprint == env.header.source_asset.hardware_key_fingerprint
+  is_object(p)
+  every f in inner_payload_asset_fields {{
+    asset_field_matches_envelope(env, p, f)
+  }}
+  optional_epoch_commitment_signer_matches(env, p)
 }}
 
 valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_POMW_TELEMETRY_FRAME", p) if {{
@@ -2361,18 +2402,24 @@ continuity_oneof_count(p) := count([b |
 valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_KEY_RECOVERY_TRANSFER", p) if {{
   continuity_oneof_count(p) == 1
   crypto_primitives.has_field(p, "owner_key_recovery")
+  p.owner_key_recovery.operation_id == p.operation_id
+  p.owner_key_recovery.target_chain_id == p.target_chain_id
   guild_and_recovery_guard.allow_owner_recovery with input as p.owner_key_recovery
 }}
 
 valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_KEY_RECOVERY_TRANSFER", p) if {{
   continuity_oneof_count(p) == 1
   crypto_primitives.has_field(p, "dead_tpm_rotation")
+  p.dead_tpm_rotation.operation_id == p.operation_id
+  p.dead_tpm_rotation.target_chain_id == p.target_chain_id
   guild_and_recovery_guard.allow_dead_tpm_rotation with input as p.dead_tpm_rotation
 }}
 
 valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_KEY_RECOVERY_TRANSFER", p) if {{
   continuity_oneof_count(p) == 1
   crypto_primitives.has_field(p, "asset_sale_transfer")
+  p.asset_sale_transfer.operation_id == p.operation_id
+  p.asset_sale_transfer.target_chain_id == p.target_chain_id
   guild_and_recovery_guard.allow_carfax_transfer with input as p.asset_sale_transfer
 }}
 
@@ -2488,6 +2535,8 @@ default allow_public_commitment := false
 
 allow_public_commitment if {{
   input.epoch_cadence_s in allowed_cadence_seconds
+  is_number(input.fixed_tree_depth)
+  floor(input.fixed_tree_depth) == input.fixed_tree_depth
   input.fixed_tree_depth >= 4
   input.fixed_tree_depth <= 20
   input.fixed_padded_leaf_count == bits.lsh(1, input.fixed_tree_depth)
@@ -2766,6 +2815,10 @@ allow_carfax_transfer if {{
 default allow_owner_recovery := false
 
 allow_owner_recovery if {{
+  is_number(input.threshold_m)
+  floor(input.threshold_m) == input.threshold_m
+  is_number(input.total_guardians_n)
+  floor(input.total_guardians_n) == input.total_guardians_n
   input.threshold_m >= 2
   input.threshold_m <= input.total_guardians_n
   input.contestation_timelock_s >= min_recovery_timelock_s
@@ -2849,7 +2902,13 @@ valid_cmm_disposition_consistency if {{
 default allow_cre_oracle_attestation := false
 
 allow_cre_oracle_attestation if {{
+  is_number(input.don_quorum_signers_m)
+  floor(input.don_quorum_signers_m) == input.don_quorum_signers_m
+  is_number(input.don_total_nodes_n)
+  floor(input.don_total_nodes_n) == input.don_total_nodes_n
   input.don_quorum_signers_m >= 3
+  input.don_quorum_signers_m <= input.don_total_nodes_n
+  input.don_total_nodes_n <= 31
   (2 * input.don_quorum_signers_m) > input.don_total_nodes_n
   crypto_primitives.valid_canonical_signature(input.oracle_quorum_signature)
 }}
@@ -3022,6 +3081,15 @@ test_envelope_guard_binds_device_key_and_low_s if {{
       "electrical": {{"rms_line_voltage_v": 600.0, "fundamental_grid_freq_hz": 60.0, "active_power_w": 18500.0, "apparent_power_va": 19125.0}},
     }},
   }}
+  not envelope_guard.allow_dispatched_envelope_and_payload with input as {{
+    "envelope": valid_env,
+    "decoded_payload": {{
+      "asset": {{"hardware_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}},
+      "vault_ipc_asset": {{"hardware_key_fingerprint": "9999999999999999999999999999999999999999999999999999999999999999"}},
+      "integration_window_s": 0.2,
+      "electrical": {{"rms_line_voltage_v": 600.0, "fundamental_grid_freq_hz": 60.0, "active_power_w": 18500.0, "apparent_power_va": 19125.0}},
+    }},
+  }}
   dir_env := object.union(valid_env, {{"payload_kind": "ENVELOPE_PAYLOAD_KIND_FIDO2_HITL_AND_OTA_DIRECTIVE"}})
   not envelope_guard.allow_dispatched_envelope_and_payload with input as {{
     "envelope": dir_env,
@@ -3132,6 +3200,11 @@ test_zk_guild_and_ecosystem_guards if {{
   not safety_hitl_and_ota_guard.allow_cre_oracle_attestation with input as {{
     "don_quorum_signers_m": 3,
     "don_total_nodes_n": 7,
+    "oracle_quorum_signature": canon_low_s_sig,
+  }}
+  not safety_hitl_and_ota_guard.allow_cre_oracle_attestation with input as {{
+    "don_quorum_signers_m": 5,
+    "don_total_nodes_n": 3,
     "oracle_quorum_signature": canon_low_s_sig,
   }}
   safety_hitl_and_ota_guard.allow_pomw_frame with input as {{

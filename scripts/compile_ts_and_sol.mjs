@@ -46,7 +46,7 @@ const transpiled = ts.transpileModule(tsSrc, {
 });
 const cjsExports = {};
 const cjsModule = { exports: cjsExports };
-vm.runInNewContext(transpiled.outputText, { exports: cjsExports, module: cjsModule, BigInt, JSON, Object, Array, Number, Math, Uint8Array, RangeError, TypeError });
+vm.runInNewContext(transpiled.outputText, { exports: cjsExports, module: cjsModule, BigInt, JSON, Object, Array, Number, Math, Date, Map, Set, RegExp, Uint8Array, RangeError, TypeError });
 const { jcsCanonicalize } = cjsModule.exports;
 
 const stdVecs = JSON.parse(
@@ -111,6 +111,14 @@ try { assertSafeUint64(9007199254740992); } catch { unsafeUint64Rejected = true;
 if (!unsafeBigIntRejected || !unsafeUint64Rejected) {
   console.error("[TS SAFE-INT FAIL] BigInt > 2^53-1 or unsafe SafeUint64 was not rejected (RT-09)");
   process.exit(1);
+}
+for (const badVal of [new Date(), new Map([["a", 1]]), new Set([1]), new RegExp("x"), new Uint8Array([1, 2]), { a: undefined }]) {
+  let protoRejected = false;
+  try { jcsCanonicalize(badVal); } catch (err) { protoRejected = err instanceof TypeError; }
+  if (!protoRejected) {
+    console.error("[TS JCS PROTO FAIL] Non-plain object or undefined property was not rejected with TypeError (RT2-08):", badVal);
+    process.exit(1);
+  }
 }
 const sha256U8 = (u8) => new Uint8Array(crypto.createHash("sha256").update(u8).digest());
 const enc = (s) => new Uint8Array(Buffer.from(s, "binary"));

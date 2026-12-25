@@ -58,9 +58,10 @@ jobs:
           for sha in ${COMMITS}; do
             parents="$(git rev-list --parents -n 1 "$sha")"
             committer_email="$(git log -1 --format=%ce "$sha")"
+            sig_status="$(git log -1 --format='%G?' "$sha")"
             case "${parents}" in
               *" "*" "*)
-                if [ "${committer_email}" = "noreply@github.com" ]; then
+                if [ "${committer_email}" = "noreply@github.com" ] && [ "${sig_status}" = "G" ]; then
                   continue
                 fi
                 ;;
@@ -106,7 +107,7 @@ jobs:
             --sig "$RUNNER_TEMP/buf_sha256.txt.minisig" \
             --expected-filename "sha256.txt"
           curl --proto '=https' --tlsv1.2 -fsSL "${BASE_URL}/buf-Linux-x86_64" -o "$RUNNER_TEMP/bin/buf"
-          EXPECTED_SHA="$(awk '/buf-Linux-x86_64$/ {print $1}' "$RUNNER_TEMP/buf_sha256.txt")"
+          EXPECTED_SHA="$(awk '$2 == "buf-Linux-x86_64" || $2 == "*buf-Linux-x86_64" {print $1}' "$RUNNER_TEMP/buf_sha256.txt")"
           echo "${EXPECTED_SHA}  $RUNNER_TEMP/bin/buf" | sha256sum -c -
           chmod +x "$RUNNER_TEMP/bin/buf"
           "$RUNNER_TEMP/bin/buf" build

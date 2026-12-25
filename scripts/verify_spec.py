@@ -113,12 +113,21 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
 
     ks_keys = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "synthetic_test_keystore.json").read_text(encoding="utf-8"))["keys_by_fingerprint"]
 
-    def _verify_sig(domain: bytes, obj: dict, sig_field: str, extra_exclude: set[str] | None = None) -> None:
+    def _verify_sig(
+        domain: bytes,
+        obj: dict,
+        sig_field: str,
+        extra_exclude: set[str] | None = None,
+        allowed_role_prefixes: tuple[str, ...] | None = None,
+    ) -> None:
         excl = {sig_field} | (extra_exclude or set())
         sig = obj[sig_field]
         fp = sig["signer_key_fingerprint"]
         if fp not in ks_keys:
             raise KeyError(f"Unknown signer_key_fingerprint {fp} on {sig_field}")
+        role = str(ks_keys[fp].get("role", ""))
+        if allowed_role_prefixes is not None and not role.startswith(allowed_role_prefixes):
+            raise PermissionError(f"Key role `{role}` is not authorized for signing context `{sig_field}` (expected {allowed_role_prefixes})")
         key_rec = ks_keys[fp]["public_key"]
         preimage = domain + jcs_canonicalize_str({k: v for k, v in obj.items() if k not in excl}).encode("utf-8")
         if sig["scheme"] == "SIGNATURE_SCHEME_ECDSA_P256_EIP7951":
@@ -134,12 +143,16 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
             raise ValueError(f"Unexpected signature scheme in JCS verifier: {sig['scheme']}")
 
     try:
+        DEVICE_ROLES = ("gw_", "vault_")
+        OWNER_ROLES = ("owner_",)
+        PUBLISHER_ROLES = ("steward_", "partner_")
+
         ks = loads_strict_json((REPO_ROOT / "key_sovereignty.json").read_text(encoding="utf-8"))
         for g in ks["delegated_device_grants"]:
-            _verify_sig(DOMAIN_OWNER_GRANT_SIG, g, "owner_authorization_signature")
+            _verify_sig(DOMAIN_OWNER_GRANT_SIG, g, "owner_authorization_signature", allowed_role_prefixes=OWNER_ROLES)
         for r in ks["active_revocations"]:
-            _verify_sig(DOMAIN_OWNER_REVOCATION_SIG, r, "owner_revocation_signature")
-        _verify_sig(DOMAIN_OWNER_SOVEREIGNTY_SIG, ks, "owner_envelope_signature", {"$comment"})
+            _verify_sig(DOMAIN_OWNER_REVOCATION_SIG, r, "owner_revocation_signature", allowed_role_prefixes=OWNER_ROLES)
+        _verify_sig(DOMAIN_OWNER_SOVEREIGNTY_SIG, ks, "owner_envelope_signature", {"$comment"}, allowed_role_prefixes=OWNER_ROLES)
 
         import base64 as _b64
         revoked_device_fps = {r["revoked_device_key_fingerprint"] for r in ks["active_revocations"]}
@@ -149,16 +162,17 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
             if g["status"] == "DELEGATED_KEY_STATUS_ACTIVE" and g["device_public_key_fingerprint"] not in revoked_device_fps
         }
 
-        def _assert_active_delegated_device(device_fp: str, at_unix_ms: int, label: str) -> None:
+        def _assert_active_delegated_device(device_fp: str, at_unix_ms: int | None, label: str, expected_asset_fp: str | None = None) -> None:
+            if expected_asset_fp is not None and device_fp != expected_asset_fp:
+                raise PermissionError(f"{label} signer {device_fp} != asset hardware_key_fingerprint {expected_asset_fp}")
             if device_fp in revoked_device_fps:
                 raise PermissionError(f"{label} signed by owner-revoked device key {device_fp}")
             grant = active_device_grants.get(device_fp)
             if not grant:
                 raise PermissionError(f"{label} signer {device_fp} lacks active DelegatedDeviceKeyGrant")
-            if not (int(grant["valid_from_unix_ms"]) <= at_unix_ms < int(grant["valid_until_unix_ms"])):
+            if at_unix_ms is not None and not (int(grant["valid_from_unix_ms"]) <= at_unix_ms < int(grant["valid_until_unix_ms"])):
                 raise PermissionError(f"{label} timestamp {at_unix_ms} outside grant window")
 
-        # Negative check: ensure revoked key `vault_revoked_bay02` is blocked by _assert_active_delegated_device!
         for rev_fp in revoked_device_fps:
             blocked = False
             try:
@@ -173,66 +187,128 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
             f01["hardware_signature"]["signer_key_fingerprint"],
             int(f01["header"]["observed_unix_ms"]),
             "TelemetryEnvelope",
+            f01["header"]["source_asset"]["hardware_key_fingerprint"],
         )
         if "payload_base64" in f01:
             raw_pl = _b64.b64decode(f01["payload_base64"], validate=True)
             if hashlib.sha256(raw_pl).hexdigest() != f01["payload_digest"]:
                 raise ValueError("TelemetryEnvelope payload_base64 SHA-256 != payload_digest")
-        _verify_sig(DOMAIN_ENVELOPE_SIG, f01, "hardware_signature")
+        _verify_sig(DOMAIN_ENVELOPE_SIG, f01, "hardware_signature", allowed_role_prefixes=DEVICE_ROLES)
 
         f04 = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "spec_04_crypto_genealogy_and_commitment_vectors.json").read_text(encoding="utf-8"))
         for gn in f04["genealogy_dag_trace"]:
-            _verify_sig(DOMAIN_GENEALOGY_NODE, gn, "node_signature", {"node_digest"})
+            gn_unsigned = {k: v for k, v in gn.items() if k not in ("node_digest", "node_signature")}
+            calc_gn_digest = hashlib.sha256(DOMAIN_GENEALOGY_NODE + jcs_canonicalize_str(gn_unsigned).encode("utf-8")).hexdigest()
+            if calc_gn_digest != gn["node_digest"]:
+                raise ValueError(f"GenealogyDagNode node_digest forgery detected: {gn['node_digest']} != {calc_gn_digest}")
+            _assert_active_delegated_device(
+                gn["node_signature"]["signer_key_fingerprint"],
+                int(gn["event_time"]["observed_unix_ms"]),
+                "GenealogyDagNode",
+                gn["executing_asset"]["hardware_key_fingerprint"],
+            )
+            _verify_sig(DOMAIN_GENEALOGY_NODE, gn, "node_signature", {"node_digest"}, allowed_role_prefixes=DEVICE_ROLES)
         for cm in f04["fixed_cadence_commitment_sequence"]:
             _assert_active_delegated_device(
                 cm["gateway_hardware_signature"]["signer_key_fingerprint"],
                 int(cm["epoch_window_start_unix_ms"]),
                 f"FixedCadenceEpochCommitment[{cm['epoch_index']}]",
             )
-            _verify_sig(DOMAIN_EPOCH_COMMITMENT_SIG, cm, "gateway_hardware_signature")
+            _verify_sig(DOMAIN_EPOCH_COMMITMENT_SIG, cm, "gateway_hardware_signature", allowed_role_prefixes=DEVICE_ROLES)
 
         pd = loads_strict_json((REPO_ROOT / "tests" / "vault" / "param_drift_1byte_and_ransomware_vectors.json").read_text(encoding="utf-8"))
         for al in pd["alerts"]:
-            _verify_sig(DOMAIN_PARAM_DRIFT_SIG, al, "vault_hardware_signature")
+            _assert_active_delegated_device(
+                al["vault_hardware_signature"]["signer_key_fingerprint"],
+                int(al["detected_time"]["observed_unix_ms"]),
+                f"ParamDriftAlert[{al['alert_id']}]",
+                al["vault_ipc_asset"]["hardware_key_fingerprint"],
+            )
+            _verify_sig(DOMAIN_PARAM_DRIFT_SIG, al, "vault_hardware_signature", allowed_role_prefixes=DEVICE_ROLES)
 
         lock = loads_strict_json((REPO_ROOT / "schemas" / "rulepack" / "lockfile.json").read_text(encoding="utf-8"))
         for rp in lock["pinned_rulepacks"]:
-            _verify_sig(DOMAIN_RULEPACK_SIG, rp, "publisher_signature")
+            _verify_sig(DOMAIN_RULEPACK_SIG, rp, "publisher_signature", allowed_role_prefixes=PUBLISHER_ROLES)
         f10 = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "spec_10_rulepack_and_evidence_vectors.json").read_text(encoding="utf-8"))
-        _verify_sig(DOMAIN_RULEPACK_ATTEST_SIG, f10["rulepack_evidence_attestation"], "evaluator_signature")
+        ra = f10["rulepack_evidence_attestation"]
+        _assert_active_delegated_device(
+            ra["evaluator_signature"]["signer_key_fingerprint"],
+            int(ra["evaluated_time"]["observed_unix_ms"]),
+            "RulepackEvidenceAttestation",
+        )
+        _verify_sig(DOMAIN_RULEPACK_ATTEST_SIG, ra, "evaluator_signature", allowed_role_prefixes=DEVICE_ROLES)
 
         f08 = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "spec_08_zk_pomw_vectors.json").read_text(encoding="utf-8"))
         for pe in f08["proof_envelopes"]:
-            _verify_sig(DOMAIN_ZK_PROOF_SIG, pe, "prover_signature")
+            _assert_active_delegated_device(
+                pe["prover_signature"]["signer_key_fingerprint"],
+                None,
+                f"ZkPomwProofEnvelope[{pe['proof_id']}]",
+            )
+            _verify_sig(DOMAIN_ZK_PROOF_SIG, pe, "prover_signature", allowed_role_prefixes=DEVICE_ROLES)
 
         f09 = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "spec_09_guild_and_recovery_vectors.json").read_text(encoding="utf-8"))
         for bid in f09["guild_clearing_bids"]:
-            _verify_sig(DOMAIN_GUILD_BID_SIG, bid, "bidder_ephemeral_signature")
+            _verify_sig(DOMAIN_GUILD_BID_SIG, bid, "bidder_ephemeral_signature", allowed_role_prefixes=("guild_ephemeral_",))
             if "as9102_dual_qualification" in bid:
                 dq = bid["as9102_dual_qualification"]
-                _verify_sig(DOMAIN_AS9102_APPROVER_SIG, dq, "quality_authority_signature", {"independent_reviewer_signature"})
-                _verify_sig(DOMAIN_AS9102_REVIEWER_SIG, dq, "independent_reviewer_signature", {"quality_authority_signature"})
-        rec_b = f09["continuity_and_transfer_envelopes"][0]["owner_key_recovery"]
+                _verify_sig(DOMAIN_AS9102_APPROVER_SIG, dq, "quality_authority_signature", {"independent_reviewer_signature"}, allowed_role_prefixes=("as9102_quality_authority",))
+                _verify_sig(DOMAIN_AS9102_REVIEWER_SIG, dq, "independent_reviewer_signature", {"quality_authority_signature"}, allowed_role_prefixes=("as9102_independent_reviewer",))
+
+        env_rec = f09["continuity_and_transfer_envelopes"][0]
+        rec_b = env_rec["owner_key_recovery"]
+        if rec_b["operation_id"] != env_rec["operation_id"] or rec_b["target_chain_id"] != env_rec["target_chain_id"]:
+            raise ValueError("OwnerMOfNKeyRecoveryBundle operation_id / target_chain_id mismatch vs outer envelope (RT2-03)")
+        rec_hdr = {k: v for k, v in rec_b.items() if k != "guardian_approvals"}
         for ga in rec_b["guardian_approvals"]:
-            g_wrap = {**{k: v for k, v in rec_b.items() if k != "guardian_approvals"}, "gsig": ga["guardian_signature"]}
-            _verify_sig(DOMAIN_GUARDIAN_RECOVERY, g_wrap, "gsig")
-        rot_b = f09["continuity_and_transfer_envelopes"][1]["dead_tpm_rotation"]
-        _verify_sig(DOMAIN_DEAD_TPM_REPLACEMENT_SIG, rot_b, "replacement_tpm_attestation_signature", {"owner_authorization_signature"})
-        _verify_sig(DOMAIN_DEAD_TPM_OWNER_SIG, rot_b, "owner_authorization_signature", {"replacement_tpm_attestation_signature"})
-        cfx_b = f09["continuity_and_transfer_envelopes"][2]["asset_sale_transfer"]
-        _verify_sig(DOMAIN_CARFAX_SELLER_SIG, cfx_b, "seller_release_signature", {"buyer_acceptance_signature"})
-        _verify_sig(DOMAIN_CARFAX_BUYER_SIG, cfx_b, "buyer_acceptance_signature", {"seller_release_signature"})
+            approval_binding = {k: v for k, v in ga.items() if k != "guardian_signature"}
+            g_wrap = {**rec_hdr, "approval_binding": approval_binding, "gsig": ga["guardian_signature"]}
+            _verify_sig(DOMAIN_GUARDIAN_RECOVERY, g_wrap, "gsig", allowed_role_prefixes=("guardian_",))
+
+        env_rot = f09["continuity_and_transfer_envelopes"][1]
+        rot_b = env_rot["dead_tpm_rotation"]
+        if rot_b["operation_id"] != env_rot["operation_id"] or rot_b["target_chain_id"] != env_rot["target_chain_id"]:
+            raise ValueError("DeadTpmHardwareRotationAttestation operation_id / target_chain_id mismatch vs outer envelope (RT2-03)")
+        _verify_sig(DOMAIN_DEAD_TPM_REPLACEMENT_SIG, rot_b, "replacement_tpm_attestation_signature", {"owner_authorization_signature"}, allowed_role_prefixes=("vault_replacement_tpm",))
+        _verify_sig(DOMAIN_DEAD_TPM_OWNER_SIG, rot_b, "owner_authorization_signature", {"replacement_tpm_attestation_signature"}, allowed_role_prefixes=OWNER_ROLES)
+
+        env_cfx = f09["continuity_and_transfer_envelopes"][2]
+        cfx_b = env_cfx["asset_sale_transfer"]
+        if cfx_b["operation_id"] != env_cfx["operation_id"] or cfx_b["target_chain_id"] != env_cfx["target_chain_id"]:
+            raise ValueError("AssetSaleCarfaxTransfer operation_id / target_chain_id mismatch vs outer envelope (RT2-03)")
+        _verify_sig(DOMAIN_CARFAX_SELLER_SIG, cfx_b, "seller_release_signature", {"buyer_acceptance_signature"}, allowed_role_prefixes=OWNER_ROLES)
+        _verify_sig(DOMAIN_CARFAX_BUYER_SIG, cfx_b, "buyer_acceptance_signature", {"seller_release_signature"}, allowed_role_prefixes=OWNER_ROLES)
 
         fv030 = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "spec_v030_ecosystem_gaps_vectors.json").read_text(encoding="utf-8"))
-        _verify_sig(DOMAIN_BRIDGE_FRAME_SIG, fv030["machine_state_bridge_frame"], "gateway_signature")
+        mb = fv030["machine_state_bridge_frame"]
+        _assert_active_delegated_device(
+            mb["gateway_signature"]["signer_key_fingerprint"],
+            int(mb["event_time"]["observed_unix_ms"]),
+            "MachineStateAndBridgeFrame",
+            mb["asset"]["hardware_key_fingerprint"],
+        )
+        _verify_sig(DOMAIN_BRIDGE_FRAME_SIG, mb, "gateway_signature", allowed_role_prefixes=DEVICE_ROLES)
         for rx in fv030["edge_reflex_events"]:
-            _verify_sig(DOMAIN_EDGE_REFLEX_SIG, rx, "hardware_signature")
-        _verify_sig(DOMAIN_CMM_INSPECTION_SIG, fv030["dimensional_inspection_summary"], "inspector_or_cmm_signature")
-        _verify_sig(DOMAIN_ORACLE_ATTEST_SIG, fv030["vc_and_infra_envelopes"][0]["external_oracle"], "oracle_quorum_signature")
-        _verify_sig(DOMAIN_DPP_VC_SIG, fv030["vc_and_infra_envelopes"][1]["dpp_credential"], "issuer_signature")
+            _assert_active_delegated_device(
+                rx["hardware_signature"]["signer_key_fingerprint"],
+                int(rx["triggered_time"]["observed_unix_ms"]),
+                f"EdgeReflexInterrupt[{rx['interrupt_id']}]",
+                rx["vault_or_cell_asset"]["hardware_key_fingerprint"],
+            )
+            _verify_sig(DOMAIN_EDGE_REFLEX_SIG, rx, "hardware_signature", allowed_role_prefixes=DEVICE_ROLES)
+        cmm = fv030["dimensional_inspection_summary"]
+        _assert_active_delegated_device(
+            cmm["inspector_or_cmm_signature"]["signer_key_fingerprint"],
+            int(cmm["inspected_time"]["observed_unix_ms"]),
+            "DimensionalInspectionSummary",
+            cmm["metrology_asset"]["hardware_key_fingerprint"],
+        )
+        _verify_sig(DOMAIN_CMM_INSPECTION_SIG, cmm, "inspector_or_cmm_signature", allowed_role_prefixes=DEVICE_ROLES)
+        _verify_sig(DOMAIN_ORACLE_ATTEST_SIG, fv030["vc_and_infra_envelopes"][0]["external_oracle"], "oracle_quorum_signature", allowed_role_prefixes=("cre_don_quorum",))
+        _verify_sig(DOMAIN_DPP_VC_SIG, fv030["vc_and_infra_envelopes"][1]["dpp_credential"], "issuer_signature", allowed_role_prefixes=OWNER_ROLES)
         ota = fv030["vc_and_infra_envelopes"][3]["ota_residency_manifest"]
-        _verify_sig(DOMAIN_OTA_PRIMARY_SIG, ota, "primary_release_signature", {"secondary_cosigner_signature"})
-        _verify_sig(DOMAIN_OTA_COSIGNER_SIG, ota, "secondary_cosigner_signature", {"primary_release_signature"})
+        _verify_sig(DOMAIN_OTA_PRIMARY_SIG, ota, "primary_release_signature", {"secondary_cosigner_signature"}, allowed_role_prefixes=PUBLISHER_ROLES)
+        _verify_sig(DOMAIN_OTA_COSIGNER_SIG, ota, "secondary_cosigner_signature", {"primary_release_signature"}, allowed_role_prefixes=PUBLISHER_ROLES)
 
         bin_doc = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "binary_wire_vectors.json").read_text(encoding="utf-8"))
         pb = build_protobuf_classes()
@@ -326,6 +402,12 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
             ak_sig = tb["tpm_quote_signature"]
             if ak_sig["signer_key_fingerprint"] != tb["tpm_ak_fingerprint"]:
                 raise ValueError(f"TPM AK signer mismatch on {snap['snapshot_id']}")
+            _assert_active_delegated_device(
+                ak_sig["signer_key_fingerprint"],
+                int(snap["captured_time"]["observed_unix_ms"]),
+                f"VaultGoldenImageManifest[{snap['snapshot_id']}]",
+                snap["vault_ipc_asset"]["hardware_key_fingerprint"],
+            )
             ak_pub = ks_keys[ak_sig["signer_key_fingerprint"]]["public_key"]
             ak_nums = ec.EllipticCurvePublicNumbers(int(ak_pub["p256_qx_hex"], 16), int(ak_pub["p256_qy_hex"], 16), ec.SECP256R1())
             r_i, s_i = int(ak_sig["signature_hex"][:64], 16), int(ak_sig["signature_hex"][64:], 16)
@@ -353,6 +435,8 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
         if cd_obj.get("type") != "webauthn.get" or cd_obj.get("challenge") != exp_chal or cd_obj.get("crossOrigin") is not False:
             raise ValueError("FIDO2 clientDataJSON challenge or crossOrigin verification failed")
         f_sig = fa["fido2_hardware_signature"]
+        if not str(ks_keys[f_sig["signer_key_fingerprint"]].get("role", "")).startswith("fido2_supervisor"):
+            raise PermissionError("FIDO2 HITL assertion must be signed by a physical fido2_supervisor hardware key")
         f_pub = ks_keys[f_sig["signer_key_fingerprint"]]["public_key"]
         f_nums = ec.EllipticCurvePublicNumbers(int(f_pub["p256_qx_hex"], 16), int(f_pub["p256_qy_hex"], 16), ec.SECP256R1())
         rf_i, sf_i = int(f_sig["signature_hex"][:64], 16), int(f_sig["signature_hex"][64:], 16)

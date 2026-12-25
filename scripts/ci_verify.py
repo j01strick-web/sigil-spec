@@ -603,19 +603,25 @@ def parse_strict_hcl_yaml(text: str, require_pyyaml: bool | None = None) -> dict
             raise ValueError(f"YAML directives prohibited in sigil-hcl (line {line_no})")
         # Strip quoted string literals before checking for YAML anchor/alias/tag tokens
         unquoted = re.sub(r'"(?:\\.|[^"\\])*"', '""', s)
-        if re.search(r"(?:^|\s)[&*][A-Za-z0-9_-]+|!![A-Za-z0-9_-]+", unquoted):
-            raise ValueError(f"YAML anchors, aliases, and custom tags are prohibited in sigil-hcl (line {line_no})")
+        if re.search(r"(?:^|\s)(?:[&*][A-Za-z0-9_-]+|![A-Za-z0-9_<>:/.-]*)|^\s*<<\s*:", unquoted):
+            raise ValueError(f"YAML anchors, aliases, merge keys (`<<:`), and custom `!` tags are prohibited in sigil-hcl (line {line_no})")
 
     def _parse_scalar(val_str: str):
         val_str = val_str.strip()
         if val_str.startswith('"') and val_str.endswith('"'):
             return json.loads(val_str)
-        if val_str.startswith(("'", "[", "{")) or val_str in ("True", "False", "TRUE", "FALSE", "null", "NULL", "~", "yes", "no", "on", "off"):
-            raise ValueError(f"Non-canonical YAML scalar or flow collection prohibited in sigil-hcl: {val_str!r}")
+        if (
+            val_str.startswith(("'", "[", "{"))
+            or val_str.lower() in ("null", "~", "yes", "no", "on", "off", ".inf", "-.inf", "+.inf", ".nan")
+            or (val_str.lower() in ("true", "false") and val_str not in ("true", "false"))
+            or ":" in val_str
+            or re.fullmatch(r"[-+]?0[xXoObB][0-9a-fA-F_]+|[-+]?\d[0-9_.]*_[0-9_.]*", val_str) is not None
+        ):
+            raise ValueError(f"Non-canonical YAML scalar, sexagesimal, hex/octal, or flow collection prohibited in sigil-hcl: {val_str!r}")
         if val_str in ("true", "false"):
             return val_str == "true"
-        if re.fullmatch(r"-?0\d+", val_str):
-            raise ValueError(f"Ambiguous leading-zero unquoted integer prohibited: {val_str!r}")
+        if re.fullmatch(r"[-+]?0\d+|\+\d+", val_str):
+            raise ValueError(f"Ambiguous leading-zero or plus-prefixed integer prohibited: {val_str!r}")
         if re.fullmatch(r"-?(?:0|[1-9]\d*)", val_str):
             return int(val_str)
         if re.fullmatch(r"-?(?:0|[1-9]\d*)[eE][+-]?\d+|-?(?:0|[1-9]\d*)\.\d+[eE]\d+", val_str):
@@ -853,9 +859,13 @@ def check_gate_9_crypto_privacy_and_hcl() -> list[str]:
 
     nodes_by_digest: dict[str, dict] = {}
     child_ratio_sum: dict[str, float] = {}
+    from sigil_spec.v1.types import DOMAIN_GENEALOGY_NODE as _G9_GEN_DOM, jcs_canonicalize_str as _g9_jcs
     for node in s04_doc["genealogy_dag_trace"]:
         dag_val.validate(node)
         nd = node["node_digest"]
+        calc_nd = hashlib.sha256(_G9_GEN_DOM + _g9_jcs({k: v for k, v in node.items() if k not in ("node_digest", "node_signature")}).encode("utf-8")).hexdigest()
+        if calc_nd != nd:
+            errs.append(f"[Gate 9 RT2-02] GenealogyDagNode node_digest mismatch ({nd} != {calc_nd})")
         if nd in nodes_by_digest:
             errs.append(f"[Gate 9 SPEC-04.1] Duplicate GenealogyDagNode digest {nd}")
         if node["node_kind"] == "GENEALOGY_NODE_KIND_RAW_MILL_HEAT_LOT":
@@ -1557,6 +1567,10 @@ def validate_continuity_and_guild_semantics(s09_doc: dict) -> list[str]:
     for env in s09_doc["continuity_and_transfer_envelopes"]:
         oid = env["operation_id"]
         kind = env["continuity_kind"]
+        for bk in ("owner_key_recovery", "dead_tpm_rotation", "asset_sale_transfer"):
+            if bk in env:
+                if env[bk].get("operation_id") != oid or env[bk].get("target_chain_id") != env["target_chain_id"]:
+                    errs.append(f"Continuity envelope {oid} {bk} operation_id/target_chain_id mismatch vs outer wrapper (RT2-03)")
         if kind == "LIFECYCLE_CONTINUITY_KIND_OWNER_M_OF_N_KEY_RECOVERY":
             rec = env["owner_key_recovery"]
             if rec["lost_or_rotating_owner_key_fingerprint"] == rec["replacement_owner_key_fingerprint"]:

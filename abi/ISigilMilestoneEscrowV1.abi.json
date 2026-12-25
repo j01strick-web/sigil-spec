@@ -10,6 +10,11 @@
         "internalType": "bytes32"
       },
       {
+        "name": "buyerFacilityKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
         "name": "supplierFacilityKeyHash",
         "type": "bytes32",
         "internalType": "bytes32"
@@ -72,6 +77,16 @@
         "name": "externalRecordCommitment",
         "type": "bytes32",
         "internalType": "bytes32"
+      },
+      {
+        "name": "observedMetricOrDriftPpm",
+        "type": "uint32",
+        "internalType": "uint32"
+      },
+      {
+        "name": "attestedAtUnixMs",
+        "type": "uint64",
+        "internalType": "uint64"
       },
       {
         "name": "quorumSignersM",
@@ -155,11 +170,6 @@
         "name": "creReserveAttestationId",
         "type": "bytes32",
         "internalType": "bytes32"
-      },
-      {
-        "name": "observedReserveDriftPpm",
-        "type": "uint32",
-        "internalType": "uint32"
       }
     ],
     "outputs": [
@@ -426,6 +436,17 @@
         "name": "requiredWorkMagnitudeTier",
         "type": "uint8",
         "internalType": "uint8"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "ReserveDriftWithinHealthyBounds",
+    "inputs": [
+      {
+        "name": "attestedDriftPpm",
+        "type": "uint32",
+        "internalType": "uint32"
       }
     ]
   }

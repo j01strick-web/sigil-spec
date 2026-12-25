@@ -10,6 +10,7 @@ RFC 6962 odd-leaf Merkle trees, ZK multi-encoding evasion/depth guards, and 256-
 from __future__ import annotations
 
 import base64
+import gzip
 import math
 import random
 import struct
@@ -44,6 +45,11 @@ def run_fuzz_suite() -> list[str]:
         ("x: 1e-6\n", "yaml11-vs-yaml12-ambiguous-dotless-sci"),
         ("x: 1.0e6\n", "yaml11-vs-yaml12-ambiguous-signless-sci"),
         ("sub:\na: 1\n", "dangling-empty-mapping-key"),
+        ("a: !custom value\n", "single-bang-custom-tag"),
+        ("a:\n  <<: *base\n", "yaml-merge-key"),
+        ("a: 0x10\n", "hex-int"),
+        ("a: 1_000\n", "underscore-int"),
+        ("a: 12:30\n", "yaml11-sexagesimal"),
     ]:
         ok = False
         try:
@@ -130,6 +136,15 @@ def run_fuzz_suite() -> list[str]:
         {"nc": "G1 X=12.4 Y=-4.1 Z=-0.5 F=400"},
         {"mesh": "solid p\nfacet normal 0 0 1\nouter loop\nvertex 12.4 -4.1 0.5\nendloop\nendfacet"},
         {"cad": "0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE"},
+        {"note": "N10G01X12.4Y-4.1Z-0.5F400"},
+        {"note": "X12.405Y-4.112Z-0.500F400"},
+        {"arc": "G2I12.5J0.0F300"},
+        {"drill": "G83 Z-25.0 Q3.0 R2.0 F120"},
+        {"macro": "#100=12.405\n#101=-4.112\nWHILE[#100LT50.0]DO1"},
+        {"cad": (" " * 72) + "S      1\n1H,,1H;,7HP,11HP.IGS;" + (" " * 51) + "G      1"},
+        {"lines": ["G01", "X12.4", "Y-4.1", "Z-0.5", "F400"]},
+        {"blob": base64.b64encode(b'{"p":"\\u0047\\u0030\\u0031 \\u005810 \\u005920"}').decode()},
+        {"gz": base64.b64encode(gzip.compress(b"G01 X12.4 Y-4.1 Z-0.5 F400")).decode()},
     ]
     for ev in evasions:
         if not zk_schema_lint.lint_json_object(ev, is_public_proof=True):

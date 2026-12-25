@@ -99,6 +99,18 @@ def run_mutations() -> list[str]:
                 ("RT09-tpm2-wrong-qualified-signer-ak", "tests/vault/golden_image_fanuc_siemens_haas_valid.json",
                  lambda d: d["snapshots"][0]["tpm_binding"].__setitem__("tpm_ak_fingerprint", "99" * 32),
                  lambda: verify_spec.verify_jcs_cryptographic_signatures_and_binary_vectors()),
+                ("RT2_02-genealogy-node-digest-forgery", "tests/conformance/spec_04_crypto_genealogy_and_commitment_vectors.json",
+                 lambda d: d["genealogy_dag_trace"][-1].__setitem__("node_digest", "deadbeef" * 8),
+                 lambda: verify_spec.verify_jcs_cryptographic_signatures_and_binary_vectors()),
+                ("RT2_03a-continuity-cross-chain-replay", "tests/conformance/spec_09_guild_and_recovery_vectors.json",
+                 lambda d: d["continuity_and_transfer_envelopes"][0].__setitem__("target_chain_id", 42161),
+                 lambda: verify_spec.verify_jcs_cryptographic_signatures_and_binary_vectors()),
+                ("RT2_03b-guardian-timestamp-tamper", "tests/conformance/spec_09_guild_and_recovery_vectors.json",
+                 lambda d: d["continuity_and_transfer_envelopes"][0]["owner_key_recovery"]["guardian_approvals"][0].__setitem__("signed_at_unix_ms", 1999999999000),
+                 lambda: verify_spec.verify_jcs_cryptographic_signatures_and_binary_vectors()),
+                ("RT2_04-revoked-device-key-on-param-drift", "tests/vault/param_drift_1byte_and_ransomware_vectors.json",
+                 lambda d: d["alerts"][0]["vault_hardware_signature"].__setitem__("signer_key_fingerprint", "9ce840a2ade3b5a3928a2da936440dd3052875de448a7ff6a0bb09c9b20046a6"),
+                 lambda: verify_spec.verify_jcs_cryptographic_signatures_and_binary_vectors()),
             ]
 
             for mid, rel_p, mut_fn, check_fn in cases:
@@ -131,7 +143,7 @@ def main() -> int:
         for e in errs:
             print(f"  - {e}", file=sys.stderr)
         return 1
-    print("[MUTATION TEST PASS] 20/20 targeted security, crypto, physics, and graph mutants killed.")
+    print("[MUTATION TEST PASS] 24/24 targeted security, crypto, physics, and graph mutants killed.")
     return 0
 
 

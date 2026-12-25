@@ -2,8 +2,8 @@
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Reference Owner-Key Sovereignty Envelope (SPEC-04.2 \u2014 Born-Clean Synthetic)",
   "schema_version": {
     "major": 0,
-    "minor": 4,
-    "patch": 0
+    "minor": 5,
+    "patch": 3
   },
   "facility_urn": "urn:sigil:synthetic:facility:plant-alpha-01",
   "custody_model": "OWNER_KEY_CUSTODY_MODEL_THRESHOLD_M_OF_N",
@@ -65,6 +65,110 @@
         "p256_qx_hex": "f05b9d0d79d45c82dcc7dc18845706556c045185a9d728220986e3070d45f85a",
         "p256_qy_hex": "3b9b244985507f3500ef7159dea6e47b2bf7ebc62b6d75c3e31208c0b8e21ade"
       }
+    },
+    {
+      "grant_id": "grant-bay03-vault-fanuc-003",
+      "target_device": {
+        "asset_urn": "urn:sigil:synthetic:facility:plant-alpha-01:bay-03:vault-fanuc-01",
+        "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+        "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "hardware_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
+        "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
+      },
+      "device_signature_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+      "device_public_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
+      "valid_from_unix_ms": 1798156800000,
+      "valid_until_unix_ms": 1829692800000,
+      "status": "DELEGATED_KEY_STATUS_ACTIVE",
+      "device_public_key": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "p256_qx_hex": "7b223aa87050f4bc39d22953db986d823f0e3ccb81f5c3519bf886c60c23739d",
+        "p256_qy_hex": "1b2fa3d3015602de80754c11f959e89be1e14d916fa02b1c8ba3ae181355b844"
+      },
+      "owner_authorization_signature": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "signer_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
+        "signature_hex": "172500d1736c7c17971b9e41cbd3159fef019254ff03ac40aeaf59a224c1e83e4a1abfcfe7221ff2a72a5480ea8fdd0db066bedc9d66b089ded7b2063cf0587d"
+      }
+    },
+    {
+      "grant_id": "grant-bay04-vault-siemens-004",
+      "target_device": {
+        "asset_urn": "urn:sigil:synthetic:facility:plant-alpha-01:bay-04:vault-siemens-02",
+        "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+        "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "hardware_key_fingerprint": "7c5f14bfa21ecc54bb07f27f6a8b4a5da8ea882256e48745f7d7f063ea897f39",
+        "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
+      },
+      "device_signature_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+      "device_public_key_fingerprint": "7c5f14bfa21ecc54bb07f27f6a8b4a5da8ea882256e48745f7d7f063ea897f39",
+      "valid_from_unix_ms": 1798156800000,
+      "valid_until_unix_ms": 1829692800000,
+      "status": "DELEGATED_KEY_STATUS_ACTIVE",
+      "device_public_key": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "p256_qx_hex": "7f462c32cbb713962de6a8f42c9031b1ba5710fe1694077903cd74c5a74978f2",
+        "p256_qy_hex": "700cedf0d8e5de1c01bb00a76dd697902dfb1ad51065415dd5bf1defb3ff6083"
+      },
+      "owner_authorization_signature": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "signer_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
+        "signature_hex": "b760088a3b3f8bfd2bed3a9e4c8f9d34a1425edc404bab380fa53bf680c7ebc873fec41b77bfca4ab0f7f26f1cee338fb3f86b1e30422f191bab7c20dc069a82"
+      }
+    },
+    {
+      "grant_id": "grant-bay05-vault-haas-005",
+      "target_device": {
+        "asset_urn": "urn:sigil:synthetic:facility:plant-alpha-01:bay-05:vault-haas-03",
+        "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+        "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+        "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+        "hardware_key_fingerprint": "c166cc02deba45a1a52332142bee1423e55d0cad2ce57514e8a71e866ff6f7eb",
+        "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
+      },
+      "device_signature_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+      "device_public_key_fingerprint": "c166cc02deba45a1a52332142bee1423e55d0cad2ce57514e8a71e866ff6f7eb",
+      "valid_from_unix_ms": 1798156800000,
+      "valid_until_unix_ms": 1829692800000,
+      "status": "DELEGATED_KEY_STATUS_ACTIVE",
+      "device_public_key": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "p256_qx_hex": "32d0b06f08ffe7e374e668fb4e81098354bb628e2188c9e77e978d777447708f",
+        "p256_qy_hex": "8d48d27dd462f8849c38c71c7fba54da635ca4cfe7585a52251d37e983fc9e21"
+      },
+      "owner_authorization_signature": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "signer_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
+        "signature_hex": "4adab555f289ad3c268b1d2d8238c4d6b7fd6ec92e15fe199aa48ca424909afd0b753db506e32baf31958cdec8b8230e9d9ac2ff7425f4e13c1891d4e1c6819e"
+      }
+    },
+    {
+      "grant_id": "grant-bay06-vault-plc-006",
+      "target_device": {
+        "asset_urn": "urn:sigil:synthetic:facility:plant-alpha-01:bay-06:vault-plc-04",
+        "hierarchy_level": "ASSET_HIERARCHY_LEVEL_WORK_UNIT",
+        "deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT",
+        "process_archetype": "PROCESS_ARCHETYPE_CYCLIC_MECHANICAL",
+        "hardware_key_fingerprint": "5457156eb301875e627c53a99a1116a2394054bc37a5f6d233065b76a7177498",
+        "hcl_profile_id": "hcl:gateway:mode-b-inline-vault-ipc-tpm2:v1"
+      },
+      "device_signature_scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+      "device_public_key_fingerprint": "5457156eb301875e627c53a99a1116a2394054bc37a5f6d233065b76a7177498",
+      "valid_from_unix_ms": 1798156800000,
+      "valid_until_unix_ms": 1829692800000,
+      "status": "DELEGATED_KEY_STATUS_ACTIVE",
+      "device_public_key": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "p256_qx_hex": "a4fb0f6f891e809e5ac7d27c8fa7b333ceabf1b8749b1c96d72478be921bc6cf",
+        "p256_qy_hex": "87f1b26d8ad663943c1d25cb720a596f5f644f0c73b38fdd310417bd65ea829e"
+      },
+      "owner_authorization_signature": {
+        "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+        "signer_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
+        "signature_hex": "9ea75304564cf9472689d0b5358874ac8371c36fac57d297605728191791412911a6a4d746913a7160a53f87afe874ac08c178c1557bea64eca9a19a9b700a9a"
+      }
     }
   ],
   "active_revocations": [
@@ -97,7 +201,7 @@
   "owner_envelope_signature": {
     "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
     "signer_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
-    "signature_hex": "33197c216c96f73de214cc167f0fd7d146e8b6dc893d1e4d680098424ad24425411ed28fc4b04ba8f033711ee90836752cd77b852ffc7c08f167a48540a92e6d"
+    "signature_hex": "57ffb26ab54672050c5a3a701c4d058828bc76eec7647510312464d822124ce2794abbe7a026b8c998f025e3b3b86317c30cfe929d22b5f5c394b9ad252eb9e1"
   },
   "owner_master_public_key": {
     "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",

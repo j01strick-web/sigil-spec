@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Adversarial Red-Team & Security Regression Vectors (Gate 10 \u2014 v0.1.0-rc.2)",
-  "spec_version": "0.5.2",
+  "spec_version": "0.5.3",
   "schema_rejection_cases": [
     {
       "id": "ADV-01-odd-129-hex-signature",
@@ -2141,7 +2141,9 @@
                 "signature_hex": "28282828282828282828282828282828282828282828282828282828282828281d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d"
               }
             }
-          ]
+          ],
+          "operation_id": "recovery-m2-of-n3-plant-alpha-0001",
+          "target_chain_id": 1
         }
       }
     },

@@ -68,6 +68,9 @@ message OwnerMOfNKeyRecoveryBundle {
   uint64 effective_after_unix_ms = 9;
   // Distinct guardian approvals (count MUST be >= threshold_m).
   repeated GuardianRecoveryApproval guardian_approvals = 10;
+  // Bound outer envelope operation_id & EIP-155 target_chain_id inside signed guardian quorum transcript preventing cross-chain replay (RT2-03).
+  string operation_id = 11;
+  uint64 target_chain_id = 12;
 }
 
 // Workflow 2: Dead-TPM 2.0 / IPC swap binding replacement silicon EK/AK to the existing facility owner.
@@ -88,6 +91,9 @@ message DeadTpmHardwareRotationAttestation {
   CryptographicSignature replacement_tpm_attestation_signature = 10;
   // Unilateral authorization signature by the facility Owner Master Key approving the hardware swap.
   CryptographicSignature owner_authorization_signature = 11;
+  // Bound outer envelope operation_id & EIP-155 target_chain_id inside signed rotation transcript preventing cross-chain replay (RT2-03).
+  string operation_id = 12;
+  uint64 target_chain_id = 13;
 }
 
 // Sanitized cumulative physical health pedigree ('Carfax') in coherent SI units — ZERO job, part, or buyer metadata.
@@ -128,6 +134,9 @@ message AssetSaleCarfaxTransfer {
   // Bilateral atomic handoff: requires both seller release signature and buyer acceptance signature.
   CryptographicSignature seller_release_signature = 10;
   CryptographicSignature buyer_acceptance_signature = 11;
+  // Bound outer envelope operation_id & EIP-155 target_chain_id inside bilateral transfer transcript preventing cross-chain replay (RT2-03).
+  string operation_id = 12;
+  uint64 target_chain_id = 13;
 }
 
 // Top-level discriminated lifecycle continuity & asset-transfer contract (SPEC-09.2 — payload_kind = 9, ONC-V3-09).

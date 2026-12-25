@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// DO NOT EDIT — Deterministically generated from abi/ISigilDeviceKeyRegistryV1.abi.json (sigil-spec 0.5.2).
+// DO NOT EDIT — Deterministically generated from abi/ISigilDeviceKeyRegistryV1.abi.json (sigil-spec 0.5.3).
 pragma solidity ^0.8.24;
 
 interface ISigilDeviceKeyRegistryV1 {
@@ -15,4 +15,6 @@ interface ISigilDeviceKeyRegistryV1 {
     function registerRecoveryGuardians(bytes32 facilityKeyHash, bytes32[] calldata guardianKeyHashes, bytes32[] calldata guardianPubKeyXs, bytes32[] calldata guardianPubKeyYs, uint64 policySequence, bytes32 ownerSigR, bytes32 ownerSigS) external returns (uint8 guardianCount);
     function getGuardianPublicKey(bytes32 facilityKeyHash, bytes32 guardianKeyHash) external view returns (bool active, bytes32 guardianPubKeyX, bytes32 guardianPubKeyY);
     event RecoveryGuardiansRegistered(bytes32 indexed facilityKeyHash, uint8 guardianCount, uint64 policySequence);
+    error OwnerMasterKeyAlreadyRegistered(bytes32 facilityKeyHash);
+    error OwnerKeyFingerprintMismatch(bytes32 expectedKeyHash, bytes32 derivedKeyHash);
 }

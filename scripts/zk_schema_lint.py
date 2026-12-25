@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
 """
-Zero-G-Code-Leakage, Prime-Field-Element & ONC-V3-08 ABI Binding Validator (SPEC-08.2, SEC-06 & RT-07 — v0.5.2).
+Zero-G-Code-Leakage, Prime-Field-Element & ONC-V3-08 ABI Binding Validator (SPEC-08.2, SEC-06, RT-07 & RT2-06 — v0.5.3).
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ import json
 import re
 import sys
 import unicodedata
+import zlib
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
@@ -22,8 +23,10 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 BN254_FR_MODULUS = 0x30644E72E131A029B85045B68181585D2833E84879B9709143E1F593F0000001
 PALLAS_FP_MODULUS = 0x40000000000000000000000000000000224698FC0994A8DD8C46EB2100000001
 MAX_NESTING_DEPTH = 64
+MAX_DECOMPRESSED_BYTES = 65536
 
 ZERO_WIDTH_RE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]")
+UNICODE_ESCAPE_RE = re.compile(r"\\u([0-9a-fA-F]{4})")
 
 FORBIDDEN_ZK_KEY_PATTERNS = [
     re.compile(r"(?:^|_)(?:gcode|g_code|mcode|m_code|nc_program|nc_block|eia_iso)(?:$|_)", re.IGNORECASE),
@@ -32,18 +35,22 @@ FORBIDDEN_ZK_KEY_PATTERNS = [
 ]
 
 FORBIDDEN_GCODE_VALUE_PATTERNS = [
-    re.compile(r"\bG0?[0-3]\s*[XYZABC]\s*=?\s*[-+]?\d", re.IGNORECASE),
+    re.compile(r"(?:^|[^A-Za-z_])G0?[0-3]\s*[XYZABCIJK]\s*=?\s*[-+]?\d", re.IGNORECASE),
+    re.compile(r"(?:^|[^A-Za-z0-9_])X\s*=?\s*[-+]?\d+(?:\.\d+)?\s*Y\s*=?\s*[-+]?\d+(?:\.\d+)?(?:\s*[ZF]\s*=?\s*[-+]?\d|\.\d)", re.IGNORECASE),
     re.compile(r"\bX\s*=?\s*[-+]?\d+(?:\.\d+)?\s+Y\s*=?\s*[-+]?\d+(?:\.\d+)?(?:\s+Z\s*=?\s*[-+]?\d+(?:\.\d+)?)?\b", re.IGNORECASE),
-    re.compile(r"\b[ABC]\s*=?\s*[-+]?\d+\.\d+\s+[ABCFS]\s*=?\s*[-+]?\d+", re.IGNORECASE),
-    re.compile(r"\bN\d{2,5}\s+G\d{1,3}\b", re.IGNORECASE),
+    re.compile(r"(?:^|[^A-Za-z_])G(?:7[36]|8[1-9])\s*[XYZRQPF]\s*=?\s*[-+]?\d", re.IGNORECASE),
+    re.compile(r"(?:^|[^A-Za-z0-9_])[ABC]\s*=?\s*[-+]?\d+\.\d+\s*[ABCFS]\s*=?\s*[-+]?\d+", re.IGNORECASE),
+    re.compile(r"#\d{3,4}\s*=\s*[-+]?\d+(?:\.\d+)?[\s\S]{0,120}(?:WHILE\s*\[|DO\s*[1-3]\b|GOTO\s*\d|#\d{3,4}\s*=\s*[-+]?\d)", re.IGNORECASE),
+    re.compile(r"\bN\d{2,5}\s*G\d{1,3}\b", re.IGNORECASE),
     re.compile(r"(?:^|\n)\s*%\s*\n\s*O\d{3,5}\b"),
     re.compile(r"\bO\d{4,5}\s*\([^)\n]{2,64}\)"),
-    re.compile(r"\bG9[01]\s+G5[4-9]\b", re.IGNORECASE),
+    re.compile(r"\bG9[01]\s*G5[4-9]\b", re.IGNORECASE),
     re.compile(r"\bT\d{1,3}\s*M0?6\b", re.IGNORECASE),
     re.compile(r"\bG43\s*H\d{1,3}\b", re.IGNORECASE),
     re.compile(r"\b(?:BLK\s+FORM|TOOL\s+CALL|CYCLE800|TRAORI)\b", re.IGNORECASE),
     re.compile(r"\bM0?[35689]\b.*\bS\d{3,5}\b", re.IGNORECASE),
     re.compile(r"ISO-10303-21|HEADER;\s*FILE_DESCRIPTION", re.IGNORECASE),
+    re.compile(r"(?m)^.{72}[SGDP]\s*\d+\s*$"),
     re.compile(r"\bfacet\s+normal\b[\s\S]{0,160}\bvertex\s+[-+]?\d", re.IGNORECASE),
     re.compile(r"(?:^|\n)\s*v\s+[-+]?\d+\.\d+\s+[-+]?\d+\.\d+\s+[-+]?\d+\.\d+"),
     re.compile(r"(?:^|\n)\s*0\s*\n\s*SECTION\s*\n\s*2\s*\n\s*(?:ENTITIES|BLOCKS)\b", re.IGNORECASE),
@@ -75,6 +82,8 @@ def loads_strict_json(text: str) -> Any:
 
 def _fold_unicode_for_matching(s: str) -> str:
     cleaned = ZERO_WIDTH_RE.sub("", s)
+    if "\\u" in cleaned:
+        cleaned = UNICODE_ESCAPE_RE.sub(lambda m: chr(int(m.group(1), 16)), cleaned)
     nfkc = unicodedata.normalize("NFKC", cleaned)
     nfkd = unicodedata.normalize("NFKD", nfkc)
     return "".join(ch for ch in nfkd if unicodedata.category(ch) != "Mn")
@@ -103,6 +112,27 @@ def _matches_gcode_pattern(s: str) -> bool:
     return False
 
 
+def _extract_raw_or_compressed_utf8(raw_bytes: bytes, tag: str) -> list[tuple[str, str]]:
+    res: list[tuple[str, str]] = []
+    if len(raw_bytes) >= 4 and (raw_bytes[:2] == b"\x1f\x8b" or (raw_bytes[0] == 0x78 and raw_bytes[1] in (0x01, 0x5E, 0x9C, 0xDA))):
+        wbits = 31 if raw_bytes[:2] == b"\x1f\x8b" else 15
+        try:
+            dobj = zlib.decompressobj(wbits)
+            decomp = dobj.decompress(raw_bytes, MAX_DECOMPRESSED_BYTES + 1)
+            if len(decomp) > MAX_DECOMPRESSED_BYTES or dobj.unconsumed_tail:
+                res.append((f"{tag}+CompressedBomb", "G01 X0 Y0 Z0"))
+            else:
+                res.append((f"{tag}+Gzip/Zlib", _fold_unicode_for_matching(decomp.decode("utf-8", errors="ignore"))))
+        except Exception:
+            pass
+    try:
+        txt = raw_bytes.decode("utf-8")
+        res.append((tag, _fold_unicode_for_matching(txt)))
+    except Exception:
+        pass
+    return res
+
+
 def _decode_candidates_one_layer(folded: str) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
     if "%" in folded:
@@ -112,18 +142,14 @@ def _decode_candidates_one_layer(folded: str) -> list[tuple[str, str]]:
 
     if len(folded) >= 16 and len(folded) % 2 == 0 and re.fullmatch(r"[0-9a-fA-F]+", folded):
         try:
-            raw_h = bytes.fromhex(folded)
-            if all(b in (9, 10, 13) or 32 <= b <= 126 for b in raw_h):
-                out.append(("Hex", raw_h.decode("ascii")))
+            out.extend(_extract_raw_or_compressed_utf8(bytes.fromhex(folded), "Hex"))
         except Exception:
             pass
 
     if len(folded) >= 16 and re.fullmatch(r"[A-Z2-7]+=*", folded):
         pad32 = folded + ("=" * ((8 - (len(folded) % 8)) % 8))
         try:
-            raw32 = base64.b32decode(pad32)
-            if all(b in (9, 10, 13) or 32 <= b <= 126 for b in raw32):
-                out.append(("Base32", raw32.decode("ascii")))
+            out.extend(_extract_raw_or_compressed_utf8(base64.b32decode(pad32), "Base32"))
         except Exception:
             pass
 
@@ -135,10 +161,9 @@ def _decode_candidates_one_layer(folded: str) -> list[tuple[str, str]]:
         padded = folded + ("=" * ((4 - (len(folded) % 4)) % 4))
         for tag, decoder in (("Base64", base64.b64decode), ("Base64url", base64.urlsafe_b64decode)):
             try:
-                raw64 = decoder(padded)
-                txt64 = raw64.decode("utf-8")
-                if txt64 != folded:
-                    out.append((tag, _fold_unicode_for_matching(txt64)))
+                for sub_tag, sub_txt in _extract_raw_or_compressed_utf8(decoder(padded), tag):
+                    if sub_txt != folded:
+                        out.append((sub_tag, sub_txt))
             except Exception:
                 pass
     return out
@@ -206,6 +231,13 @@ def lint_json_object(
             ):
                 ascii_str = bytes(cur_obj).decode("ascii")
                 errs.extend(scan_string_for_gcode_or_encoded_leak(ascii_str, f"{cur_path}[ascii_bytes]"))
+            elif (
+                len(cur_obj) >= 3
+                and all(isinstance(x, str) and len(x) <= 64 for x in cur_obj)
+                and not cur_path.endswith((".required", ".enum", ".merkle_authentication_path", ".solidity_public_inputs"))
+            ):
+                joined_tokens = " ".join(cur_obj)
+                errs.extend(scan_string_for_gcode_or_encoded_leak(joined_tokens, f"{cur_path}[joined_tokens]", max_layers=1))
             for idx in range(len(cur_obj) - 1, -1, -1):
                 stack.append((cur_obj[idx], cur_field, f"{cur_path}[{idx}]", depth + 1))
         elif isinstance(cur_obj, str) and not cur_path.endswith((".$comment", ".description", ".pattern")):
@@ -306,7 +338,7 @@ def main() -> int:
             for e in errs:
                 print(f"  - {e}", file=sys.stderr)
             return 1
-        print("[ZK LINT OK] Zero G-code/CAD leaks (modal, Siemens, STL/DXF, multi-layer Base64/Base32/Hex/ASCII), prime bounds & ONC-V3-08 ABI verified.")
+        print("[ZK LINT OK] Zero G-code/CAD leaks (compact RS-274, Macro B, IGES/STL/DXF, split-array, gzip/zlib & multi-layer), prime bounds & ABI verified.")
         return 0
 
     target = Path(args.scan_json)

@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic K >= 5 Guild Clearing, AS9102 Dual-Qual & Key-Recovery/Carfax Vectors (SPEC-09.1 & SPEC-09.2)",
-  "spec_version": "0.5.2",
+  "spec_version": "0.5.3",
   "guild_clearing_bids": [
     {
       "schema_version": {
@@ -122,8 +122,8 @@
     {
       "schema_version": {
         "major": 0,
-        "minor": 4,
-        "patch": 0
+        "minor": 5,
+        "patch": 3
       },
       "operation_id": "recovery-m2-of-n3-plant-alpha-0001",
       "continuity_kind": "LIFECYCLE_CONTINUITY_KIND_OWNER_M_OF_N_KEY_RECOVERY",
@@ -160,7 +160,7 @@
             "guardian_signature": {
               "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
               "signer_key_fingerprint": "d954dcde460f0363c00cc39fc5b7f3a6c64459b6d28b478303d34552724ec3c5",
-              "signature_hex": "5111b2a1bcf854a2add524499a3044d767533cfea85ff4cdc72a53f3113e9fbe287882589339c727f8d4e7ccf57222cc423bc9a89129f014e0f3700c30a66c2d"
+              "signature_hex": "2817200ee346ccf2e13c8d6136889c403ea6fa765d7f926002f77814716075e418711d1a352096be69d66902e8f1bcdb43fbea1a2f625d0a6e02ec04137370a2"
             },
             "guardian_public_key": {
               "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
@@ -175,7 +175,7 @@
             "guardian_signature": {
               "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
               "signer_key_fingerprint": "9f500b644632824b29bce6d44f3a6fe5274f417313e00f6937332270330e9960",
-              "signature_hex": "36d7fadfd3530d4273acefb3c9dd38e011370d0113999d22375fe1c1cf3200fd2381f27870023124bc642f364b14ca26fc226b4074ea28ea5b9f1201780c0619"
+              "signature_hex": "60b7a465b1e91b9b546e29c5f7ea4d81311c182bef8e1eb4fb382377309945df2fbae3ae68fad5ea5f1edda7b184a7b0aba41b7e16e6e04f20015c98daf7446b"
             },
             "guardian_public_key": {
               "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
@@ -183,14 +183,16 @@
               "p256_qy_hex": "7523c97fddea5829e353e5e6bbf8187df59aee0a25cc3c4fd4d2e5feec2f2249"
             }
           }
-        ]
+        ],
+        "operation_id": "recovery-m2-of-n3-plant-alpha-0001",
+        "target_chain_id": 1
       }
     },
     {
       "schema_version": {
         "major": 0,
-        "minor": 4,
-        "patch": 0
+        "minor": 5,
+        "patch": 3
       },
       "operation_id": "dead-tpm-swap-bay01-ipc-0002",
       "continuity_kind": "LIFECYCLE_CONTINUITY_KIND_DEAD_TPM_HARDWARE_ROTATION",
@@ -229,20 +231,22 @@
         "replacement_tpm_attestation_signature": {
           "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
           "signer_key_fingerprint": "5af606c3744a11615cad4516f4e330664553bf53d08430208c754f91063a4e5d",
-          "signature_hex": "8f5bf1242f1a3e1eab66ee1a52e2a9121ae35d3e0ae89f89b3413163e126444c13160c62a096c140e3f26739afb4aae48b4374d29d341d13e5bc18f9552bd1e3"
+          "signature_hex": "13a2086ba78e0e6f53d45a6a20024d9ec989e5834cf0042f20350f2568d4c4a23dc63721f8da4955b2cce1e819e5e2247d95efb976202440a87982ae37aa0d4a"
         },
         "owner_authorization_signature": {
           "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
           "signer_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
-          "signature_hex": "ea2e09e6dd9509c368e09770e98e530ba01b72b9b9217c6ed18f469b8fe52710112184e5022d1d548bbe81535813529d5ab1da145610effec553db68987992d0"
-        }
+          "signature_hex": "d7cfb5fe2216e1b3801fdd9f143dbdc50f6cce3e2700a34f6bac4b93774839050f31aee9995a795bfabc936284d812fa02d1590f54177499e004c882780ed814"
+        },
+        "operation_id": "dead-tpm-swap-bay01-ipc-0002",
+        "target_chain_id": 1
       }
     },
     {
       "schema_version": {
         "major": 0,
-        "minor": 4,
-        "patch": 0
+        "minor": 5,
+        "patch": 3
       },
       "operation_id": "carfax-sale-5axis-mill-0003",
       "continuity_kind": "LIFECYCLE_CONTINUITY_KIND_ASSET_SALE_CARFAX_TRANSFER",
@@ -283,13 +287,15 @@
         "seller_release_signature": {
           "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
           "signer_key_fingerprint": "1cb01252eeda37a87658f05f36d4e0c0cfff4996db14d2dfc35a54d9dd1d73cb",
-          "signature_hex": "3b0de79ce2a6fbabc22fcb3f68721859858061224c6289afb2215cb06092d3450a57a0ae80f8b85729ce81963c1af849116ba0b3d8832fbc72e3f421d63ed396"
+          "signature_hex": "e0ed799d92b808fc2c988ec496f8beaf3b9633dd3ad95dfc63f19df9fe6abd247411beb3db03e9cecb1fd68b534ad8c5fe69605aa66c2ca472107c598c08a4ab"
         },
         "buyer_acceptance_signature": {
           "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
           "signer_key_fingerprint": "3c51afdf3246e57a5f0d0451d7c7efc6a7bdfd560d9169ff3aa1448c9f934ce3",
-          "signature_hex": "00ca2a6b8fdfe436614be5f1068af8c31e1bae61418451fcb658698c7f7e8dd5536fba0a7ba89e0e82d875f0bd3676fa3199f01811954e32236d662277d62ce7"
-        }
+          "signature_hex": "1302d7a29ac0f84a7ef995b7fb206866eb9214cc84b145690864dddee115ac7f045102bee36d471d6b19f02dd6e42a0b94a5833da1415b1c732409050d570732"
+        },
+        "operation_id": "carfax-sale-5axis-mill-0003",
+        "target_chain_id": 1
       }
     }
   ]

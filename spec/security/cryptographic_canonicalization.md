@@ -45,7 +45,7 @@ Every cryptographic hash, Merkle node, and signing role in `sigil.v1` `MUST` pre
 | **Guild Clearing Bid Sig** | `SIGIL:V1:GUILD_BID_SIG\x00` | `Ed25519_or_P256(prefix || JCS_unsigned(GuildClearingBidEnvelope, {"bidder_ephemeral_signature"}))` |
 | **AS9102 Quality Approver Sig** | `SIGIL:V1:AS9102_APPROVER_SIG\x00` | `SHA-256(prefix || JCS_unsigned(As9102DualQualificationRecord, {"quality_authority_signature", "independent_reviewer_signature"}))` |
 | **AS9102 Independent Reviewer Sig** | `SIGIL:V1:AS9102_REVIEWER_SIG\x00` | `SHA-256(prefix || JCS_unsigned(As9102DualQualificationRecord, {"quality_authority_signature", "independent_reviewer_signature"}))` |
-| **Guardian Recovery Share Sig** | `SIGIL:V1:GUARDIAN_RECOVERY\x00` | `SHA-256(prefix || JCS_unsigned(OwnerMOfNKeyRecoveryBundle, {"guardian_approvals"}))` |
+| **Guardian Recovery Share Sig** | `SIGIL:V1:GUARDIAN_RECOVERY\x00` | `SHA-256(prefix || JCS({**OwnerMOfNKeyRecoveryBundle_without_guardian_approvals, "approval_binding": GuardianRecoveryApproval_without_guardian_signature}))` |
 | **Carfax Seller Release Sig** | `SIGIL:V1:CARFAX_SELLER_SIG\x00` | `SHA-256(prefix || JCS_unsigned(AssetSaleCarfaxTransfer, {"seller_release_signature", "buyer_acceptance_signature"}))` |
 | **Carfax Buyer Acceptance Sig** | `SIGIL:V1:CARFAX_BUYER_SIG\x00` | `SHA-256(prefix || JCS_unsigned(AssetSaleCarfaxTransfer, {"seller_release_signature", "buyer_acceptance_signature"}))` |
 | **Edge Reflex Safety Sig** | `SIGIL:V1:EDGE_REFLEX_SIG\x00` | `SHA-256(prefix || JCS_unsigned(EdgeReflexInterrupt, {"hardware_signature"}))` |
