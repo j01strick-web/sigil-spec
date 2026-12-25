@@ -94,11 +94,11 @@ jobs:
             "attrs==24.3.0" \
             "jsonschema-specifications==2024.10.1" \
             "referencing==0.35.1" \
-            "rpds-py==0.22.3" \
+            "rpds-py==2026.12.2" \
             "protobuf==5.28.3" \
             "PyYAML==6.0.5" \
             "cryptography==43.0.3" \
-            "cffi==1.17.1" \
+            "cffi==2.1.1" \
             "pycparser==2.22"
 
       - name: Install Buf CLI (Ed25519 Minisign + SHA-256 verified) & Run Buf Lint/Breaking
