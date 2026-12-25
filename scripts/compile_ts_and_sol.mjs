@@ -73,7 +73,7 @@ if (!loneRejected) {
   console.error("[JCS SURROGATE FAIL] Lone UTF-16 surrogate was not rejected by TS jcsCanonicalize");
   process.exit(1);
 }
-const { isCanonicalP256LowSHex, isCanonicalEd25519Hex, isValidP256PublicKeyPoint, canonicalizeF64, rfc6962MerkleRoot } = cjsModule.exports;
+const { isCanonicalP256LowSHex, isCanonicalEd25519Hex, isValidP256PublicKeyPoint, canonicalizeF64, assertSafeUint64, rfc6962MerkleRoot } = cjsModule.exports;
 const p256V = stdVecs.eip7951_p256verify_vector;
 const edV = stdVecs.rfc8032_ed25519_vector;
 if (!isCanonicalP256LowSHex(p256V.signature_64_hex) || isCanonicalP256LowSHex(p256V.signature_64_hex + "\n")) {
@@ -100,10 +100,16 @@ if (!depthRejected) {
   console.error("[TS DEPTH FAIL] jcsCanonicalize did not reject depth > 64");
   process.exit(1);
 }
-let unsafeIntRejected = false;
-try { jcsCanonicalize({ seq: 9007199254740992 }); } catch { unsafeIntRejected = true; }
-if (!unsafeIntRejected) {
-  console.error("[TS SAFE-INT FAIL] jcsCanonicalize did not reject integer > Number.MAX_SAFE_INTEGER (RT-09)");
+if (jcsCanonicalize({ seq: 42n }) !== '{"seq":42}' || assertSafeUint64(9007199254740991) !== 9007199254740991) {
+  console.error("[TS SAFE-INT FAIL] Valid 53-bit BigInt / SafeUint64 check failed");
+  process.exit(1);
+}
+let unsafeBigIntRejected = false;
+try { jcsCanonicalize({ seq: 9007199254740992n }); } catch { unsafeBigIntRejected = true; }
+let unsafeUint64Rejected = false;
+try { assertSafeUint64(9007199254740992); } catch { unsafeUint64Rejected = true; }
+if (!unsafeBigIntRejected || !unsafeUint64Rejected) {
+  console.error("[TS SAFE-INT FAIL] BigInt > 2^53-1 or unsafe SafeUint64 was not rejected (RT-09)");
   process.exit(1);
 }
 const sha256U8 = (u8) => new Uint8Array(crypto.createHash("sha256").update(u8).digest());

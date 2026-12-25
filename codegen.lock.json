@@ -2,8 +2,8 @@
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Deterministic Codegen Lockfile (SPEC-01.2 \u2014 v0.4.0)",
   "spec_version": "0.5.2",
   "generator": "scripts/codegen.py",
-  "generator_sha256": "e5ff48ced7d215b1d90943f849eadda6071492f63635a57c01ef23b5e5203a6e",
-  "bundle_merkle_root_sha256": "3b481d15973c9135b46cf89a5a1b11cf135d6fcc7d638e3aeee60d12eb93763c",
+  "generator_sha256": "e79c6851f51c8f9ffd358c9c92e0729911c2b8ed5e1330f70033d8c08dc47505",
+  "bundle_merkle_root_sha256": "1b1880dd752383ff3d53a8b07de902b18418d7c3c0da3194775095f7f5bb2d4a",
   "inputs": {
     "abi/ISigilCommitmentAnchorV1.abi.json": {
       "sha256": "1197fcdc1dd1c824bf42c97edb06b3cc37773b1cd6e90ce1186aae986bb321da",
@@ -412,8 +412,8 @@
       "bytes": 138
     },
     "gen/ts/src/sigil_v1.ts": {
-      "sha256": "7941a63df276548395fe20b0c664f7155a354f3a6ca597d7735260b4b710338f",
-      "bytes": 168549
+      "sha256": "33114353b0575c3f3fe18a2ec19a719f595e7c376dda1aa9015a8677107bca4c",
+      "bytes": 168840
     },
     "gen/ts/tsconfig.json": {
       "sha256": "0f3ef13f9ae69b23f6d1e247e8de68841d40aa46d32d280899a229fd2c777a12",

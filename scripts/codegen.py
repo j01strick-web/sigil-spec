@@ -1561,6 +1561,13 @@ export function canonicalizeF64(val: number): number {
   return Object.is(val, -0) ? 0 : val;
 }
 
+export function assertSafeUint64(val: number): number {
+  if (!Number.isSafeInteger(val) || val < 0) {
+    throw new RangeError("SafeUint64 must be an integer in [0, 9007199254740991]");
+  }
+  return val;
+}
+
 export const P256_FIELD_PRIME = 0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn;
 export const P256_CURVE_B = 0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604bn;
 export const ED25519_L_ORDER = 0x1000000000000000000000000000000014def9dea2f79cd65812631a5cf5d3edn;
@@ -1615,11 +1622,14 @@ export function jcsCanonicalize(val: unknown, depth = 0): string {
   }
   if (val === null) return "null";
   if (typeof val === "boolean") return val ? "true" : "false";
+  if (typeof val === "bigint") {
+    if (val < -9007199254740991n || val > 9007199254740991n) {
+      throw new RangeError("BigInt exceeds RFC 8785 53-bit safe integer range");
+    }
+    return val === 0n ? "0" : val.toString(10);
+  }
   if (typeof val === "number") {
     const f = canonicalizeF64(val);
-    if (Number.isInteger(f) && Math.abs(f) > Number.MAX_SAFE_INTEGER) {
-      throw new RangeError("Integer exceeds RFC 8785 53-bit safe range");
-    }
     return JSON.stringify(f);
   }
   if (typeof val === "string") {
