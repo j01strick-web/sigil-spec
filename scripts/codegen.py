@@ -439,7 +439,7 @@ pub fn is_valid_p256_coordinate_bounds(qx_be: &[u8; 32], qy_be: &[u8; 32]) -> bo
         "",
         "use core::fmt;",
         '#[cfg(feature = "alloc")]',
-        "use alloc::{string::String, vec, vec::Vec};",
+        "use alloc::{string::String, vec::Vec};",
         "use crate::sigil_v1::*;",
         "",
         "#[derive(Clone, Copy, Debug, PartialEq, Eq)]",
@@ -594,7 +594,7 @@ pub fn is_valid_p256_coordinate_bounds(qx_be: &[u8; 32], qy_be: &[u8; 32]) -> bo
         "    if canon == 0.0 {",
         "        return Ok(0);",
         "    }",
-        "    let mut off = encode_tag(field_number, WIRE_TYPE_FIXED64, out)?; ",
+        "    let off = encode_tag(field_number, WIRE_TYPE_FIXED64, out)?; ",
         "    if off + 8 > out.len() {",
         "        return Err(WireError::BufferTooSmall);",
         "    }",
@@ -681,7 +681,7 @@ pub fn is_valid_p256_coordinate_bounds(qx_be: &[u8; 32], qy_be: &[u8; 32]) -> bo
         '    #[cfg(feature = "alloc")]',
         "    pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {",
         "        let n = self.encoded_len()?; ",
-        "        let mut buf = vec![0u8; n];",
+        "        let mut buf = alloc::vec![0u8; n];",
         "        let written = self.encode_proto(&mut buf)?; ",
         "        debug_assert_eq!(written, n);",
         "        Ok(buf)",
@@ -731,7 +731,7 @@ pub fn is_valid_p256_coordinate_bounds(qx_be: &[u8; 32], qy_be: &[u8; 32]) -> bo
         '    #[cfg(feature = "alloc")]',
         "    pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {",
         "        let n = self.encoded_len()?; ",
-        "        let mut buf = vec![0u8; n];",
+        "        let mut buf = alloc::vec![0u8; n];",
         "        let written = self.encode_proto(&mut buf)?; ",
         "        debug_assert_eq!(written, n);",
         "        Ok(buf)",
@@ -931,7 +931,7 @@ pub fn is_valid_p256_coordinate_bounds(qx_be: &[u8; 32], qy_be: &[u8; 32]) -> bo
                 wire_lines.append('    #[cfg(feature = "alloc")]')
             wire_lines.append("    pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {")
             wire_lines.append("        let n = self.encoded_len()?;")
-            wire_lines.append("        let mut buf = vec![0u8; n];")
+            wire_lines.append("        let mut buf = alloc::vec![0u8; n];")
             wire_lines.append("        let written = self.encode_proto(&mut buf)?;")
             wire_lines.append("        debug_assert_eq!(written, n);")
             wire_lines.append("        Ok(buf)")
@@ -1055,6 +1055,7 @@ pub fn is_valid_p256_coordinate_bounds(qx_be: &[u8; 32], qy_be: &[u8; 32]) -> bo
 mod tests {
     use super::*;
 
+    #[cfg(feature = "alloc")]
     fn hex_to_vec(hex_s: &str) -> Vec<u8> {
         assert_eq!(hex_s.len() % 2, 0);
         let bytes = hex_s.as_bytes();
@@ -1121,6 +1122,7 @@ mod tests {
         assert_eq!(OfflineBufferState::decode_proto(&obuf[..on]).expect("obs decode"), obs);
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn test_cross_language_binary_wire_vectors_parity_and_truncation_safety() {
         // Vector 1: TelemetryEnvelope (349 bytes — exact match against Python google.protobuf deterministic wire!)

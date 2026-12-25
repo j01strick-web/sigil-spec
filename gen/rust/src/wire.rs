@@ -4,7 +4,7 @@
 
 use core::fmt;
 #[cfg(feature = "alloc")]
-use alloc::{string::String, vec, vec::Vec};
+use alloc::{string::String, vec::Vec};
 use crate::sigil_v1::*;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -159,7 +159,7 @@ pub fn encode_f64_field(field_number: u32, value: f64, out: &mut [u8]) -> Result
     if canon == 0.0 {
         return Ok(0);
     }
-    let mut off = encode_tag(field_number, WIRE_TYPE_FIXED64, out)?; 
+    let off = encode_tag(field_number, WIRE_TYPE_FIXED64, out)?; 
     if off + 8 > out.len() {
         return Err(WireError::BufferTooSmall);
     }
@@ -246,7 +246,7 @@ impl Sha256Digest {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?; 
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?; 
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -296,7 +296,7 @@ impl ZkFieldElement {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?; 
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?; 
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -330,7 +330,7 @@ impl SemVer {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -416,7 +416,7 @@ impl AssetIdentifier {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -509,7 +509,7 @@ impl CryptographicSignature {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -573,7 +573,7 @@ impl PublicKeyMaterial {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -676,7 +676,7 @@ impl EpochTimeEnvelope {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -880,7 +880,7 @@ impl FixedCadenceEpochCommitment {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -1030,7 +1030,7 @@ impl PrivateEpochChaffOpeningWitness {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -1154,7 +1154,7 @@ impl DelegatedDeviceKeyGrant {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -1303,7 +1303,7 @@ impl OwnerKeyRevocationDirective {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -1466,7 +1466,7 @@ impl OwnerKeySovereigntyEnvelope {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -1604,7 +1604,7 @@ impl DimensionalUncertaintyEnvelope {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -1695,7 +1695,7 @@ impl MetrologyTag {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -1808,7 +1808,7 @@ impl MetrologyReconciliationFrame {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -1924,7 +1924,7 @@ impl BlindedCharacteristicSummary {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -2125,7 +2125,7 @@ impl DimensionalInspectionSummary {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -2280,7 +2280,7 @@ impl KersBlackoutTelemetry {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -2358,7 +2358,7 @@ impl RobotSafetySeparationTelemetry {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -2525,7 +2525,7 @@ impl EdgeReflexInterrupt {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -2652,7 +2652,7 @@ impl OfflineBufferState {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -2764,7 +2764,7 @@ impl EnvelopeHeader {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -2897,7 +2897,7 @@ impl TelemetryEnvelope {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -3027,7 +3027,7 @@ impl AlloyPmiAttestation {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -3182,7 +3182,7 @@ impl OspHopAttestation {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -3293,7 +3293,7 @@ impl GenealogyParentEdge {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -3466,7 +3466,7 @@ impl GenealogyDagNode {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -3640,7 +3640,7 @@ impl ZkPomwPublicInputs {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -3722,7 +3722,7 @@ impl ZkHarmonicWitnessBin {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -3778,7 +3778,7 @@ impl RotaryZkPrivateWitness {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -3846,7 +3846,7 @@ impl ThermalZkPrivateWitness {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -3914,7 +3914,7 @@ impl ArcZkPrivateWitness {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -3982,7 +3982,7 @@ impl CyclicZkPrivateWitness {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -4193,7 +4193,7 @@ impl ZkPomwWitnessInput {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -4361,7 +4361,7 @@ impl KAnonymityCohortEnvelope {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -4525,7 +4525,7 @@ impl As9102DualQualificationRecord {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -4746,7 +4746,7 @@ impl GuildClearingBidEnvelope {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -4933,7 +4933,7 @@ impl GuardianRecoveryApproval {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -5055,7 +5055,7 @@ impl OwnerMOfNKeyRecoveryBundle {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -5279,7 +5279,7 @@ impl DeadTpmHardwareRotationAttestation {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -5411,7 +5411,7 @@ impl SanitizedMachineHealthPedigree {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -5622,7 +5622,7 @@ impl AssetSaleCarfaxTransfer {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -5793,7 +5793,7 @@ impl KeyRecoveryOrTransferEnvelope {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -5903,7 +5903,7 @@ impl JurisdictionEffectivityWindow {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -5996,7 +5996,7 @@ impl RulepackModuleDigest {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -6161,7 +6161,7 @@ impl RulepackSignatureEnvelope {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -6363,7 +6363,7 @@ impl RulepackEvidenceAttestation {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -6496,7 +6496,7 @@ impl GoldenImageTreeEntry {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -6573,7 +6573,7 @@ impl VaultRetentionPolicy {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -6716,7 +6716,7 @@ impl TpmAttestationBinding {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -6906,7 +6906,7 @@ impl VaultGoldenImageManifest {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -7068,7 +7068,7 @@ impl ByteRangeDiffHunk {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -7284,7 +7284,7 @@ impl ParamDriftAlert {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -7430,7 +7430,7 @@ impl NormalizedHarmonicBin {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -7521,7 +7521,7 @@ impl ThreePhaseElectricalFrame {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -7653,7 +7653,7 @@ impl MechanicalVibrationFrame {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -7741,7 +7741,7 @@ impl RotarySubtractiveMetrics {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -7863,7 +7863,7 @@ impl ThermalBatchMetrics {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -7994,7 +7994,7 @@ impl ArcDepositionMetrics {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -8090,7 +8090,7 @@ impl CyclicMechanicalMetrics {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -8277,7 +8277,7 @@ impl PomwTelemetryFrame {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -8405,7 +8405,7 @@ impl ProtocolFieldMapping {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -8552,7 +8552,7 @@ impl MachineStateAndBridgeFrame {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -8707,7 +8707,7 @@ impl ExternalOracleAttestation {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -8896,7 +8896,7 @@ impl DigitalProductPassportEnvelope {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -9129,7 +9129,7 @@ impl Fido2HumanApprovalAssertion {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -9349,7 +9349,7 @@ impl SignedEdgeOtaAndResidencyManifest {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -9512,7 +9512,7 @@ impl Fido2HitlOrOtaDirectiveEnvelope {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -9611,7 +9611,7 @@ impl ZkNullifierRecord {
     #[cfg(feature = "alloc")]
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -9793,7 +9793,7 @@ impl ZkPomwProofEnvelope {
 
     pub fn encode_proto_vec(&self) -> Result<Vec<u8>, WireError> {
         let n = self.encoded_len()?;
-        let mut buf = vec![0u8; n];
+        let mut buf = alloc::vec![0u8; n];
         let written = self.encode_proto(&mut buf)?;
         debug_assert_eq!(written, n);
         Ok(buf)
@@ -9916,6 +9916,7 @@ impl ZkPomwProofEnvelope {
 mod tests {
     use super::*;
 
+    #[cfg(feature = "alloc")]
     fn hex_to_vec(hex_s: &str) -> Vec<u8> {
         assert_eq!(hex_s.len() % 2, 0);
         let bytes = hex_s.as_bytes();
@@ -9982,6 +9983,7 @@ mod tests {
         assert_eq!(OfflineBufferState::decode_proto(&obuf[..on]).expect("obs decode"), obs);
     }
 
+    #[cfg(feature = "alloc")]
     #[test]
     fn test_cross_language_binary_wire_vectors_parity_and_truncation_safety() {
         // Vector 1: TelemetryEnvelope (349 bytes — exact match against Python google.protobuf deterministic wire!)
