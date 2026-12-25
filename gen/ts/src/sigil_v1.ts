@@ -4658,7 +4658,11 @@ export function rfc6962MerkleRoot(
   const mth = (start: number, end: number): Uint8Array => {
     const n = end - start;
     if (n === 1) {
-      return sha256Fn(concat2(leafDomain, leaves[start]));
+      const leaf = leaves[start];
+      if (leaf === undefined) {
+        throw new RangeError("RFC 6962 Merkle leaf index out of bounds");
+      }
+      return sha256Fn(concat2(leafDomain, leaf));
     }
     let k = 1;
     while (k * 2 < n) k *= 2;
