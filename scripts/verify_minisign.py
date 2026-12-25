@@ -62,9 +62,10 @@ def verify_minisign_bytes(
     pub_key.verify(global_sig, sig_bytes + trusted_comment.encode("utf-8"))
 
     if expected_filename is not None:
-        tokens = trusted_comment.split("\t")
-        if f"file:{expected_filename}" not in tokens and f"file:{expected_filename}" not in trusted_comment.split():
-            raise ValueError(f"Trusted comment does not bind expected file:{expected_filename} ({trusted_comment!r})")
+        tokens = set(trusted_comment.split("\t")) | set(trusted_comment.split())
+        accepted_tags = {f"file:{expected_filename}", f"filename:{expected_filename}"}
+        if not (tokens & accepted_tags):
+            raise ValueError(f"Trusted comment does not bind expected file/filename:{expected_filename} ({trusted_comment!r})")
 
     return trusted_comment
 
