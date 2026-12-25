@@ -9,6 +9,7 @@ import argparse
 import functools
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -4708,15 +4709,26 @@ test_zk_guild_and_ecosystem_guards if {{
 
 def _collect_repo_raw_bytes(root: Path) -> dict[str, bytes]:
     raw_map: dict[str, bytes] = {}
-    for p in root.rglob("*"):
-        if p.is_symlink():
-            raise ValueError(f"Symlink prohibited inside repository: {p.relative_to(root).as_posix()}")
-        if p.is_dir():
-            continue
-        rel_parts = p.relative_to(root).parts
-        if any(part in SKIP_DIRS for part in rel_parts) or p.name in SKIP_FILENAMES or p.suffix == ".tsbuildinfo":
-            continue
-        raw_map[p.relative_to(root).as_posix()] = p.read_bytes()
+    root_str = str(root)
+    for dirpath, dirnames, filenames in os.walk(root_str, topdown=True, followlinks=False):
+        kept_dirs: list[str] = []
+        for d in dirnames:
+            if d in SKIP_DIRS:
+                continue
+            dp = os.path.join(dirpath, d)
+            if os.path.islink(dp):
+                raise ValueError(f"Symlink prohibited inside repository: {Path(dp).relative_to(root).as_posix()}")
+            kept_dirs.append(d)
+        dirnames[:] = kept_dirs
+        for fn in filenames:
+            if fn in SKIP_FILENAMES or fn.endswith(".tsbuildinfo"):
+                continue
+            fp = os.path.join(dirpath, fn)
+            if os.path.islink(fp):
+                raise ValueError(f"Symlink prohibited inside repository: {Path(fp).relative_to(root).as_posix()}")
+            rel = os.path.relpath(fp, root_str).replace("\\", "/")
+            with open(fp, "rb") as fh:
+                raw_map[rel] = fh.read()
     return raw_map
 
 

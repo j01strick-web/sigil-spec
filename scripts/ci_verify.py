@@ -130,16 +130,28 @@ def _goertzel_phasor(samples: list[float], k_bin: int) -> tuple[float, float]:
 
 
 def iter_tracked_files(root: Path) -> list[Path]:
-    files: list[Path] = []
-    for p in root.rglob("*"):
-        if any(part in SKIP_DIRS for part in p.relative_to(root).parts) or p.name in SKIP_FILENAMES or p.suffix == ".tsbuildinfo":
-            continue
-        if p.is_symlink():
-            raise ValueError(f"[Gate 3 RT6-05] Symlink prohibited in tracked repository tree: {p.relative_to(root).as_posix()}")
-        if p.is_dir():
-            continue
-        files.append(p)
-    return sorted(files, key=lambda x: x.relative_to(root).as_posix())
+    entries: list[tuple[str, Path]] = []
+    root_str = str(root)
+    for dirpath, dirnames, filenames in os.walk(root_str, topdown=True, followlinks=False):
+        kept_dirs: list[str] = []
+        for d in dirnames:
+            if d in SKIP_DIRS:
+                continue
+            dp = os.path.join(dirpath, d)
+            if os.path.islink(dp):
+                raise ValueError(f"[Gate 3 RT6-05] Symlink prohibited in tracked repository tree: {Path(dp).relative_to(root).as_posix()}")
+            kept_dirs.append(d)
+        dirnames[:] = kept_dirs
+        for fn in filenames:
+            if fn in SKIP_FILENAMES or fn.endswith(".tsbuildinfo"):
+                continue
+            fp = os.path.join(dirpath, fn)
+            if os.path.islink(fp):
+                raise ValueError(f"[Gate 3 RT6-05] Symlink prohibited in tracked repository tree: {Path(fp).relative_to(root).as_posix()}")
+            rel = os.path.relpath(fp, root_str).replace("\\", "/")
+            entries.append((rel, Path(fp)))
+    entries.sort(key=lambda item: item[0])
+    return [p for _, p in entries]
 
 
 def pascal_to_upper_snake(name: str) -> str:
@@ -2845,7 +2857,16 @@ def check_gate_15_cross_vendor_verify_spec_and_compiler_hygiene() -> list[str]:
     return errs
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    full_suite = False
+    for arg in args:
+        if arg == "--full-suite":
+            full_suite = True
+        else:
+            print(f"Usage: {sys.argv[0]} [--full-suite]", file=sys.stderr)
+            return 2
+
     files = iter_tracked_files(REPO_ROOT)
     raw_cache = {p.relative_to(REPO_ROOT).as_posix(): p.read_bytes() for p in files}
     all_errors: list[str] = []
@@ -2872,6 +2893,32 @@ def main() -> int:
         return 1
 
     print(f"[CI PASS] All 15 gates green across {len(files)} tracked repository files.")
+
+    if full_suite:
+        # Expose the active module under `ci_verify` so in-process mutation & fuzz runners reuse the warmed schema cache (T3-2).
+        sys.modules.setdefault("ci_verify", sys.modules[__name__])
+        scripts_dir = str(REPO_ROOT / "scripts")
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        import test_fuzz_properties as _fs_fuzz
+        import test_mutations as _fs_mut
+
+        mut_errs = _fs_mut.run_mutations()
+        if mut_errs:
+            print(f"[MUTATION TEST FAIL] {len(mut_errs)} mutant(s) survived:", file=sys.stderr)
+            for e in mut_errs:
+                print(f"  - {e}", file=sys.stderr)
+            return 1
+        print("[MUTATION TEST PASS] 45/45 targeted security, crypto, physics, and graph mutants killed.")
+
+        fuzz_errs = _fs_fuzz.run_fuzz_suite()
+        if fuzz_errs:
+            print(f"[FUZZ FAIL] {len(fuzz_errs)} anomaly(ies):", file=sys.stderr)
+            for e in fuzz_errs:
+                print(f"  - {e}", file=sys.stderr)
+            return 1
+        print("[FUZZ PASS] 1,400+ deterministic YAML, JCS, Merkle, ZK-evasion & 256-bit prime-field fuzz probes passed.")
+
     return 0
 
 

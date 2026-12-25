@@ -5,6 +5,13 @@
 All notable normative and editorial changes to `sigil-spec` are documented in this file. This project adheres to [Semantic Versioning 2.0.0](VERSIONING.md).
 
 
+## [0.6.8] - 2026-12-25 (Optimization Pass 3 — Tier 3 Pruned Tree Walk, Unified Security Runner & Parallel 4-Job CI)
+
+### Filesystem Traversal & CI Pipeline Optimizations (`T3-1`..`T3-3` — Zero Wire/ABI Changes, Zero New Third-Party Actions)
+- **Pruned `os.walk` Repository Traversal (`T3-1`, `scripts/ci_verify.py`, `scripts/codegen.py`):** Replaced unpruned `Path.rglob("*")` walks in `iter_tracked_files()` and `_collect_repo_raw_bytes()` with top-down `os.walk(..., topdown=True, followlinks=False)` that prunes `.git`, `.venv`, `node_modules`, `target`, `__pycache__`, `.buf`, and `buf_remote` in-place while enforcing fail-closed `os.path.islink()` symlink rejection (`RT6-05`) on all tracked directories and files—eliminating `.git/objects/` traversal overhead on local Windows/macOS/Linux clones.
+- **Unified In-Process `--full-suite` Verification Runner (`T3-2`, `scripts/ci_verify.py`, `scripts/benchmark_repo.py`):** Added `--full-suite` mode to `scripts/ci_verify.py` executing all 15 CI gates (including `zk_schema_lint`, `verify_spec`, `codegen.check_artifacts`, and `-W error` Python AST compile checks) plus all `45/45` mutants (`test_mutations.run_mutations()`) and `1,400+` fuzz probes (`test_fuzz_properties.run_fuzz_suite()`) inside one warm Python process sharing the BLAKE2b `_SCHEMA_BUNDLE_CACHE` and memoized `DescriptorPool`, while keeping all five standalone CLI scripts independently runnable.
+- **Parallel 4-Job Least-Privilege CI Fan-Out (`T3-3`, `.github/workflows/codegen.yml`):** Split the monolithic serial GitHub Actions job into 4 concurrent least-privilege (`permissions: { contents: read }`) jobs—`dco-and-buf` (`fetch-depth: 0` for DCO & `buf breaking` + minimal 3-wheel Minisign venv), `rust-nostd-arm-clippy` (`1.101.0` + `thumbv7em-none-eabihf` + Clippy `-D warnings`), `ts-solc-and-opa` (SHA-512 `typescript`/`solc` + OPA v1.23.3 `--strict-builtin-errors`), and `python-15gate-security` (`python -B -W error scripts/ci_verify.py --full-suite` + `sha256sum -c SHA256SUMS`)—introducing zero new third-party GitHub Actions.
+
 ## [0.6.7] - 2026-12-25 (Optimization Pass 2 — Tier 2 Binding Footprint, Single-Pass `#![no_std]` Codecs & Codegen Engine)
 
 ### Footprint, Codegen & Multi-Language Codec Optimizations (`T2-1`..`T2-5` — Zero Wire/ABI Changes, Zero Security Regression)

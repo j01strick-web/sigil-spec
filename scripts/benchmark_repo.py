@@ -176,6 +176,7 @@ def collect_subprocess_script_timings(repo_root: Path, repeats: int) -> dict[str
         ("ci_verify_all_15_gates", [py, "-B", "scripts/ci_verify.py"]),
         ("test_mutations", [py, "-B", "scripts/test_mutations.py"]),
         ("test_fuzz_properties", [py, "-B", "scripts/test_fuzz_properties.py"]),
+        ("ci_verify_full_suite", [py, "-B", "scripts/ci_verify.py", "--full-suite"]),
     ]
     results: dict[str, Any] = {}
     for label, cmd in scripts:

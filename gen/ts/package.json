@@ -1,6 +1,6 @@
 {
   "name": "@sigil-protocol/sigil-spec",
-  "version": "0.6.7",
+  "version": "0.6.8",
   "license": "Apache-2.0",
   "description": "Deterministic TypeScript proto & JSON-Schema wire bindings + Solidity ABIs for sigil-spec",
   "type": "module",
