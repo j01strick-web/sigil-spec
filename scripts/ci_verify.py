@@ -121,9 +121,62 @@ def check_gate_2_workflow_sha_pinning() -> list[str]:
     if not wf_dir.exists():
         return ["[Gate 2 CI] Missing .github/workflows directory"]
 
+    def _validate_workflow_yaml_structure(rel: str, txt: str) -> None:
+        try:
+            import yaml  # type: ignore
+            _yl = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+            parsed_wf = yaml.load(txt, Loader=_yl)
+            if not isinstance(parsed_wf, dict) or "jobs" not in parsed_wf or not isinstance(parsed_wf["jobs"], dict):
+                errs.append(f"[Gate 2 CI] Invalid top-level workflow structure in {rel}")
+            else:
+                for jid, jbody in parsed_wf["jobs"].items():
+                    if not isinstance(jbody, dict) or "steps" not in jbody:
+                        errs.append(f"[Gate 2 CI] Invalid job mapping `{jid}` under `jobs:` in {rel}")
+        except ImportError:
+            pass
+        except Exception as yexc:
+            errs.append(f"[Gate 2 CI] Invalid YAML syntax in {rel}: {yexc}")
+            return
+
+        # Zero-dependency stdlib YAML block-indentation & scalar-parent guard
+        block_scalar_indent: int | None = None
+        # stack entries: (indent, allows_children)
+        stack: list[tuple[int, bool]] = [(-1, True)]
+        for lno, rline in enumerate(txt.splitlines(), start=1):
+            if not rline.strip() or rline.lstrip(" ").startswith("#"):
+                continue
+            ind = len(rline) - len(rline.lstrip(" "))
+            s = rline.strip()
+            if block_scalar_indent is not None:
+                if ind > block_scalar_indent:
+                    continue
+                block_scalar_indent = None
+            while len(stack) > 1 and ind <= stack[-1][0]:
+                stack.pop()
+            parent_ind, parent_allows = stack[-1]
+            if not parent_allows:
+                errs.append(f"[Gate 2 CI] Misindented child under scalar value at {rel}:{lno}: `{s}`")
+                return
+            is_block = s.endswith("|") or s.endswith(">") or bool(re.search(r":[ \t]*[|>][-+]?$", s))
+            if is_block:
+                block_scalar_indent = ind
+                stack.append((ind, False))
+            elif s.startswith("- "):
+                rest = s[2:].strip()
+                has_inline_val = (":" in rest and not rest.endswith(":"))
+                stack.append((ind, True if (not rest or ":" in rest) else False))
+                if has_inline_val and ":" in rest:
+                    pass
+            elif ":" in s:
+                _, after_colon = s.split(":", 1)
+                after_clean = re.sub(r"\s+#.*$", "", after_colon).strip()
+                allows_child = (after_clean == "")
+                stack.append((ind, allows_child))
+
     def _scan_yaml_steps(yaml_path: Path, is_workflow: bool) -> None:
         rel = yaml_path.relative_to(REPO_ROOT).as_posix()
         txt = yaml_path.read_text(encoding="utf-8")
+        _validate_workflow_yaml_structure(rel, txt)
         if is_workflow:
             if "permissions:" not in txt:
                 errs.append(f"[Gate 2 CI] Missing explicit least-privilege `permissions:` block in {rel}")

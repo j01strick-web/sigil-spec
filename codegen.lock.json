@@ -3,7 +3,7 @@
   "spec_version": "0.6.5",
   "generator": "scripts/codegen.py",
   "generator_sha256": "3e8cd9cdad86867c7ab5794e3487b3c6aad4f53f215ed3fa0e741b54a1dcf9dd",
-  "bundle_merkle_root_sha256": "725d965c97be278c0212a59277b05fb688a6b38d10a66f30337d7933be91c92d",
+  "bundle_merkle_root_sha256": "ede985199cb3bc4302cad1fb81245f854f0d88de9d5e00853d8c1da350155af2",
   "inputs": {
     "abi/ISigilCommitmentAnchorV1.abi.json": {
       "sha256": "8d53e9fbe9daa0060115812df2019c5f2cdaf756823dc9593d96beb2c6c723e5",
@@ -294,8 +294,8 @@
       "bytes": 28335
     },
     "scripts/ci_verify.py": {
-      "sha256": "7a406b27fad4cfd1d7248d17e686bd70e770003052e7f6843a556b96f4c1deb9",
-      "bytes": 161588
+      "sha256": "553256c443f3c922a0679e778985f8a5e030dca9aada9c9121aeaf1d11680c0b",
+      "bytes": 164226
     },
     "scripts/codegen.py": {
       "sha256": "3e8cd9cdad86867c7ab5794e3487b3c6aad4f53f215ed3fa0e741b54a1dcf9dd",
