@@ -10092,8 +10092,15 @@ mod tests {
             }
             acc
         };
+        assert!(rfc6962_merkle_root(&[], DOMAIN_VAULT_LEAF, DOMAIN_VAULT_NODE, &toy_hash).is_none());
+        let r1 = rfc6962_merkle_root(&[b"A"], DOMAIN_VAULT_LEAF, DOMAIN_VAULT_NODE, &toy_hash).expect("r1");
+        let r2 = rfc6962_merkle_root(&[b"A", b"B"], DOMAIN_VAULT_LEAF, DOMAIN_VAULT_NODE, &toy_hash).expect("r2");
         let r3 = rfc6962_merkle_root(&[b"A", b"B", b"C"], DOMAIN_VAULT_LEAF, DOMAIN_VAULT_NODE, &toy_hash).expect("r3");
         let r4 = rfc6962_merkle_root(&[b"A", b"B", b"C", b"C"], DOMAIN_VAULT_LEAF, DOMAIN_VAULT_NODE, &toy_hash).expect("r4");
+        let r5 = rfc6962_merkle_root(&[b"A", b"B", b"C", b"D", b"E"], DOMAIN_VAULT_LEAF, DOMAIN_VAULT_NODE, &toy_hash).expect("r5");
+        let r6 = rfc6962_merkle_root(&[b"A", b"B", b"C", b"D", b"E", b"E"], DOMAIN_VAULT_LEAF, DOMAIN_VAULT_NODE, &toy_hash).expect("r6");
+        assert_ne!(r1, r2);
         assert_ne!(r3, r4);
+        assert_ne!(r5, r6);
     }
 }

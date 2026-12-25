@@ -3599,7 +3599,10 @@ where
         if n == 1 {
             return h(ld, seq[0], &[]);
         }
-        let k = 1usize << (usize::BITS - 1 - ((n - 1) as u32).leading_zeros());
+        let mut k = 1usize;
+        while k < n - k {
+            k <<= 1;
+        }
         let left = mth(&seq[..k], ld, nd, h);
         let right = mth(&seq[k..], ld, nd, h);
         h(nd, &left, &right)
