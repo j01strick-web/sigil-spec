@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Adversarial Red-Team & Security Regression Vectors (Gate 10 \u2014 v0.1.0-rc.2)",
-  "spec_version": "0.5.4",
+  "spec_version": "0.5.5",
   "schema_rejection_cases": [
     {
       "id": "ADV-01-odd-129-hex-signature",
@@ -5479,6 +5479,15 @@
           "tpms_attest_quote_hex": "ff54434780180022000b7c5f14bfa21ecc54bb07f27f6a8b4a5da8ea882256e48745f7d7f063ea897f39002060a6fbc0da700f5d9a4c6c78463bea456c279deb4d30b8946d63028fa442f2710000000005265c000000000c0000000401000200280000015900000001000b03ff000000208484848484848484848484848484848484848484848484848484848484848484",
           "tpm_ak_endorsement_cert_chain_digest": "9cbb4e35789a97b710688adc3e2dcf55c4948890926b8345738812f9a98abfed"
         }
+      }
+    },
+    {
+      "id": "ADV-73-ed25519-small-order-torsion-public-key",
+      "schema": "schemas/json/v1/common.schema.json",
+      "description": "Rejects Curve25519 order-1 identity torsion public key `0100..00` enabling cofactorless wildcard signatures (RT5-06)",
+      "payload": {
+        "scheme": "SIGNATURE_SCHEME_ED25519",
+        "ed25519_pk_hex": "0100000000000000000000000000000000000000000000000000000000000000"
       }
     }
   ],

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
-# Optional remote Buf BSR plugin template (outputs to gen/buf_remote/ so local `buf generate`
-# never overwrites deterministic lockfile-verified artifacts in gen/{rust,ts,python,solidity,rego}).
+# Optional remote Buf BSR plugin template (official bufbuild/protocolbuffers plugins only — RT7-06;
+# outputs to gen/buf_remote/ so local `buf generate` never overwrites deterministic lockfile-verified
+# artifacts in gen/{rust,ts,python,solidity,rego}). Rust #![no_std] codecs are generated in-repo by scripts/codegen.py.
 version: v2
 clean: true
 managed:
@@ -9,8 +10,6 @@ managed:
     - file_option: go_package_prefix
       value: github.com/sigil-protocol/sigil-spec/gen/go
 plugins:
-  - remote: buf.build/community/neoeinstein-prost:v0.4.0
-    out: gen/buf_remote/rust
   - remote: buf.build/bufbuild/es:v2.2.2
     out: gen/buf_remote/ts
     opt:

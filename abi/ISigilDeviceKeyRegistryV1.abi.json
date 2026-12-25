@@ -74,6 +74,16 @@
         "internalType": "bytes32"
       },
       {
+        "name": "deploymentMode",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "processArchetype",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
         "name": "devicePubKeyX",
         "type": "bytes32",
         "internalType": "bytes32"
@@ -82,6 +92,11 @@
         "name": "devicePubKeyY",
         "type": "bytes32",
         "internalType": "bytes32"
+      },
+      {
+        "name": "validFromUnixMs",
+        "type": "uint64",
+        "internalType": "uint64"
       },
       {
         "name": "validUntilUnixMs",
@@ -192,6 +207,16 @@
         "name": "devicePubKeyY",
         "type": "bytes32",
         "internalType": "bytes32"
+      },
+      {
+        "name": "deploymentMode",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "processArchetype",
+        "type": "uint8",
+        "internalType": "uint8"
       }
     ]
   },

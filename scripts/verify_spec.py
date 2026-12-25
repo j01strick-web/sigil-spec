@@ -108,6 +108,7 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
         DOMAIN_ZK_PROOF_SIG,
         build_protobuf_classes,
         is_canonical_p256_low_s_hex,
+        is_valid_ed25519_public_key_hex,
         jcs_canonicalize_str,
     )
 
@@ -137,6 +138,8 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
             r_i, s_i = int(sig["signature_hex"][:64], 16), int(sig["signature_hex"][64:], 16)
             nums.public_key().verify(utils.encode_dss_signature(r_i, s_i), hashlib.sha256(preimage).digest(), ec.ECDSA(utils.Prehashed(hashes.SHA256())))
         elif sig["scheme"] == "SIGNATURE_SCHEME_ED25519":
+            if not is_valid_ed25519_public_key_hex(key_rec["ed25519_pk_hex"]):
+                raise ValueError(f"Small-order torsion or non-canonical Ed25519 public key prohibited on {sig_field} (RT5-06)")
             pk = ed25519.Ed25519PublicKey.from_public_bytes(bytes.fromhex(key_rec["ed25519_pk_hex"]))
             pk.verify(bytes.fromhex(sig["signature_hex"]), preimage)
         else:
@@ -358,6 +361,8 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
         mk_decoded = b58btc_decode_z(vm_did[len("did:key:"):])
         if len(mk_decoded) != 34 or mk_decoded[:2] != b"\xed\x01":
             raise ValueError("W3C did:key 0xed01 multicodec public key invalid")
+        if not is_valid_ed25519_public_key_hex(mk_decoded[2:].hex()):
+            raise ValueError("W3C did:key carries small-order torsion or non-canonical Ed25519 public key (RT5-06)")
         vc_ed_pk = ed25519.Ed25519PublicKey.from_public_bytes(mk_decoded[2:])
         vc_unsigned = {k: v for k, v in vc_doc.items() if k != "proof"}
         proof_cfg = {**{k: v for k, v in vc_doc["proof"].items() if k != "proofValue"}, "@context": vc_unsigned["@context"]}
@@ -469,12 +474,20 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
         if hashlib.sha256(DOMAIN_PK_FP_RSAPSS + rsa_der).hexdigest() != rsa_v["expected_key_fingerprint"]:
             raise ValueError("RSA-PSS public key fingerprint mismatch")
         rsa_pub = _ser.load_der_public_key(rsa_der)
+        rsa_nums = rsa_pub.public_numbers()
+        if rsa_pub.key_size not in (2048, 3072, 4096) or rsa_nums.e < 65537 or (rsa_nums.e % 2) == 0:
+            raise ValueError(f"Weak RSA-PSS public key rejected (bits={rsa_pub.key_size}, e={rsa_nums.e} — RT5-06)")
         rsa_pub.verify(
             bytes.fromhex(rsa_v["signature_256_hex"]),
             bytes.fromhex(rsa_v["message_hex"]),
             _pad.PSS(mgf=_pad.MGF1(hashes.SHA256()), salt_length=int(rsa_v["pss_salt_length_bytes"])),
             hashes.SHA256(),
         )
+
+        # 13B. RT6-01: Verify RFC 8785 JCS roundtrip idempotency on official vector (1.5e+20 -> 150000000000000000000 -> idempotent!)
+        jcs_v = fv031["rfc8785_jcs_vector"]
+        if jcs_canonicalize_str(loads_strict_json(jcs_v["expected_jcs_utf8"])) != jcs_v["expected_jcs_utf8"]:
+            raise ValueError("RFC 8785 JCS roundtrip idempotency failed on expected_jcs_utf8 (RT6-01)")
 
         # 14. Verify Mode 2 Fixed-Rate Asynchronous ADC Resampling (`harmonic_normalization.md:L35`, f_s=8000 Hz, off-nominal 49.73/60.29 Hz)
         m2 = fv031["mode2_async_adc_resampling_vector"]

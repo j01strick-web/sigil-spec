@@ -30,6 +30,8 @@ def run_fuzz_suite() -> list[str]:
     sys.path.insert(0, str(REPO_ROOT / "gen" / "python"))
 
     import ci_verify
+    import codegen
+    import verify_minisign
     import zk_schema_lint
     import sigil_spec.v1.types as py_types
 
@@ -174,6 +176,73 @@ def run_fuzz_suite() -> list[str]:
         if (len(zk_schema_lint.check_field_element_hex(hx, fld, "$")) == 0) != (0 <= val < mod):
             errs.append(f"[FUZZ PRIME] Prime bound mismatch on {fld} {hx}")
             break
+
+    # RT5-02: Single-pass .proto comment lexer MUST NOT delete messages between `// ... /*` and `// ... */`
+    lex_proto = (
+        'syntax = "proto3";\npackage sigil.v1;\n'
+        '// disallow glob proto/*/*.proto\n'
+        'message PreservedSecurityMsg { uint64 nonce = 1; }\n'
+        '// see */ above\n'
+    )
+    lex_ast = codegen.parse_proto_file("lex_test.proto", lex_proto)
+    if [m["name"] for m in lex_ast["messages"]] != ["PreservedSecurityMsg"]:
+        errs.append(f"[FUZZ RT5-02] Proto comment lexer dropped message: {lex_ast['messages']}")
+
+    # RT5-06: Ed25519 small-order torsion & non-canonical y >= 2^255-19 rejection
+    for bad_ed in (
+        "01" + ("00" * 31),
+        "00" * 32,
+        "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+        "ed" + ("ff" * 30) + "7f",
+    ):
+        if py_types.is_valid_ed25519_public_key_hex(bad_ed):
+            errs.append(f"[FUZZ RT5-06] Small-order or non-canonical Ed25519 key accepted: {bad_ed}")
+
+    # RT6-01: Python RFC 8785 JCS idempotency on exact IEEE-754 integer-valued doubles vs 2^53+1 rejection
+    if py_types.jcs_canonicalize_str({"big_exact": 150000000000000000000}) != '{"big_exact":150000000000000000000}':
+        errs.append("[FUZZ RT6-01] JCS failed on exact IEEE-754 integer-valued double 1.5e20")
+    inexact_rejected = False
+    try:
+        py_types.jcs_canonicalize_str({"inexact": 9007199254740993})
+    except ValueError:
+        inexact_rejected = True
+    if not inexact_rejected:
+        errs.append("[FUZZ RT6-01] Inexact 54-bit integer 2^53+1 was not rejected by JCS")
+
+    # RT5-08: Hardened Minisign dual-filename spoofing, timestamp:0, and ANSI escape rejection
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from cryptography.hazmat.primitives import serialization as _fser
+    import hashlib as _fh
+    sk_m = Ed25519PrivateKey.generate()
+    pk_m = sk_m.public_key().public_bytes(_fser.Encoding.Raw, _fser.PublicFormat.Raw)
+    kid_m = b"SIGIL001"
+    pub_b64 = base64.b64encode(b"Ed" + kid_m + pk_m).decode("ascii")
+    art_m = b"buf-sha256-manifest"
+    sig_m = sk_m.sign(_fh.blake2b(art_m, digest_size=64).digest())
+
+    def _mk_msig(tc: str) -> str:
+        gs = sk_m.sign(sig_m + tc.encode("utf-8"))
+        return "\n".join([
+            "untrusted comment: test",
+            base64.b64encode(b"ED" + kid_m + sig_m).decode("ascii"),
+            f"trusted comment: {tc}",
+            base64.b64encode(gs).decode("ascii"),
+        ])
+
+    verify_minisign.verify_minisign_bytes(pub_b64, art_m, _mk_msig("timestamp:1731523892\tfile:sha256.txt\thashed"), expected_filename="sha256.txt")
+    for bad_tc, lbl in [
+        ("timestamp:1731523892\tfile:evil.txt\tnote:replaces file:sha256.txt", "dual-file-spoof"),
+        ("timestamp:0\tfile:sha256.txt\thashed", "zero-timestamp"),
+        ("timestamp:1731523892\tfile:sha256.txt\t\x1b[31mred", "ansi-escape"),
+    ]:
+        passed_bad = False
+        try:
+            verify_minisign.verify_minisign_bytes(pub_b64, art_m, _mk_msig(bad_tc), expected_filename="sha256.txt")
+            passed_bad = True
+        except ValueError:
+            pass
+        if passed_bad:
+            errs.append(f"[FUZZ RT5-08] Minisign accepted malicious trusted comment ({lbl})")
 
     return errs
 

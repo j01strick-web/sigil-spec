@@ -238,7 +238,29 @@
           "type": "string",
           "minLength": 64,
           "maxLength": 64,
-          "pattern": "^[0-9a-f]{64}$"
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "Canonical RFC 8032 Ed25519 public key (y < 2^255 - 19; excludes all Curve25519 small-order torsion points \u2014 RT5-06).",
+          "not": {
+            "anyOf": [
+              {
+                "enum": [
+                  "0000000000000000000000000000000000000000000000000000000000000000",
+                  "0000000000000000000000000000000000000000000000000000000000000080",
+                  "0100000000000000000000000000000000000000000000000000000000000000",
+                  "0100000000000000000000000000000000000000000000000000000000000080",
+                  "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+                  "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85",
+                  "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+                  "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa",
+                  "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+                  "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+                ]
+              },
+              {
+                "pattern": "^(?:e[d-f]|f[0-9a-f])f{60}[7f]f$"
+              }
+            ]
+          }
         },
         "rsa_spki_der_hex": {
           "type": "string",

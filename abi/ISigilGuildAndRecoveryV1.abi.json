@@ -10,7 +10,22 @@
         "internalType": "bytes32"
       },
       {
+        "name": "bidDirection",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
         "name": "trustTier",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "requiredArchetype",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "workMagnitudeTier",
         "type": "uint8",
         "internalType": "uint8"
       },
@@ -23,6 +38,16 @@
         "name": "cohortMembersMerkleRoot",
         "type": "bytes32",
         "internalType": "bytes32"
+      },
+      {
+        "name": "windowEarliestStartUnixMs",
+        "type": "uint64",
+        "internalType": "uint64"
+      },
+      {
+        "name": "windowLatestCompletionUnixMs",
+        "type": "uint64",
+        "internalType": "uint64"
       },
       {
         "name": "sealedPriceCommitment",

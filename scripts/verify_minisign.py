@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Sigil Systems, Inc. and Sigil Protocol Contributors.
-# Hardened Ed25519 + BLAKE2b-512 Minisign Verifier for Supply-Chain Artifact Integrity (SEC-05 — v0.4.3).
+# Hardened Ed25519 + BLAKE2b-512 Minisign Verifier for Supply-Chain Artifact Integrity (SEC-05 & RT5-08 — v0.5.5).
 
 from __future__ import annotations
 
 import argparse
 import base64
 import hashlib
+import re
 import sys
 from pathlib import Path
+
+FILE_TOKEN_SMUGGLE_RE = re.compile(r"(?:^|\s)file(?:name)?:", re.IGNORECASE)
+POSITIVE_TS_RE = re.compile(r"^timestamp:[1-9][0-9]{0,18}$")
 
 
 def verify_minisign_bytes(
@@ -22,7 +26,8 @@ def verify_minisign_bytes(
     Verify both the prehashed `ED` (BLAKE2b-512) Ed25519 payload signature and the global
     Ed25519 trusted-comment signature of a Minisign `.minisig` file.
     Enforces strict Base64 validation, rejects legacy non-prehashed `Ed` downgrades,
-    preserves exact trusted-comment whitespace, and optionally verifies `file:<basename>`.
+    rejects control/ANSI characters, requires positive `timestamp:<unix_s>`, and strictly
+    binds a single tab-delimited `file:<basename>` token with zero space-smuggled duplicates (RT5-08).
     """
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
@@ -56,16 +61,33 @@ def verify_minisign_bytes(
     pub_key.verify(sig_bytes, signed_payload)
 
     trusted_comment = raw_lines[2][len("trusted comment: "):]
+    if any((ord(ch) < 0x20 and ch != "\t") or ord(ch) == 0x7F for ch in trusted_comment):
+        raise ValueError("Prohibited ASCII control or ANSI escape character in Minisign trusted comment (RT5-08)")
+
     global_sig = base64.b64decode(raw_lines[3].strip(), validate=True)
     if len(global_sig) != 64:
         raise ValueError("Expected 64-byte global trusted-comment signature")
     pub_key.verify(global_sig, sig_bytes + trusted_comment.encode("utf-8"))
 
+    tab_fields = trusted_comment.split("\t")
+    ts_fields = [f for f in tab_fields if f.startswith("timestamp:")]
+    if len(ts_fields) != 1 or not POSITIVE_TS_RE.fullmatch(ts_fields[0]):
+        raise ValueError(f"Minisign trusted comment must carry exactly one positive `timestamp:<unix_s>` token ({trusted_comment!r})")
+
     if expected_filename is not None:
-        tokens = set(trusted_comment.split("\t")) | set(trusted_comment.split())
+        if any(ch in expected_filename for ch in ("\t", "\r", "\n", " ", "/", "\\")):
+            raise ValueError(f"Invalid expected_filename basename: {expected_filename!r}")
+        file_fields = []
+        for field in tab_fields:
+            if field.startswith(("file:", "filename:")):
+                if any(ch.isspace() for ch in field):
+                    raise ValueError(f"Whitespace prohibited inside Minisign file binding token ({field!r})")
+                file_fields.append(field)
+            elif FILE_TOKEN_SMUGGLE_RE.search(field):
+                raise ValueError(f"Smuggled secondary file:/filename: token inside trusted comment field ({field!r})")
         accepted_tags = {f"file:{expected_filename}", f"filename:{expected_filename}"}
-        if not (tokens & accepted_tags):
-            raise ValueError(f"Trusted comment does not bind expected file/filename:{expected_filename} ({trusted_comment!r})")
+        if len(file_fields) != 1 or file_fields[0] not in accepted_tags:
+            raise ValueError(f"Trusted comment must bind exactly one file/filename:{expected_filename} ({trusted_comment!r})")
 
     return trusted_comment
 

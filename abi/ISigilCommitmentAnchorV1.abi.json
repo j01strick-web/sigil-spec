@@ -114,6 +114,55 @@
   },
   {
     "type": "function",
+    "name": "getCommitmentById",
+    "stateMutability": "view",
+    "inputs": [
+      {
+        "name": "commitmentId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "exists",
+        "type": "bool",
+        "internalType": "bool"
+      },
+      {
+        "name": "facilityKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "deviceKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "epochIndex",
+        "type": "uint64",
+        "internalType": "uint64"
+      },
+      {
+        "name": "blindedMerkleRoot",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "anchoredAtTimestamp",
+        "type": "uint64",
+        "internalType": "uint64"
+      },
+      {
+        "name": "verifiedHardwareKey",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ]
+  },
+  {
+    "type": "function",
     "name": "verifyP256HardwareAttestation",
     "stateMutability": "view",
     "inputs": [

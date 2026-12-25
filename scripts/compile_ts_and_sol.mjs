@@ -73,7 +73,7 @@ if (!loneRejected) {
   console.error("[JCS SURROGATE FAIL] Lone UTF-16 surrogate was not rejected by TS jcsCanonicalize");
   process.exit(1);
 }
-const { isCanonicalP256LowSHex, isCanonicalEd25519Hex, isValidP256PublicKeyPoint, canonicalizeF64, assertSafeUint64, rfc6962MerkleRoot } = cjsModule.exports;
+const { isCanonicalP256LowSHex, isCanonicalEd25519Hex, isValidEd25519PublicKeyHex, isValidP256PublicKeyPoint, canonicalizeF64, assertSafeUint64, rfc6962MerkleRoot } = cjsModule.exports;
 const p256V = stdVecs.eip7951_p256verify_vector;
 const edV = stdVecs.rfc8032_ed25519_vector;
 if (!isCanonicalP256LowSHex(p256V.signature_64_hex) || isCanonicalP256LowSHex(p256V.signature_64_hex + "\n")) {
@@ -82,6 +82,14 @@ if (!isCanonicalP256LowSHex(p256V.signature_64_hex) || isCanonicalP256LowSHex(p2
 }
 if (!isCanonicalEd25519Hex(edV.signature_64_hex) || isCanonicalEd25519Hex("33".repeat(32) + "ff".repeat(32))) {
   console.error("[TS CRYPTO FAIL] isCanonicalEd25519Hex parity failed");
+  process.exit(1);
+}
+if (
+  !isValidEd25519PublicKeyHex(edV.public_key.ed25519_pk_hex) ||
+  isValidEd25519PublicKeyHex("01" + "00".repeat(31)) ||
+  isValidEd25519PublicKeyHex("ed" + "ff".repeat(30) + "7f")
+) {
+  console.error("[TS CRYPTO FAIL] isValidEd25519PublicKeyHex small-order torsion or non-canonical y check failed (RT5-06)");
   process.exit(1);
 }
 if (!isValidP256PublicKeyPoint(p256V.public_key.p256_qx_hex, p256V.public_key.p256_qy_hex) || isValidP256PublicKeyPoint("00".repeat(32), "00".repeat(32))) {

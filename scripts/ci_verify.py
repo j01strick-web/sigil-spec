@@ -111,15 +111,21 @@ def check_gate_2_workflow_sha_pinning() -> list[str]:
     wf_dir = REPO_ROOT / ".github" / "workflows"
     if not wf_dir.exists():
         return ["[Gate 2 CI] Missing .github/workflows directory"]
-    for wf in sorted(wf_dir.glob("*.yml")) + sorted(wf_dir.glob("*.yaml")):
-        rel = wf.relative_to(REPO_ROOT).as_posix()
-        txt = wf.read_text(encoding="utf-8")
-        if "permissions:" not in txt:
-            errs.append(f"[Gate 2 CI] Missing explicit least-privilege `permissions:` block in {rel}")
-        if "timeout-minutes:" not in txt:
-            errs.append(f"[Gate 2 CI] Missing job `timeout-minutes:` DoS guard in {rel}")
-        if "actions/checkout@" in txt and "persist-credentials: false" not in txt:
-            errs.append(f"[Gate 2 CI] actions/checkout must set `persist-credentials: false` in {rel}")
+
+    def _scan_yaml_steps(yaml_path: Path, is_workflow: bool) -> None:
+        rel = yaml_path.relative_to(REPO_ROOT).as_posix()
+        txt = yaml_path.read_text(encoding="utf-8")
+        if is_workflow:
+            if "permissions:" not in txt:
+                errs.append(f"[Gate 2 CI] Missing explicit least-privilege `permissions:` block in {rel}")
+            if "timeout-minutes:" not in txt:
+                errs.append(f"[Gate 2 CI] Missing job `timeout-minutes:` DoS guard in {rel}")
+            if "actions/checkout@" in txt and "persist-credentials: false" not in txt:
+                errs.append(f"[Gate 2 CI] actions/checkout must set `persist-credentials: false` in {rel}")
+            if re.search(r"^\s*(?:pull_request_target|workflow_run)\s*:", txt, flags=re.MULTILINE):
+                errs.append(f"[Gate 2 RT6-04] Dangerous privileged trigger (`pull_request_target`/`workflow_run`) prohibited in {rel}")
+            if re.search(r"permissions:\s*write-all\b|:\s*write\b", txt):
+                errs.append(f"[Gate 2 RT6-04] Over-privileged `: write` / `write-all` token permission prohibited in {rel}")
         in_run_block = False
         run_indent = 0
         for line_no, line in enumerate(txt.splitlines(), start=1):
@@ -138,9 +144,24 @@ def check_gate_2_workflow_sha_pinning() -> list[str]:
             if m:
                 ref = m.group(1).strip("'\"")
                 if ref.startswith("./"):
+                    local_dir = (REPO_ROOT / ref[2:]).resolve()
+                    try:
+                        local_dir.relative_to(REPO_ROOT.resolve())
+                    except ValueError:
+                        errs.append(f"[Gate 2 RT6-04] Local action path escapes repository root in {rel}:{line_no}: {ref}")
+                        continue
+                    if not local_dir.exists():
+                        errs.append(f"[Gate 2 RT6-04] Unverified or missing local composite action `{ref}` in {rel}:{line_no}")
                     continue
                 if not re.match(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}$", ref):
                     errs.append(f"[Gate 2 CI] Unpinned GitHub Action `{ref}` in {rel}:{line_no} (must use 40-char commit SHA)")
+
+    for wf in sorted(wf_dir.glob("*.yml")) + sorted(wf_dir.glob("*.yaml")):
+        _scan_yaml_steps(wf, is_workflow=True)
+    actions_dir = REPO_ROOT / ".github" / "actions"
+    if actions_dir.exists():
+        for act in sorted(list(actions_dir.rglob("*.yml")) + list(actions_dir.rglob("*.yaml"))):
+            _scan_yaml_steps(act, is_workflow=False)
     return errs
 
 
@@ -215,7 +236,8 @@ def check_gate_4_protobuf_lint() -> list[str]:
                 if not vname.startswith(prefix):
                     errs.append(f"[Gate 4 Proto] Enum value {vname} in {rel} missing prefix {prefix}")
         def _extract_msgs(src: str) -> list[tuple[str, str]]:
-            no_c = re.sub(r"//[^\n]*", "", re.sub(r"/\*.*?\*/", "", src, flags=re.DOTALL))
+            from codegen import strip_proto_comments as _g4_strip_comments
+            no_c = _g4_strip_comments(src)
             out_m = []
             pat = re.compile(r"\bmessage\s+([A-Za-z0-9_]+)\s*\{")
             pos = 0
@@ -2051,6 +2073,7 @@ def check_gate_14_standards_and_cryptographic_compliance() -> list[str]:
         DOMAIN_TPM_QUOTE_NONCE,
         build_protobuf_classes,
         is_canonical_p256_low_s_hex,
+        is_valid_ed25519_public_key_hex,
         is_valid_p256_public_key_point,
         jcs_canonicalize_str,
     )
@@ -2074,7 +2097,10 @@ def check_gate_14_standards_and_cryptographic_compliance() -> list[str]:
         errs.append("[Gate 14 STD-01] Invalid 160-byte EIP-7951 precompile calldata or non-low-S signature")
 
     ed_v = vec["rfc8032_ed25519_vector"]
-    ed_pk_b = bytes.fromhex(ed_v["public_key"]["ed25519_pk_hex"])
+    ed_pk_hex = ed_v["public_key"]["ed25519_pk_hex"]
+    if not is_valid_ed25519_public_key_hex(ed_pk_hex):
+        errs.append("[Gate 14 RT5-06] Ed25519 public key is a small-order torsion or non-canonical encoding")
+    ed_pk_b = bytes.fromhex(ed_pk_hex)
     if hashlib.sha256(DOMAIN_PK_FP_ED25519 + ed_pk_b).hexdigest() != ed_v["expected_key_fingerprint"]:
         errs.append("[Gate 14 STD-01] Ed25519 key fingerprint derivation mismatch")
 
@@ -2181,6 +2207,21 @@ def check_gate_14_standards_and_cryptographic_compliance() -> list[str]:
 
         ed_pk = _ed.Ed25519PublicKey.from_public_bytes(ed_pk_b)
         ed_pk.verify(bytes.fromhex(ed_v["signature_64_hex"]), bytes.fromhex(ed_v["message_hex"]))
+
+        from cryptography.hazmat.primitives import serialization as _g14_ser
+        from cryptography.hazmat.primitives.asymmetric import padding as _g14_pad
+        rsa_v = vec["tpm2_rsapss_2048_vector"]
+        rsa_pub = _g14_ser.load_der_public_key(bytes.fromhex(rsa_v["public_key"]["rsa_spki_der_hex"]))
+        rsa_nums = rsa_pub.public_numbers()
+        if rsa_pub.key_size not in (2048, 3072, 4096) or rsa_nums.e < 65537 or (rsa_nums.e % 2) == 0:
+            errs.append(f"[Gate 14 RT5-06] Weak RSA-PSS public key rejected (bits={rsa_pub.key_size}, e={rsa_nums.e})")
+        else:
+            rsa_pub.verify(
+                bytes.fromhex(rsa_v["signature_256_hex"]),
+                bytes.fromhex(rsa_v["message_hex"]),
+                _g14_pad.PSS(mgf=_g14_pad.MGF1(_hashes.SHA256()), salt_length=int(rsa_v["pss_salt_length_bytes"])),
+                _hashes.SHA256(),
+            )
     except ImportError as exc:
         errs.append(f"[Gate 14 Crypto] cryptography package required (fail-closed): {exc}")
     except Exception as exc:
@@ -2191,6 +2232,8 @@ def check_gate_14_standards_and_cryptographic_compliance() -> list[str]:
     got_jcs = jcs_canonicalize_str(jcs_v["unnormalized_input"])
     if got_jcs != jcs_v["expected_jcs_utf8"] or hashlib.sha256(got_jcs.encode("utf-8")).hexdigest() != jcs_v["expected_jcs_sha256"]:
         errs.append("[Gate 14 STD-04] RFC 8785 JCS canonicalization output mismatch")
+    if jcs_canonicalize_str(json.loads(got_jcs)) != got_jcs:
+        errs.append("[Gate 14 RT6-01] RFC 8785 JCS canonicalization is not idempotent on integer-valued doubles in [1e16, 1e21)")
 
     # 14E. STD-05: IEC 61000-4-7 200 ms Rectangular Window (10 cycles @ 50 Hz vs. 12 cycles @ 60 Hz) DFT Equivalence
     iec_v = vec["iec_61000_4_7_200ms_window_vector"]

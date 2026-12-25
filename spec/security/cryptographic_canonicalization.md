@@ -61,15 +61,15 @@ Every cryptographic hash, Merkle node, and signing role in `sigil.v1` `MUST` pre
    * Fingerprint: `SHA-256("SIGIL:V1:PK_FP_P256\x00" || 0x04 || p256_qx_be_32 || p256_qy_be_32)`. Verifiers `MUST` confirm `(qx, qy)` lies on `secp256r1` (`0 < qx, qy < p` and `qy^2 == qx^3 - 3*qx + b (mod p)`) prior to calling EVM `0x0100` (`msg_hash_32 || r_32 || s_32 || qx_32 || qy_32`, 160 bytes).
    * Low-`S` Bound: Raw `signature_bytes` `MUST` be 64 bytes (`r_be_32 || s_be_32`) with `1 <= r < n` and **`1 <= s <= floor(n / 2)`** (`0x7fffffff800000007fffffffffffffffde737d56d38bcf4279dce5617e3192a8`).
 2. **Ed25519 (`SIGNATURE_SCHEME_ED25519`):**
-   * Fingerprint: `SHA-256("SIGIL:V1:PK_FP_ED25519\x00" || ed25519_pk_32)`. Raw `signature_bytes` `MUST` be 64 bytes (`R_32 || S_le_32`) with `0 <= S < L` (`2^252 + 27742317777372353535851937790883648493`).
+   * Fingerprint: `SHA-256("SIGIL:V1:PK_FP_ED25519\x00" || ed25519_pk_32)`. Compressed public keys `MUST` satisfy canonical `y < 2^255 - 19` and `MUST NOT` match any of the Curve25519 small-order torsion point encodings (`RT5-06`). Raw `signature_bytes` `MUST` be 64 bytes (`R_32 || S_le_32`) with `0 <= S < L` (`2^252 + 27742317777372353535851937790883648493`).
 3. **TPM 2.0 RSA-PSS (`SIGNATURE_SCHEME_TPM2_RSAPSS`):**
-   * Fingerprint: `SHA-256("SIGIL:V1:PK_FP_RSAPSS\x00" || rsa_spki_der)`. Raw `signature_bytes` `MUST` match RSA-2048 (`256` bytes), RSA-3072 (`384` bytes), or RSA-4096 (`512` bytes).
+   * Fingerprint: `SHA-256("SIGIL:V1:PK_FP_RSAPSS\x00" || rsa_spki_der)`. Public key modulus size `MUST` be `2048`, `3072`, or `4096` bits with odd public exponent `e >= 65537` (`RT5-06`). Raw `signature_bytes` `MUST` match RSA-2048 (`256` bytes), RSA-3072 (`384` bytes), or RSA-4096 (`512` bytes).
 4. **Source-Key Binding Invariant:**
    * In `TelemetryEnvelope`, `hardware_signature.signer_key_fingerprint` `MUST` equal `header.source_asset.hardware_key_fingerprint`, and that device key `MUST` hold an active, non-revoked grant in `OwnerKeySovereigntyEnvelope` / `ISigilDeviceKeyRegistryV1`.
 
 ## 4. IEEE-754 Floating-Point, Prime-Field & JSON Integer Safety Rules
 
-1. **Non-Finite Float Rejection & `-0.0` Normalization:** Every `float` and `double` `MUST` be finite (`isfinite(x) == true`), and `-0.0` `MUST` normalize to `+0.0` (`0` in RFC 8785 JCS) prior to serialization.
+1. **Non-Finite Float Rejection & `-0.0` Canonicalization:** Every `float` and `double` `MUST` be finite (`isfinite(x) == true`), `-0.0` `MUST` normalize to `+0.0` (`0` in RFC 8785 JCS) prior to serialization, and raw binary Protobuf wire frames carrying `-0.0` (`0x8000000000000000`) `MUST` be rejected (`RT4-08`).
 2. **Exact Prime-Field Reduction (`AUD-08`):** Every 32-byte ZK field element `MUST` satisfy strict integer reduction `< p_BN254` or `< p_Pallas`.
 3. **JSON 53-Bit Safe Integer Ceiling:** Integer counters and timestamps in JSON `MUST` remain within `[0, 9007199254740991]` (`2^53 - 1`).
 

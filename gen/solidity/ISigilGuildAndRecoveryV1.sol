@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// DO NOT EDIT — Deterministically generated from abi/ISigilGuildAndRecoveryV1.abi.json (sigil-spec 0.5.4).
+// DO NOT EDIT — Deterministically generated from abi/ISigilGuildAndRecoveryV1.abi.json (sigil-spec 0.5.5).
 pragma solidity ^0.8.24;
 
 interface ISigilGuildAndRecoveryV1 {
-    function submitKAnonymousGuildBid(bytes32 bidIdHash, uint8 trustTier, uint32 anonymitySetSizeK, bytes32 cohortMembersMerkleRoot, bytes32 sealedPriceCommitment, bytes32 capacityNullifierHash, bytes32 as9102DualQualDigest, bytes32 bidderPubKeyX, bytes32 bidderPubKeyY, bytes32 bidderSigR, bytes32 bidderSigS) external returns (bool accepted);
+    function submitKAnonymousGuildBid(bytes32 bidIdHash, uint8 bidDirection, uint8 trustTier, uint8 requiredArchetype, uint8 workMagnitudeTier, uint32 anonymitySetSizeK, bytes32 cohortMembersMerkleRoot, uint64 windowEarliestStartUnixMs, uint64 windowLatestCompletionUnixMs, bytes32 sealedPriceCommitment, bytes32 capacityNullifierHash, bytes32 as9102DualQualDigest, bytes32 bidderPubKeyX, bytes32 bidderPubKeyY, bytes32 bidderSigR, bytes32 bidderSigS) external returns (bool accepted);
     function initiateOwnerKeyRecovery(bytes32 oldOwnerKeyHash, bytes32 newOwnerKeyHash, bytes32 newOwnerPubKeyX, bytes32 newOwnerPubKeyY, uint64 newPolicySequence, uint32 contestationTimelockS, bytes32[] calldata guardianSignerHashes, bytes32[] calldata guardianSigRs, bytes32[] calldata guardianSigSs) external returns (uint64 effectiveAfterTimestamp);
     function recordDeadTpmRotation(bytes32 facilityOwnerKeyHash, bytes32 failedDeviceKeyHash, bytes32 replacementDeviceKeyHash, bytes32 replacementPubKeyX, bytes32 replacementPubKeyY, bytes32 lastValidPreFaultEpochRoot, uint64 policySequence, bytes32 replacementTpmSigR, bytes32 replacementTpmSigS, bytes32 p256OwnerSigR, bytes32 p256OwnerSigS) external returns (bytes32 rotationId);
     function transferAssetCarfaxProvenance(bytes32 equipmentChassisCommitment, bytes32 sellerOwnerKeyHash, bytes32 buyerOwnerKeyHash, bytes32 sellerClosingEpochRoot, bytes32 buyerOpeningGenesisRoot, bytes32 zkLifetimePedigreeDigest, uint64 transferNonce, bytes32 sellerSigR, bytes32 sellerSigS, bytes32 buyerSigR, bytes32 buyerSigS) external returns (bytes32 transferReceiptId);

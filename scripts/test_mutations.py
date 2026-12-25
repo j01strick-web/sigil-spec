@@ -123,7 +123,26 @@ def run_mutations() -> list[str]:
                 ("RT3_05b-param-drift-mutated-byte-sum-lie", "tests/vault/param_drift_1byte_and_ransomware_vectors.json",
                  lambda d: d["alerts"][2].__setitem__("total_mutated_bytes", 999999),
                  lambda: ci_verify.check_gate_11_vault_and_rulepack_spine()),
+                ("RT5_06a-ed25519-torsion-key-injection", "tests/conformance/spec_v031_standards_crypto_vectors.json",
+                 lambda d: d["rfc8032_ed25519_vector"]["public_key"].__setitem__("ed25519_pk_hex", "01" + ("00" * 31)),
+                 lambda: ci_verify.check_gate_14_standards_and_cryptographic_compliance()),
+                ("RT5_06b-weak-rsa-1024-key-rejection", "tests/conformance/spec_v031_standards_crypto_vectors.json",
+                 lambda d: d["tpm2_rsapss_2048_vector"]["public_key"].__setitem__("rsa_spki_der_hex", "30819f300d06092a864886f70d010101050003818d0030818902818100" + ("aa" * 128) + "0203010001"),
+                 lambda: verify_spec.verify_jcs_cryptographic_signatures_and_binary_vectors()),
+                ("RT6_01-jcs-non-idempotent-tamper", "tests/conformance/spec_v031_standards_crypto_vectors.json",
+                 lambda d: d["rfc8785_jcs_vector"].__setitem__("expected_jcs_utf8", '{"inexact":9007199254740993}'),
+                 lambda: ci_verify.check_gate_14_standards_and_cryptographic_compliance()),
             ]
+
+            # Text-level workflow mutation check (RT6-04: pull_request_target + write-all MUST fail Gate 2)
+            wf_tgt = tmp_root / ".github" / "workflows" / "codegen.yml"
+            wf_orig = wf_tgt.read_bytes()
+            try:
+                wf_tgt.write_bytes(wf_orig.replace(b"pull_request:", b"pull_request_target:").replace(b"contents: read", b"write-all"))
+                if not ci_verify.check_gate_2_workflow_sha_pinning():
+                    errs.append("[MUTATION SURVIVED] RT6_04-workflow-pull-request-target-write-all was NOT caught by Gate 2!")
+            finally:
+                wf_tgt.write_bytes(wf_orig)
 
             for mid, rel_p, mut_fn, check_fn in cases:
                 target = tmp_root / rel_p
@@ -155,7 +174,7 @@ def main() -> int:
         for e in errs:
             print(f"  - {e}", file=sys.stderr)
         return 1
-    print("[MUTATION TEST PASS] 28/28 targeted security, crypto, physics, and graph mutants killed.")
+    print("[MUTATION TEST PASS] 32/32 targeted security, crypto, physics, and graph mutants killed.")
     return 0
 
 
