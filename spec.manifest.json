@@ -1,6 +1,6 @@
 {
   "name": "@sigil-protocol/sigil-spec",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "license": "Apache-2.0",
   "protobuf_package": "sigil.v1",
   "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -138,7 +138,30 @@
     "standards_traceability_matrix": "spec/standards/standards_traceability_matrix.json",
     "conformance_runner": "scripts/verify_spec.py",
     "mutation_test_suite": "scripts/test_mutations.py",
-    "property_fuzz_suite": "scripts/test_fuzz_properties.py"
+    "property_fuzz_suite": "scripts/test_fuzz_properties.py",
+    "reuse_manifest": "REUSE.toml",
+    "security_insights": "SECURITY-INSIGHTS.yml",
+    "rfc_template": "rfcs/0000-template.md",
+    "conformance_and_test_suites": [
+      "tests/conformance/binary_wire_vectors.json",
+      "tests/conformance/pomw_fft_50hz_60hz_vectors.json",
+      "tests/conformance/spec_01_1_envelope_valid.json",
+      "tests/conformance/spec_02_1_pomw_archetypes_valid.json",
+      "tests/conformance/spec_03_metrology_and_time_vectors.json",
+      "tests/conformance/spec_04_crypto_genealogy_and_commitment_vectors.json",
+      "tests/conformance/spec_08_zk_pomw_vectors.json",
+      "tests/conformance/spec_09_guild_and_recovery_vectors.json",
+      "tests/conformance/spec_10_rulepack_and_evidence_vectors.json",
+      "tests/conformance/spec_v030_ecosystem_gaps_vectors.json",
+      "tests/conformance/spec_v031_standards_crypto_vectors.json",
+      "tests/conformance/synthetic_test_keystore.json",
+      "tests/rulepack/sigil-pack.sample.yaml",
+      "tests/sdk/sigil-adapter.sample.yaml",
+      "tests/security/adversarial_vectors.json",
+      "tests/sim/aircut_and_drycycle_spoof_scenarios.json",
+      "tests/vault/golden_image_fanuc_siemens_haas_valid.json",
+      "tests/vault/param_drift_1byte_and_ransomware_vectors.json"
+    ]
   },
-  "phase_gate": "v0.5.0 Phase 1 Freeze (Stage 2 Pilot Candidate \u2014 SPEC-01..05, 07..10 Closed; SPEC-06 Deferred to Phase 2)"
+  "phase_gate": "v0.5.1 Phase 1 Freeze \u2014 Compliance & Cross-Language Polish Verified (COMP-01..07 & FEAT-A..D/F Closed; SPEC-06 Deferred to Phase 2)"
 }

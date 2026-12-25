@@ -245,10 +245,22 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
 
         fv031 = loads_strict_json((REPO_ROOT / "tests" / "conformance" / "spec_v031_standards_crypto_vectors.json").read_text(encoding="utf-8"))
         vc_doc = fv031["w3c_vc_v2_espr_dpp_credential"]
-        vc_ed_pk = ed25519.Ed25519PublicKey.from_public_bytes(bytes.fromhex(fv031["rfc8032_ed25519_vector"]["public_key"]["ed25519_pk_hex"]))
+        ed_pk_raw = bytes.fromhex(fv031["rfc8032_ed25519_vector"]["public_key"]["ed25519_pk_hex"])
+        vm_did = vc_doc["proof"]["verificationMethod"].split("#")[0]
+        if not vm_did.startswith("did:key:z"):
+            raise ValueError("W3C VC v2.0 verificationMethod must use self-resolving did:key multicodec")
+        mk_decoded = b58btc_decode_z(vm_did[len("did:key:"):])
+        if mk_decoded[:2] != b"\xed\x01" or mk_decoded[2:] != ed_pk_raw:
+            raise ValueError("W3C did:key 0xed01 multicodec public key mismatch")
+        vc_ed_pk = ed25519.Ed25519PublicKey.from_public_bytes(ed_pk_raw)
         vc_unsigned = {k: v for k, v in vc_doc.items() if k != "proof"}
+        proof_cfg = {**{k: v for k, v in vc_doc["proof"].items() if k != "proofValue"}, "@context": vc_unsigned["@context"]}
+        w3c_hash_data = (
+            hashlib.sha256(jcs_canonicalize_str(proof_cfg).encode("utf-8")).digest()
+            + hashlib.sha256(jcs_canonicalize_str(vc_unsigned).encode("utf-8")).digest()
+        )
         vc_sig_raw = b58btc_decode_z(vc_doc["proof"]["proofValue"])
-        vc_ed_pk.verify(vc_sig_raw, jcs_canonicalize_str(vc_unsigned).encode("utf-8"))
+        vc_ed_pk.verify(vc_sig_raw, w3c_hash_data)
 
         # 11. Cryptographically verify ALL 4 Mode-B Golden-Image `TPMS_ATTEST` quotes + SHA-256 PCR 0..7 mask + AK sigs (M03, SEC-03)
         vg_doc = loads_strict_json((REPO_ROOT / "tests" / "vault" / "golden_image_fanuc_siemens_haas_valid.json").read_text(encoding="utf-8"))

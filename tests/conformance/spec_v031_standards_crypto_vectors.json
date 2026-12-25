@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Real Cryptographic & Standards Conformance Test Suite (STD-01..STD-10 \u2014 v0.3.1)",
-  "spec_version": "0.4.4",
+  "spec_version": "0.5.1",
   "eip7951_p256verify_vector": {
     "precompile_address": "0x0000000000000000000000000000000000000100",
     "public_key": {
@@ -112,9 +112,9 @@
       "type": "DataIntegrityProof",
       "cryptosuite": "eddsa-jcs-2022",
       "created": "2026-12-24T00:00:05Z",
-      "verificationMethod": "urn:sigil:synthetic:facility:plant-alpha-01#key-ed25519-1",
+      "verificationMethod": "did:key:z6MkmebNCY6F3xcDRKSSR2z4mozwko211m7LKVxTGLvXJ7wf#z6MkmebNCY6F3xcDRKSSR2z4mozwko211m7LKVxTGLvXJ7wf",
       "proofPurpose": "assertionMethod",
-      "proofValue": "z5ND6vQwBvxPueBAUaDUKEpuJLC3hQkK5H5K1YUuCYWRQUQQBdZPiFJVmm4qF4QXek6v24ZPcCZz3qhMcmPDFYCyR"
+      "proofValue": "z4Kf96xEPgc9bX2EXUijRus1i2Mbu9q9zBUDNSbzFUbLVcYfuk38uh32ro1tBPMPyUdumzWhDpxWbTnoao2xVMMpM"
     }
   },
   "iec_61000_4_7_200ms_window_vector": {

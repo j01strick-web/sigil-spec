@@ -84,6 +84,9 @@ def run_mutations() -> list[str]:
                 ("SEC04-webauthn-synced-be-flag", "tests/conformance/spec_v031_standards_crypto_vectors.json",
                  lambda d: d["w3c_webauthn_fido2_hitl_vector"].__setitem__("authenticator_data_hex", d["w3c_webauthn_fido2_hitl_vector"]["authenticator_data_hex"][:64] + "1d" + d["w3c_webauthn_fido2_hitl_vector"]["authenticator_data_hex"][66:]),
                  lambda: ci_verify.check_gate_14_standards_and_cryptographic_compliance()),
+                ("COMP01-w3c-vc-proof-created-tamper", "tests/conformance/spec_v031_standards_crypto_vectors.json",
+                 lambda d: d["w3c_vc_v2_espr_dpp_credential"]["proof"].__setitem__("created", "2029-01-01T00:00:00Z"),
+                 lambda: verify_spec.verify_jcs_cryptographic_signatures_and_binary_vectors()),
             ]
 
             for mid, rel_p, mut_fn, check_fn in cases:
@@ -116,7 +119,7 @@ def main() -> int:
         for e in errs:
             print(f"  - {e}", file=sys.stderr)
         return 1
-    print("[MUTATION TEST PASS] 15/15 targeted security, crypto, physics, and graph mutants killed.")
+    print("[MUTATION TEST PASS] 16/16 targeted security, crypto, physics, and graph mutants killed.")
     return 0
 
 

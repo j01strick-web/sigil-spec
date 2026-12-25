@@ -41,7 +41,7 @@ enum ReflexTriggerKind {
   REFLEX_TRIGGER_KIND_NFPA484_WET_SCRUBBER_HYDROGEN_LOCK = 9;
   // ISO 10218-1/2:2025 collaborative robot Speed & Separation Monitoring (SSM) protective zone breach.
   REFLEX_TRIGGER_KIND_ROBOT_SSM_SLS_OR_STO_ZONE_BREACH = 10;
-  // ISO 25785-1 bipedal humanoid loss-of-balance triggering Zero-Energy Pose Collapse inside STO ring.
+  // ISO/CD 25785-1 (Committee Draft) bipedal humanoid loss-of-balance triggering Zero-Energy Pose Collapse inside STO ring.
   REFLEX_TRIGGER_KIND_HUMANOID_ZERO_ENERGY_POSE_COLLAPSE = 11;
 }
 
@@ -71,7 +71,7 @@ message KersBlackoutTelemetry {
   double retract_completion_latency_s = 5;
 }
 
-// ISO 10218-1/2:2025 collaborative SSM & ISO 25785-1 bipedal humanoid safety telemetry in coherent SI units.
+// ISO 10218-1/2:2025 collaborative SSM & ISO/CD 25785-1 (Committee Draft) bipedal humanoid safety telemetry in coherent SI units.
 message RobotSafetySeparationTelemetry {
   // LiDAR / UWB measured minimum distance to nearest human operator in metres (m).
   double observed_human_separation_m = 1;

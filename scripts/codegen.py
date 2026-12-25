@@ -429,6 +429,37 @@ pub fn is_valid_p256_coordinate_bounds(qx_be: &[u8; 32], qy_be: &[u8; 32]) -> bo
         && qy_be.as_slice() > zero.as_slice()
         && qy_be.as_slice() < P256_FIELD_PRIME_BE.as_slice()
 }
+
+/// Pure `#![no_std]` zero-allocation IETF RFC 6962 Section 2.1 variable-leaf Merkle Tree Hash `MTH(D[n])`.
+pub fn rfc6962_merkle_root<F>(
+    leaves: &[&[u8]],
+    leaf_domain: &[u8],
+    node_domain: &[u8],
+    hash_parts: &F,
+) -> Option<[u8; 32]>
+where
+    F: Fn(&[u8], &[u8], &[u8]) -> [u8; 32],
+{
+    if leaves.is_empty() {
+        return None;
+    }
+    fn mth<F: Fn(&[u8], &[u8], &[u8]) -> [u8; 32]>(
+        seq: &[&[u8]],
+        ld: &[u8],
+        nd: &[u8],
+        h: &F,
+    ) -> [u8; 32] {
+        let n = seq.len();
+        if n == 1 {
+            return h(ld, seq[0], &[]);
+        }
+        let k = 1usize << (usize::BITS - 1 - ((n - 1) as u32).leading_zeros());
+        let left = mth(&seq[..k], ld, nd, h);
+        let right = mth(&seq[k..], ld, nd, h);
+        h(nd, &left, &right)
+    }
+    Some(mth(leaves, leaf_domain, node_domain, hash_parts))
+}
 """)
 
 
@@ -1161,6 +1192,30 @@ mod tests {
         assert_eq!(com_msg.fixed_padded_leaf_count, 1024);
         assert_eq!(com_msg.target_chain_id, 1);
         assert_eq!(com_msg.encode_proto_vec().expect("re-encode bin-03"), bin03);
+
+        let bin04 = hex_to_vec("0a0410051801120c72782d6b6572732d303030312803300339613255302aa9633f417b14ae47e17a743f49b81e85eb51b8f63f52220a2044444444444444444444444444444444444444444444444444444444444444445801622d0900000000000082401100000000a4c61241196666666666189540219a9999999999993f299cc420b07268813f");
+        let rx_msg = EdgeReflexInterrupt::decode_proto(&bin04).expect("decode bin-04");
+        assert!(rx_msg.behind_certified_physical_safety_relays);
+        assert_eq!(rx_msg.encode_proto_vec().expect("re-encode bin-04"), bin04);
+
+        let bin05 = hex_to_vec("120d636d6d2d716966332d3030303120014801500168017a3c080110011907d38b35b79dd13e211eb241590aded63e280132220a205555555555555555555555555555555555555555555555555555555555555555800101900101");
+        let cmm_msg = DimensionalInspectionSummary::decode_proto(&bin05).expect("decode bin-05");
+        assert_eq!(cmm_msg.characteristic_summaries.len(), 1);
+        assert_eq!(cmm_msg.encode_proto_vec().expect("re-encode bin-05"), bin05);
+
+        let bin06 = hex_to_vec("120e7667692d66616e75632d303030312001300142430a1466616e75632f7372616d5f706172616d2e70726d10011880800422220a20888888888888888888888888888888888888888888888888888888888888888828b0094880800452220a20777777777777777777777777777777777777777777777777777777777777777762060803100128016a6c0a220a20999999999999999999999999999999999999999999999999999999999999999922220a20aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa42220a20bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
+        let vgi_msg = VaultGoldenImageManifest::decode_proto(&bin06).expect("decode bin-06");
+        assert_eq!(vgi_msg.total_snapshot_bytes, 65536);
+        assert_eq!(vgi_msg.encode_proto_vec().expect("re-encode bin-06"), bin06);
+
+        let bin07 = hex_to_vec("120c7a6b2d706f6d772d3030303118012001280132220a2012121212121212121212121212121212121212121212121212121212121212123a220a2001010101010101010101010101010101010101010101010101010101010101014a4e0a220a20121212121212121212121212121212121212121212121212121212121212121212220a20010101010101010101010101010101010101010101010101010101010101010128013003380152220a20000000000000000000000000000000000000000000000000000000000000000152220a20000000000000000000000000000000000000000000000000000000000000000252220a20000000000000000000000000000000000000000000000000000000000000000352220a20000000000000000000000000000000000000000000000000000000000000000452220a20000000000000000000000000000000000000000000000000000000000000000552220a20000000000000000000000000000000000000000000000000000000000000000652220a2000000000000000000000000000000000000000000000000000000000000000076220deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef68017801");
+        let zk_msg = ZkPomwProofEnvelope::decode_proto(&bin07).expect("decode bin-07");
+        assert_eq!(zk_msg.solidity_public_inputs.len(), 7);
+        assert_eq!(zk_msg.encode_proto_vec().expect("re-encode bin-07"), bin07);
+
+        let bin08 = hex_to_vec("12106361726661782d786665722d303030311803200142dc010a220a200a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a12220a2009090909090909090909090909090909090909090909090909090909090909091a220a20717171717171717171717171717171717171717171717171717171717171717122220a203f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f2a220a20bfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbf32220a200d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d40014801");
+        let kr_msg = KeyRecoveryOrTransferEnvelope::decode_proto(&bin08).expect("decode bin-08");
+        assert_eq!(kr_msg.encode_proto_vec().expect("re-encode bin-08"), bin08);
     }
 
     #[test]
@@ -1199,6 +1254,17 @@ mod tests {
         assert!(!is_valid_p256_coordinate_bounds(&[0u8; 32], &[1u8; 32]));
         assert!(!is_valid_p256_coordinate_bounds(&P256_FIELD_PRIME_BE, &[1u8; 32]));
         assert!(is_valid_p256_coordinate_bounds(&[1u8; 32], &[2u8; 32]));
+
+        let toy_hash = |p: &[u8], a: &[u8], b: &[u8]| -> [u8; 32] {
+            let mut acc = [0u8; 32];
+            for (idx, &byte) in p.iter().chain(a.iter()).chain(b.iter()).enumerate() {
+                acc[idx % 32] = acc[idx % 32].wrapping_mul(31).wrapping_add(byte).wrapping_add(idx as u8);
+            }
+            acc
+        };
+        let r3 = rfc6962_merkle_root(&[b"A", b"B", b"C"], DOMAIN_VAULT_LEAF, DOMAIN_VAULT_NODE, &toy_hash).expect("r3");
+        let r4 = rfc6962_merkle_root(&[b"A", b"B", b"C", b"C"], DOMAIN_VAULT_LEAF, DOMAIN_VAULT_NODE, &toy_hash).expect("r4");
+        assert_ne!(r3, r4);
     }
 }""")
 
@@ -1487,6 +1553,40 @@ export function jcsCanonicalize(val: unknown, depth = 0): string {
   }
   throw new TypeError("Unsupported value in RFC 8785 JCS serializer");
 }
+
+export function rfc6962MerkleRoot(
+  leaves: readonly Uint8Array[],
+  leafDomain: Uint8Array,
+  nodeDomain: Uint8Array,
+  sha256Fn: (data: Uint8Array) => Uint8Array,
+): Uint8Array {
+  if (leaves.length === 0) {
+    throw new RangeError("RFC 6962 Merkle tree requires at least 1 leaf");
+  }
+  const concat2 = (a: Uint8Array, b: Uint8Array): Uint8Array => {
+    const out = new Uint8Array(a.length + b.length);
+    out.set(a, 0);
+    out.set(b, a.length);
+    return out;
+  };
+  const concat3 = (a: Uint8Array, b: Uint8Array, c: Uint8Array): Uint8Array => {
+    const out = new Uint8Array(a.length + b.length + c.length);
+    out.set(a, 0);
+    out.set(b, a.length);
+    out.set(c, a.length + b.length);
+    return out;
+  };
+  const mth = (start: number, end: number): Uint8Array => {
+    const n = end - start;
+    if (n === 1) {
+      return sha256Fn(concat2(leafDomain, leaves[start]));
+    }
+    let k = 1;
+    while (k * 2 < n) k *= 2;
+    return sha256Fn(concat3(nodeDomain, mth(start, start + k), mth(start + k, end)));
+  };
+  return mth(0, leaves.length);
+}
 """)
 
     out["gen/ts/src/sigil_v1.ts"] = "\n".join(lines).rstrip() + "\n"
@@ -1660,6 +1760,7 @@ def generate_python(version: str, protos: list[dict[str, Any]], abis: dict[str, 
     ])
 
     lines.append("""
+import hashlib as _hashlib
 import json as _j
 import math as _math
 import re as _re
@@ -1808,6 +1909,20 @@ def jcs_canonicalize_str(val: Any, _depth: int = 0) -> str:
         items = sorted(val.items(), key=lambda kv: _u16(kv[0]))
         return "{" + ",".join(f"{_j.dumps(k, ensure_ascii=False)}:{jcs_canonicalize_str(v, _depth + 1)}" for k, v in items) + "}"
     raise TypeError(f"Unsupported JCS type: {type(val)}")
+
+
+def rfc6962_merkle_root(leaves: list[bytes], leaf_domain: bytes, node_domain: bytes) -> bytes:
+    if not leaves:
+        raise ValueError("RFC 6962 Merkle tree requires at least 1 leaf")
+
+    def _mth(seq: list[bytes]) -> bytes:
+        n = len(seq)
+        if n == 1:
+            return _hashlib.sha256(leaf_domain + seq[0]).digest()
+        k = 1 << ((n - 1).bit_length() - 1)
+        return _hashlib.sha256(node_domain + _mth(seq[:k]) + _mth(seq[k:])).digest()
+
+    return _mth(leaves)
 """)
 
     out["gen/python/sigil_spec/v1/types.py"] = "\n".join(lines).rstrip() + "\n"
@@ -1985,7 +2100,14 @@ valid_pallas_fe(fe_hex) if {{
 
 package sigil.v1.envelope_guard
 
+import data.sigil.v1.commitment_privacy_guard
 import data.sigil.v1.crypto_primitives
+import data.sigil.v1.guild_and_recovery_guard
+import data.sigil.v1.rulepack_lockfile_guard
+import data.sigil.v1.safety_hitl_and_ota_guard
+import data.sigil.v1.settlement_time_guard
+import data.sigil.v1.vault_drift_guard
+import data.sigil.v1.zk_witness_privacy_guard
 
 max_offline_buffer_ms := 259200000
 max_safe_uint64 := 9007199254740991
@@ -2068,6 +2190,94 @@ valid_offline_window if {{
   input.header.offline_state.boot_generation >= 1
   input.header.offline_state.buffered_duration_ms >= 1
   input.header.offline_state.buffered_duration_ms <= max_offline_buffer_ms
+}}
+
+default allow_dispatched_envelope_and_payload := false
+
+allow_dispatched_envelope_and_payload if {{
+  allow_envelope with input as input.envelope
+  valid_dispatched_payload(input.envelope.payload_kind, input.decoded_payload)
+}}
+
+valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_POMW_TELEMETRY_FRAME", p) if {{
+  safety_hitl_and_ota_guard.allow_pomw_frame with input as p
+}}
+
+valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_METROLOGY_RECONCILIATION", p) if {{
+  settlement_time_guard.valid_revenue_meter_tag with input as p.revenue_meter_tag
+}}
+
+valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_GENEALOGY_DAG_NODE", p) if {{
+  safety_hitl_and_ota_guard.allow_genealogy_node with input as p
+}}
+
+valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_EPOCH_COMMITMENT", p) if {{
+  commitment_privacy_guard.allow_public_commitment with input as p
+}}
+
+valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_VAULT_GOLDEN_IMAGE", p) if {{
+  vault_drift_guard.allow_golden_image with input as p
+}}
+
+valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_PARAM_DRIFT_ALERT", p) if {{
+  vault_drift_guard.allow_param_drift_alert with input as p
+}}
+
+valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_ZK_PROOF_ENVELOPE", p) if {{
+  zk_witness_privacy_guard.allow_public_zk_proof with input as p
+}}
+
+valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_GUILD_CLEARING_BID", p) if {{
+  guild_and_recovery_guard.allow_guild_clearing_bid with input as p
+}}
+
+valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_KEY_RECOVERY_TRANSFER", p) if {{
+  crypto_primitives.has_field(p, "owner_key_recovery")
+  guild_and_recovery_guard.allow_owner_recovery with input as p.owner_key_recovery
+}}
+
+valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_KEY_RECOVERY_TRANSFER", p) if {{
+  crypto_primitives.has_field(p, "dead_tpm_rotation")
+  guild_and_recovery_guard.allow_dead_tpm_rotation with input as p.dead_tpm_rotation
+}}
+
+valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_KEY_RECOVERY_TRANSFER", p) if {{
+  crypto_primitives.has_field(p, "asset_sale_transfer")
+  guild_and_recovery_guard.allow_carfax_transfer with input as p.asset_sale_transfer
+}}
+
+valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_RULEPACK_EVIDENCE_ATTESTATION", p) if {{
+  rulepack_lockfile_guard.allow_rulepack_attestation with input as p
+}}
+
+valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_MACHINE_STATE_AND_BRIDGE", p) if {{
+  safety_hitl_and_ota_guard.allow_machine_state_bridge with input as p
+}}
+
+valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_EDGE_REFLEX_SAFETY_EVENT", p) if {{
+  safety_hitl_and_ota_guard.allow_edge_reflex_event with input as p
+}}
+
+valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_DIMENSIONAL_INSPECTION", p) if {{
+  safety_hitl_and_ota_guard.allow_cmm_inspection with input as p
+}}
+
+valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_EXTERNAL_ORACLE_ATTESTATION", p) if {{
+  safety_hitl_and_ota_guard.allow_cre_oracle_attestation with input as p
+}}
+
+valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_DIGITAL_PRODUCT_PASSPORT_VC", p) if {{
+  safety_hitl_and_ota_guard.allow_espr_dpp_credential with input as p
+}}
+
+valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_FIDO2_HITL_AND_OTA_DIRECTIVE", p) if {{
+  crypto_primitives.has_field(p, "fido2_approval")
+  safety_hitl_and_ota_guard.allow_mcp_copilot_commit with input as p.fido2_approval
+}}
+
+valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_FIDO2_HITL_AND_OTA_DIRECTIVE", p) if {{
+  crypto_primitives.has_field(p, "ota_residency_manifest")
+  safety_hitl_and_ota_guard.allow_edge_ota_install with input as p.ota_residency_manifest
 }}
 """
 
@@ -2618,6 +2828,20 @@ test_envelope_guard_binds_device_key_and_low_s if {{
   envelope_guard.allow_envelope with input as traced_env
   bad_tp_env := json.patch(valid_env, [{{"op": "add", "path": "/header/w3c_traceparent", "value": "00-00000000000000000000000000000000-00f067aa0ba902b7-01"}}])
   not envelope_guard.allow_envelope with input as bad_tp_env
+  envelope_guard.allow_dispatched_envelope_and_payload with input as {{
+    "envelope": valid_env,
+    "decoded_payload": {{
+      "integration_window_s": 0.2,
+      "electrical": {{"rms_line_voltage_v": 600.0, "fundamental_grid_freq_hz": 60.0, "active_power_w": 18500.0, "apparent_power_va": 19125.0}},
+    }},
+  }}
+  not envelope_guard.allow_dispatched_envelope_and_payload with input as {{
+    "envelope": valid_env,
+    "decoded_payload": {{
+      "integration_window_s": 0.2,
+      "electrical": {{"rms_line_voltage_v": 600.0, "fundamental_grid_freq_hz": 40.0, "active_power_w": 18500.0, "apparent_power_va": 19125.0}},
+    }},
+  }}
 }}
 
 test_commitment_blocks_zero_or_false_leaf_count_leak if {{

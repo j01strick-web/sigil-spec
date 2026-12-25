@@ -46,7 +46,7 @@ const transpiled = ts.transpileModule(tsSrc, {
 });
 const cjsExports = {};
 const cjsModule = { exports: cjsExports };
-vm.runInNewContext(transpiled.outputText, { exports: cjsExports, module: cjsModule, BigInt, JSON, Object, Array, Number, RangeError, TypeError });
+vm.runInNewContext(transpiled.outputText, { exports: cjsExports, module: cjsModule, BigInt, JSON, Object, Array, Number, Uint8Array, RangeError, TypeError });
 const { jcsCanonicalize } = cjsModule.exports;
 
 const stdVecs = JSON.parse(
@@ -73,7 +73,7 @@ if (!loneRejected) {
   console.error("[JCS SURROGATE FAIL] Lone UTF-16 surrogate was not rejected by TS jcsCanonicalize");
   process.exit(1);
 }
-const { isCanonicalP256LowSHex, isCanonicalEd25519Hex, isValidP256PublicKeyPoint, canonicalizeF64 } = cjsModule.exports;
+const { isCanonicalP256LowSHex, isCanonicalEd25519Hex, isValidP256PublicKeyPoint, canonicalizeF64, rfc6962MerkleRoot } = cjsModule.exports;
 const p256V = stdVecs.eip7951_p256verify_vector;
 const edV = stdVecs.rfc8032_ed25519_vector;
 if (!isCanonicalP256LowSHex(p256V.signature_64_hex) || isCanonicalP256LowSHex(p256V.signature_64_hex + "\n")) {
@@ -100,7 +100,19 @@ if (!depthRejected) {
   console.error("[TS DEPTH FAIL] jcsCanonicalize did not reject depth > 64");
   process.exit(1);
 }
-console.log(`[JCS + CRYPTO PARITY OK] Node.js V8 and Python RFC 8785 JCS (${nodeJcsSha.slice(0, 16)}...) & P-256/Ed25519 helpers matched.`);
+const sha256U8 = (u8) => new Uint8Array(crypto.createHash("sha256").update(u8).digest());
+const enc = (s) => new Uint8Array(Buffer.from(s, "binary"));
+const m3RootHex = Buffer.from(
+  rfc6962MerkleRoot([enc("A"), enc("B"), enc("C")], enc("SIGIL:V1:VAULT_LEAF\x00"), enc("SIGIL:V1:VAULT_NODE\x01"), sha256U8)
+).toString("hex");
+const m4RootHex = Buffer.from(
+  rfc6962MerkleRoot([enc("A"), enc("B"), enc("C"), enc("C")], enc("SIGIL:V1:VAULT_LEAF\x00"), enc("SIGIL:V1:VAULT_NODE\x01"), sha256U8)
+).toString("hex");
+if (m3RootHex !== "02d6b718a6b54896cd42db2dfe14c671bd61b6a2ad36be40948f26d6195238ac" || m3RootHex === m4RootHex) {
+  console.error("[TS MERKLE FAIL] rfc6962MerkleRoot V8 vs Python parity failed:", { m3RootHex, m4RootHex });
+  process.exit(1);
+}
+console.log(`[JCS + CRYPTO + MERKLE PARITY OK] Node.js V8 and Python JCS (${nodeJcsSha.slice(0, 16)}...), P-256/Ed25519 & RFC 6962 Merkle matched.`);
 
 // 3. Solidity ^0.8.24 compilation check across all gen/solidity/*.sol files
 const solDir = path.join(repoRoot, "gen", "solidity");

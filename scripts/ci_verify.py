@@ -95,6 +95,14 @@ def check_gate_1_spdx_and_licenses(files: list[Path]) -> list[str]:
             for pat in COPYLEFT_PATTERNS:
                 if pat.search(txt):
                     errs.append(f"[Gate 1 Copyleft] Prohibited copyleft license marker in {rel}")
+    reuse_p = REPO_ROOT / "REUSE.toml"
+    if not reuse_p.exists():
+        errs.append("[Gate 1 REUSE] Missing root REUSE.toml covering commentless JSON/ABI artifacts")
+    else:
+        rtxt = reuse_p.read_text(encoding="utf-8")
+        for ex in sorted(SPDX_EXEMPT):
+            if f'"{ex}"' not in rtxt:
+                errs.append(f"[Gate 1 REUSE] Commentless file `{ex}` missing from REUSE.toml annotations")
     return errs
 
 
@@ -1433,6 +1441,22 @@ def check_gate_11_vault_and_rulepack_spine() -> list[str]:
     if visited_cnt != len(v_ids):
         errs.append("[Gate 11 M20] Multi-node directed cycle detected in EvidenceGraphBundle edges")
 
+    eg_ctx_terms = set(json.loads((REPO_ROOT / "schemas/rulepack/evidence_graph.jsonld").read_text(encoding="utf-8"))["@context"].keys()) | {"@context", "id", "type"}
+    def _check_eg_terms(o):
+        undef = set()
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k not in eg_ctx_terms:
+                    undef.add(k)
+                undef |= _check_eg_terms(v)
+        elif isinstance(o, list):
+            for it in o:
+                undef |= _check_eg_terms(it)
+        return undef
+    eg_undef = _check_eg_terms(eg_bundle)
+    if eg_undef:
+        errs.append(f"[Gate 11 COMP-03] Undefined JSON-LD 1.1 terms in evidence_graph_bundle: {sorted(eg_undef)}")
+
     if "rulepack_evidence_attestation" in s10_doc:
         from sigil_spec.v1.types import jcs_canonicalize_str as _g11_jcs
         att = s10_doc["rulepack_evidence_attestation"]
@@ -2115,6 +2139,14 @@ def check_gate_14_standards_and_cryptographic_compliance() -> list[str]:
     tb_doc = schemas["schemas/json/v1/telemetry_bridge.schema.json"]
     cat_units = {q["coherent_si_unit"] for q in uc_doc["quantities"]}
     tb_units = set(tb_doc["properties"]["active_protocol_mappings"]["items"]["properties"]["target_coherent_si_unit"]["enum"])
+    bad_rec20 = {"JM3", "JPM", "K5", "4Q", "4R", "2J", "M22", "IPM", "KJM", "KJI"}
+    bad_ucum = {"mil_i", "[hp]"}
+    for q in uc_doc["quantities"]:
+        if q["coherent_unece_rec20_code"] in bad_rec20 or q["coherent_ucum_code"] in bad_ucum:
+            errs.append(f"[Gate 14 COMP-02] Invalid coherent UCUM/UNECE Rec 20 code on {q['quantity_id']}")
+        for c in q["display_conversions"]:
+            if c["unece_rec20_code"] in bad_rec20 or c["ucum_code"] in bad_ucum:
+                errs.append(f"[Gate 14 COMP-02] Invalid display UCUM/UNECE Rec 20 code on {c['unit_code']}")
     if cat_units != tb_units or len(cat_units) < 23:
         errs.append(f"[Gate 14 STD-06] SI unit catalog ({len(cat_units)}) != telemetry_bridge enum ({len(tb_units)})")
 
@@ -2196,6 +2228,7 @@ def check_gate_15_cross_vendor_verify_spec_and_compiler_hygiene() -> list[str]:
         ("CryptographicSignatureJson", set(common_defs["CryptographicSignature"]["properties"].keys())),
         ("TpmAttestationBindingJson", set(vgi_props["tpm_binding"]["properties"].keys())),
         ("Fido2HumanApprovalAssertionJson", set(vci_defs["Fido2HumanApprovalAssertion"]["properties"].keys())),
+        ("Fido2HitlOrOtaDirectiveEnvelopeJson", set(vci_defs["Fido2HitlOrOtaDirectiveEnvelope"]["properties"].keys())),
         ("ZkPomwProofEnvelopeJson", set(zkp_props.keys())),
         ("ByteRangeDiffHunkJson", set(pda_props["diff_hunks"]["items"]["properties"].keys())),
     ]
@@ -2204,12 +2237,23 @@ def check_gate_15_cross_vendor_verify_spec_and_compiler_hygiene() -> list[str]:
         if got_keys != expected_keys:
             errs.append(f"[Gate 15 PEN-03] TS {iname} drift vs JSON Schema: extra={got_keys - expected_keys}, missing={expected_keys - got_keys}")
 
+    re2_lookaround = re.compile(r"\(\?[=!<]")
     for rf in sorted((REPO_ROOT / "gen" / "rego").rglob("*.rego")):
         rtxt = rf.read_text(encoding="utf-8")
         if "object.keys(" in rtxt:
             errs.append(f"[Gate 15 AUD-11] Undefined OPA function `object.keys` in {rf.name}")
         if "import rego.v1" in rtxt:
             errs.append(f"[Gate 15 AUD-11] Redundant `import rego.v1` under OPA 1.x `--strict` in {rf.name}")
+        if re2_lookaround.search(rtxt):
+            errs.append(f"[Gate 15 AUDIT2-01] Go-RE2 incompatible lookaround in {rf.name}")
+
+    for sp in (
+        list((REPO_ROOT / "schemas").rglob("*.schema.json"))
+        + list((REPO_ROOT / "schemas" / "zk").glob("*.json"))
+        + list((REPO_ROOT / "hcl" / "schema").glob("*.json"))
+    ):
+        if re2_lookaround.search(sp.read_text(encoding="utf-8")):
+            errs.append(f"[Gate 15 AUDIT2-03] PCRE lookaround in {sp.relative_to(REPO_ROOT).as_posix()}")
 
     return errs
 

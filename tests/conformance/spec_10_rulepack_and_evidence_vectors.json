@@ -1,11 +1,11 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic Universal Evidence-Graph & Statutory Effectivity Window Vectors (SPEC-10.1 & SPEC-10.2)",
-  "spec_version": "0.4.4",
+  "spec_version": "0.5.1",
   "evidence_graph_bundle": {
     "@context": "https://sigilprotocol.org/schemas/rulepack/evidence_graph.jsonld",
     "type": "EvidenceGraphBundle",
     "bundle_id": "urn:sigil:evidence:plant-alpha-01:fair-lot-0001",
-    "schema_version": "0.4.4",
+    "schema_version": "0.5.1",
     "facility_urn": "urn:sigil:synthetic:facility:plant-alpha-01",
     "evaluation_context": {
       "reference_unix_ms": 1798156800000,
@@ -129,8 +129,8 @@
   "rulepack_evidence_attestation": {
     "schema_version": {
       "major": 0,
-      "minor": 4,
-      "patch": 4
+      "minor": 5,
+      "patch": 1
     },
     "attestation_id": "rulepack-attest-fair-0001",
     "pack_id": "pack:intl-first-article-inspection-baseline:v1",
@@ -139,8 +139,8 @@
       "minor": 0,
       "patch": 0
     },
-    "pack_bundle_merkle_root": "d5e141708e9ee1710b065a32d241d0df46f691041651215babfd904b3d43af78",
-    "evidence_graph_sha256": "30425df59f08c4798ed9f8245023e71f56782f78d61bdab3c0f27860725bc8c5",
+    "pack_bundle_merkle_root": "04152907e5314fb38276749c5e216b0e21f33e2e0eef4fa3b8c55e5d59008eb9",
+    "evidence_graph_sha256": "b7533ddfd24c22d26a326fbc3d0fef733ee64f53fdd4a2b0162c2edb3560f3d1",
     "evaluated_time": {
       "observed_unix_ms": 1798156800000,
       "monotonic_uptime_ms": 86400000,
@@ -161,7 +161,7 @@
     "evaluator_signature": {
       "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
       "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
-      "signature_hex": "310069e044733070986354a61f11430fc7b4b3634b51513843243445956a334745973085f7fc60d819a37d9761bc939dc4cb9be2d64932d2f3ae84823447c9d9"
+      "signature_hex": "bb9752a92918bdab598e026ecbe592decc01b66210982a5c2047fe29a94e4fb674413b50a4b1015048b83dff7678d449f37e4fc9ea46c81102a2133759a075a5"
     }
   }
 }

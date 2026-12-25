@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Canonical BIPM SI Brochure (9th Ed.) / NIST SP 811 Lossless Conversion Dictionary (GAP-A \u2014 v0.3.0)",
-  "schema_version": "0.3.1",
+  "schema_version": "0.5.1",
   "normative_wire_rule": "WIRE_VALUES_STRICTLY_COHERENT_SI_ONLY",
   "quantities": [
     {
@@ -49,7 +49,7 @@
           "scale_to_si_numerator": 254,
           "scale_to_si_denominator": 10000000,
           "scale_to_si_float64": 2.54e-05,
-          "ucum_code": "mil_i",
+          "ucum_code": "[mil_i]",
           "unece_rec20_code": "77"
         }
       ],
@@ -143,7 +143,7 @@
           "scale_to_si_denominator": 60000,
           "scale_to_si_float64": 1.6666666666666667e-05,
           "ucum_code": "mm/min",
-          "unece_rec20_code": "M22"
+          "unece_rec20_code": "H81"
         },
         {
           "unit_code": "IN_PER_MIN",
@@ -154,7 +154,7 @@
           "scale_to_si_denominator": 600000,
           "scale_to_si_float64": 0.00042333333333333334,
           "ucum_code": "[in_i]/min",
-          "unece_rec20_code": "IPM"
+          "unece_rec20_code": "M63"
         }
       ],
       "coherent_ucum_code": "m/s",
@@ -214,7 +214,7 @@
           "scale_to_si_denominator": 60000000,
           "scale_to_si_float64": 1.6666666666666667e-08,
           "ucum_code": "cm3/min",
-          "unece_rec20_code": "2J"
+          "unece_rec20_code": "41"
         },
         {
           "unit_code": "IN3_PER_MIN",
@@ -298,7 +298,7 @@
           "scale_to_si_denominator": 10000000000000000,
           "scale_to_si_float64": 1.3558179483314003,
           "ucum_code": "[lbf_av].[ft_i]",
-          "unece_rec20_code": "4Q"
+          "unece_rec20_code": "85"
         },
         {
           "unit_code": "LBF_IN",
@@ -309,7 +309,7 @@
           "scale_to_si_denominator": 10000000000000000,
           "scale_to_si_float64": 0.1129848290276167,
           "ucum_code": "[lbf_av].[in_i]",
-          "unece_rec20_code": "4R"
+          "unece_rec20_code": "F48"
         }
       ],
       "coherent_ucum_code": "N.m",
@@ -392,7 +392,7 @@
           "scale_to_si_numerator": 74569987158227022,
           "scale_to_si_denominator": 100000000000000,
           "scale_to_si_float64": 745.6998715822702,
-          "ucum_code": "[hp]",
+          "ucum_code": "[HP]",
           "unece_rec20_code": "BHP"
         }
       ],
@@ -459,7 +459,7 @@
         }
       ],
       "coherent_ucum_code": "J/m3",
-      "coherent_unece_rec20_code": "JM3"
+      "coherent_unece_rec20_code": "B8"
     },
     {
       "quantity_id": "time_duration",
@@ -714,7 +714,7 @@
       "iso_80000_part": "ISO 80000-6",
       "coherent_si_unit": "var",
       "coherent_ucum_code": "var",
-      "coherent_unece_rec20_code": "K5",
+      "coherent_unece_rec20_code": "D44",
       "display_conversions": [
         {
           "unit_code": "KVAR",
@@ -734,13 +734,13 @@
       "iso_80000_part": "ISO 80000-5",
       "coherent_si_unit": "J/m",
       "coherent_ucum_code": "J/m",
-      "coherent_unece_rec20_code": "JPM",
+      "coherent_unece_rec20_code": "B12",
       "display_conversions": [
         {
           "unit_code": "KJ_PER_MM",
           "symbol": "kJ/mm",
           "ucum_code": "kJ/mm",
-          "unece_rec20_code": "KJM",
+          "unece_rec20_code": "UNASSIGNED",
           "exact_rational": true,
           "pre_scale_offset": 0.0,
           "scale_to_si_numerator": 1000000,
@@ -751,7 +751,7 @@
           "unit_code": "KJ_PER_IN",
           "symbol": "kJ/in",
           "ucum_code": "kJ/[in_i]",
-          "unece_rec20_code": "KJI",
+          "unece_rec20_code": "UNASSIGNED",
           "exact_rational": true,
           "pre_scale_offset": 0.0,
           "scale_to_si_numerator": 10000000,

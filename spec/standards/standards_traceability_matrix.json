@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Machine-Verified External Standards Traceability Registry (STD-10 \u2014 v0.3.1)",
-  "spec_version": "0.3.1",
+  "spec_version": "0.5.1",
   "standards": [
     {
       "standard_id": "ISO/IEC 80000 & BIPM SI (9th Ed.)",
@@ -301,9 +301,9 @@
       "verification_gate": "Gate 14"
     },
     {
-      "standard_id": "ISO 13849-1, ISO 10218:2025 & ISO 25785-1",
+      "standard_id": "ISO 13849-1:2023, ISO 10218:2025 & ISO/CD 25785-1",
       "organization": "ISO / IEC",
-      "title": "Safety of Machinery Demarcation, Collaborative Robot SSM & Bipedal Humanoid Pose Collapse",
+      "title": "Safety of Machinery Demarcation, Collaborative Robot SSM & Bipedal Humanoid Pose Collapse (ISO/CD 25785-1 Committee Draft Pre-Alignment)",
       "domain": "Edge Safety & HCL",
       "enforcing_artifacts": [
         "proto/sigil/v1/edge_reflex_safety.proto",

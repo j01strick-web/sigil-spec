@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0
+# FSFE REUSE v3.2 Copyright & Licensing Manifest covering strict commentless JSON, ABI, and checksum artifacts (COMP-06).
+
+version = 1
+SPDX-PackageName = "sigil-spec"
+SPDX-PackageSupplier = "Sigil Systems, Inc. <security@sigilprotocol.org>"
+SPDX-PackageDownloadLocation = "https://github.com/sigil-protocol/sigil-spec"
+
+[[annotations]]
+path = [
+    "LICENSE",
+    "NOTICE",
+    "SHA256SUMS",
+    "spec.manifest.json",
+    "abi/ISigilCommitmentAnchorV1.abi.json",
+    "abi/ISigilDeviceKeyRegistryV1.abi.json",
+    "abi/ISigilGuildAndRecoveryV1.abi.json",
+    "abi/ISigilMilestoneEscrowV1.abi.json",
+    "abi/ISigilZkPomwVerifierV1.abi.json",
+    "gen/ts/package.json",
+    "gen/ts/tsconfig.json",
+    "tests/conformance/spec_01_1_envelope_valid.json",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Sigil Systems, Inc. and Sigil Protocol Contributors"
+SPDX-License-Identifier = "Apache-2.0"

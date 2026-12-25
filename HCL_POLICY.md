@@ -2,6 +2,8 @@
 
 # Global Hardware Compatibility List (`sigil-hcl`) Qualification Policy
 
+The key words `MUST`, `MUST NOT`, `REQUIRED`, `SHALL`, `SHALL NOT`, and `SHOULD` in this document are to be interpreted as described in IETF BCP 14 (RFC 2119 and RFC 8174) when, and only when, they appear in all capitals.
+
 `sigil-hcl` provides objective, vendor-neutral hardware profiles across six global homologation zones (`NA_US_CA`, `EU_EEA_UK`, `AU_NZ`, `JP`, `IN`, `BR`), allowing factories worldwide to purchase locally certified industrial power meters, non-invasive shop-floor sensors, cellular gateways, and Industrial PCs from regional electrical distributors. Listing is strictly merit-based with zero listing fees.
 
 ## Qualification Modes & Sensor Profiles
@@ -31,7 +33,8 @@ Every `sigil-hcl` entry is pinned to `(Manufacturer, Exact SKU / Hardware Rev, V
 * **`DEPRECATED`:** Manufacturer EOL or superseded; retains existing 18-month LTS schema compatibility.
 * **`SUSPENDED` / `DELISTED`:** Immediate suspension upon unpatched critical CVE, revoked certification, confirmed spoofing flaw, or breaking firmware drift.
 
-## Mandatory Legal-Metrology & Functional-Safety Disclaimers
+## Mandatory Legal-Metrology, Functional-Safety & Statutory Filing Disclaimers
 
 1. **Legal Metrology Non-Substitution:** Operational sub-meters listed on `sigil-hcl` reconcile against—and **NEVER substitute for**—utility-approved revenue billing meters certified under Measurement Canada, Australia NMI M 6, EU MID (2014/32/EU), OIML R 46, or ANSI C12.1.
-2. **Functional Human-Safety Non-Substitution:** Mode B equipment-protection triggers and `hcl/sensors/` transducers operate strictly **behind** certified physical E-stop circuits and human-safety relays engineered to ISO 13849-1, IEC 62061, ISO 10218:2025, and ISO 25785-1. Listing on `sigil-hcl` does not confer a PL/SIL functional-safety rating.
+2. **Functional Human-Safety Non-Substitution:** Mode B equipment-protection triggers and `hcl/sensors/` transducers operate strictly **behind** certified physical E-stop circuits and human-safety relays engineered to ISO 13849-1, IEC 62061, and ISO 10218:2025 (with pre-alignment telemetry for ISO/CD 25785-1 Committee Draft). Listing on `sigil-hcl` does not confer a PL/SIL functional-safety rating.
+3. **Tax, Cost-Accounting & Statutory Filing Non-Substitution:** Declarative rulepack evaluations and Evidence-Graph bundles consuming `sigil-hcl` telemetry do not constitute legal, tax, or accounting advice or automatic government certification; all statutory filings remain customer-verified.

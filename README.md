@@ -2,7 +2,7 @@
 
 # `sigil-spec`
 
-> **Maturity Status:** `v0.5.0` (Phase 1 Freeze — Stage 2 Pilot Candidate). All 9 Phase 1 Work Packages (`SPEC-01..05, 07..10`), Cross-Product Ecosystem `Gaps A–F`, 28 International Standards (`STD-01..10`), and Multi-Compiler / Cryptographic / Mutation / Fuzz Hardening are frozen and verified; `SPEC-06.1` (`rfcs/RFC-0001..0008.md` formal open RFC prose for `v1.0.0`) is scheduled for Phase 2. Pilot and downstream builds MUST pin an exact SemVer release tag and verify its SHA-256 digest.
+> **Maturity Status:** `v0.5.1` (Phase 1 Freeze — Stage 2 Pilot Candidate). All 9 Phase 1 Work Packages (`SPEC-01..05, 07..10`), Cross-Product Ecosystem `Gaps A–F`, 28 International Standards (`STD-01..10`), and Multi-Compiler / Cryptographic / Mutation / Fuzz Hardening are frozen and verified; `SPEC-06.1` (`rfcs/RFC-0001..0008.md` formal open RFC prose for `v1.0.0`) is scheduled for Phase 2. Pilot and downstream builds MUST pin an exact SemVer release tag and verify its SHA-256 digest.
 
 `sigil-spec` is the open, vendor-neutral Layer 0 contract spine for the **Sigil Protocol**—an industrial telemetry, physics-verification, legal-metrology, and hardware-interoperability standard for manufacturing facilities worldwide.
 
@@ -13,7 +13,7 @@ In plain English, `sigil-spec` is the **shared wire dictionary and hardware comp
 | Domain | Canonical Paths | Scope |
 | :--- | :--- | :--- |
 | **1. Contract Spine & Units** | `proto/sigil/v1/{common,envelope,telemetry_bridge}.proto`, `schemas/units/`, `schemas/json/v1/`, `abi/`, `gen/` | Core Protobuf v3 wire envelopes (16 payload discriminators, 72h offline buffer, W3C `traceparent`), 8-state machine execution & 30-day Shadow Mode bridge, 23-quantity SI/UCUM/UNECE Rec 20 catalog, 5 Solidity ABIs, 16/16 OPA Rego v1 guards, and deterministic codegen (`Rust` `#![no_std]` 70-struct wire codec, `TypeScript` `*Json` + JCS, `Python`, `Solidity`). |
-| **2. PoMW Physics & Edge Safety** | `proto/sigil/v1/{pomw_archetypes,edge_reflex_safety}.proto`, `spec/pomw/` | Strict ISO 80000 SI-unit telemetry frames (IEEE 1459 3-phase bounds, AMS2750H pyrometry), dual-mode `f/f0` harmonic normalization (IEC 61000-4-7 200 ms + 10-cycle PLL / Mode 2 async resampling across 50/60 Hz grids), and `< 5 ms` equipment-protection / KERS blackout Z-retract / ISO 10218 & ISO 25785 safety-reflex schemas. |
+| **2. PoMW Physics & Edge Safety** | `proto/sigil/v1/{pomw_archetypes,edge_reflex_safety}.proto`, `spec/pomw/` | Strict ISO 80000 SI-unit telemetry frames (IEEE 1459 3-phase bounds, AMS2750H pyrometry), dual-mode `f/f0` harmonic normalization (IEC 61000-4-7 200 ms + 10-cycle PLL / Mode 2 async resampling across 50/60 Hz grids), and `< 5 ms` equipment-protection / KERS blackout Z-retract / ISO 10218:2025 & ISO/CD 25785-1 (Committee Draft) safety-reflex schemas. |
 | **3. Metrology, Time & Inspection** | `proto/sigil/v1/{metrology,epoch_time,dimensional_inspection}.proto` | Hard split between `OPERATIONAL_SUBMETER` and `TRADE_APPROVED_REVENUE` meters (`OIML R 46`, `MID`, `ANSI`, `CA_MC`, `AU_NMI`, `JP_JEMIC`), GNSS/PTP/RFC 8915 NTS `time_uncertainty_ms` offline catch-up bounds, and zero-CAD ISO 23952 QIF 3.0 / ASME B89.7.3.1 `U95` dimensional inspection summaries. |
 | **4. Crypto & Privacy** | `proto/sigil/v1/{genealogy_dag,commitment}.proto`, `abi/ISigilDeviceKeyRegistryV1.abi.json`, `spec/security/` | Recursive serial/heat-lot Genealogy DAG nodes (XRF/OES alloy PMI, EN 10204 3.1/3.2, multi-facility OSP hops), fixed-cadence chaff-padded Merkle commitments, RFC 6962 Sec. 2.1 odd-leaf trees, RFC 8785 JCS transcripts with unique per-role domain prefixes, and on-chain/local owner-key sovereignty (`key_sovereignty.json`). |
 | **5. Global HCL (`sigil-hcl`)** | `hcl/meters/`, `hcl/gateways/`, `hcl/sensors/`, `hcl/schema/`, `hcl/regions.yaml` | Vendor-neutral profiles across 6 global homologation regions (`NA_US_CA`, `EU_EEA_UK`, `AU_NZ`, `JP`, `IN`, `BR`) for 200–690 V (50/60 Hz) sub-meters (`1:8` RS-485 Modbus RTU), GSMA SGP.32 v1.2 eSIM + discrete TPM 2.0 gateways, and non-invasive shop-floor vibration/acoustic/tamper sensors. |
@@ -28,7 +28,7 @@ In plain English, `sigil-spec` is the **shared wire dictionary and hardware comp
 | Document | Type | Purpose |
 | :--- | :--- | :--- |
 | [`CHARTER.md`](CHARTER.md) | Normative / Scope | Mission, 10 contract domains, explicit non-goals, and born-clean synthetic mandate. |
-| [`spec.manifest.json`](spec.manifest.json) | Manifest | Pinned SemVer version (`0.5.0`), schema namespace URIs, and complete artifact inventory. |
+| [`spec.manifest.json`](spec.manifest.json) | Manifest | Pinned SemVer version (`0.5.1`), schema namespace URIs, and complete artifact inventory. |
 | [`GOVERNANCE.md`](GOVERNANCE.md) | Governance | Decision authority, Stewarded Consensus model, and 4-class RFC review gates. |
 | [`VERSIONING.md`](VERSIONING.md) | Normative | SemVer 2.0.0 stability rules, 90-day RC windows, and 18-month LTS gateway guarantees. |
 | [`PROCESS.md`](PROCESS.md) | Process | How to author and submit specification RFCs (`rfcs/0000-template.md`). |

@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: Apache-2.0
+# OpenSSF Security Insights v2.0 Machine-Readable Security & Supply-Chain Metadata (COMP-07).
+
+header:
+  schema-version: "2.0.0"
+  last-updated: "2026-12-25"
+  last-reviewed: "2026-12-25"
+  project-url: "https://github.com/sigil-protocol/sigil-spec"
+project:
+  name: "sigil-spec"
+  administrators:
+    - name: "Sigil Systems, Inc."
+      primary: true
+  repositories:
+    - name: "sigil-spec"
+      url: "https://github.com/sigil-protocol/sigil-spec"
+      comment: "Layer 0 open contract spine, schemas, ABIs, HCL, and synthetic conformance suite."
+  vulnerability-reporting:
+    reports-accepted: true
+    bug-bounty-available: false
+    security-policy-url: "https://github.com/sigil-protocol/sigil-spec/blob/main/SECURITY.md"
+    contact:
+      email: "security@sigilprotocol.org"
+repository:
+  url: "https://github.com/sigil-protocol/sigil-spec"
+  status: "active"
+  accepts-change-request: true
+  accepts-automated-change-request: false
+  license:
+    expression: "Apache-2.0"
+    url: "https://github.com/sigil-protocol/sigil-spec/blob/main/LICENSE"
+  security:
+    assessments:
+      self:
+        comment: "15-gate deterministic CI, mutation testing, seeded property fuzzing, and 5-compiler verification."
+    tools:
+      - name: "sigil-ci-verify"
+        type: "SAST"
+        integration:
+          ci: true
+      - name: "sigil-zk-schema-lint"
+        type: "SAST"
+        integration:
+          ci: true

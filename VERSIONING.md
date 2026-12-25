@@ -2,6 +2,8 @@
 
 # Versioning & Stability Policy
 
+The key words `MUST`, `MUST NOT`, `REQUIRED`, `SHALL`, `SHALL NOT`, `SHOULD`, and `MAY` in this document are to be interpreted as described in IETF BCP 14 (RFC 2119 and RFC 8174) when, and only when, they appear in all capitals.
+
 `sigil-spec` adheres to **Semantic Versioning 2.0.0** (`MAJOR.MINOR.PATCH`) tailored to the operational lifespan of shop-floor industrial hardware.
 
 ## Version Semantics
@@ -13,7 +15,7 @@
 
 ## Field-Gateway Longevity Guarantees (Post-`v1.0.0`)
 
-1. **Immutable Identifiers & Units:** Once published in a frozen MAJOR line, field names, numeric serialization tags, and SI base units SHALL NEVER be reassigned to different physical quantities. Retired fields are permanently marked `reserved`.
+1. **Immutable Identifiers & Units:** Once published in a frozen MAJOR line, field names, numeric serialization tags, and SI base units SHALL NOT be reassigned to different physical quantities. Retired fields are permanently marked `reserved`.
 2. **90-Day Release Candidate Comment Window:** No MAJOR breaking release (`v2.0.0+`) may be finalized without a minimum 90-calendar-day public Release Candidate review period.
 3. **18-Month Long-Term Support (LTS) Window:** Following publication of a new MAJOR release, the prior MAJOR line receives at least 18 months of security fixes and dual-read interoperability support for deployed gateways.
 4. **Immutable Historical Schemas:** Archived release tags remain permanently resolvable by version URI to support multi-year quality, energy, and cryptographic audit verification.
