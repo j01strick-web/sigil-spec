@@ -94,12 +94,15 @@ _GCODE_CASE_RE = re.compile(
     "|".join(f"(?:{p.pattern.replace('(?m)', '')})" for p in FORBIDDEN_GCODE_VALUE_PATTERNS if not (p.flags & re.IGNORECASE)),
     re.MULTILINE,
 )
-_HEX_RE = re.compile(r"[0-9a-fA-F]+")
-_LOWER_HEX_RE = re.compile(r"[0-9a-f]+")
-_B32_RE = re.compile(r"[A-Z2-7]+=*")
-_B64_RE = re.compile(r"[A-Za-z0-9+/_-]+={0,2}")
+_HEX_RE = re.compile(r"\A[0-9a-fA-F]+\Z")
+_LOWER_HEX_RE = re.compile(r"\A[0-9a-f]+\Z")
+_B32_RE = re.compile(r"\A[A-Z2-7]+=*\Z")
+_B64_RE = re.compile(r"\A[A-Za-z0-9+/_-]+={0,2}\Z")
 _B85_PUNCT_RE = re.compile(r"[!#$%&()*;<=>?@^_`{|}~]")
-_FE_HEX64_RE = re.compile(r"[0-9a-f]{64}")
+_B85_FULL_RE = re.compile(r"\A[0-9A-Za-z!#$%&()*+\-;<=>?@^_`{|}~]+\Z")
+_A85_FULL_RE = re.compile(r"\A[!-uz]+\Z")
+_WS_ANY_RE = re.compile(r"\s")
+_FE_HEX64_RE = re.compile(r"\A[0-9a-f]{64}\Z")
 _SNAKE_RE1 = re.compile(r"([A-Z]+)([A-Z][a-z])")
 _SNAKE_RE2 = re.compile(r"([a-z0-9])([A-Z])")
 _WS_STRIP_TABLE = str.maketrans("", "", " \t\n")
@@ -138,7 +141,7 @@ def normalize_identifier_to_snake(key: str) -> str:
 
 
 def check_field_element_hex(fe_hex: str, scalar_field: str, ctx: str) -> list[str]:
-    if not isinstance(fe_hex, str) or len(fe_hex) != 64 or not _FE_HEX64_RE.fullmatch(fe_hex):
+    if not isinstance(fe_hex, str) or len(fe_hex) != 64 or _FE_HEX64_RE.match(fe_hex) is None:
         return [f"{ctx}: invalid 64-hex field element `{fe_hex}`"]
     if scalar_field == "ZK_SCALAR_FIELD_BABYBEAR_31_PACKED":
         for lane_i in range(8):
@@ -154,6 +157,8 @@ def check_field_element_hex(fe_hex: str, scalar_field: str, ctx: str) -> list[st
 
 
 def _matches_gcode_pattern(s: str) -> bool:
+    if _LOWER_HEX_RE.match(s) is not None:
+        return False
     if _GCODE_ICASE_RE.search(s) or _GCODE_CASE_RE.search(s):
         return True
     if ";" in s or "(" in s:
@@ -218,18 +223,23 @@ def _extract_raw_or_compressed_utf8(raw_bytes: bytes, tag: str) -> list[tuple[st
 
 def _decode_candidates_one_layer(folded: str) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
-    if "%" in folded:
+    is_lower_hex = _LOWER_HEX_RE.match(folded) is not None
+
+    if not is_lower_hex and "%" in folded:
         u = _fold_unicode_for_matching(unquote(folded))
         if u != folded:
             out.append(("URL", u))
 
-    if len(folded) >= 16 and (len(folded) & 1) == 0 and _HEX_RE.fullmatch(folded):
+    if len(folded) >= 16 and (len(folded) & 1) == 0 and (is_lower_hex or _HEX_RE.match(folded) is not None):
         try:
             out.extend(_extract_raw_or_compressed_utf8(bytes.fromhex(folded), "Hex"))
         except Exception:
             pass
 
-    if len(folded) >= 16 and _B32_RE.fullmatch(folded):
+    if is_lower_hex:
+        return out
+
+    if len(folded) >= 16 and _B32_RE.match(folded) is not None:
         pad32 = folded + ("=" * ((8 - (len(folded) % 8)) % 8))
         try:
             out.extend(_extract_raw_or_compressed_utf8(base64.b32decode(pad32), "Base32"))
@@ -239,8 +249,8 @@ def _decode_candidates_one_layer(folded: str) -> list[tuple[str, str]]:
     b64_cand = folded.translate(_WS_STRIP_TABLE) if ("\n" in folded or "\t" in folded) else folded
     if (
         len(b64_cand) >= 12
-        and not _LOWER_HEX_RE.fullmatch(b64_cand)
-        and _B64_RE.fullmatch(b64_cand)
+        and _LOWER_HEX_RE.match(b64_cand) is None
+        and _B64_RE.match(b64_cand) is not None
     ):
         padded = b64_cand + ("=" * ((4 - (len(b64_cand) % 4)) % 4))
         for tag, decoder in (("Base64", base64.b64decode), ("Base64url", base64.urlsafe_b64decode)):
@@ -253,13 +263,20 @@ def _decode_candidates_one_layer(folded: str) -> list[tuple[str, str]]:
 
     if (
         len(folded) >= 15
-        and not any(ch.isspace() for ch in folded)
+        and _WS_ANY_RE.search(folded) is None
         and not folded.startswith(("http://", "https://", "urn:", "did:"))
         and _B85_PUNCT_RE.search(folded) is not None
     ):
-        for tag, b85_dec in (("Base85", base64.b85decode), ("Ascii85", base64.a85decode)):
+        if _B85_FULL_RE.match(folded) is not None:
             try:
-                for sub_tag, sub_txt in _extract_raw_or_compressed_utf8(b85_dec(folded), tag):
+                for sub_tag, sub_txt in _extract_raw_or_compressed_utf8(base64.b85decode(folded), "Base85"):
+                    if sub_txt != folded:
+                        out.append((sub_tag, sub_txt))
+            except Exception:
+                pass
+        if _A85_FULL_RE.match(folded) is not None:
+            try:
+                for sub_tag, sub_txt in _extract_raw_or_compressed_utf8(base64.a85decode(folded), "Ascii85"):
                     if sub_txt != folded:
                         out.append((sub_tag, sub_txt))
             except Exception:
@@ -267,7 +284,7 @@ def _decode_candidates_one_layer(folded: str) -> list[tuple[str, str]]:
     return out
 
 
-def scan_string_for_gcode_or_encoded_leak(s: str, path: str, max_layers: int = 3) -> list[str]:
+def _detect_gcode_or_encoded_leak_raw(s: str, max_layers: int = 3) -> tuple[str, int] | None:
     frontier: list[tuple[str, str, int]] = [("Raw", _fold_unicode_for_matching(s), 0)]
     seen: set[str] = set()
 
@@ -277,11 +294,30 @@ def scan_string_for_gcode_or_encoded_leak(s: str, path: str, max_layers: int = 3
             continue
         seen.add(cur)
         if _matches_gcode_pattern(cur):
-            return [f"[ZK {mode} G-Code/CAD Leak] CNC toolpath or 3D CAD geometry detected at {path} (layer={layer})"]
+            return (mode, layer)
         if layer < max_layers:
             for nxt_mode, nxt_txt in _decode_candidates_one_layer(cur):
                 if nxt_txt not in seen:
                     frontier.append((nxt_mode, nxt_txt, layer + 1))
+    return None
+
+
+def scan_string_for_gcode_or_encoded_leak(
+    s: str,
+    path: str,
+    max_layers: int = 3,
+    _cache: dict[tuple[str, int], tuple[str, int] | None] | None = None,
+) -> list[str]:
+    key = (s, max_layers)
+    if _cache is not None and key in _cache:
+        hit = _cache[key]
+    else:
+        hit = _detect_gcode_or_encoded_leak_raw(s, max_layers)
+        if _cache is not None:
+            _cache[key] = hit
+    if hit is not None:
+        mode, layer = hit
+        return [f"[ZK {mode} G-Code/CAD Leak] CNC toolpath or 3D CAD geometry detected at {path} (layer={layer})"]
     return []
 
 
@@ -318,6 +354,7 @@ def lint_json_object(
     max_depth: int = MAX_NESTING_DEPTH,
 ) -> list[str]:
     errs: list[str] = []
+    str_cache: dict[tuple[str, int], tuple[str, int] | None] = {}
     stack: list[tuple[Any, str, str, int]] = [(obj, scalar_field, path, 0)]
 
     while stack:
@@ -355,18 +392,18 @@ def lint_json_object(
                 and all(isinstance(x, int) and not isinstance(x, bool) and (x in (9, 10, 13) or 32 <= x <= 126) for x in cur_obj)
             ):
                 ascii_str = bytes(cur_obj).decode("ascii")
-                errs.extend(scan_string_for_gcode_or_encoded_leak(ascii_str, f"{cur_path}[ascii_bytes]"))
+                errs.extend(scan_string_for_gcode_or_encoded_leak(ascii_str, f"{cur_path}[ascii_bytes]", _cache=str_cache))
             elif (
                 len(cur_obj) >= 3
                 and all(isinstance(x, str) and len(x) <= 64 for x in cur_obj)
                 and not cur_path.endswith((".required", ".enum", ".merkle_authentication_path", ".solidity_public_inputs"))
             ):
                 joined_tokens = " ".join(cur_obj)
-                errs.extend(scan_string_for_gcode_or_encoded_leak(joined_tokens, f"{cur_path}[joined_tokens]", max_layers=1))
+                errs.extend(scan_string_for_gcode_or_encoded_leak(joined_tokens, f"{cur_path}[joined_tokens]", max_layers=1, _cache=str_cache))
             for idx in range(len(cur_obj) - 1, -1, -1):
                 stack.append((cur_obj[idx], cur_field, f"{cur_path}[{idx}]", depth + 1))
         elif isinstance(cur_obj, str) and not cur_path.endswith((".$comment", ".description", ".pattern")):
-            errs.extend(scan_string_for_gcode_or_encoded_leak(cur_obj, cur_path))
+            errs.extend(scan_string_for_gcode_or_encoded_leak(cur_obj, cur_path, _cache=str_cache))
 
     return errs
 

@@ -15,6 +15,26 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 ALPHABET_B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
+_MODE2_M_OFFS = tuple(range(7, -9, -1))
+_MODE2_HANN_COS_M = tuple(math.cos(math.pi * 0.125 * m) for m in _MODE2_M_OFFS)
+_MODE2_HANN_SIN_M = tuple(math.sin(math.pi * 0.125 * m) for m in _MODE2_M_OFFS)
+_MODE2_SINC_SIGN_OVER_PI = tuple((-1.0 / math.pi) if (m & 1) else (1.0 / math.pi) for m in _MODE2_M_OFFS)
+
+
+def _goertzel_mag(samples: list[float], k_bin: int) -> float:
+    n = len(samples)
+    w = 2.0 * math.pi * k_bin / n
+    cw = math.cos(w)
+    sw = math.sin(w)
+    coeff = 2.0 * cw
+    s1 = 0.0
+    s2 = 0.0
+    for x in samples:
+        s0 = x + coeff * s1 - s2
+        s2 = s1
+        s1 = s0
+    return math.hypot(cw * s1 - s2, sw * s1)
+
 
 def b58btc_decode_z(multibase_str: str) -> bytes:
     if not multibase_str.startswith("z"):
@@ -539,32 +559,70 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
         n_resamp = int(m2["resample_grid_samples"])
         recipe = m2["harmonic_recipe"]
         def _run_mode2(f0_hz: float) -> dict[float, float]:
+            two_pi = 2.0 * math.pi
+            pi = math.pi
+            pi_over_8 = pi * 0.125
+            cos_fn = math.cos
+            sin_fn = math.sin
             t_win = 10.0 / f0_hz
             n_adc = int(math.ceil(t_win * fs_adc)) + 16
             t0 = 0.0031
-            raw_x = [
-                sum(float(c["amp_ratio"]) * math.cos(2.0 * math.pi * float(c["r"]) * f0_hz * (t0 + k / fs_adc) + float(c["phase_rad"])) for c in recipe)
-                for k in range(n_adc)
-            ]
-            W = 8
-            grid = []
+            inv_fs = 1.0 / fs_adc
+            raw_x = [0.0] * n_adc
+            for c in recipe:
+                r_f = float(c["r"])
+                amp = float(c["amp_ratio"])
+                w_step = two_pi * r_f * f0_hz * inv_fs
+                ph0 = two_pi * r_f * f0_hz * t0 + float(c["phase_rad"])
+                two_cw = 2.0 * cos_fn(w_step)
+                c_prev2 = amp * cos_fn(ph0)
+                c_prev1 = amp * cos_fn(ph0 + w_step)
+                raw_x[0] += c_prev2
+                if n_adc > 1:
+                    raw_x[1] += c_prev1
+                for k in range(2, n_adc):
+                    c_cur = two_cw * c_prev1 - c_prev2
+                    raw_x[k] += c_cur
+                    c_prev2 = c_prev1
+                    c_prev1 = c_cur
+
+            u_step = (t_win / n_resamp) * fs_adc
+            grid = [0.0] * n_resamp
             for m_i in range(n_resamp):
-                u = ((m_i * t_win) / n_resamp) * fs_adc + 8.0
-                k0 = int(math.floor(u))
+                u = m_i * u_step + 8.0
+                k0 = int(u)
+                frac = u - k0
+                if frac < 1e-12:
+                    grid[m_i] = raw_x[k0] if k0 < n_adc else 0.0
+                    continue
+                sin_pi_frac = sin_fn(pi * frac)
+                cf = cos_fn(pi_over_8 * frac)
+                sf = sin_fn(pi_over_8 * frac)
+                base_j = k0 - 7
                 acc = 0.0
-                for j in range(k0 - W + 1, k0 + W + 1):
-                    d = u - j
-                    sinc = 1.0 if abs(d) < 1e-12 else math.sin(math.pi * d) / (math.pi * d)
-                    win = 0.5 * (1.0 + math.cos(math.pi * d / W))
-                    if 0 <= j < len(raw_x):
-                        acc += raw_x[j] * sinc * win
-                grid.append(acc)
-            def _mag(k_bin: int) -> float:
-                re_s = sum(x * math.cos(-2.0 * math.pi * k_bin * i / n_resamp) for i, x in enumerate(grid))
-                im_s = sum(x * math.sin(-2.0 * math.pi * k_bin * i / n_resamp) for i, x in enumerate(grid))
-                return math.hypot(re_s, im_s)
-            m_fund = _mag(10)
-            return {float(c["r"]): _mag(int(round(float(c["r"]) * 10))) / m_fund for c in recipe}
+                if base_j >= 0 and base_j + 16 <= n_adc:
+                    for idx_tap in range(16):
+                        d = frac + (7 - idx_tap)
+                        sinc = (sin_pi_frac * _MODE2_SINC_SIGN_OVER_PI[idx_tap]) / d
+                        win = 0.5 * (1.0 + cf * _MODE2_HANN_COS_M[idx_tap] - sf * _MODE2_HANN_SIN_M[idx_tap])
+                        acc += raw_x[base_j + idx_tap] * sinc * win
+                else:
+                    for idx_tap in range(16):
+                        j = base_j + idx_tap
+                        if 0 <= j < n_adc:
+                            d = frac + (7 - idx_tap)
+                            sinc = (sin_pi_frac * _MODE2_SINC_SIGN_OVER_PI[idx_tap]) / d
+                            win = 0.5 * (1.0 + cf * _MODE2_HANN_COS_M[idx_tap] - sf * _MODE2_HANN_SIN_M[idx_tap])
+                            acc += raw_x[j] * sinc * win
+                grid[m_i] = acc
+
+            m_fund = _goertzel_mag(grid, 10)
+            out_r: dict[float, float] = {}
+            for c in recipe:
+                r_ord = float(c["r"])
+                k_b = int(round(r_ord * 10))
+                out_r[r_ord] = 1.0 if k_b == 10 else (_goertzel_mag(grid, k_b) / m_fund)
+            return out_r
 
         m2_50 = _run_mode2(float(m2["grid_50hz_off_nominal_hz"]))
         m2_60 = _run_mode2(float(m2["grid_60hz_off_nominal_hz"]))

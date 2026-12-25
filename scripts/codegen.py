@@ -2431,7 +2431,12 @@ def generate_python(version: str, protos: list[dict[str, Any]], abis: dict[str, 
         "",
         f"PROTO_AST_SPECS: list[dict[str, Any]] = {protos!r}",
         "",
+        "_PROTOBUF_CLASSES_CACHE: dict[str, Any] | None = None",
+        "",
         "def build_protobuf_classes() -> dict[str, Any]:",
+        "    global _PROTOBUF_CLASSES_CACHE",
+        "    if _PROTOBUF_CLASSES_CACHE is not None:",
+        "        return dict(_PROTOBUF_CLASSES_CACHE)",
         "    from google.protobuf import descriptor_pb2, descriptor_pool, message_factory",
         "",
         "    pool = descriptor_pool.DescriptorPool()",
@@ -2483,7 +2488,8 @@ def generate_python(version: str, protos: list[dict[str, Any]], abis: dict[str, 
         '        for mspec in fspec["messages"]:',
         "            desc = pool.FindMessageTypeByName(f\"{fspec['package']}.{mspec['name']}\")",
         '            classes[mspec["name"]] = message_factory.GetMessageClass(desc)',
-        "    return classes",
+        "    _PROTOBUF_CLASSES_CACHE = classes",
+        "    return dict(classes)",
     ])
 
     lines.append("""
@@ -2549,8 +2555,13 @@ def canonicalize_f64(val: float) -> float:
     return 0.0 if fval == 0.0 else fval
 
 
+_HEX128_LOWER_RE = _re.compile(r"\A[0-9a-f]{128}\Z")
+_HEX64_LOWER_RE = _re.compile(r"\A[0-9a-f]{64}\Z")
+_ED25519_NONCANON_Y_RE = _re.compile(r"\A(?:e[d-f]|f[0-9a-f])f{60}[7f]f\Z")
+
+
 def is_canonical_p256_low_s_hex(sig_hex: str) -> bool:
-    if not isinstance(sig_hex, str) or len(sig_hex) != 128 or not _re.fullmatch(r"[0-9a-f]{128}", sig_hex):
+    if not isinstance(sig_hex, str) or len(sig_hex) != 128 or _HEX128_LOWER_RE.match(sig_hex) is None:
         return False
     r = int(sig_hex[:64], 16)
     s = int(sig_hex[64:], 16)
@@ -2558,7 +2569,7 @@ def is_canonical_p256_low_s_hex(sig_hex: str) -> bool:
 
 
 def is_canonical_ed25519_hex(sig_hex: str) -> bool:
-    if not isinstance(sig_hex, str) or len(sig_hex) != 128 or not _re.fullmatch(r"[0-9a-f]{128}", sig_hex):
+    if not isinstance(sig_hex, str) or len(sig_hex) != 128 or _HEX128_LOWER_RE.match(sig_hex) is None:
         return False
     s_le = int.from_bytes(bytes.fromhex(sig_hex[64:]), "little")
     return 0 <= s_le < ED25519_L_ORDER
@@ -2579,9 +2590,9 @@ ED25519_SMALL_ORDER_TORSION_HEX: frozenset[str] = frozenset({
 
 
 def is_valid_ed25519_public_key_hex(pk_hex: str) -> bool:
-    if not isinstance(pk_hex, str) or len(pk_hex) != 64 or not _re.fullmatch(r"[0-9a-f]{64}", pk_hex):
+    if not isinstance(pk_hex, str) or len(pk_hex) != 64 or _HEX64_LOWER_RE.match(pk_hex) is None:
         return False
-    if _re.fullmatch(r"(?:e[d-f]|f[0-9a-f])f{60}[7f]f", pk_hex):
+    if _ED25519_NONCANON_Y_RE.match(pk_hex) is not None:
         return False
     return pk_hex not in ED25519_SMALL_ORDER_TORSION_HEX
 
@@ -2626,10 +2637,36 @@ def format_rfc8785_float(val: float) -> str:
     return sign + body
 
 
+_JCS_SAFE_ASCII_RE = _re.compile(r"\A[\x20-\x21\x23-\x5b\x5d-\x7e]*\Z")
+
+
 def _assert_no_lone_surrogates(s: str) -> None:
-    for ch in s:
-        if 0xD800 <= ord(ch) <= 0xDFFF:
-            raise ValueError("Lone UTF-16 surrogate prohibited in RFC 8785 JCS")
+    if not s.isascii():
+        try:
+            s.encode("utf-16-be")
+        except UnicodeEncodeError as exc:
+            raise ValueError("Lone UTF-16 surrogate prohibited in RFC 8785 JCS") from exc
+
+
+def _jcs_quote_str(s: str) -> str:
+    if s.isascii():
+        if _JCS_SAFE_ASCII_RE.match(s) is not None:
+            return f'"{s}"'
+        return _j.dumps(s, ensure_ascii=False)
+    try:
+        s.encode("utf-16-be")
+    except UnicodeEncodeError as exc:
+        raise ValueError("Lone UTF-16 surrogate prohibited in RFC 8785 JCS") from exc
+    return _j.dumps(s, ensure_ascii=False)
+
+
+def _jcs_u16_key(k: str) -> bytes:
+    if not isinstance(k, str):
+        raise TypeError(f"Unsupported JCS object key type: {type(k)}")
+    try:
+        return k.encode("utf-16-be")
+    except UnicodeEncodeError as exc:
+        raise ValueError("Lone UTF-16 surrogate prohibited in RFC 8785 JCS") from exc
 
 
 def jcs_canonicalize_str(val: Any, _depth: int = 0) -> str:
@@ -2640,7 +2677,7 @@ def jcs_canonicalize_str(val: Any, _depth: int = 0) -> str:
     if isinstance(val, bool):
         return "true" if val else "false"
     if isinstance(val, int):
-        if abs(val) <= 9007199254740991:
+        if -9007199254740991 <= val <= 9007199254740991:
             return str(val)
         if abs(val) < 10**21 and int(float(val)) == val:
             return format_rfc8785_float(float(val))
@@ -2648,17 +2685,15 @@ def jcs_canonicalize_str(val: Any, _depth: int = 0) -> str:
     if isinstance(val, float):
         return format_rfc8785_float(val)
     if isinstance(val, str):
-        _assert_no_lone_surrogates(val)
-        return _j.dumps(val, ensure_ascii=False)
+        return _jcs_quote_str(val)
     if isinstance(val, list):
         return "[" + ",".join(jcs_canonicalize_str(x, _depth + 1) for x in val) + "]"
     if isinstance(val, dict):
-        def _u16(k: str) -> list[int]:
-            _assert_no_lone_surrogates(k)
-            b = k.encode("utf-16-be")
-            return [int.from_bytes(b[i:i+2], "big") for i in range(0, len(b), 2)]
-        items = sorted(val.items(), key=lambda kv: _u16(kv[0]))
-        return "{" + ",".join(f"{_j.dumps(k, ensure_ascii=False)}:{jcs_canonicalize_str(v, _depth + 1)}" for k, v in items) + "}"
+        if all(isinstance(k, str) and k.isascii() for k in val):
+            sorted_keys = sorted(val)
+        else:
+            sorted_keys = sorted(val, key=_jcs_u16_key)
+        return "{" + ",".join(f"{_jcs_quote_str(k)}:{jcs_canonicalize_str(val[k], _depth + 1)}" for k in sorted_keys) + "}"
     raise TypeError(f"Unsupported JCS type: {type(val)}")
 
 

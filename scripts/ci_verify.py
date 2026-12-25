@@ -74,6 +74,60 @@ INTERNAL_REDACTION_PATTERNS = [
     re.compile(r"\b(?:CUI//[A-Z-]+|NOFORN|ITAR\s+CUI)\b"),
 ]
 
+# Necessary literal substring triggers (C `fastsearch`) guarding full regex evaluation (T1-2):
+# Every valid match of pattern `p` mathematically contains at least one trigger token; unknown
+# or monkeypatched patterns fall back to unconditional `pat.search(...)` (100% fail-closed).
+_PATTERN_FAST_TRIGGERS: dict[str, tuple[bool, tuple[str, ...]]] = {
+    COPYLEFT_PATTERNS[0].pattern: (True, ("gpl", "sspl", "eupl", "bsl", "busl", "cc-by-", "osl", "rpl", "cpal")),
+    COPYLEFT_PATTERNS[1].pattern: (True, ("gnu",)),
+    COPYLEFT_PATTERNS[2].pattern: (True, ("bsl-1.1", "busl-1.1", "reserved")),
+    COPYLEFT_PATTERNS[3].pattern: (True, ("bsl", "busl", "cc-by-", "commons")),
+    SECRET_PATTERNS[0].pattern: (False, ("PRIVATE KEY-----",)),
+    SECRET_PATTERNS[1].pattern: (False, ("ghp_", "gho_", "ghu_", "ghs_", "ghr_")),
+    SECRET_PATTERNS[2].pattern: (False, ("github_pat_",)),
+    SECRET_PATTERNS[3].pattern: (False, ("AKIA",)),
+    SECRET_PATTERNS[4].pattern: (False, ("sk-",)),
+    SECRET_PATTERNS[5].pattern: (False, ("xox",)),
+    SECRET_PATTERNS[6].pattern: (False, ("https://hooks.slack.com/services/",)),
+    INTERNAL_REDACTION_PATTERNS[0].pattern: (False, ("SD-0",)),
+    INTERNAL_REDACTION_PATTERNS[1].pattern: (False, ("PHD-", "SHR-")),
+    INTERNAL_REDACTION_PATTERNS[2].pattern: (False, ("SIG-SPEC-00", "SIG-1.", "PAT-PROV-")),
+    INTERNAL_REDACTION_PATTERNS[3].pattern: (True, ("fortuna", "daedalus", "valkyr", "raider munitions", "pullout-king", "unsw", "csiro")),
+    INTERNAL_REDACTION_PATTERNS[4].pattern: (False, ("216,050", "187,870", "7,025,611", "11,500,000", "9,500,000")),
+    INTERNAL_REDACTION_PATTERNS[5].pattern: (False, ("CUI//", "NOFORN", "ITAR")),
+}
+
+
+def _pattern_matches_with_fast_trigger(pat: re.Pattern[str], txt: str, txt_lower: str | None) -> tuple[bool, str | None]:
+    spec = _PATTERN_FAST_TRIGGERS.get(pat.pattern)
+    if spec is None:
+        return (pat.search(txt) is not None), txt_lower
+    use_lower, triggers = spec
+    if use_lower:
+        if txt_lower is None:
+            txt_lower = txt.lower()
+        if not any(tok in txt_lower for tok in triggers):
+            return False, txt_lower
+    else:
+        if not any(tok in txt for tok in triggers):
+            return False, txt_lower
+    return (pat.search(txt) is not None), txt_lower
+
+
+def _goertzel_phasor(samples: list[float], k_bin: int) -> tuple[float, float]:
+    n = len(samples)
+    w = 2.0 * math.pi * k_bin / n
+    cw = math.cos(w)
+    sw = math.sin(w)
+    coeff = 2.0 * cw
+    s1 = 0.0
+    s2 = 0.0
+    for x in samples:
+        s0 = x + coeff * s1 - s2
+        s2 = s1
+        s1 = s0
+    return (cw * s1 - s2, sw * s1)
+
 
 def iter_tracked_files(root: Path) -> list[Path]:
     files: list[Path] = []
@@ -93,16 +147,19 @@ def pascal_to_upper_snake(name: str) -> str:
     return re.sub("([a-z0-9])([A-Z])", r"\1_\2", s1).upper()
 
 
-def check_gate_1_spdx_and_licenses(files: list[Path]) -> list[str]:
+def check_gate_1_spdx_and_licenses(files: list[Path], raw_cache: dict[str, bytes] | None = None) -> list[str]:
     errs: list[str] = []
     for p in files:
         rel = p.relative_to(REPO_ROOT).as_posix()
-        txt = p.read_bytes().decode("utf-8", errors="replace")
+        raw = raw_cache[rel] if (raw_cache is not None and rel in raw_cache) else p.read_bytes()
+        txt = raw.decode("utf-8", errors="replace")
         if rel not in SPDX_EXEMPT and "SPDX-License-Identifier: Apache-2.0" not in txt:
             errs.append(f"[Gate 1 SPDX] Missing SPDX-License-Identifier: Apache-2.0 in {rel}")
         if rel != "scripts/ci_verify.py":
+            txt_lower: str | None = None
             for pat in COPYLEFT_PATTERNS:
-                if pat.search(txt):
+                hit, txt_lower = _pattern_matches_with_fast_trigger(pat, txt, txt_lower)
+                if hit:
                     errs.append(f"[Gate 1 Copyleft] Prohibited copyleft license marker in {rel}")
     reuse_p = REPO_ROOT / "REUSE.toml"
     if not reuse_p.exists():
@@ -229,13 +286,13 @@ def check_gate_2_workflow_sha_pinning() -> list[str]:
     return errs
 
 
-def check_gate_3_hygiene_and_secrets(files: list[Path]) -> list[str]:
+def check_gate_3_hygiene_and_secrets(files: list[Path], raw_cache: dict[str, bytes] | None = None) -> list[str]:
     errs: list[str] = []
     for p in files:
         rel = p.relative_to(REPO_ROOT).as_posix()
         if p.suffix.lower() in FORBIDDEN_EXTENSIONS:
             errs.append(f"[Gate 3 Hygiene] Prohibited CAD/CAM/key file extension: {rel}")
-        raw = p.read_bytes()
+        raw = raw_cache[rel] if (raw_cache is not None and rel in raw_cache) else p.read_bytes()
         if b"\x00" in raw:
             errs.append(f"[Gate 3 Hygiene] Binary NUL byte detected in tracked text artifact {rel}")
         if b"\r\n" in raw:
@@ -245,14 +302,17 @@ def check_gate_3_hygiene_and_secrets(files: list[Path]) -> list[str]:
         except UnicodeDecodeError:
             errs.append(f"[Gate 3 UTF-8] Invalid UTF-8 byte sequence in {rel}")
             continue
-        if any(ch in txt for ch in TROJAN_SOURCE_CODEPOINTS) or "\ufeff" in txt:
+        if not txt.isascii() and (any(ch in txt for ch in TROJAN_SOURCE_CODEPOINTS) or "\ufeff" in txt):
             errs.append(f"[Gate 3 TrojanSource] Prohibited bidirectional/BOM Unicode control character in {rel}")
         if rel != "scripts/ci_verify.py":
+            txt_lower: str | None = None
             for spat in SECRET_PATTERNS:
-                if spat.search(txt):
+                hit, txt_lower = _pattern_matches_with_fast_trigger(spat, txt, txt_lower)
+                if hit:
                     errs.append(f"[Gate 3 Secret] Potential credential or private key pattern in {rel}")
             for rpat in INTERNAL_REDACTION_PATTERNS:
-                if rpat.search(txt):
+                hit, txt_lower = _pattern_matches_with_fast_trigger(rpat, txt, txt_lower)
+                if hit:
                     errs.append(f"[Gate 3 Redaction] Prohibited internal enclave/entity identifier in {rel}")
         if p.suffix.lower() in (".json", ".jsonld"):
             def _check_dup_pairs(pairs, _rel=rel):
@@ -378,12 +438,12 @@ def _get_cached_schema_bundle(repo_root: Path, check_schemas: bool = True) -> tu
         hasher.update(rel.encode("utf-8") + b"\x00" + raw + b"\n")
         raw_by_rel.append((rel, raw))
     content_fp = hasher.hexdigest()
-    cache_key = (str(repo_root.resolve()), check_schemas, content_fp)
+    cache_key = (check_schemas, content_fp)
     cached = _SCHEMA_BUNDLE_CACHE.get(cache_key)
     if cached is not None:
         return cached
     if check_schemas is False:
-        checked_cached = _SCHEMA_BUNDLE_CACHE.get((str(repo_root.resolve()), True, content_fp))
+        checked_cached = _SCHEMA_BUNDLE_CACHE.get((True, content_fp))
         if checked_cached is not None:
             return checked_cached
 
@@ -513,14 +573,22 @@ def check_gate_6_codegen_lock() -> list[str]:
     return []
 
 
-def check_gate_7_sha256sums_and_wire_roundtrip() -> list[str]:
+def check_gate_7_sha256sums_and_wire_roundtrip(
+    tracked_files: list[Path] | None = None,
+    raw_cache: dict[str, bytes] | None = None,
+) -> list[str]:
     errs: list[str] = []
     sums_file = REPO_ROOT / "SHA256SUMS"
     if not sums_file.exists():
         return ["[Gate 7 Hash] Missing SHA256SUMS manifest at repository root"]
 
+    sums_txt = (
+        raw_cache["SHA256SUMS"].decode("utf-8")
+        if (raw_cache is not None and "SHA256SUMS" in raw_cache)
+        else sums_file.read_text(encoding="utf-8")
+    )
     recorded_paths: set[str] = set()
-    for line_no, line in enumerate(sums_file.read_text(encoding="utf-8").splitlines(), start=1):
+    for line_no, line in enumerate(sums_txt.splitlines(), start=1):
         if not line.strip():
             continue
         m = re.match(r"^([0-9a-f]{64})  (.+)$", line)
@@ -535,17 +603,22 @@ def check_gate_7_sha256sums_and_wire_roundtrip() -> list[str]:
             errs.append(f"[Gate 7 Hash] Duplicate path entry in SHA256SUMS: {rel}")
             continue
         recorded_paths.add(rel)
-        target = REPO_ROOT / rel
-        if not target.exists():
-            errs.append(f"[Gate 7 Hash] File listed in SHA256SUMS does not exist: {rel}")
-            continue
-        actual = hashlib.sha256(target.read_bytes()).hexdigest()
+        if raw_cache is not None and rel in raw_cache:
+            raw_bytes = raw_cache[rel]
+        else:
+            target = REPO_ROOT / rel
+            if not target.exists():
+                errs.append(f"[Gate 7 Hash] File listed in SHA256SUMS does not exist: {rel}")
+                continue
+            raw_bytes = target.read_bytes()
+        actual = hashlib.sha256(raw_bytes).hexdigest()
         if actual != digest:
             errs.append(f"[Gate 7 Hash] SHA-256 mismatch for {rel}: expected {digest}, got {actual}")
 
+    files_for_set = tracked_files if tracked_files is not None else iter_tracked_files(REPO_ROOT)
     actual_tracked = {
         p.relative_to(REPO_ROOT).as_posix()
-        for p in iter_tracked_files(REPO_ROOT)
+        for p in files_for_set
         if p.relative_to(REPO_ROOT).as_posix() != "SHA256SUMS"
     }
     unmanifested = sorted(actual_tracked - recorded_paths)
@@ -689,28 +762,33 @@ def check_gate_8_pomw_fft_and_metrology_time() -> list[str]:
             f0 = float(vec[gk]["f0_hz"])
             i1 = float(vec[gk]["i1_peak_a"])
             fs = spc * f0
+            two_pi = 2.0 * math.pi
+            cos_fn = math.cos
             samples = [0.0] * n_samp
-            for n in range(n_samp):
-                t = (n / fs) + t_off
-                s_val = 0.0
-                for comp in vec["harmonic_recipe"]:
-                    s_val += (i1 * float(comp["amp_ratio"])) * math.cos(
-                        2.0 * math.pi * (float(comp["r"]) * f0) * t + float(comp["phase_rad"])
-                    )
-                samples[n] = s_val
+            for comp in vec["harmonic_recipe"]:
+                r_f = float(comp["r"])
+                amp = i1 * float(comp["amp_ratio"])
+                w_step = two_pi * (r_f * f0) / fs
+                ph0 = two_pi * (r_f * f0) * t_off + float(comp["phase_rad"])
+                two_cw = 2.0 * cos_fn(w_step)
+                c_prev2 = amp * cos_fn(ph0)
+                c_prev1 = amp * cos_fn(ph0 + w_step)
+                samples[0] += c_prev2
+                if n_samp > 1:
+                    samples[1] += c_prev1
+                for n in range(2, n_samp):
+                    c_cur = two_cw * c_prev1 - c_prev2
+                    samples[n] += c_cur
+                    c_prev2 = c_prev1
+                    c_prev1 = c_cur
 
             # Compute exact DFT at target harmonic indices (fundamental m=n_cyc plus active recipe bins)
             target_ms = sorted({n_cyc} | {int(round(float(c["r"]) * n_cyc)) for c in vec["harmonic_recipe"]})
+            half_n = n_samp / 2.0
             dft = {}
             for m in target_ms:
-                re_sum = 0.0
-                im_sum = 0.0
-                ang_step = -2.0 * math.pi * m / n_samp
-                for n, x_n in enumerate(samples):
-                    ang = ang_step * n
-                    re_sum += x_n * math.cos(ang)
-                    im_sum += x_n * math.sin(ang)
-                dft[m] = (re_sum / (n_samp / 2.0), im_sum / (n_samp / 2.0))
+                re_sum, im_sum = _goertzel_phasor(samples, m)
+                dft[m] = (re_sum / half_n, im_sum / half_n)
 
             fund_re, fund_im = dft[n_cyc]
             fund_mag = math.hypot(fund_re, fund_im)
@@ -1101,7 +1179,7 @@ def check_gate_9_crypto_privacy_and_hcl() -> list[str]:
     from jsonschema import Draft202012Validator
     from referencing import Registry, Resource
 
-    schemas, registry, _validators = _get_cached_schema_bundle(REPO_ROOT, check_schemas=True)
+    schemas, registry, _validators = _get_cached_schema_bundle(REPO_ROOT, check_schemas=False)
 
     # 9A. Validate key_sovereignty.json against key_sovereignty.schema.json (SPEC-04.2)
     ks_path = REPO_ROOT / "key_sovereignty.json"
@@ -1596,7 +1674,7 @@ def check_gate_11_vault_and_rulepack_spine() -> list[str]:
     from jsonschema import Draft202012Validator
     from referencing import Registry, Resource
 
-    schemas, registry, _validators = _get_cached_schema_bundle(REPO_ROOT, check_schemas=True)
+    schemas, registry, _validators = _get_cached_schema_bundle(REPO_ROOT, check_schemas=False)
 
     sys.path.insert(0, str(REPO_ROOT / "gen" / "python"))
     from sigil_spec.v1.types import DOMAIN_VAULT_LEAF, DOMAIN_VAULT_NODE, build_protobuf_classes
@@ -2010,7 +2088,7 @@ def check_gate_12_zk_witnesses_and_guilds_recovery() -> list[str]:
             errs.append(f"[Gate 12 PEN-05] zk_schema_lint failed to catch evasion payload: {pen5_payload}")
 
     # 12B. Load all JSON Schemas (including schemas/zk/pomw_witness_v1.json) and validate SPEC-08 & SPEC-09 vectors
-    schemas, registry, _validators = _get_cached_schema_bundle(REPO_ROOT, check_schemas=True)
+    schemas, registry, _validators = _get_cached_schema_bundle(REPO_ROOT, check_schemas=False)
 
     w_val = _get_cached_validator(schemas, registry, _validators, "schemas/zk/pomw_witness_v1.json")
     p_val = _get_cached_validator(schemas, registry, _validators, "schemas/json/v1/zk_proof_envelope.schema.json")
@@ -2203,7 +2281,7 @@ def check_gate_13_whole_ecosystem_gaps_a_through_f() -> list[str]:
     from jsonschema import Draft202012Validator
     from referencing import Registry, Resource
 
-    schemas, registry, _validators = _get_cached_schema_bundle(REPO_ROOT, check_schemas=True)
+    schemas, registry, _validators = _get_cached_schema_bundle(REPO_ROOT, check_schemas=False)
 
     # 13A. Gap A: Lossless SI Unit Catalog exact math & MachineStateAndBridgeFrame
     unit_cat = json.loads((REPO_ROOT / "schemas" / "units" / "si_unit_catalog.json").read_text(encoding="utf-8"))
@@ -2406,7 +2484,7 @@ def check_gate_14_standards_and_cryptographic_compliance() -> list[str]:
     from jsonschema import Draft202012Validator
     from referencing import Registry, Resource
 
-    schemas, registry, _validators = _get_cached_schema_bundle(REPO_ROOT, check_schemas=True)
+    schemas, registry, _validators = _get_cached_schema_bundle(REPO_ROOT, check_schemas=False)
 
     sys.path.insert(0, str(REPO_ROOT / "gen" / "python"))
     from sigil_spec.v1.types import (
@@ -2583,21 +2661,34 @@ def check_gate_14_standards_and_cryptographic_compliance() -> list[str]:
     n_s = int(iec_v["samples_per_window"])
     t_win = float(iec_v["window_duration_s"])
     fs_iec = n_s / t_win
+    two_pi_14 = 2.0 * math.pi
+    cos_14 = math.cos
+    iec_grids: list[tuple[int, list[float], float]] = []
+    for f0_hz, n_cyc in ((50.0, 10), (60.0, 12)):
+        samples = [0.0] * n_s
+        for c in iec_v["integer_harmonic_recipe"]:
+            amp = float(c["amp_ratio"])
+            w_step = two_pi_14 * (float(c["r"]) * f0_hz) / fs_iec
+            ph0 = float(c["phase_rad"])
+            two_cw = 2.0 * cos_14(w_step)
+            c_prev2 = amp * cos_14(ph0)
+            c_prev1 = amp * cos_14(ph0 + w_step)
+            samples[0] += c_prev2
+            if n_s > 1:
+                samples[1] += c_prev1
+            for n in range(2, n_s):
+                c_cur = two_cw * c_prev1 - c_prev2
+                samples[n] += c_cur
+                c_prev2 = c_prev1
+                c_prev1 = c_cur
+        fund_mag = math.hypot(*_goertzel_phasor(samples, n_cyc))
+        iec_grids.append((n_cyc, samples, fund_mag))
     for comp in iec_v["integer_harmonic_recipe"]:
         r_ord = float(comp["r"])
-        mags = []
-        for f0_hz, n_cyc in ((50.0, 10), (60.0, 12)):
-            m_idx = int(round(r_ord * n_cyc))
-            m_fund = n_cyc
-            samples = [
-                sum(float(c["amp_ratio"]) * math.cos(2.0 * math.pi * (float(c["r"]) * f0_hz) * (n / fs_iec) + float(c["phase_rad"])) for c in iec_v["integer_harmonic_recipe"])
-                for n in range(n_s)
-            ]
-            def _bin_mag(k_bin: int) -> float:
-                re_s = sum(x * math.cos(-2.0 * math.pi * k_bin * i / n_s) for i, x in enumerate(samples))
-                im_s = sum(x * math.sin(-2.0 * math.pi * k_bin * i / n_s) for i, x in enumerate(samples))
-                return math.hypot(re_s, im_s)
-            mags.append(_bin_mag(m_idx) / _bin_mag(m_fund))
+        mags = [
+            math.hypot(*_goertzel_phasor(g_samples, int(round(r_ord * n_cyc)))) / g_fund
+            for n_cyc, g_samples, g_fund in iec_grids
+        ]
         if abs(mags[0] - mags[1]) > 1e-12 or abs(mags[0] - float(comp["amp_ratio"])) > 1e-12:
             errs.append(f"[Gate 14 STD-05] IEC 61000-4-7 10-cycle 50 Hz vs 12-cycle 60 Hz drift at r={r_ord}")
 
@@ -2744,14 +2835,15 @@ def check_gate_15_cross_vendor_verify_spec_and_compiler_hygiene() -> list[str]:
 
 def main() -> int:
     files = iter_tracked_files(REPO_ROOT)
+    raw_cache = {p.relative_to(REPO_ROOT).as_posix(): p.read_bytes() for p in files}
     all_errors: list[str] = []
-    all_errors.extend(check_gate_1_spdx_and_licenses(files))
+    all_errors.extend(check_gate_1_spdx_and_licenses(files, raw_cache=raw_cache))
     all_errors.extend(check_gate_2_workflow_sha_pinning())
-    all_errors.extend(check_gate_3_hygiene_and_secrets(files))
+    all_errors.extend(check_gate_3_hygiene_and_secrets(files, raw_cache=raw_cache))
     all_errors.extend(check_gate_4_protobuf_lint())
     all_errors.extend(check_gate_5_json_schemas_and_abis())
     all_errors.extend(check_gate_6_codegen_lock())
-    all_errors.extend(check_gate_7_sha256sums_and_wire_roundtrip())
+    all_errors.extend(check_gate_7_sha256sums_and_wire_roundtrip(tracked_files=files, raw_cache=raw_cache))
     all_errors.extend(check_gate_8_pomw_fft_and_metrology_time())
     all_errors.extend(check_gate_9_crypto_privacy_and_hcl())
     all_errors.extend(check_gate_10_adversarial_and_crypto_security())
