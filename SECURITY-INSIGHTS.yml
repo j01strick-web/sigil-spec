@@ -32,7 +32,7 @@ repository:
   security:
     assessments:
       self:
-        comment: "15-gate deterministic CI, 44/44 mutation testing, seeded property fuzzing, 5-compiler + 32-bit MCU verification, SLSA v1.2 / SCITT provenance hooks, OpenChain ISO/IEC 18974 alignment, and PQC-aware CycloneDX v1.7 CBOM."
+        comment: "15-gate deterministic CI, 45/45 mutation testing, seeded property fuzzing, 5-compiler + 32-bit MCU verification, SLSA v1.2 / SCITT provenance hooks, OpenChain ISO/IEC 18974 alignment, and PQC-aware CycloneDX v1.7 CBOM."
     tools:
       - name: "sigil-ci-verify"
         type: "SAST"

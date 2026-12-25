@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Deterministic Offline Air-Gapped JSON Schema Catalog (BP-38 \u2014 DO NOT EDIT)",
-  "spec_version": "0.6.4",
+  "spec_version": "0.6.5",
   "schema_count": 31,
   "schemas_by_id": {
     "https://sigilprotocol.org/schemas/credentials/w3c_vc_v2_credential.schema.json": {
@@ -77,8 +77,8 @@
     },
     "https://sigilprotocol.org/schemas/v1/genealogy_dag.schema.json": {
       "relative_path": "schemas/json/v1/genealogy_dag.schema.json",
-      "sha256": "b5c5ed9f5e344bda428e3dd3f2ec7682ed36a2c1924a7a7c1998c4fbdcdd548c",
-      "bytes": 10758,
+      "sha256": "6be6d7315532173c847f1f6c3d3c70e6fb026d0398a43d01b0e063d35331c2ba",
+      "bytes": 10785,
       "dialect": "https://json-schema.org/draft/2020-12/schema"
     },
     "https://sigilprotocol.org/schemas/v1/guild_clearing.schema.json": {
@@ -179,8 +179,8 @@
     },
     "https://sigilprotocol.org/schemas/v1/zk_proof_envelope.schema.json": {
       "relative_path": "schemas/json/v1/zk_proof_envelope.schema.json",
-      "sha256": "8d3187d34bfc16c7dd68f7d42611375216fbf1d5114bdde9245151d1f9789779",
-      "bytes": 8842,
+      "sha256": "f8df0b4f77ed2c26a88f671a5389d1f8445189a9ba6c8be5ca021f0181e1fff4",
+      "bytes": 11758,
       "dialect": "https://json-schema.org/draft/2020-12/schema"
     },
     "https://sigilprotocol.org/schemas/zk/pomw_witness_v1.json": {

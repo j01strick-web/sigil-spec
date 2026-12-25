@@ -172,6 +172,9 @@ def run_fuzz_suite() -> list[str]:
         {"nul": "G\x0001 X\x0012.4 Y\x00-4.1 Z\x00-0.5 F400"},
         {"u16": base64.b64encode("G01 X12.4 Y-4.1 Z-0.5 F400".encode("utf-16-le")).decode("ascii")},
         {"zip": base64.b64encode(b"PK\x03\x04\x14\x00\x00\x00part.nc").decode("ascii")},
+        {"mime_b64": "RzAxIFgxMi40\nIFktNC4xIFot\nMC41IEY0MDA="},
+        {"7z": base64.b64encode(b"7z\xbc\xaf\x27\x1c" + b"\x00" * 24).decode("ascii")},
+        {"rar5": base64.b64encode(b"Rar!\x1a\x07\x01\x00" + b"\x00" * 24).decode("ascii")},
     ]
     for ev in evasions:
         if not zk_schema_lint.lint_json_object(ev, is_public_proof=True):

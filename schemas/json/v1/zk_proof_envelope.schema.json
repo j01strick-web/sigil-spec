@@ -239,6 +239,130 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "process_archetype": {
+            "const": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "structured_public_inputs": {
+            "properties": {
+              "process_archetype": {
+                "const": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE"
+              }
+            }
+          },
+          "solidity_public_inputs": {
+            "prefixItems": [
+              {},
+              {},
+              {},
+              {},
+              {
+                "const": "0000000000000000000000000000000000000000000000000000000000000001"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "process_archetype": {
+            "const": "PROCESS_ARCHETYPE_THERMAL_BATCH"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "structured_public_inputs": {
+            "properties": {
+              "process_archetype": {
+                "const": "PROCESS_ARCHETYPE_THERMAL_BATCH"
+              }
+            }
+          },
+          "solidity_public_inputs": {
+            "prefixItems": [
+              {},
+              {},
+              {},
+              {},
+              {
+                "const": "0000000000000000000000000000000000000000000000000000000000000002"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "process_archetype": {
+            "const": "PROCESS_ARCHETYPE_ARC_DEPOSITION"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "structured_public_inputs": {
+            "properties": {
+              "process_archetype": {
+                "const": "PROCESS_ARCHETYPE_ARC_DEPOSITION"
+              }
+            }
+          },
+          "solidity_public_inputs": {
+            "prefixItems": [
+              {},
+              {},
+              {},
+              {},
+              {
+                "const": "0000000000000000000000000000000000000000000000000000000000000003"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "process_archetype": {
+            "const": "PROCESS_ARCHETYPE_CYCLIC_MECHANICAL"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "structured_public_inputs": {
+            "properties": {
+              "process_archetype": {
+                "const": "PROCESS_ARCHETYPE_CYCLIC_MECHANICAL"
+              }
+            }
+          },
+          "solidity_public_inputs": {
+            "prefixItems": [
+              {},
+              {},
+              {},
+              {},
+              {
+                "const": "0000000000000000000000000000000000000000000000000000000000000004"
+              }
+            ]
+          }
+        }
+      }
     }
   ],
   "$defs": {

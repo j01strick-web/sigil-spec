@@ -2,7 +2,7 @@
 
 # `sigil-spec`
 
-> **Maturity Status:** `v0.6.4` (Phase 1 Freeze — Stage 2 Pilot Candidate). All 9 Phase 1 Work Packages (`SPEC-01..05, 07..10`), Cross-Product Ecosystem `Gaps A–F`, 66 International Standards (`STD-01..10`), and Multi-Compiler / Cryptographic / Mutation / Fuzz Hardening are frozen and verified; `SPEC-06.1` (`rfcs/RFC-0001..0008.md` formal open RFC prose for `v1.0.0`) is scheduled for Phase 2. Pilot and downstream builds MUST pin an exact SemVer release tag and verify its SHA-256 digest.
+> **Maturity Status:** `v0.6.5` (Phase 1 Freeze — Stage 2 Pilot Candidate). All 9 Phase 1 Work Packages (`SPEC-01..05, 07..10`), Cross-Product Ecosystem `Gaps A–F`, 66 International Standards (`STD-01..10`), and Multi-Compiler / Cryptographic / Mutation / Fuzz Hardening are frozen and verified; `SPEC-06.1` (`rfcs/RFC-0001..0008.md` formal open RFC prose for `v1.0.0`) is scheduled for Phase 2. Pilot and downstream builds MUST pin an exact SemVer release tag and verify its SHA-256 digest.
 
 `sigil-spec` is the open, vendor-neutral Layer 0 contract spine for the **Sigil Protocol**—an industrial telemetry, physics-verification, legal-metrology, and hardware-interoperability standard for manufacturing facilities worldwide.
 
@@ -28,7 +28,7 @@ In plain English, `sigil-spec` is the **shared wire dictionary and hardware comp
 | Document | Type | Purpose |
 | :--- | :--- | :--- |
 | [`CHARTER.md`](CHARTER.md) | Normative / Scope | Mission, 10 contract domains, explicit non-goals, and born-clean synthetic mandate. |
-| [`spec.manifest.json`](spec.manifest.json) | Manifest | Pinned SemVer version (`0.6.4`), schema namespace URIs, and complete artifact inventory. |
+| [`spec.manifest.json`](spec.manifest.json) | Manifest | Pinned SemVer version (`0.6.5`), schema namespace URIs, and complete artifact inventory. |
 | [`GOVERNANCE.md`](GOVERNANCE.md) | Governance | Decision authority, Stewarded Consensus model, and 4-class RFC review gates. |
 | [`VERSIONING.md`](VERSIONING.md) | Normative | SemVer 2.0.0 stability rules, 90-day RC windows, and 18-month LTS gateway guarantees. |
 | [`PROCESS.md`](PROCESS.md) | Process | How to author and submit specification RFCs (`rfcs/0000-template.md`). |

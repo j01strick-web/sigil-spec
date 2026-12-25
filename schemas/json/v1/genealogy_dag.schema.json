@@ -67,7 +67,8 @@
           }
         }
       },
-      "maxItems": 256
+      "maxItems": 256,
+      "uniqueItems": true
     },
     "dag_depth": {
       "type": "integer",

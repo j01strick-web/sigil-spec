@@ -102,6 +102,7 @@ _B85_PUNCT_RE = re.compile(r"[!#$%&()*;<=>?@^_`{|}~]")
 _FE_HEX64_RE = re.compile(r"[0-9a-f]{64}")
 _SNAKE_RE1 = re.compile(r"([A-Z]+)([A-Z][a-z])")
 _SNAKE_RE2 = re.compile(r"([a-z0-9])([A-Z])")
+_WS_STRIP_TABLE = str.maketrans("", "", " \t\n")
 
 
 def loads_strict_json(text: str) -> Any:
@@ -164,7 +165,10 @@ def _matches_gcode_pattern(s: str) -> bool:
 
 def _extract_raw_or_compressed_utf8(raw_bytes: bytes, tag: str) -> list[tuple[str, str]]:
     res: list[tuple[str, str]] = []
-    if len(raw_bytes) >= 4 and raw_bytes[:4] in (b"\x28\xb5\x2f\xfd", b"\x04\x22\x4d\x18", b"PK\x03\x04"):
+    if (
+        (len(raw_bytes) >= 4 and raw_bytes[:4] in (b"\x28\xb5\x2f\xfd", b"\x04\x22\x4d\x18", b"PK\x03\x04"))
+        or (len(raw_bytes) >= 6 and raw_bytes[:6] in (b"7z\xbc\xaf\x27\x1c", b"Rar!\x1a\x07"))
+    ):
         res.append((f"{tag}+OpaqueArchiveBlob", "G01 X0 Y0 Z0"))
     if len(raw_bytes) >= 4 and (raw_bytes[:2] == b"\x1f\x8b" or (raw_bytes[0] == 0x78 and raw_bytes[1] in (0x01, 0x5E, 0x9C, 0xDA))):
         wbits = 31 if raw_bytes[:2] == b"\x1f\x8b" else 15
@@ -232,12 +236,13 @@ def _decode_candidates_one_layer(folded: str) -> list[tuple[str, str]]:
         except Exception:
             pass
 
+    b64_cand = folded.translate(_WS_STRIP_TABLE) if ("\n" in folded or "\t" in folded) else folded
     if (
-        len(folded) >= 12
-        and not _LOWER_HEX_RE.fullmatch(folded)
-        and _B64_RE.fullmatch(folded)
+        len(b64_cand) >= 12
+        and not _LOWER_HEX_RE.fullmatch(b64_cand)
+        and _B64_RE.fullmatch(b64_cand)
     ):
-        padded = folded + ("=" * ((4 - (len(folded) % 4)) % 4))
+        padded = b64_cand + ("=" * ((4 - (len(b64_cand) % 4)) % 4))
         for tag, decoder in (("Base64", base64.b64decode), ("Base64url", base64.urlsafe_b64decode)):
             try:
                 for sub_tag, sub_txt in _extract_raw_or_compressed_utf8(decoder(padded), tag):

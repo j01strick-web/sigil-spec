@@ -89,7 +89,10 @@ For variable-length ordered artifact lists `D[n] = {d(0), ..., d(n-1)}` (`n >= 1
 
 1. **NIST IR 8547 / FIPS 204 & FIPS 205 Crypto-Agility (`BP-01`):**
    * Long-lived WORM archives (7–10 year retention) and Digital Product Passports `MAY` adopt `SIGNATURE_SCHEME_ML_DSA_65_FIPS204` (`1952`-byte public key, `3309`-byte signature), `SIGNATURE_SCHEME_HYBRID_P256_ML_DSA_65` (dual-verified P-256 `low-S` + ML-DSA-65), or `SIGNATURE_SCHEME_SLH_DSA_SHA2_128S_FIPS205` (`32`-byte public key, `7856`-byte signature).
-   * PQC key fingerprints `MUST` use unique domain prefixes: `SHA-256("SIGIL:V1:PK_FP_MLDSA65\x00" || pqc_public_key_bytes)` and `SHA-256("SIGIL:V1:PK_FP_SLHDSA128S\x00" || pqc_public_key_bytes)`.
+   * PQC and hybrid key fingerprints `MUST` use unique fixed-width domain prefixes (`RT12-04`):
+     * `ML_DSA_65_FIPS204`: `SHA-256("SIGIL:V1:PK_FP_MLDSA65\x00" || pqc_public_key_bytes)` (`1,952`-byte ML-DSA-65 public key).
+     * `HYBRID_P256_ML_DSA_65`: `SHA-256("SIGIL:V1:PK_FP_HYBRID_P256_MLDSA65\x00" || 0x04 || p256_qx_be_32 || p256_qy_be_32 || pqc_public_key_bytes)` (`2,017` fixed-width key bytes binding both classical `secp256r1` and `ML-DSA-65` components).
+     * `SLH_DSA_SHA2_128S_FIPS205`: `SHA-256("SIGIL:V1:PK_FP_SLHDSA128S\x00" || pqc_public_key_bytes)` (`32`-byte SLH-DSA public key).
 2. **Pinned Poseidon2 Algebraic Hash Profile (`BP-14`):**
    * `HASH_ALGORITHM_POSEIDON2_BN254_T3_D5` pins width $t = 3$, S-box exponent $d = 5$ ($x^5$), full rounds $R_F = 8$, and partial rounds $R_P = 56$ over the BN254 scalar field $\mathbb{F}_r$. ZK proofs using KZG trusted setups `SHOULD` pin `srs_ceremony_transcript_sha256` and `circuit_compiler_version`.
 3. **Constrained NB-IoT `CBOR`/`COSE_Sign1` Transport & `RFC 9958` PQC Size Discipline (`BP-47`):**

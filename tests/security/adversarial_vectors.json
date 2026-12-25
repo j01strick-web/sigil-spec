@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Adversarial Red-Team & Security Regression Vectors (Gate 10 \u2014 v0.1.0-rc.2)",
-  "spec_version": "0.6.4",
+  "spec_version": "0.6.5",
   "schema_rejection_cases": [
     {
       "id": "ADV-01-odd-129-hex-signature",
@@ -5599,6 +5599,66 @@
           "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
           "signer_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "signature_hex": "21212121212121212121212121212121212121212121212121212121212121211f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f"
+        }
+      }
+    },
+    {
+      "id": "ADV-78-zk-outer-inner-archetype-split-brain",
+      "schema": "schemas/json/v1/zk_proof_envelope.schema.json",
+      "description": "Rejects ZkPomwProofEnvelope whose outer process_archetype contradicts structured_public_inputs and solidity_public_inputs[4] (RT12-02)",
+      "payload": {
+        "schema_version": {
+          "major": 0,
+          "minor": 4,
+          "patch": 3
+        },
+        "proof_id": "zk-pomw-proof-0001",
+        "proof_system": "ZK_PROOF_SYSTEM_NOIR_ULTRAHONK_BN254",
+        "scalar_field": "ZK_SCALAR_FIELD_BN254_FR",
+        "process_archetype": "PROCESS_ARCHETYPE_THERMAL_BATCH",
+        "epoch_commitment_id": "9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a",
+        "nullifier_hash_fe": "2ea38c21d6bc6b16efc2625dc1261bb980c798d1abf2a86ed6278a92f60fe7a3",
+        "nullifier_scope": "ZK_NULLIFIER_SCOPE_MILESTONE_OR_FACTORING_SETTLEMENT",
+        "structured_public_inputs": {
+          "blinded_epoch_root_fe": "1635dc5e785feb676cede9a2b7c41ced30eb0920251e93d1a11edd45784dc3a4",
+          "nullifier_hash_fe": "2ea38c21d6bc6b16efc2625dc1261bb980c798d1abf2a86ed6278a92f60fe7a3",
+          "circuit_vk_hash_fe": "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
+          "policy_or_alloy_commitment_fe": "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
+          "process_archetype": "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE",
+          "work_magnitude_tier": "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ",
+          "target_chain_id": 1
+        },
+        "solidity_public_inputs": [
+          "1635dc5e785feb676cede9a2b7c41ced30eb0920251e93d1a11edd45784dc3a4",
+          "2ea38c21d6bc6b16efc2625dc1261bb980c798d1abf2a86ed6278a92f60fe7a3",
+          "03d2526d1a2ef1c3beeb66d00ea6441398aba281dfbf51e5dfd8036383b6e00c",
+          "0ba057e2f9010847274a90a465ce18aa7263b8e40a89ed22fa2a3124447dce8e",
+          "0000000000000000000000000000000000000000000000000000000000000001",
+          "0000000000000000000000000000000000000000000000000000000000000002",
+          "0000000000000000000000000000000000000000000000000000000000000001"
+        ],
+        "verification_key_sha256": "abababababababababababababababababababababababababababababababab",
+        "proof_bytes_hex": "c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4",
+        "target_chain_id": 1,
+        "generated_time": {
+          "observed_unix_ms": 1798156800000,
+          "monotonic_uptime_ms": 86400000,
+          "sync_source": "TIME_SYNC_SOURCE_NTS_RFC8915",
+          "last_authenticated_sync_unix_ms": 1798156795000,
+          "holdover_elapsed_ms": 5000,
+          "oscillator_drift_ppm": 2.0,
+          "time_uncertainty_ms": 4,
+          "settlement_class": "SETTLEMENT_TIME_CLASS_CRITICAL_SETTLEMENT",
+          "configured_max_uncertainty_ms": 250,
+          "replayed_during_offline_catchup": false,
+          "catch_up_decision": "SETTLEMENT_CATCH_UP_DECISION_ACCEPTED_LIVE",
+          "time_authority_cert_digest": "e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1"
+        },
+        "zero_gcode_and_cycle_time_leakage_verified": true,
+        "prover_signature": {
+          "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+          "signer_key_fingerprint": "044a3441b2c53490d2f533e85767ae6c7fa3e0c81410f6df7b0b08ff6aa98faa",
+          "signature_hex": "7b5bcfc25f07e87c05e9cd71a6e783978de7e72ac224526ceeef66e31dccb0da4db48757d0a4edd675634c956fc48385f2a10959a65b475a26fe09f839184e69"
         }
       }
     }

@@ -13,7 +13,21 @@ const require = createRequire(
   process.env.NODE_PATH ? path.join(process.env.NODE_PATH, "_noop.js") : import.meta.url
 );
 const ts = require("typescript");
-const solc = require("solc");
+let compileSolidityStandardJson;
+try {
+  const solc = require("solc");
+  compileSolidityStandardJson = (jsonStr) => solc.compile(jsonStr);
+} catch {
+  const soljson = require("solc/soljson.js");
+  const arity = typeof soljson._solidity_compile === "function" ? soljson._solidity_compile.length : 3;
+  if (arity === 2) {
+    const rawCompile2 = soljson.cwrap("solidity_compile", "string", ["string", "number"]);
+    compileSolidityStandardJson = (jsonStr) => rawCompile2(jsonStr, 0);
+  } else {
+    const rawCompile3 = soljson.cwrap("solidity_compile", "string", ["string", "number", "number"]);
+    compileSolidityStandardJson = (jsonStr) => rawCompile3(jsonStr, 0, 0);
+  }
+}
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -185,7 +199,7 @@ const input = {
   },
 };
 
-const output = JSON.parse(solc.compile(JSON.stringify(input)));
+const output = JSON.parse(compileSolidityStandardJson(JSON.stringify(input)));
 const issues = output.errors || [];
 if (issues.length > 0) {
   for (const err of issues) {

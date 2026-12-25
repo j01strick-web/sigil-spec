@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic Universal Evidence-Graph & Statutory Effectivity Window Vectors (SPEC-10.1 & SPEC-10.2)",
-  "spec_version": "0.6.4",
+  "spec_version": "0.6.5",
   "evidence_graph_bundle": {
     "@context": "https://sigilprotocol.org/schemas/rulepack/evidence_graph.jsonld",
     "type": "EvidenceGraphBundle",

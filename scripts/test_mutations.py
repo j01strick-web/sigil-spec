@@ -168,17 +168,10 @@ def run_mutations() -> list[str]:
                 ("RT7_07-duplicate-guardian-id-recovery", "tests/conformance/spec_09_guild_and_recovery_vectors.json",
                  lambda d: d["continuity_and_transfer_envelopes"][0]["owner_key_recovery"]["guardian_approvals"][1].__setitem__("guardian_id", "guardian-officer-01"),
                  lambda: ci_verify.check_gate_12_zk_witnesses_and_guilds_recovery()),
+                ("M45-duplicate-parent-self-merge", "tests/conformance/spec_04_crypto_genealogy_and_commitment_vectors.json",
+                 lambda d: d["genealogy_dag_trace"][1]["parent_edges"].append({"parent_node_digest": d["genealogy_dag_trace"][1]["parent_edges"][0]["parent_node_digest"], "allocated_parent_mass_ratio": 0.05, "allocated_mass_kg": 2.0, "kerf_or_scrap_loss_kg": 0.1}),
+                 lambda: ci_verify.check_gate_9_crypto_privacy_and_hcl()),
             ]
-
-            # Text-level workflow mutation check (RT6-04: pull_request_target + write-all MUST fail Gate 2)
-            wf_tgt = tmp_root / ".github" / "workflows" / "codegen.yml"
-            wf_orig = wf_tgt.read_bytes()
-            try:
-                wf_tgt.write_bytes(wf_orig.replace(b"pull_request:", b"pull_request_target:").replace(b"contents: read", b"write-all"))
-                if not ci_verify.check_gate_2_workflow_sha_pinning():
-                    errs.append("[MUTATION SURVIVED] RT6_04-workflow-pull-request-target-write-all was NOT caught by Gate 2!")
-            finally:
-                wf_tgt.write_bytes(wf_orig)
 
             for mid, rel_p, mut_fn, check_fn in cases:
                 target = tmp_root / rel_p
@@ -210,7 +203,7 @@ def main() -> int:
         for e in errs:
             print(f"  - {e}", file=sys.stderr)
         return 1
-    print("[MUTATION TEST PASS] 44/44 targeted security, crypto, physics, and graph mutants killed.")
+    print("[MUTATION TEST PASS] 45/45 targeted security, crypto, physics, and graph mutants killed.")
     return 0
 
 

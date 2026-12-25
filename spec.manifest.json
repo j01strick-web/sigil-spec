@@ -1,6 +1,6 @@
 {
   "name": "@sigil-protocol/sigil-spec",
-  "version": "0.6.4",
+  "version": "0.6.5",
   "license": "Apache-2.0",
   "protobuf_package": "sigil.v1",
   "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -165,5 +165,5 @@
     "offline_schema_catalog": "schemas/schema_catalog.json",
     "cryptographic_bill_of_materials": "spec/security/sigil-spec.cbom.json"
   },
-  "phase_gate": "v0.6.4 Red-Team Passes 8\u201310 Hardened (All 21 Findings RT8-01..08, RT9-01..07, RT10-01..06 Closed; SPEC-06 Deferred to Phase 2)"
+  "phase_gate": "v0.6.5 Phase 1 Engineering Freeze \u2014 Red-Team Passes 1\u201312 Complete (RT11-01..04 & RT12-01..04 Closed; SPEC-06 Deferred to Phase 2)"
 }

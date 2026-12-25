@@ -1095,6 +1095,9 @@ def check_gate_9_crypto_privacy_and_hcl() -> list[str]:
         else:
             if not node["parent_edges"]:
                 errs.append(f"[Gate 9 SPEC-04.1] Non-root node {nd} missing parent_edges")
+            pe_digests = [pe["parent_node_digest"] for pe in node["parent_edges"]]
+            if len(pe_digests) != len(set(pe_digests)):
+                errs.append(f"[Gate 9 RT12-01] Duplicate parent_node_digest within single GenealogyDagNode {nd}")
             in_mass = 0.0
             loss_mass = 0.0
             max_p_depth = -1

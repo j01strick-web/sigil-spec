@@ -119,7 +119,10 @@ message CryptographicSignature {
 // Fingerprint derivation rules:
 //   - ECDSA_P256_EIP7951: SHA-256("SIGIL:V1:PK_FP_P256\x00" || 0x04 || p256_qx_be_32 || p256_qy_be_32)
 //   - ED25519:            SHA-256("SIGIL:V1:PK_FP_ED25519\x00" || ed25519_pk_32)
-//   - TPM2_RSAPSS:        SHA-256("SIGIL:V1:PK_FP_RSAPSS\x00" || rsa_spki_der)
+//   - TPM2_RSAPSS:              SHA-256("SIGIL:V1:PK_FP_RSAPSS\x00" || rsa_spki_der)
+//   - ML_DSA_65_FIPS204:        SHA-256("SIGIL:V1:PK_FP_MLDSA65\x00" || pqc_public_key_bytes)
+//   - HYBRID_P256_ML_DSA_65:    SHA-256("SIGIL:V1:PK_FP_HYBRID_P256_MLDSA65\x00" || 0x04 || p256_qx_be_32 || p256_qy_be_32 || pqc_public_key_bytes)
+//   - SLH_DSA_SHA2_128S_FIPS205:SHA-256("SIGIL:V1:PK_FP_SLHDSA128S\x00" || pqc_public_key_bytes)
 message PublicKeyMaterial {
   SignatureScheme scheme = 1;
   // Affine X coordinate (32 bytes big-endian, 0 < qx < p) on secp256r1 for EIP-7951 P256VERIFY.

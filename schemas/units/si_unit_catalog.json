@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Canonical BIPM SI Brochure (9th Ed.) / NIST SP 811 Lossless Conversion Dictionary (GAP-A \u2014 v0.3.0)",
-  "schema_version": "0.6.4",
+  "schema_version": "0.6.5",
   "normative_wire_rule": "WIRE_VALUES_STRICTLY_COHERENT_SI_ONLY",
   "quantities": [
     {

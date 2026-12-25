@@ -2819,6 +2819,8 @@ has_field(obj, field_name) if {{
 
 valid_canonical_signature(sig) if {{
   sig.scheme == "SIGNATURE_SCHEME_ECDSA_P256_EIP7951"
+  is_string(sig.signer_key_fingerprint)
+  is_string(sig.signature_hex)
   regex.match("^[0-9a-f]{{64}}$", sig.signer_key_fingerprint)
   regex.match("^[0-9a-f]{{128}}$", sig.signature_hex)
   r_hex := substring(sig.signature_hex, 0, 64)
@@ -2831,10 +2833,12 @@ valid_canonical_signature(sig) if {{
 
 ed25519_l_order_be_hex := "1000000000000000000000000000000014def9dea2f79cd65812631a5cf5d3ed"
 
-reverse_hex32_bytes(h) := concat("", [substring(h, 62 - (i * 2), 2) | some i in numbers.range(0, 31)])
+reverse_hex32_bytes(h) := concat("", [substring(h, 62 - (i * 2), 2) | is_string(h); count(h) >= 64; some i in numbers.range(0, 31)])
 
 valid_canonical_signature(sig) if {{
   sig.scheme == "SIGNATURE_SCHEME_ED25519"
+  is_string(sig.signer_key_fingerprint)
+  is_string(sig.signature_hex)
   regex.match("^[0-9a-f]{{64}}$", sig.signer_key_fingerprint)
   regex.match("^[0-9a-f]{{128}}$", sig.signature_hex)
   s_le_hex := substring(sig.signature_hex, 64, 64)
@@ -2843,12 +2847,16 @@ valid_canonical_signature(sig) if {{
 
 valid_canonical_signature(sig) if {{
   sig.scheme == "SIGNATURE_SCHEME_TPM2_RSAPSS"
+  is_string(sig.signer_key_fingerprint)
+  is_string(sig.signature_hex)
   regex.match("^[0-9a-f]{{64}}$", sig.signer_key_fingerprint)
   regex.match("^(?:[0-9a-f]{{512}}|[0-9a-f]{{768}}|[0-9a-f]{{1024}})$", sig.signature_hex)
 }}
 
 valid_canonical_signature(sig) if {{
   sig.scheme == "SIGNATURE_SCHEME_ML_DSA_65_FIPS204"
+  is_string(sig.signer_key_fingerprint)
+  is_string(sig.signature_hex)
   regex.match("^[0-9a-f]{{64}}$", sig.signer_key_fingerprint)
   count(sig.signature_hex) == 6618
   regex.match("^[0-9a-f]+$", sig.signature_hex)
@@ -2856,6 +2864,8 @@ valid_canonical_signature(sig) if {{
 
 valid_canonical_signature(sig) if {{
   sig.scheme == "SIGNATURE_SCHEME_HYBRID_P256_ML_DSA_65"
+  is_string(sig.signer_key_fingerprint)
+  is_string(sig.signature_hex)
   regex.match("^[0-9a-f]{{64}}$", sig.signer_key_fingerprint)
   count(sig.signature_hex) == 6746
   regex.match("^[0-9a-f]+$", sig.signature_hex)
@@ -2869,17 +2879,21 @@ valid_canonical_signature(sig) if {{
 
 valid_canonical_signature(sig) if {{
   sig.scheme == "SIGNATURE_SCHEME_SLH_DSA_SHA2_128S_FIPS205"
+  is_string(sig.signer_key_fingerprint)
+  is_string(sig.signature_hex)
   regex.match("^[0-9a-f]{{64}}$", sig.signer_key_fingerprint)
   count(sig.signature_hex) == 15712
   regex.match("^[0-9a-f]+$", sig.signature_hex)
 }}
 
 valid_bn254_fe(fe_hex) if {{
+  is_string(fe_hex)
   regex.match("^[0-9a-f]{{64}}$", fe_hex)
   fe_hex < bn254_modulus_hex
 }}
 
 valid_pallas_fe(fe_hex) if {{
+  is_string(fe_hex)
   regex.match("^[0-9a-f]{{64}}$", fe_hex)
   fe_hex < pallas_modulus_hex
 }}
@@ -2944,6 +2958,7 @@ allow_envelope if {{
 
 valid_header if {{
   input.header.schema_version.major >= 0
+  is_string(input.header.envelope_id)
   regex.match("^[A-Za-z0-9._:-]{{8,128}}$", input.header.envelope_id)
   input.header.monotonic_seq >= 0
   input.header.monotonic_seq <= max_safe_uint64
@@ -2951,10 +2966,13 @@ valid_header if {{
   input.header.observed_unix_ms <= max_safe_uint64
   input.header.time_uncertainty_ms >= 0
   input.header.time_uncertainty_ms <= max_offline_buffer_ms
+  is_string(input.header.prev_envelope_digest)
   regex.match("^[0-9a-f]{{64}}$", input.header.prev_envelope_digest)
+  is_string(input.header.source_asset.asset_urn)
   regex.match("^urn:sigil:[a-z0-9][a-z0-9:._-]{{2,245}}$", input.header.source_asset.asset_urn)
   input.header.source_asset.deployment_mode in valid_deployment_modes
   input.header.source_asset.process_archetype in valid_process_archetypes
+  is_string(input.header.source_asset.hardware_key_fingerprint)
   regex.match("^[0-9a-f]{{64}}$", input.header.source_asset.hardware_key_fingerprint)
 }}
 
@@ -2966,6 +2984,7 @@ blinded_payload_kinds := {{
 
 valid_payload if {{
   input.payload_kind in valid_payload_kinds
+  is_string(input.payload_digest)
   regex.match("^[0-9a-f]{{64}}$", input.payload_digest)
   valid_optional_payload_base64
   valid_optional_traceparent
@@ -3001,6 +3020,7 @@ valid_optional_payload_base64 if {{
 }}
 
 valid_optional_payload_base64 if {{
+  is_string(input.payload_base64)
   regex.match("^(?:[A-Za-z0-9+/]{{4}})*(?:[A-Za-z0-9+/]{{2}}==|[A-Za-z0-9+/]{{3}}=)?$", input.payload_base64)
   crypto.sha256(base64.decode(input.payload_base64)) == input.payload_digest
 }}
@@ -3011,6 +3031,7 @@ valid_optional_traceparent if {{
 
 valid_optional_traceparent if {{
   tp := input.header.w3c_traceparent
+  is_string(tp)
   count(tp) == 55
   regex.match("^00-[0-9a-f]{{32}}-[0-9a-f]{{16}}-[0-9a-f]{{2}}$", tp)
   substring(tp, 3, 32) != "00000000000000000000000000000000"
@@ -3138,6 +3159,7 @@ continuity_oneof_count(p) := count([b |
 
 valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_KEY_RECOVERY_TRANSFER", p) if {{
   continuity_oneof_count(p) == 1
+  p.continuity_kind == "LIFECYCLE_CONTINUITY_KIND_OWNER_M_OF_N_KEY_RECOVERY"
   crypto_primitives.has_field(p, "owner_key_recovery")
   p.owner_key_recovery.operation_id == p.operation_id
   p.owner_key_recovery.target_chain_id == p.target_chain_id
@@ -3146,6 +3168,7 @@ valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_KEY_RECOVERY_TRANSFER", p) if {{
 
 valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_KEY_RECOVERY_TRANSFER", p) if {{
   continuity_oneof_count(p) == 1
+  p.continuity_kind == "LIFECYCLE_CONTINUITY_KIND_DEAD_TPM_HARDWARE_ROTATION"
   crypto_primitives.has_field(p, "dead_tpm_rotation")
   p.dead_tpm_rotation.operation_id == p.operation_id
   p.dead_tpm_rotation.target_chain_id == p.target_chain_id
@@ -3154,6 +3177,7 @@ valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_KEY_RECOVERY_TRANSFER", p) if {{
 
 valid_dispatched_payload("ENVELOPE_PAYLOAD_KIND_KEY_RECOVERY_TRANSFER", p) if {{
   continuity_oneof_count(p) == 1
+  p.continuity_kind == "LIFECYCLE_CONTINUITY_KIND_ASSET_SALE_CARFAX_TRANSFER"
   crypto_primitives.has_field(p, "asset_sale_transfer")
   p.asset_sale_transfer.operation_id == p.operation_id
   p.asset_sale_transfer.target_chain_id == p.target_chain_id
@@ -3266,6 +3290,7 @@ valid_revenue_meter_tag if {{
   input.legal_class == "METER_LEGAL_CLASS_TRADE_APPROVED_REVENUE"
   input.authority != "LEGAL_METROLOGY_AUTHORITY_NONE_OPERATIONAL"
   input.calibration_status == "CALIBRATION_STATUS_VALID"
+  is_string(input.pattern_approval_id)
   count(input.pattern_approval_id) >= 2
   valid_extensible_authority
 }}
@@ -3277,6 +3302,7 @@ valid_extensible_authority if {{
 
 valid_extensible_authority if {{
   input.authority == "LEGAL_METROLOGY_AUTHORITY_EXTENSIBLE_CUSTOM"
+  is_string(input.extensible_authority_code)
   regex.match("^[A-Z]{{2}}_[A-Z0-9_]{{2,32}}$", input.extensible_authority_code)
 }}
 
@@ -3318,6 +3344,9 @@ allow_public_commitment if {{
   input.fixed_padded_leaf_count == bits.lsh(1, input.fixed_tree_depth)
   not crypto_primitives.has_field(input, "real_leaf_count")
   not crypto_primitives.has_field(input, "chaff_leaf_count")
+  is_string(input.blinded_merkle_root)
+  is_string(input.blinded_leaf_count_commitment)
+  is_string(input.prev_epoch_merkle_root)
   regex.match("^[0-9a-f]{{64}}$", input.blinded_merkle_root)
   regex.match("^[0-9a-f]{{64}}$", input.blinded_leaf_count_commitment)
   regex.match("^[0-9a-f]{{64}}$", input.prev_epoch_merkle_root)
@@ -3329,6 +3358,7 @@ default valid_owner_sovereignty := false
 valid_owner_sovereignty if {{
   input.external_vendor_key_escrow_prohibited == true
   valid_quorum_bounds
+  is_string(input.owner_master_key_fingerprint)
   regex.match("^[0-9a-f]{{64}}$", input.owner_master_key_fingerprint)
   input.owner_envelope_signature.signer_key_fingerprint == input.owner_master_key_fingerprint
   crypto_primitives.valid_canonical_signature(input.owner_envelope_signature)
@@ -3378,6 +3408,7 @@ allow_golden_image if {{
   input.vault_ipc_asset.deployment_mode == "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT"
   input.access_posture == "VAULT_BACKUP_ACCESS_POSTURE_STRICT_READ_ONLY_PULL"
   input.retention.zero_part_program_gcode_included == true
+  valid_worm_retention_lock
   input.retention.retain_until_unix_ms > input.captured_time.observed_unix_ms
   input.tpm_binding.tpm_clock_safe == true
   input.tpm_binding.tpm_ak_fingerprint == input.vault_ipc_asset.hardware_key_fingerprint
@@ -3397,6 +3428,8 @@ allow_param_drift_alert if {{
   count(input.diff_hunks) >= 1
   every hunk in input.diff_hunks {{
     is_number(hunk.observed_shannon_entropy_bpb)
+    valid_hunk_slice_inequality(hunk)
+    valid_hunk_changed_length(hunk)
   }}
   input.vault_hardware_signature.signer_key_fingerprint == input.vault_ipc_asset.hardware_key_fingerprint
   crypto_primitives.valid_canonical_signature(input.vault_hardware_signature)
@@ -3409,8 +3442,43 @@ valid_maintenance_authorization if {{
   input.severity != "DRIFT_SEVERITY_INFO_AUTHORIZED_ECN"
 }}
 
+regulated_worm_classes := {{
+  "VAULT_RETENTION_CLASS_REGULATED_WORM_7Y",
+  "VAULT_RETENTION_CLASS_FLIGHT_CRITICAL_WORM_10Y",
+}}
+
+valid_worm_retention_lock if {{
+  not (input.retention.retention_class in regulated_worm_classes)
+}}
+
+valid_worm_retention_lock if {{
+  input.retention.retention_class in regulated_worm_classes
+  input.retention.worm_immutable_lock == true
+}}
+
+valid_hunk_slice_inequality(hunk) if {{
+  not crypto_primitives.has_field(hunk, "baseline_slice_sha256")
+  not crypto_primitives.has_field(hunk, "observed_slice_sha256")
+}}
+
+valid_hunk_slice_inequality(hunk) if {{
+  is_string(hunk.baseline_slice_sha256)
+  is_string(hunk.observed_slice_sha256)
+  hunk.baseline_slice_sha256 != hunk.observed_slice_sha256
+}}
+
+valid_hunk_changed_length(hunk) if {{
+  not crypto_primitives.has_field(hunk, "changed_byte_length")
+}}
+
+valid_hunk_changed_length(hunk) if {{
+  is_number(hunk.changed_byte_length)
+  hunk.changed_byte_length >= 1
+}}
+
 valid_maintenance_authorization if {{
   input.authorized_maintenance_window_active == true
+  is_string(input.fido2_maintenance_approval_digest)
   regex.match("^[0-9a-f]{{64}}$", input.fido2_maintenance_approval_digest)
 }}
 
@@ -3440,6 +3508,8 @@ import data.sigil.v1.crypto_primitives
 allowed_pack_signature_schemes := {{
   "SIGNATURE_SCHEME_ED25519",
   "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+  "SIGNATURE_SCHEME_ML_DSA_65_FIPS204",
+  "SIGNATURE_SCHEME_HYBRID_P256_ML_DSA_65",
 }}
 
 default allow_signed_rulepack := false
@@ -3452,11 +3522,19 @@ allow_signed_rulepack if {{
 }}
 
 pack_currently_in_force if {{
+  is_number(input.eval_unix_ms)
+  input.eval_unix_ms >= 1
+  is_number(input.pack.effectivity_window.effective_from_unix_ms)
+  input.pack.effectivity_window.effective_from_unix_ms >= 1
   input.eval_unix_ms >= input.pack.effectivity_window.effective_from_unix_ms
   input.pack.effectivity_window.effective_until_unix_ms == 0
 }}
 
 pack_currently_in_force if {{
+  is_number(input.eval_unix_ms)
+  input.eval_unix_ms >= 1
+  is_number(input.pack.effectivity_window.effective_from_unix_ms)
+  input.pack.effectivity_window.effective_from_unix_ms >= 1
   input.eval_unix_ms >= input.pack.effectivity_window.effective_from_unix_ms
   input.pack.effectivity_window.effective_until_unix_ms > input.pack.effectivity_window.effective_from_unix_ms
   input.eval_unix_ms < input.pack.effectivity_window.effective_until_unix_ms
@@ -3508,6 +3586,7 @@ allow_public_zk_proof if {{
   count(input.solidity_public_inputs) == 7
   input.solidity_public_inputs[1] == input.nullifier_hash_fe
   valid_active_scalar_field_inputs
+  valid_optional_outer_archetype
   valid_optional_structured_public_inputs
   not leaked_private_witness_key
   crypto_primitives.valid_canonical_signature(input.prover_signature)
@@ -3576,8 +3655,34 @@ valid_optional_structured_public_inputs if {{
   not crypto_primitives.has_field(input, "structured_public_inputs")
 }}
 
+valid_optional_outer_archetype if {{
+  not crypto_primitives.has_field(input, "process_archetype")
+}}
+
+valid_optional_outer_archetype if {{
+  input.solidity_public_inputs[4] == archetype_fe_map[input.process_archetype]
+}}
+
+valid_optional_outer_inner_archetype_match if {{
+  not crypto_primitives.has_field(input, "process_archetype")
+}}
+
+valid_optional_outer_inner_archetype_match if {{
+  input.structured_public_inputs.process_archetype == input.process_archetype
+}}
+
+valid_optional_outer_inner_chain_match if {{
+  not crypto_primitives.has_field(input, "target_chain_id")
+}}
+
+valid_optional_outer_inner_chain_match if {{
+  input.structured_public_inputs.target_chain_id == input.target_chain_id
+}}
+
 valid_optional_structured_public_inputs if {{
   valid_optional_envelope_chain_id
+  valid_optional_outer_inner_archetype_match
+  valid_optional_outer_inner_chain_match
   input.solidity_public_inputs[0] == input.structured_public_inputs.blinded_epoch_root_fe
   input.solidity_public_inputs[1] == input.structured_public_inputs.nullifier_hash_fe
   input.solidity_public_inputs[2] == input.structured_public_inputs.circuit_vk_hash_fe
@@ -3613,6 +3718,7 @@ allow_guild_clearing_bid if {{
   is_string(input.bid_id)
   not regex.match("[0-9a-fA-F]{{8}}-[0-9a-fA-F]{{4}}-7[0-9a-fA-F]{{3}}-[89abAB][0-9a-fA-F]{{3}}-[0-9a-fA-F]{{12}}", input.bid_id)
   input.k_anonymity_cohort.anonymity_set_size_k >= min_k_anonymity
+  is_string(input.k_anonymity_cohort.coarse_region_geohash_prefix)
   regex.match("^[0-9bcdefghjkmnpqrstuvwxyz]{{2,4}}$", input.k_anonymity_cohort.coarse_region_geohash_prefix)
   input.window_latest_completion_unix_ms > input.window_earliest_start_unix_ms
   (input.window_earliest_start_unix_ms % 3600000) == 0
@@ -3726,6 +3832,32 @@ allow_edge_reflex_event if {{
   crypto_primitives.valid_canonical_signature(input.hardware_signature)
   valid_optional_kers_energy
   valid_optional_robot_safety_telemetry
+  valid_optional_utility_interlock
+}}
+
+utility_interlock_triggers := {{
+  "REFLEX_TRIGGER_KIND_COMPRESSED_AIR_DEWPOINT_BREACH",
+  "REFLEX_TRIGGER_KIND_NFPA484_WET_SCRUBBER_HYDROGEN_LOCK",
+}}
+
+valid_optional_utility_interlock if {{
+  not crypto_primitives.has_field(input, "utility_interlock_telemetry")
+  not (input.trigger_kind in utility_interlock_triggers)
+}}
+
+valid_optional_utility_interlock if {{
+  ut := input.utility_interlock_telemetry
+  is_number(ut.observed_pressure_dewpoint_k)
+  ut.observed_pressure_dewpoint_k >= 150.0
+  ut.observed_pressure_dewpoint_k <= 400.0
+  is_number(ut.iso8573_water_purity_class)
+  ut.iso8573_water_purity_class >= 1
+  ut.iso8573_water_purity_class <= 9
+  is_number(ut.wet_scrubber_airflow_m3_per_s)
+  ut.wet_scrubber_airflow_m3_per_s >= 0.0
+  is_number(ut.hydrogen_lel_fraction)
+  ut.hydrogen_lel_fraction >= 0.0
+  ut.hydrogen_lel_fraction <= 1.0
 }}
 
 valid_optional_kers_energy if {{
@@ -3742,6 +3874,7 @@ robot_failsafe_responses := {{
   "PHYSICAL_ACTUATION_RESPONSE_SAFE_TORQUE_OFF_STO",
   "PHYSICAL_ACTUATION_RESPONSE_SAFETY_LIMITED_SPEED_SLS",
   "PHYSICAL_ACTUATION_RESPONSE_ZERO_ENERGY_POSE_COLLAPSE",
+  "PHYSICAL_ACTUATION_RESPONSE_CONTROLLED_NORMAL_STOP",
 }}
 
 valid_optional_robot_safety_telemetry if {{
@@ -3863,6 +3996,7 @@ valid_optional_webauthn_aal3_flags if {{
 }}
 
 valid_optional_webauthn_aal3_flags if {{
+  is_string(input.authenticator_data_hex)
   count(input.authenticator_data_hex) >= 74
   regex.match("^[0-9a-f]+$", input.authenticator_data_hex)
   regex.match("^[02468ace][57]$", substring(input.authenticator_data_hex, 64, 2))
@@ -3934,7 +4068,33 @@ default allow_genealogy_node := false
 allow_genealogy_node if {{
   input.output_mass_kg >= 0
   crypto_primitives.valid_canonical_signature(input.node_signature)
+  valid_optional_distinct_parents
+  valid_optional_lot_merge_arity
   valid_optional_osp_time_order
+}}
+
+valid_optional_distinct_parents if {{
+  not crypto_primitives.has_field(input, "parent_edges")
+}}
+
+valid_optional_distinct_parents if {{
+  is_array(input.parent_edges)
+  unique_parents := {{pe.parent_node_digest | some pe in input.parent_edges}}
+  count(unique_parents) == count(input.parent_edges)
+}}
+
+valid_optional_lot_merge_arity if {{
+  not crypto_primitives.has_field(input, "node_kind")
+}}
+
+valid_optional_lot_merge_arity if {{
+  input.node_kind != "GENEALOGY_NODE_KIND_LOT_MERGE_ASSEMBLY"
+}}
+
+valid_optional_lot_merge_arity if {{
+  input.node_kind == "GENEALOGY_NODE_KIND_LOT_MERGE_ASSEMBLY"
+  is_array(input.parent_edges)
+  count(input.parent_edges) >= 2
 }}
 
 valid_optional_osp_time_order if {{
@@ -4356,6 +4516,55 @@ test_zk_guild_and_ecosystem_guards if {{
       "signer_key_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "signature_hex": canon_low_s_sig.signature_hex,
     }},
+  }}
+  # RT11-02: Non-string fields MUST evaluate cleanly to false under --strict-builtin-errors
+  not crypto_primitives.valid_canonical_signature({{
+    "scheme": "SIGNATURE_SCHEME_ECDSA_P256_EIP7951",
+    "signer_key_fingerprint": 12345,
+    "signature_hex": false,
+  }})
+  # RT11-03: NFPA 660 wet-scrubber H2 lock without utility_interlock_telemetry MUST be rejected
+  not safety_hitl_and_ota_guard.allow_edge_reflex_event with input as {{
+    "behind_certified_physical_safety_relays": true,
+    "sense_to_actuate_latency_s": 0.002,
+    "configured_latency_budget_s": 0.005,
+    "observed_threshold_ratio": 1.2,
+    "trigger_kind": "REFLEX_TRIGGER_KIND_NFPA484_WET_SCRUBBER_HYDROGEN_LOCK",
+    "actuation_response": "PHYSICAL_ACTUATION_RESPONSE_HARD_BLOCK_CYCLE_START",
+    "vault_or_cell_asset": {{"hardware_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}},
+    "hardware_signature": canon_low_s_sig,
+  }}
+  # RT12-01: LOT_MERGE_ASSEMBLY duplicate parent_node_digest self-merge MUST be rejected
+  not safety_hitl_and_ota_guard.allow_genealogy_node with input as {{
+    "node_kind": "GENEALOGY_NODE_KIND_LOT_MERGE_ASSEMBLY",
+    "output_mass_kg": 20.0,
+    "parent_edges": [
+      {{"parent_node_digest": "1111111111111111111111111111111111111111111111111111111111111111"}},
+      {{"parent_node_digest": "1111111111111111111111111111111111111111111111111111111111111111"}},
+    ],
+    "node_signature": canon_low_s_sig,
+  }}
+  # RT12-02: Outer process_archetype split-brain vs solidity_public_inputs[4] MUST be rejected
+  not zk_witness_privacy_guard.allow_public_zk_proof with input as {{
+    "proof_id": "zk-arch-split-brain",
+    "process_archetype": "PROCESS_ARCHETYPE_THERMAL_BATCH",
+    "scalar_field": "ZK_SCALAR_FIELD_BN254_FR",
+    "zero_gcode_and_cycle_time_leakage_verified": true,
+    "nullifier_hash_fe": "0000000000000000000000000000000000000000000000000000000000000002",
+    "solidity_public_inputs": ["0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000002", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001"],
+    "prover_signature": canon_low_s_sig,
+  }}
+  # RT12-03: Zero-diff hunk (baseline_slice_sha256 == observed_slice_sha256) MUST be rejected
+  not vault_drift_guard.allow_param_drift_alert with input as {{
+    "vault_ipc_asset": {{"deployment_mode": "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT", "hardware_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}},
+    "baseline_tree_merkle_root": "1111111111111111111111111111111111111111111111111111111111111111",
+    "observed_tree_merkle_root": "2222222222222222222222222222222222222222222222222222222222222222",
+    "total_mutated_bytes": 1,
+    "authorized_maintenance_window_active": false,
+    "severity": "DRIFT_SEVERITY_HIGH_QUALITY_METROLOGY_HOLD",
+    "recommended_containment": "VAULT_CONTAINMENT_ACTION_BLOCK_NEXT_CYCLE_START",
+    "diff_hunks": [{{"observed_shannon_entropy_bpb": 1.0, "changed_byte_length": 1, "baseline_slice_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "observed_slice_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}],
+    "vault_hardware_signature": canon_low_s_sig,
   }}
 }}
 """
