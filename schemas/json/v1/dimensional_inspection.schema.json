@@ -140,6 +140,19 @@
           },
           "qif_characteristic_qpid_commitment": {
             "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+          },
+          "key_characteristic_as9103": {
+            "type": "boolean"
+          },
+          "lot_observed_cpk": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 100.0
+          },
+          "lot_sample_size_n": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000
           }
         },
         "allOf": [
@@ -173,7 +186,15 @@
       "enum": [
         "METROLOGY_DATA_FORMAT_ISO23952_QIF_3_0",
         "METROLOGY_DATA_FORMAT_ISO22093_DMIS",
-        "METROLOGY_DATA_FORMAT_VENDOR_TABULAR_CSV"
+        "METROLOGY_DATA_FORMAT_VENDOR_TABULAR_CSV",
+        "METROLOGY_DATA_FORMAT_ISO10303_242_STEP_AP242_ED4"
+      ]
+    },
+    "gdt_tolerancing_principle": {
+      "type": "string",
+      "enum": [
+        "GDT_TOLERANCING_PRINCIPLE_ASME_Y14_5_ENVELOPE_DEFAULT",
+        "GDT_TOLERANCING_PRINCIPLE_ISO_8015_GPS_INDEPENDENCY_DEFAULT"
       ]
     }
   },

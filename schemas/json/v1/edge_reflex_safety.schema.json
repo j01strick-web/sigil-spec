@@ -46,7 +46,8 @@
         "REFLEX_TRIGGER_KIND_COMPRESSED_AIR_DEWPOINT_BREACH",
         "REFLEX_TRIGGER_KIND_NFPA484_WET_SCRUBBER_HYDROGEN_LOCK",
         "REFLEX_TRIGGER_KIND_ROBOT_SSM_SLS_OR_STO_ZONE_BREACH",
-        "REFLEX_TRIGGER_KIND_HUMANOID_ZERO_ENERGY_POSE_COLLAPSE"
+        "REFLEX_TRIGGER_KIND_HUMANOID_ZERO_ENERGY_POSE_COLLAPSE",
+        "REFLEX_TRIGGER_KIND_PRESS_STOP_TIME_BRAKE_DRIFT"
       ]
     },
     "actuation_response": {
@@ -58,7 +59,8 @@
         "PHYSICAL_ACTUATION_RESPONSE_TPM_KEY_ZEROIZE_AND_CRL",
         "PHYSICAL_ACTUATION_RESPONSE_SAFETY_LIMITED_SPEED_SLS",
         "PHYSICAL_ACTUATION_RESPONSE_SAFE_TORQUE_OFF_STO",
-        "PHYSICAL_ACTUATION_RESPONSE_ZERO_ENERGY_POSE_COLLAPSE"
+        "PHYSICAL_ACTUATION_RESPONSE_ZERO_ENERGY_POSE_COLLAPSE",
+        "PHYSICAL_ACTUATION_RESPONSE_CONTROLLED_NORMAL_STOP"
       ]
     },
     "sense_to_actuate_latency_s": {
@@ -159,11 +161,49 @@
         },
         "cip_safety_or_profisafe_black_channel_healthy": {
           "type": "boolean"
+        },
+        "single_control_authority_verified": {
+          "type": "boolean"
+        },
+        "manual_safeguard_reset_required": {
+          "type": "boolean"
         }
       }
     },
     "hardware_signature": {
       "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+    },
+    "utility_interlock_telemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observed_pressure_dewpoint_k",
+        "iso8573_water_purity_class",
+        "wet_scrubber_airflow_m3_per_s",
+        "hydrogen_lel_fraction"
+      ],
+      "properties": {
+        "observed_pressure_dewpoint_k": {
+          "type": "number",
+          "minimum": 150.0,
+          "maximum": 400.0
+        },
+        "iso8573_water_purity_class": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9
+        },
+        "wet_scrubber_airflow_m3_per_s": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1000.0
+        },
+        "hydrogen_lel_fraction": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 1.0
+        }
+      }
     }
   },
   "allOf": [

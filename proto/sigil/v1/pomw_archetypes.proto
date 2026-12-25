@@ -103,6 +103,26 @@ message ThreePhaseElectricalFrame {
   double nonfundamental_distortion_power_va = 14;
 }
 
+// ISO 20816-1/-3 broadband vibration severity evaluation zone (Criterion I — BP-26).
+enum Iso20816EvaluationZone {
+  ISO20816_EVALUATION_ZONE_UNSPECIFIED = 0;
+  // Zone A: Newly commissioned machine baseline.
+  ISO20816_EVALUATION_ZONE_ZONE_A_NEW_COMMISSION = 1;
+  // Zone B: Unrestricted long-term industrial operation.
+  ISO20816_EVALUATION_ZONE_ZONE_B_UNRESTRICTED_OPERATION = 2;
+  // Zone C: Restricted operation; schedule remedial maintenance.
+  ISO20816_EVALUATION_ZONE_ZONE_C_RESTRICTED_REMEDIAL_PLAN = 3;
+  // Zone D: Severe vibration sufficient to cause bearing or spindle damage.
+  ISO20816_EVALUATION_ZONE_ZONE_D_DAMAGE_SEVERITY = 4;
+}
+
+// ISO 20816-3 machine foundation / mounting support stiffness class (BP-26).
+enum Iso20816SupportClass {
+  ISO20816_SUPPORT_CLASS_UNSPECIFIED = 0;
+  ISO20816_SUPPORT_CLASS_RIGID = 1;
+  ISO20816_SUPPORT_CLASS_FLEXIBLE = 2;
+}
+
 // Tri-axial mechanical vibration and chassis thermal baseline in coherent SI units.
 message MechanicalVibrationFrame {
   // Tri-axial RMS vibration acceleration in metres per second squared (m/s^2).
@@ -115,6 +135,14 @@ message MechanicalVibrationFrame {
   double peak_dominant_freq_hz = 5;
   // Sensor mounting surface thermodynamic temperature in kelvin (K).
   double chassis_temp_k = 6;
+  // Optional ISO 20816-1/-3 Criterion I vibration severity evaluation zone (BP-26).
+  Iso20816EvaluationZone iso20816_evaluation_zone = 7;
+  // Optional ISO 20816-3 foundation support stiffness class (BP-26).
+  Iso20816SupportClass iso20816_support_class = 8;
+  // Optional indicator confirming steady-state rated load vs. transient run-up/run-down (BP-26).
+  bool steady_state_rated_load = 9;
+  // Optional dimensionless impulsive acceleration crest factor (peak / RMS >= 1.0 — BP-26).
+  double acceleration_crest_factor_ratio = 10;
 }
 
 // Archetype 1: Rotary / Subtractive equipment (CNC mills, lathes, 5-axis centers, grinders).
@@ -135,6 +163,10 @@ message RotarySubtractiveMetrics {
   double coolant_flow_m3_per_s = 7;
   // Coolant sump thermodynamic temperature in kelvin (K).
   double coolant_temp_k = 8;
+  // Optional salted SHA-256 commitment over ISO 13399 presetter-measured cutting-tool assembly (BP-44).
+  Sha256Digest blinded_iso13399_tool_assembly_commitment = 9;
+  // Optional measured tool-wear offset delta in coherent SI metres (m) (BP-44).
+  double tool_wear_offset_delta_m = 10;
 }
 
 // Archetype 2: Thermal / Batch equipment (heat-treat furnaces, ovens, autoclaves, AMS 2750 pyrometry).
@@ -179,6 +211,10 @@ message ArcDepositionMetrics {
   double pulse_frequency_hz = 7;
   // Dimensionless arc-on or beam-gate duty cycle ratio in [0.0, 1.0].
   double duty_cycle_ratio = 8;
+  // Optional ISO 17662 annual welding power-source / wire-feed / gas-flow validation expiry in Unix epoch ms (BP-25).
+  uint64 iso17662_validation_expiry_unix_ms = 9;
+  // Optional ISO 4063 numeric welding process code (e.g., 135 GMAW, 141 GTAW, 52 laser — BP-25).
+  uint32 iso4063_welding_process_code = 10;
 }
 
 // Archetype 4: Cyclic / Mechanical equipment (stamping presses, press brakes, cranes, hydraulic rigs).
@@ -195,6 +231,10 @@ message CyclicMechanicalMetrics {
   double hydraulic_manifold_pressure_pa = 5;
   // Monotonic count of completed mechanical strokes in the current job run.
   uint64 completed_cycle_count = 6;
+  // Optional EN ISO 13855:2024 measured mechanical press stopping time T in coherent SI seconds (s) (BP-65).
+  double measured_stop_time_t_s = 7;
+  // Optional EN ISO 13855:2024 rated maximum safeguard stopping-time ceiling in coherent SI seconds (s) (BP-65).
+  double iso13855_rated_max_stop_time_t_s = 8;
 }
 
 // Canonical Layer 0 Proof of Mechanical Work (PoMW) SI-unit telemetry frame (SPEC-02.1).
@@ -217,4 +257,6 @@ message PomwTelemetryFrame {
     ArcDepositionMetrics arc_deposition = 12;
     CyclicMechanicalMetrics cyclic_mechanical = 13;
   }
+  // Optional ISO 14955 peripheral/auxiliary baseload power measured in IDLE_READY in coherent SI watts (W) (BP-61).
+  double iso14955_auxiliary_baseload_power_w = 14;
 }

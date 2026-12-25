@@ -33,7 +33,9 @@
         "METER_ACCURACY_TIER_IEC_CLASS_1_0",
         "METER_ACCURACY_TIER_IEC_CLASS_2_0",
         "METER_ACCURACY_TIER_ANSI_CLASS_0_2",
-        "METER_ACCURACY_TIER_ANSI_CLASS_0_5"
+        "METER_ACCURACY_TIER_ANSI_CLASS_0_5",
+        "METER_ACCURACY_TIER_IEC61557_12_PMD_CLASS_0_2",
+        "METER_ACCURACY_TIER_IEC61557_12_PMD_CLASS_0_5"
       ]
     },
     "CalibrationStatus": {
@@ -81,6 +83,26 @@
         },
         "dimensional_uncertainty": {
           "$ref": "#/$defs/DimensionalUncertaintyEnvelope"
+        },
+        "ptb_dcc_xml_sha256": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "dcc_schema_version": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$"
+        },
+        "iso17025_accreditation_body_and_lab_id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128
+        },
+        "oiml_d31_legally_relevant_sw_digest": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "oiml_d31_audit_trail_sealed": {
+          "type": "boolean"
         }
       },
       "allOf": [
@@ -178,6 +200,19 @@
         },
         "calibration_certificate_digest": {
           "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "uncertainty_method": {
+          "$ref": "#/$defs/CmmUncertaintyMethod"
+        },
+        "e0_mpe_base_m": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 0.1
+        },
+        "e0_mpe_length_divisor_k": {
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 1000000000.0
         }
       }
     },
@@ -253,6 +288,14 @@
           "maximum": 4096
         }
       }
+    },
+    "CmmUncertaintyMethod": {
+      "type": "string",
+      "enum": [
+        "CMM_UNCERTAINTY_METHOD_ISO15530_3_CALIBRATED_WORKPIECE",
+        "CMM_UNCERTAINTY_METHOD_VIRTUAL_CMM_MONTE_CARLO",
+        "CMM_UNCERTAINTY_METHOD_GUM_ANALYTICAL_BUDGET"
+      ]
     }
   },
   "oneOf": [

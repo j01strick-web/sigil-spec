@@ -109,7 +109,9 @@
               "CONTROLLER_ARTIFACT_CATEGORY_PMC_PLC_LADDER_LOGIC",
               "CONTROLLER_ARTIFACT_CATEGORY_SAFETY_INTERLOCK_CHECKSUMS",
               "CONTROLLER_ARTIFACT_CATEGORY_TOOL_OFFSET_GEOMETRY_TABLE",
-              "CONTROLLER_ARTIFACT_CATEGORY_NETWORK_FIREWALL_CONFIG"
+              "CONTROLLER_ARTIFACT_CATEGORY_NETWORK_FIREWALL_CONFIG",
+              "CONTROLLER_ARTIFACT_CATEGORY_IEC61131_10_PLCOPEN_XML",
+              "CONTROLLER_ARTIFACT_CATEGORY_SAFETY_PLC_FSIGNATURE_PROGRAM"
             ]
           },
           "size_bytes": {
@@ -178,6 +180,17 @@
         },
         "zero_part_program_gcode_included": {
           "const": true
+        },
+        "worm_enforcement_mechanism": {
+          "type": "string",
+          "enum": [
+            "WORM_ENFORCEMENT_MECHANISM_NVME_WRITE_PROTECT",
+            "WORM_ENFORCEMENT_MECHANISM_OBJECT_LOCK_COMPLIANCE",
+            "WORM_ENFORCEMENT_MECHANISM_CRYPTO_AUDIT_TRAIL_17A4F"
+          ]
+        },
+        "legal_hold_active": {
+          "type": "boolean"
         }
       },
       "allOf": [

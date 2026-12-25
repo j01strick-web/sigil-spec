@@ -102,6 +102,8 @@ message AssetIdentifier {
   Sha256Digest hardware_key_fingerprint = 5;
   // Exact pinned sigil-hcl profile identifier (e.g., "hcl:meter:schneider-iem3255:v1").
   string hcl_profile_id = 6;
+  // Optional IEC 63278-1 / IDTA Asset Administration Shell (AAS v3.1) globalAssetId IRI (BP-16).
+  string iec63278_global_asset_id = 7;
 }
 
 // Detached cryptographic signature binding an envelope, snapshot, or rulepack manifest.

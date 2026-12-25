@@ -56,6 +56,7 @@ regions:
       - "EN_61010_1"
       - "EN_61326_1"
       - "UKCA"
+      - "UK_PSTI_ETSI_EN_303_645"
     legal_metrology_authorities:
       - "LEGAL_METROLOGY_AUTHORITY_EU_MID"
       - "LEGAL_METROLOGY_AUTHORITY_OIML_R46"
@@ -120,6 +121,7 @@ regions:
       - "BIS"
       - "WPC_ETA"
       - "TEC_MTCTE"
+      - "NCCS_ITSAR"
     legal_metrology_authorities:
       - "LEGAL_METROLOGY_AUTHORITY_OIML_R46"
   - region_code: "BR"
@@ -139,5 +141,6 @@ regions:
     mandatory_rf_and_safety_marks:
       - "ANATEL"
       - "INMETRO"
+      - "ANATEL_ACT_77_2436_CYBER"
     legal_metrology_authorities:
       - "LEGAL_METROLOGY_AUTHORITY_EXTENSIBLE_CUSTOM"

@@ -37,12 +37,14 @@ enum ReflexTriggerKind {
   REFLEX_TRIGGER_KIND_DC_BUS_KERS_BLACKOUT_RETRACT = 7;
   // ISO 8573-1 compressed-air dew-point (> 253.15 K) moisture spike threatening air-bearing spindle.
   REFLEX_TRIGGER_KIND_COMPRESSED_AIR_DEWPOINT_BREACH = 8;
-  // NFPA 484 Class D reactive-metal (Ti/Mg/Al) wet-scrubber airflow drop or hydrogen >= 1.0% LEL alarm.
+  // NFPA 660:2025 (superseding standalone NFPA 484) Class D reactive-metal wet-scrubber airflow drop or H2 >= 1.0% LEL (BP-39).
   REFLEX_TRIGGER_KIND_NFPA484_WET_SCRUBBER_HYDROGEN_LOCK = 9;
   // ISO 10218-1/2:2025 collaborative robot Speed & Separation Monitoring (SSM) protective zone breach.
   REFLEX_TRIGGER_KIND_ROBOT_SSM_SLS_OR_STO_ZONE_BREACH = 10;
   // ISO/CD 25785-1 (Committee Draft) bipedal humanoid loss-of-balance triggering Zero-Energy Pose Collapse inside STO ring.
   REFLEX_TRIGGER_KIND_HUMANOID_ZERO_ENERGY_POSE_COLLAPSE = 11;
+  // EN ISO 13855:2024 / ISO 16092 mechanical press stopping-time brake/clutch drift breach (BP-65).
+  REFLEX_TRIGGER_KIND_PRESS_STOP_TIME_BRAKE_DRIFT = 12;
 }
 
 // Deterministic physical equipment-protection actuation executed by the edge runtime.
@@ -55,6 +57,8 @@ enum PhysicalActuationResponse {
   PHYSICAL_ACTUATION_RESPONSE_SAFETY_LIMITED_SPEED_SLS = 5;
   PHYSICAL_ACTUATION_RESPONSE_SAFE_TORQUE_OFF_STO = 6;
   PHYSICAL_ACTUATION_RESPONSE_ZERO_ENERGY_POSE_COLLAPSE = 7;
+  // ISO 10218-1:2025 controlled normal stop bringing robot cell to a defined safe state (BP-03).
+  PHYSICAL_ACTUATION_RESPONSE_CONTROLLED_NORMAL_STOP = 8;
 }
 
 // Kinetic Energy Recovery System (KERS) super-capacitor blackout Z-retract physics record in coherent SI units.
@@ -85,6 +89,22 @@ message RobotSafetySeparationTelemetry {
   double humanoid_com_height_after_m = 5;
   // Confirms CIP Safety / PROFIsafe black-channel safety PLC heartbeat integrity.
   bool cip_safety_or_profisafe_black_channel_healthy = 6;
+  // Confirms ISO 10218-1:2025 single active control authority invariant (BP-03).
+  bool single_control_authority_verified = 7;
+  // Confirms ISO 10218-1/-2:2025 fault acknowledgement + separate manual safeguard reset required (BP-03).
+  bool manual_safeguard_reset_required = 8;
+}
+
+// Stack-only compressed-air purity (ISO 8573-1) & reactive-metal dust/H2 (NFPA 660:2025) interlock telemetry (BP-39).
+message ProcessUtilityInterlockTelemetry {
+  // Observed compressed-air pressure dewpoint in coherent SI kelvin (K), e.g., 233.15 K (-40 deg C Class 2).
+  double observed_pressure_dewpoint_k = 1;
+  // ISO 8573-1:2010 water purity class (1..9; Class 2 <= 233.15 K, Class 3 <= 253.15 K).
+  uint32 iso8573_water_purity_class = 2;
+  // NFPA 660:2025 wet-scrubber volumetric exhaust airflow in coherent SI cubic metres per second (m^3/s).
+  double wet_scrubber_airflow_m3_per_s = 3;
+  // Observed hydrogen Lower Explosive Limit (LEL) fraction in [0.0, 1.0] (alarm >= 0.01 = 1% LEL).
+  double hydrogen_lel_fraction = 4;
 }
 
 // Signed black-box crash containment & hardware safety reflex record (payload_kind = 12).
@@ -108,4 +128,6 @@ message EdgeReflexInterrupt {
   KersBlackoutTelemetry kers_telemetry = 12;
   RobotSafetySeparationTelemetry robot_safety_telemetry = 13;
   CryptographicSignature hardware_signature = 14;
+  // Optional ISO 8573-1 compressed-air / NFPA 660:2025 wet-scrubber utility interlock telemetry (BP-39).
+  ProcessUtilityInterlockTelemetry utility_interlock_telemetry = 15;
 }

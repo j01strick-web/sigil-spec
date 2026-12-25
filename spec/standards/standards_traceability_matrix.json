@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Machine-Verified External Standards Traceability Registry (STD-10 \u2014 v0.3.1)",
-  "spec_version": "0.6.0",
+  "spec_version": "0.6.1",
   "standards": [
     {
       "standard_id": "ISO/IEC 80000 & BIPM SI (9th Ed.)",
@@ -69,9 +69,9 @@
       "verification_gate": "Gate 13"
     },
     {
-      "standard_id": "ANSI/MTC1.4 MTConnect v2.x",
+      "standard_id": "ANSI/MTC1.4 MTConnect v2.5 / v2.6 (2026)",
       "organization": "MTConnect Institute",
-      "title": "Manufacturing Equipment Semantic Data Stream Dictionary",
+      "title": "Machine Tool Data Streaming, Agent instanceId & Sequence Continuity",
       "domain": "Telemetry Bridge",
       "enforcing_artifacts": [
         "proto/sigil/v1/telemetry_bridge.proto",
@@ -190,9 +190,9 @@
       "verification_gate": "Gate 9"
     },
     {
-      "standard_id": "IETF RFC 8915 & IEEE 1588v2",
+      "standard_id": "IETF RFC 8915 & IEEE 1588-2019 (PTPv2.1)",
       "organization": "IETF / IEEE",
-      "title": "Network Time Security (NTS) for NTP & Precision Time Protocol (PTP)",
+      "title": "Network Time Security, Authenticated PTP TLV & Anti-Leap-Smear SI Discipline",
       "domain": "Metrology & Time",
       "enforcing_artifacts": [
         "proto/sigil/v1/epoch_time.proto",
@@ -467,6 +467,162 @@
         "schemas/rulepack/sigil-pack.schema.json"
       ],
       "verification_gate": "Gate 11"
+    },
+    {
+      "standard_id": "IEC 63278-1:2023 (IDTA AAS v3.1) & IEC 61360",
+      "organization": "IEC / IDTA",
+      "title": "Asset Administration Shell globalAssetId & Semantic Dictionary IRDIs",
+      "domain": "Contract Spine & Digital Twins",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/common.proto",
+        "proto/sigil/v1/telemetry_bridge.proto"
+      ],
+      "verification_gate": "Gate 13"
+    },
+    {
+      "standard_id": "PTB DCC v3.3+ & ISO/IEC 17025",
+      "organization": "PTB / ISO / IEC",
+      "title": "Machine-Readable SI Digital Calibration Certificates & Accredited Lab IDs",
+      "domain": "Metrology & Calibration",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/metrology.proto",
+        "schemas/json/v1/metrology.schema.json"
+      ],
+      "verification_gate": "Gate 8"
+    },
+    {
+      "standard_id": "Regulation (EU) 2023/1230 (Machinery)",
+      "organization": "European Union",
+      "title": "Annex III Safety-Related Software Corruption Protection & Intervention Logging",
+      "domain": "Mode-B Vault & Safety",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/param_drift_alert.proto",
+        "HCL_POLICY.md"
+      ],
+      "verification_gate": "Gate 11"
+    },
+    {
+      "standard_id": "ISO 17662:2016 & ISO 4063",
+      "organization": "ISO",
+      "title": "Welding Equipment Calibration/Validation Expiry & Welding Process Taxonomy",
+      "domain": "PoMW Physics (Arc/Deposition)",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/pomw_archetypes.proto",
+        "schemas/json/v1/pomw_archetypes.schema.json"
+      ],
+      "verification_gate": "Gate 8"
+    },
+    {
+      "standard_id": "ISO 20816-1 & ISO 20816-3",
+      "organization": "ISO",
+      "title": "Dual-Criterion Machine Vibration Severity Zones (A-D) & Support Classes",
+      "domain": "PoMW Physics & Condition Monitoring",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/pomw_archetypes.proto",
+        "schemas/json/v1/pomw_archetypes.schema.json"
+      ],
+      "verification_gate": "Gate 8"
+    },
+    {
+      "standard_id": "IEC 61557-12, IEC 61000-4-30 & ISO 50001",
+      "organization": "IEC / ISO",
+      "title": "Operational Sub-Meter PMD Accuracy Classes & Power-Quality Monitoring Tiers",
+      "domain": "Metrology & HCL",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/metrology.proto",
+        "hcl/schema/meter.json"
+      ],
+      "verification_gate": "Gate 9"
+    },
+    {
+      "standard_id": "ISO 10360-2/-5 & ISO 15530-3",
+      "organization": "ISO",
+      "title": "CMM Volumetric Length MPE (E0,MPE) & Task-Specific U95 Uncertainty Methods",
+      "domain": "Dimensional Metrology",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/metrology.proto",
+        "schemas/json/v1/metrology.schema.json"
+      ],
+      "verification_gate": "Gate 8"
+    },
+    {
+      "standard_id": "NFPA 660:2025 & ISO 8573-1:2010",
+      "organization": "NFPA / ISO",
+      "title": "Combustible Reactive-Metal Dust/H2 Interlocks & Compressed-Air Purity Classes",
+      "domain": "Edge Safety & Utilities",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/edge_reflex_safety.proto",
+        "schemas/json/v1/edge_reflex_safety.schema.json"
+      ],
+      "verification_gate": "Gate 13"
+    },
+    {
+      "standard_id": "ISO 13399",
+      "organization": "ISO",
+      "title": "Cutting Tool Assembly Digital Representation & Presetter Wear Offset Delta",
+      "domain": "PoMW Physics (Rotary/Subtractive)",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/pomw_archetypes.proto",
+        "schemas/json/v1/pomw_archetypes.schema.json"
+      ],
+      "verification_gate": "Gate 8"
+    },
+    {
+      "standard_id": "SAE AS9103 & ISO 22514-2",
+      "organization": "SAE International / ISO",
+      "title": "Key Characteristic Variation Management & Lot Process Capability (Cpk)",
+      "domain": "Dimensional Metrology & Quality",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/dimensional_inspection.proto",
+        "schemas/json/v1/dimensional_inspection.schema.json"
+      ],
+      "verification_gate": "Gate 13"
+    },
+    {
+      "standard_id": "OIML D 31:2023 & Regional IoT Cyber Marks",
+      "organization": "OIML / NCCS / UK / ANATEL",
+      "title": "Software-Controlled Legal Metrology (LR SW/Audit Seal) & ITSAR/PSTI/Act 77",
+      "domain": "Metrology & Global HCL",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/metrology.proto",
+        "hcl/schema/meter.json",
+        "hcl/regions.yaml"
+      ],
+      "verification_gate": "Gate 9"
+    },
+    {
+      "standard_id": "IEC 61131-10:2019 (PLCopen) & SEC Rule 17a-4(f)",
+      "organization": "IEC / SEC",
+      "title": "Vendor-Neutral PLC XML Exports, Safety-PLC F-Signature & WORM Enforcement Modes",
+      "domain": "Mode-B Vault & Retention",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/vault_golden_image.proto",
+        "schemas/json/v1/vault_golden_image.schema.json"
+      ],
+      "verification_gate": "Gate 11"
+    },
+    {
+      "standard_id": "ISO/IEC 20237:2023 (Sparkplug 3.0), CIP & PROFINET",
+      "organization": "ISO / Eclipse / ODVA / PI",
+      "title": "Stateful IIoT MQTT Sparkplug 3.0, EtherNet/IP & PROFINET IO Protocol Bridges",
+      "domain": "Telemetry Bridge",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/telemetry_bridge.proto",
+        "schemas/json/v1/telemetry_bridge.schema.json"
+      ],
+      "verification_gate": "Gate 13"
+    },
+    {
+      "standard_id": "ISO 14955, ISO 10303-242:2025 & EN ISO 13855:2024",
+      "organization": "ISO / CEN",
+      "title": "Machine-Tool Baseload Energy, STEP AP242 Ed. 4 / ISO GPS & Press Stop-Time Drift",
+      "domain": "PoMW Physics, CMM & Press Safety",
+      "enforcing_artifacts": [
+        "proto/sigil/v1/pomw_archetypes.proto",
+        "proto/sigil/v1/dimensional_inspection.proto",
+        "proto/sigil/v1/edge_reflex_safety.proto"
+      ],
+      "verification_gate": "Gate 13"
     }
   ]
 }

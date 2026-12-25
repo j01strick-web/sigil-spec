@@ -100,13 +100,23 @@
             "METER_ACCURACY_TIER_IEC_CLASS_0_5S",
             "METER_ACCURACY_TIER_IEC_CLASS_1_0",
             "METER_ACCURACY_TIER_ANSI_CLASS_0_2",
-            "METER_ACCURACY_TIER_ANSI_CLASS_0_5"
+            "METER_ACCURACY_TIER_ANSI_CLASS_0_5",
+            "METER_ACCURACY_TIER_IEC61557_12_PMD_CLASS_0_2",
+            "METER_ACCURACY_TIER_IEC61557_12_PMD_CLASS_0_5"
           ]
         },
         "harmonic_order_capability_max": {
           "type": "integer",
           "minimum": 15,
           "maximum": 63
+        },
+        "iec61000_4_30_pq_class": {
+          "type": "string",
+          "enum": [
+            "CLASS_A",
+            "CLASS_S",
+            "OPERATIONAL"
+          ]
         }
       }
     },
@@ -503,6 +513,13 @@
         "GALVANIC_ISOLATED_LOCAL_CONDUIT"
       ],
       "description": "Peripheral fieldbus authentication posture (DMTF SPDM 1.4.1 / IEC 62541-6 / Modbus Security \u2014 BP-12)."
+    },
+    "oiml_d31_legally_relevant_sw_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "oiml_d31_audit_trail_sealed": {
+      "type": "boolean"
     }
   }
 }

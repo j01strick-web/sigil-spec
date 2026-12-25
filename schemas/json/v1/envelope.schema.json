@@ -113,6 +113,13 @@
         },
         "w3c_traceparent": {
           "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/W3cTraceparent"
+        },
+        "w3c_tracestate": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 512,
+          "pattern": "^[a-z0-9_@*/-]+=[!-~]{1,256}(?:,[a-z0-9_@*/-]+=[!-~]{1,256}){0,31}$",
+          "description": "Optional W3C Trace Context companion tracestate header (BP-28; RE2-portable)."
         }
       }
     },

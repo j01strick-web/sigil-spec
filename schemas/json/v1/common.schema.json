@@ -113,6 +113,13 @@
           "type": "string",
           "maxLength": 128,
           "pattern": "^hcl:(meter|gateway|sensor):[a-z0-9-]+:v[0-9]+$"
+        },
+        "iec63278_global_asset_id": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 256,
+          "pattern": "^(?:https://|urn:)[A-Za-z0-9:/._~#%+-]{3,250}$",
+          "description": "Optional IEC 63278-1 / IDTA AAS v3.1 globalAssetId IRI (BP-16)."
         }
       }
     },

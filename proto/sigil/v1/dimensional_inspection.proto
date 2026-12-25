@@ -41,6 +41,8 @@ enum MetrologyDataFormat {
   METROLOGY_DATA_FORMAT_ISO22093_DMIS = 2;
   // Vendor-tabular CMM export (e.g., Zeiss CALYPSO CSV/TXT).
   METROLOGY_DATA_FORMAT_VENDOR_TABULAR_CSV = 3;
+  // ISO 10303-242:2025 (STEP AP242 Edition 4) semantic PMI with persistent v4/v5 UUIDs (BP-64).
+  METROLOGY_DATA_FORMAT_ISO10303_242_STEP_AP242_ED4 = 4;
 }
 
 // Deterministic ASME B89.7.3.1 / ISO 14253-1 guardband evaluation disposition.
@@ -56,6 +58,15 @@ enum InspectionLotDisposition {
   INSPECTION_LOT_DISPOSITION_REJECTED_EXPIRED_GAGE_LOCKOUT = 4;
 }
 
+// Governing GD&T default tolerancing principle disambiguating cross-border CMM guardbands (BP-64).
+enum GdtTolerancingPrinciple {
+  GDT_TOLERANCING_PRINCIPLE_UNSPECIFIED = 0;
+  // ASME Y14.5 Rule #1 Envelope Principle default.
+  GDT_TOLERANCING_PRINCIPLE_ASME_Y14_5_ENVELOPE_DEFAULT = 1;
+  // ISO 8015 / ISO 1101 ISO GPS Principle of Independency default.
+  GDT_TOLERANCING_PRINCIPLE_ISO_8015_GPS_INDEPENDENCY_DEFAULT = 2;
+}
+
 // Per-balloon inspection outcome omitting raw nominal 3D CAD coordinates and blueprint dimensions.
 message BlindedCharacteristicSummary {
   // 1-based AS9102 Form 3 balloon number.
@@ -69,6 +80,12 @@ message BlindedCharacteristicSummary {
   bool gage_resolution_ratio_satisfied = 5;
   // Optional salted SHA-256 commitment over ISO 23952:2020 (QIF 3.0) persistent characteristic UUID (QPId).
   Sha256Digest qif_characteristic_qpid_commitment = 6;
+  // Optional SAE AS9103 Key Characteristic (KC) designation flag (BP-48).
+  bool key_characteristic_as9103 = 7;
+  // Optional dimensionless lot process capability index Cpk per SAE AS9103 / ISO 22514-2 (BP-48).
+  double lot_observed_cpk = 8;
+  // Optional lot statistical sample size N backing lot_observed_cpk (BP-48).
+  uint32 lot_sample_size_n = 9;
 }
 
 // Normalized dimensional inspection summary frame (payload_kind = 13 — Sigil Proof & AS9102 FAIR).
@@ -96,4 +113,6 @@ message DimensionalInspectionSummary {
   bool zero_raw_cad_coordinates_exposed = 16;
   CryptographicSignature inspector_or_cmm_signature = 17;
   MetrologyDataFormat source_data_format = 18;
+  // Optional governing GD&T default principle (ASME Y14.5 vs. ISO 8015 GPS — BP-64).
+  GdtTolerancingPrinciple gdt_tolerancing_principle = 19;
 }

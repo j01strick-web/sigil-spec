@@ -288,6 +288,30 @@
           "type": "number",
           "minimum": 150.0,
           "maximum": 500.0
+        },
+        "iso20816_evaluation_zone": {
+          "type": "string",
+          "enum": [
+            "ISO20816_EVALUATION_ZONE_ZONE_A_NEW_COMMISSION",
+            "ISO20816_EVALUATION_ZONE_ZONE_B_UNRESTRICTED_OPERATION",
+            "ISO20816_EVALUATION_ZONE_ZONE_C_RESTRICTED_REMEDIAL_PLAN",
+            "ISO20816_EVALUATION_ZONE_ZONE_D_DAMAGE_SEVERITY"
+          ]
+        },
+        "iso20816_support_class": {
+          "type": "string",
+          "enum": [
+            "ISO20816_SUPPORT_CLASS_RIGID",
+            "ISO20816_SUPPORT_CLASS_FLEXIBLE"
+          ]
+        },
+        "steady_state_rated_load": {
+          "type": "boolean"
+        },
+        "acceleration_crest_factor_ratio": {
+          "type": "number",
+          "minimum": 1.0,
+          "maximum": 100.0
         }
       }
     },
@@ -346,6 +370,14 @@
           "type": "number",
           "minimum": 250.0,
           "maximum": 380.0
+        },
+        "blinded_iso13399_tool_assembly_commitment": {
+          "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+        },
+        "tool_wear_offset_delta_m": {
+          "type": "number",
+          "minimum": -0.1,
+          "maximum": 0.1
         }
       }
     },
@@ -480,6 +512,16 @@
           "type": "number",
           "minimum": 0.0,
           "maximum": 1.0
+        },
+        "iso17662_validation_expiry_unix_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "iso4063_welding_process_code": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9999
         }
       }
     },
@@ -521,8 +563,23 @@
         },
         "completed_cycle_count": {
           "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SafeUint64"
+        },
+        "measured_stop_time_t_s": {
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 10.0
+        },
+        "iso13855_rated_max_stop_time_t_s": {
+          "type": "number",
+          "exclusiveMinimum": 0.0,
+          "maximum": 10.0
         }
       }
+    },
+    "iso14955_auxiliary_baseload_power_w": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1000000000.0
     }
   },
   "allOf": [

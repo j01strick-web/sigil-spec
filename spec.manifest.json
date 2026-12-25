@@ -1,6 +1,6 @@
 {
   "name": "@sigil-protocol/sigil-spec",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "license": "Apache-2.0",
   "protobuf_package": "sigil.v1",
   "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -165,5 +165,5 @@
     "offline_schema_catalog": "schemas/schema_catalog.json",
     "cryptographic_bill_of_materials": "spec/security/sigil-spec.cbom.json"
   },
-  "phase_gate": "v0.6.0 Drop D \u2014 Additive Standards: PQC Crypto-Agility, Hardware Roots & OT Cyber (18 BP Items; 42 Traced Standards; SPEC-06 Deferred to Phase 2)"
+  "phase_gate": "v0.6.1 Drop E \u2014 Additive Standards: Physics, Metrology, Safety & Fieldbus Bridges (20 BP Items; 56 Traced Standards; SPEC-06 Deferred to Phase 2)"
 }

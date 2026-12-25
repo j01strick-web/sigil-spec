@@ -82,6 +82,8 @@ message EnvelopeHeader {
   OfflineBufferState offline_state = 8;
   // Optional W3C Trace Context correlation header (00-<32hex>-<16hex>-<2hex>); omit on blinded guild/ZK traffic.
   string w3c_traceparent = 9;
+  // Optional W3C Trace Context companion tracestate list (<= 512 chars; omit on blinded guild/ZK traffic — BP-28).
+  string w3c_tracestate = 10;
 }
 
 // Top-level signed wire envelope linking edge runtimes, notaries, simulators, and SDK adapters.

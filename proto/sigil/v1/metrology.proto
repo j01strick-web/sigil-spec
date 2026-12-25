@@ -56,6 +56,10 @@ enum MeterAccuracyTier {
   METER_ACCURACY_TIER_IEC_CLASS_2_0 = 4;
   METER_ACCURACY_TIER_ANSI_CLASS_0_2 = 5;
   METER_ACCURACY_TIER_ANSI_CLASS_0_5 = 6;
+  // IEC 61557-12 Power Metering & Monitoring Device (PMD) operational sub-meter Class 0.2 (BP-30).
+  METER_ACCURACY_TIER_IEC61557_12_PMD_CLASS_0_2 = 7;
+  // IEC 61557-12 Power Metering & Monitoring Device (PMD) operational sub-meter Class 0.5 (BP-30).
+  METER_ACCURACY_TIER_IEC61557_12_PMD_CLASS_0_5 = 8;
 }
 
 // Instrument calibration and physical tamper-seal state.
@@ -76,6 +80,17 @@ enum GuardbandDecisionRule {
   GUARDBAND_DECISION_RULE_RELAXED_REJECTION_U95 = 3;
 }
 
+// Task-specific coordinate metrology uncertainty evaluation method (ISO 15530-3 / GUM — BP-36).
+enum CmmUncertaintyMethod {
+  CMM_UNCERTAINTY_METHOD_UNSPECIFIED = 0;
+  // ISO 15530-3 empirical substitution measurement using calibrated workpiece.
+  CMM_UNCERTAINTY_METHOD_ISO15530_3_CALIBRATED_WORKPIECE = 1;
+  // ISO 15530-4 Monte Carlo Virtual CMM simulation budget.
+  CMM_UNCERTAINTY_METHOD_VIRTUAL_CMM_MONTE_CARLO = 2;
+  // JCGM 100 (GUM) analytical Type A / Type B uncertainty propagation budget.
+  CMM_UNCERTAINTY_METHOD_GUM_ANALYTICAL_BUDGET = 3;
+}
+
 // Dimensional inspection uncertainty metadata in strict SI units (ASME B89.7.3.1 / ISO 14253-1).
 message DimensionalUncertaintyEnvelope {
   // Expanded measurement uncertainty U95 in metres (m) at coverage factor k (typically k = 2.0).
@@ -87,6 +102,12 @@ message DimensionalUncertaintyEnvelope {
   double ambient_inspection_temp_k = 4;
   // SHA-256 digest of the ISO/IEC 17025 accredited calibration certificate.
   Sha256Digest calibration_certificate_digest = 5;
+  // Optional method used to derive expanded_uncertainty_u95_m (ISO 15530-3 / GUM — BP-36).
+  CmmUncertaintyMethod uncertainty_method = 6;
+  // Optional ISO 10360-2 volumetric length-measurement MPE base term A in metres (m), E0,MPE = A + L/K (BP-36).
+  double e0_mpe_base_m = 7;
+  // Optional ISO 10360-2 dimensionless length divisor K (e.g., 350000 for L/350 in mm — BP-36).
+  double e0_mpe_length_divisor_k = 8;
 }
 
 // Legal-metrology classification tag attached to electrical sub-meters, revenue meters, and CMMs.
@@ -103,6 +124,16 @@ message MetrologyTag {
   uint64 calibration_expiry_unix_ms = 7;
   // Optional dimensional uncertainty block when tagging coordinate metrology or gages.
   DimensionalUncertaintyEnvelope dimensional_uncertainty = 8;
+  // Optional SHA-256 digest of a PTB Digital Calibration Certificate (DCC XML v3.3+ — BP-19).
+  Sha256Digest ptb_dcc_xml_sha256 = 9;
+  // Optional PTB DCC schema version tag (e.g., "3.3.0" — BP-19).
+  string dcc_schema_version = 10;
+  // Optional ISO/IEC 17025 accreditation body and laboratory identifier (e.g., "DAkkS-D-K-15001-01" — BP-19).
+  string iso17025_accreditation_body_and_lab_id = 11;
+  // Optional OIML D 31:2023 Legally Relevant (LR) software identification digest (BP-50).
+  Sha256Digest oiml_d31_legally_relevant_sw_digest = 12;
+  // Optional OIML D 31:2023 non-erasable parameter-intervention audit trail seal confirmation (BP-50).
+  bool oiml_d31_audit_trail_sealed = 13;
 }
 
 // Reconciles aggregate operational sub-meter energy against a facility trade-approved revenue meter.

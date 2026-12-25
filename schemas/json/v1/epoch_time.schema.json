@@ -82,6 +82,12 @@
     },
     "time_authority_cert_digest": {
       "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/Sha256Hex"
+    },
+    "leap_second_smearing_disabled": {
+      "type": "boolean"
+    },
+    "cryptographic_sync_authenticated": {
+      "type": "boolean"
     }
   },
   "allOf": [

@@ -108,4 +108,6 @@ message ParamDriftAlert {
   repeated ByteRangeDiffHunk diff_hunks = 16;
   // Hardware TPM 2.0 signature (EIP-7951 P-256) binding this alert to vault_ipc_asset.
   CryptographicSignature vault_hardware_signature = 17;
+  // Optional Regulation (EU) 2023/1230 Annex III safety-software intervention log confirmation (BP-22).
+  bool eu_2023_1230_safety_software_intervention_logged = 18;
 }

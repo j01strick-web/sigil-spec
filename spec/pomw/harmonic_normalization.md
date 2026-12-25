@@ -54,3 +54,8 @@ Across the published synthetic 50 Hz and 60 Hz reference waveforms for all four 
 
 * `max |A_hat_60Hz(r) - A_hat_50Hz(r)| <= 1.0e-6` (cycle-synchronous Mode 1) or `<= 5.0e-4` (fixed-rate resampled Mode 2)
 * `|THD_60Hz - THD_50Hz| <= 1.0e-6`
+
+## 6. Monotonic SI-Second & Anti-Leap-Smear Time Discipline (`BP-17`)
+
+1. Edge metering runtimes `MUST NOT` enable NTP leap-second smearing on timebases driving `200 ms` IEC 61000-4-7 harmonic windows or `< 5 ms` `EdgeReflexInterrupt` loops (smearing stretches the SI second by `11–46 ppm` and corrupts interharmonic bin alignment).
+2. `CRITICAL_SETTLEMENT` frames `SHOULD` assert `EpochTimeEnvelope.leap_second_smearing_disabled = true` and `cryptographic_sync_authenticated = true` (verifying `IEEE 1588-2019` §16.14 `AUTHENTICATION TLV` or `IETF RFC 8915` NTS-KE).

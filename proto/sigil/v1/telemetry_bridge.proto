@@ -52,6 +52,12 @@ enum IndustrialFieldProtocol {
   INDUSTRIAL_FIELD_PROTOCOL_MODBUS_RTU_TCP = 4;
   // IEC 61131-9 IO-Link smart sensor master channels (vibration, pneumatic backpressure, temperature).
   INDUSTRIAL_FIELD_PROTOCOL_IO_LINK_IEC61131_9 = 5;
+  // ISO/IEC 20237:2023 Sparkplug 3.0 stateful NBIRTH/NDEATH MQTT payload stream (BP-56).
+  INDUSTRIAL_FIELD_PROTOCOL_MQTT_SPARKPLUG_3_ISO20237 = 6;
+  // ODVA EtherNet/IP Common Industrial Protocol (CIP) controller tags (BP-56).
+  INDUSTRIAL_FIELD_PROTOCOL_ETHERNET_IP_ODVA_CIP = 7;
+  // IEC 61784-2 PROFINET IO real-time industrial Ethernet bus (BP-56).
+  INDUSTRIAL_FIELD_PROTOCOL_PROFINET_IEC61784 = 8;
 }
 
 // Operational integration posture supporting non-invasive 30-day Shadow Mode rollouts beside legacy ERPs.
@@ -83,6 +89,8 @@ message ProtocolFieldMapping {
   bool sros2_dds_security_enforce_verified = 8;
   // Optional SHA-256 digest of the signed SROS2 / OMG DDS-Security permissions XML manifest (BP-42).
   Sha256Digest dds_permissions_xml_sha256 = 9;
+  // Optional IEC 61360 / ECLASS semantic dictionary IRDI (e.g., "0173-1#02-BAF016#008" — BP-16).
+  string semantic_dictionary_irdi = 10;
 }
 
 // Canonical machine-state transition and protocol-bridge telemetry frame (payload_kind = 11).
@@ -99,4 +107,8 @@ message MachineStateAndBridgeFrame {
   string normalized_alarm_or_stop_code = 8;
   repeated ProtocolFieldMapping active_protocol_mappings = 9;
   CryptographicSignature gateway_signature = 10;
+  // Optional ANSI/MTC1.4 MTConnect v2.5/v2.6 Agent instanceId for silent restart detection (BP-45).
+  uint64 source_agent_instance_id = 11;
+  // Optional monotonic MTConnect/OPC UA ring-buffer sequence number for gap detection (BP-45).
+  uint64 source_sequence_number = 12;
 }

@@ -82,4 +82,8 @@ message EpochTimeEnvelope {
   SettlementCatchUpDecision catch_up_decision = 11;
   // Optional SHA-256 digest of the RFC 8915 NTS-KE TLS server certificate or GNSS receiver identity.
   Sha256Digest time_authority_cert_digest = 12;
+  // Confirms leap-second smearing is disabled (strict SI second / TAI step discipline for 200 ms DFT & < 5 ms reflex — BP-17).
+  bool leap_second_smearing_disabled = 13;
+  // Confirms cryptographic clock authentication (IEEE 1588-2019 §16.14 AUTHENTICATION TLV or RFC 8915 NTS — BP-17).
+  bool cryptographic_sync_authenticated = 14;
 }

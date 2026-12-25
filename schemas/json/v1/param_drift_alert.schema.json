@@ -158,7 +158,9 @@
               "CONTROLLER_ARTIFACT_CATEGORY_PMC_PLC_LADDER_LOGIC",
               "CONTROLLER_ARTIFACT_CATEGORY_SAFETY_INTERLOCK_CHECKSUMS",
               "CONTROLLER_ARTIFACT_CATEGORY_TOOL_OFFSET_GEOMETRY_TABLE",
-              "CONTROLLER_ARTIFACT_CATEGORY_NETWORK_FIREWALL_CONFIG"
+              "CONTROLLER_ARTIFACT_CATEGORY_NETWORK_FIREWALL_CONFIG",
+              "CONTROLLER_ARTIFACT_CATEGORY_IEC61131_10_PLCOPEN_XML",
+              "CONTROLLER_ARTIFACT_CATEGORY_SAFETY_PLC_FSIGNATURE_PROGRAM"
             ]
           },
           "parameter_register_address": {
@@ -199,6 +201,9 @@
     },
     "vault_hardware_signature": {
       "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"
+    },
+    "eu_2023_1230_safety_software_intervention_logged": {
+      "type": "boolean"
     }
   },
   "allOf": [
