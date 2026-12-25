@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// DO NOT EDIT — Deterministically generated from abi/ISigilGuildAndRecoveryV1.abi.json (sigil-spec 0.5.3).
+// DO NOT EDIT — Deterministically generated from abi/ISigilGuildAndRecoveryV1.abi.json (sigil-spec 0.5.4).
 pragma solidity ^0.8.24;
 
 interface ISigilGuildAndRecoveryV1 {
@@ -20,4 +20,5 @@ interface ISigilGuildAndRecoveryV1 {
     event OwnerKeyRecoveryExecuted(bytes32 indexed oldOwnerKeyHash, bytes32 indexed newOwnerKeyHash, uint64 newPolicySequence);
     event OwnerKeyRecoveryCancelled(bytes32 indexed ownerKeyHash, uint64 cancelPolicySequence);
     error RecoveryTimelockNotElapsed(uint64 effectiveAfterTimestamp);
+    function domainChainId() external view returns (uint64 chainId);
 }

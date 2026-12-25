@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic sigil-sim Anti-Spoofing & Crash-Containment Benchmark Scenarios (GAP-E \u2014 Sigil Forge)",
-  "schema_version": "0.5.3",
+  "schema_version": "0.5.4",
   "scenarios": [
     {
       "scenario_id": "sim:cnc-ti6al4v-aircut-spoof-600v:v1",

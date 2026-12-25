@@ -22,7 +22,8 @@
   ],
   "properties": {
     "$comment": {
-      "type": "string"
+      "type": "string",
+      "maxLength": 512
     },
     "schema_version": {
       "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/SemVer"

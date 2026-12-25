@@ -23,11 +23,13 @@
   "properties": {
     "hcl_profile_id": {
       "type": "string",
-      "pattern": "^hcl:gateway:[a-z0-9-]+:v[0-9]+$"
+      "pattern": "^hcl:gateway:[a-z0-9-]+:v[0-9]+$",
+      "maxLength": 256
     },
     "schema_version": {
       "type": "string",
-      "pattern": "^0\\.(?:[1-9][0-9]*|[0-9]+\\.[0-9]+)(?:-[0-9A-Za-z.-]+)?$"
+      "pattern": "^0\\.(?:[1-9][0-9]*|[0-9]+\\.[0-9]+)(?:-[0-9A-Za-z.-]+)?$",
+      "maxLength": 64
     },
     "lifecycle_state": {
       "type": "string",
@@ -47,15 +49,18 @@
     },
     "manufacturer": {
       "type": "string",
-      "minLength": 2
+      "minLength": 2,
+      "maxLength": 256
     },
     "model_family": {
       "type": "string",
-      "minLength": 2
+      "minLength": 2,
+      "maxLength": 256
     },
     "hardware_revision": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "maxLength": 256
     },
     "verified_firmware": {
       "type": "object",
@@ -67,7 +72,8 @@
       "properties": {
         "version": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 64
         },
         "sha256_digest": {
           "type": "string",
@@ -111,7 +117,8 @@
               "LTE_CAT_1_BIS"
             ]
           },
-          "uniqueItems": true
+          "uniqueItems": true,
+          "maxItems": 64
         },
         "supported_lte_bands": {
           "type": "array",
@@ -158,7 +165,8 @@
               "SHA384"
             ]
           },
-          "uniqueItems": true
+          "uniqueItems": true,
+          "maxItems": 64
         },
         "accepted_tpm_ek_root_ca_sha256": {
           "type": "array",
@@ -232,7 +240,8 @@
           },
           "regional_sku": {
             "type": "string",
-            "minLength": 3
+            "minLength": 3,
+            "maxLength": 256
           },
           "active_bands": {
             "type": "array",
@@ -241,7 +250,8 @@
               "type": "string",
               "pattern": "^B[0-9]{1,2}$"
             },
-            "uniqueItems": true
+            "uniqueItems": true,
+            "maxItems": 64
           },
           "regulatory_grant_authority": {
             "type": "string",

@@ -510,5 +510,18 @@
         "internalType": "uint64"
       }
     ]
+  },
+  {
+    "type": "function",
+    "name": "domainChainId",
+    "stateMutability": "view",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "chainId",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ]
   }
 ]

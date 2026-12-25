@@ -21,15 +21,18 @@
   "properties": {
     "adapter_id": {
       "type": "string",
-      "pattern": "^adapter:[a-z0-9-]+:v[0-9]+$"
+      "pattern": "^adapter:[a-z0-9-]+:v[0-9]+$",
+      "maxLength": 256
     },
     "adapter_semver": {
       "type": "string",
-      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$"
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$",
+      "maxLength": 64
     },
     "spec_compat_version": {
       "type": "string",
-      "pattern": "^0\\.(?:[1-9][0-9]*|[0-9]+\\.[0-9]+)(?:-[0-9A-Za-z.-]+)?$"
+      "pattern": "^0\\.(?:[1-9][0-9]*|[0-9]+\\.[0-9]+)(?:-[0-9A-Za-z.-]+)?$",
+      "maxLength": 64
     },
     "title": {
       "type": "string",
@@ -119,7 +122,8 @@
               "ENVELOPE_PAYLOAD_KIND_DIGITAL_PRODUCT_PASSPORT_VC",
               "ENVELOPE_PAYLOAD_KIND_FIDO2_HITL_AND_OTA_DIRECTIVE"
             ]
-          }
+          },
+          "maxItems": 64
         },
         "coherent_si_normalization_enforced": {
           "const": true

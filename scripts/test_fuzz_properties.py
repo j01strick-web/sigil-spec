@@ -10,7 +10,9 @@ RFC 6962 odd-leaf Merkle trees, ZK multi-encoding evasion/depth guards, and 256-
 from __future__ import annotations
 
 import base64
+import bz2
 import gzip
+import lzma
 import math
 import random
 import struct
@@ -145,6 +147,14 @@ def run_fuzz_suite() -> list[str]:
         {"lines": ["G01", "X12.4", "Y-4.1", "Z-0.5", "F400"]},
         {"blob": base64.b64encode(b'{"p":"\\u0047\\u0030\\u0031 \\u005810 \\u005920"}').decode()},
         {"gz": base64.b64encode(gzip.compress(b"G01 X12.4 Y-4.1 Z-0.5 F400")).decode()},
+        {"nc": "G01 X.500 Y-.250 Z-.050 F12."},
+        {"lathe": "X20.0 Z0.0 F0.15\nX25.0 Z-2.5\nX25.0 Z-40.0"},
+        {"lathe_cyc": "G71 U2.0 R0.5\nG71 P10 Q20 U0.4 W0.1 F0.25"},
+        {"siemens": "N100 ;ROUGHING\nX=12.405 Z=-30.200 F=0.18"},
+        {"b85": base64.b85encode(b"G01 X12.4 Y-4.1 Z-0.5 F400").decode("ascii")},
+        {"bz": base64.b64encode(bz2.compress(b"G01 X12.4 Y-4.1 Z-0.5 F400")).decode("ascii")},
+        {"xz": base64.b64encode(lzma.compress(b"G01 X12.4 Y-4.1 Z-0.5 F400")).decode("ascii")},
+        {"pts": [{"x": 12.4, "y": -4.1, "z": -0.5}, {"x": 15.0, "y": -4.1, "z": -0.8}]},
     ]
     for ev in evasions:
         if not zk_schema_lint.lint_json_object(ev, is_public_proof=True):

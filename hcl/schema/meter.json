@@ -26,11 +26,13 @@
   "properties": {
     "hcl_profile_id": {
       "type": "string",
-      "pattern": "^hcl:meter:[a-z0-9-]+:v[0-9]+$"
+      "pattern": "^hcl:meter:[a-z0-9-]+:v[0-9]+$",
+      "maxLength": 256
     },
     "schema_version": {
       "type": "string",
-      "pattern": "^0\\.(?:[1-9][0-9]*|[0-9]+\\.[0-9]+)(?:-[0-9A-Za-z.-]+)?$"
+      "pattern": "^0\\.(?:[1-9][0-9]*|[0-9]+\\.[0-9]+)(?:-[0-9A-Za-z.-]+)?$",
+      "maxLength": 64
     },
     "lifecycle_state": {
       "type": "string",
@@ -70,7 +72,8 @@
       "properties": {
         "version": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "maxLength": 64
         },
         "sha256_digest": {
           "type": "string",
@@ -132,7 +135,8 @@
               "3P4W_WYE"
             ]
           },
-          "uniqueItems": true
+          "uniqueItems": true,
+          "maxItems": 64
         },
         "min_line_to_line_voltage_v": {
           "type": "number",
@@ -157,7 +161,8 @@
               60
             ]
           },
-          "uniqueItems": true
+          "uniqueItems": true,
+          "maxItems": 64
         },
         "frequency_tracking_min_hz": {
           "type": "number",
@@ -257,7 +262,8 @@
               "SOLID_CORE_5A"
             ]
           },
-          "uniqueItems": true
+          "uniqueItems": true,
+          "maxItems": 64
         },
         "primary_current_max_a": {
           "type": "number",
@@ -364,7 +370,8 @@
               "CSA_C22_2_61010_1"
             ]
           },
-          "uniqueItems": true
+          "uniqueItems": true,
+          "maxItems": 64
         },
         "eu_ce_directives": {
           "type": "array",
@@ -377,7 +384,8 @@
               "ROHS_2011_65_EU"
             ]
           },
-          "uniqueItems": true
+          "uniqueItems": true,
+          "maxItems": 64
         },
         "au_nz_rcm_compliant": {
           "type": "boolean"
@@ -396,7 +404,8 @@
               "BR"
             ]
           },
-          "uniqueItems": true
+          "uniqueItems": true,
+          "maxItems": 64
         }
       },
       "allOf": [
@@ -430,7 +439,8 @@
       "properties": {
         "conformance_suite_tag": {
           "type": "string",
-          "pattern": "^v0\\.(?:[1-9][0-9]*|[0-9]+\\.[0-9]+)(?:-[0-9A-Za-z.-]+)?$"
+          "pattern": "^v0\\.(?:[1-9][0-9]*|[0-9]+\\.[0-9]+)(?:-[0-9A-Za-z.-]+)?$",
+          "maxLength": 64
         },
         "synthetic_replay_pass": {
           "const": true

@@ -293,7 +293,7 @@ def generate_rust(version: str, protos: list[dict[str, Any]]) -> dict[str, str]:
                 ft = f["type"]
                 if ft in rs_type_map:
                     base_t = rs_type_map[ft]
-                elif ft in enum_names or ft in STACK_FIXED_BYTES_MSGS:
+                elif ft in enum_names:
                     base_t = ft
                 else:
                     base_t = f"Option<{ft}>"
@@ -886,11 +886,8 @@ where
                 elif ft in enum_names:
                     wire_lines.append(f"        total += u64_field_len({num}, (self.{fn_rs} as i32) as u64);")
                 elif ft in STACK_FIXED_BYTES_MSGS:
-                    wire_lines.append("        {")
-                    wire_lines.append(f"            let sub_len = self.{fn_rs}.encoded_len()?;")
-                    wire_lines.append("            if sub_len > 0 {")
-                    wire_lines.append(f"                total += tag_len({num}) + varint_len(sub_len as u64) + sub_len;")
-                    wire_lines.append("            }")
+                    wire_lines.append(f"        if self.{fn_rs}.is_some() {{")
+                    wire_lines.append(f"            total += tag_len({num}) + varint_len(34) + 34;")
                     wire_lines.append("        }")
                 else:
                     wire_lines.append(f"        if let Some(sub) = &self.{fn_rs} {{")
@@ -979,14 +976,11 @@ where
                 elif ft in enum_names:
                     wire_lines.append(f"        off += encode_u64_field({num}, (self.{fn_rs} as i32) as u64, &mut out[off..])?;")
                 elif ft in STACK_FIXED_BYTES_MSGS:
-                    wire_lines.append("        {")
-                    wire_lines.append(f"            let sub_len = self.{fn_rs}.encoded_len()?;")
-                    wire_lines.append("            if sub_len > 0 {")
-                    wire_lines.append(f"                off += encode_tag({num}, WIRE_TYPE_LEN, &mut out[off..])?;")
-                    wire_lines.append("                off += encode_varint(sub_len as u64, &mut out[off..])?;")
-                    wire_lines.append("                if off + sub_len > out.len() { return Err(WireError::BufferTooSmall); }")
-                    wire_lines.append(f"                off += self.{fn_rs}.encode_proto(&mut out[off..off + sub_len])?;")
-                    wire_lines.append("            }")
+                    wire_lines.append(f"        if let Some(sub) = &self.{fn_rs} {{")
+                    wire_lines.append(f"            off += encode_tag({num}, WIRE_TYPE_LEN, &mut out[off..])?;")
+                    wire_lines.append("            off += encode_varint(34, &mut out[off..])?;")
+                    wire_lines.append("            if off + 34 > out.len() { return Err(WireError::BufferTooSmall); }")
+                    wire_lines.append("            off += sub.encode_always_32(&mut out[off..off + 34])?;")
                     wire_lines.append("        }")
                 else:
                     wire_lines.append(f"        if let Some(sub) = &self.{fn_rs} {{")
@@ -1116,12 +1110,13 @@ where
                     wire_lines.append("                    if wtype != WIRE_TYPE_VARINT { return Err(WireError::InvalidWireType); }")
                     wire_lines.append("                    let (v, n) = decode_varint(&input[off..])?;")
                     wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    self.{fn_rs} = i32::try_from(v).ok().and_then({ft}::from_i32).unwrap_or_default();")
+                    wire_lines.append("                    let ev = i32::try_from(v).map_err(|_| WireError::VarintOverflow)?;")
+                    wire_lines.append(f"                    self.{fn_rs} = {ft}::from_i32(ev).unwrap_or_default();")
                 elif ft in STACK_FIXED_BYTES_MSGS:
                     wire_lines.append("                    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }")
                     wire_lines.append("                    let (b, n) = decode_len_slice(&input[off..])?;")
                     wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    self.{fn_rs}.merge_proto(b)?;")
+                    wire_lines.append(f"                    self.{fn_rs}.get_or_insert_with({ft}::default).merge_proto(b)?;")
                 else:
                     wire_lines.append("                    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }")
                     wire_lines.append("                    let (b, n) = decode_len_slice(&input[off..])?;")
@@ -1311,6 +1306,16 @@ mod tests {
         assert_eq!(zk0_msg.solidity_public_inputs.len(), 7);
         assert_eq!(zk0_msg.solidity_public_inputs[6].be_bytes_32, [0u8; 32]);
         assert_eq!(zk0_msg.encode_proto_vec().expect("re-encode bin-09"), bin09);
+
+        // RT3-02: Singular explicit 32-zero-byte Sha256Digest (`prev_golden_image_root = Some([0u8; 32])`) exact protoc roundtrip!
+        let bin10 = hex_to_vec("12107667692d67656e657369732d303031302001300148802052220a2066666666666666666666666666666666666666666666666666666666666666665a220a200000000000000000000000000000000000000000000000000000000000000000");
+        let vgi10 = VaultGoldenImageManifest::decode_proto(&bin10).expect("decode bin-10");
+        assert_eq!(vgi10.prev_golden_image_root, Some(Sha256Digest { raw_bytes: [0u8; 32] }));
+        assert_eq!(vgi10.encode_proto_vec().expect("re-encode bin-10"), bin10);
+
+        // Corrupted 64-bit / negative varint on enum tag (tag 2 payload_kind on TelemetryEnvelope) MUST fail with VarintOverflow
+        let bad_enum_wire = [0x10, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x01];
+        assert_eq!(TelemetryEnvelope::decode_proto(&bad_enum_wire), Err(WireError::VarintOverflow));
     }
 
     #[test]
@@ -2353,11 +2358,25 @@ optional_epoch_commitment_signer_matches(env, p) if {{
   p.gateway_hardware_signature.signer_key_fingerprint == env.header.source_asset.hardware_key_fingerprint
 }}
 
+payload_device_sig_fields := ["prover_signature", "evaluator_signature", "inspector_or_cmm_signature", "node_signature"]
+
+sig_field_matches_envelope(_, p, sf) if {{
+  not crypto_primitives.has_field(p, sf)
+}}
+
+sig_field_matches_envelope(env, p, sf) if {{
+  crypto_primitives.has_field(p, sf)
+  p[sf].signer_key_fingerprint == env.header.source_asset.hardware_key_fingerprint
+}}
+
 valid_dispatched_source_binding(env, p) if {{
   is_object(env)
   is_object(p)
   every f in inner_payload_asset_fields {{
     asset_field_matches_envelope(env, p, f)
+  }}
+  every sf in payload_device_sig_fields {{
+    sig_field_matches_envelope(env, p, sf)
   }}
   optional_epoch_commitment_signer_matches(env, p)
 }}
@@ -2738,15 +2757,48 @@ valid_active_scalar_field_inputs if {{
   }}
 }}
 
+archetype_fe_map := {{
+  "PROCESS_ARCHETYPE_ROTARY_SUBTRACTIVE": "0000000000000000000000000000000000000000000000000000000000000001",
+  "PROCESS_ARCHETYPE_THERMAL_BATCH": "0000000000000000000000000000000000000000000000000000000000000002",
+  "PROCESS_ARCHETYPE_ARC_DEPOSITION": "0000000000000000000000000000000000000000000000000000000000000003",
+  "PROCESS_ARCHETYPE_CYCLIC_MECHANICAL": "0000000000000000000000000000000000000000000000000000000000000004",
+}}
+
+work_tier_fe_map := {{
+  "VERIFIED_WORK_MAGNITUDE_TIER_MICRO_10KJ_TO_1MJ": "0000000000000000000000000000000000000000000000000000000000000001",
+  "VERIFIED_WORK_MAGNITUDE_TIER_STANDARD_1MJ_TO_50MJ": "0000000000000000000000000000000000000000000000000000000000000002",
+  "VERIFIED_WORK_MAGNITUDE_TIER_HEAVY_50MJ_TO_500MJ": "0000000000000000000000000000000000000000000000000000000000000003",
+  "VERIFIED_WORK_MAGNITUDE_TIER_INDUSTRIAL_500MJ_PLUS": "0000000000000000000000000000000000000000000000000000000000000004",
+}}
+
+valid_optional_envelope_chain_id if {{
+  not crypto_primitives.has_field(input, "target_chain_id")
+}}
+
+valid_optional_envelope_chain_id if {{
+  is_number(input.target_chain_id)
+  floor(input.target_chain_id) == input.target_chain_id
+  input.target_chain_id >= 0
+  input.solidity_public_inputs[6] == sprintf("%064x", [input.target_chain_id])
+}}
+
 valid_optional_structured_public_inputs if {{
+  valid_optional_envelope_chain_id
   not crypto_primitives.has_field(input, "structured_public_inputs")
 }}
 
 valid_optional_structured_public_inputs if {{
+  valid_optional_envelope_chain_id
   input.solidity_public_inputs[0] == input.structured_public_inputs.blinded_epoch_root_fe
   input.solidity_public_inputs[1] == input.structured_public_inputs.nullifier_hash_fe
   input.solidity_public_inputs[2] == input.structured_public_inputs.circuit_vk_hash_fe
   input.solidity_public_inputs[3] == input.structured_public_inputs.policy_or_alloy_commitment_fe
+  input.solidity_public_inputs[4] == archetype_fe_map[input.structured_public_inputs.process_archetype]
+  input.solidity_public_inputs[5] == work_tier_fe_map[input.structured_public_inputs.work_magnitude_tier]
+  is_number(input.structured_public_inputs.target_chain_id)
+  floor(input.structured_public_inputs.target_chain_id) == input.structured_public_inputs.target_chain_id
+  input.structured_public_inputs.target_chain_id >= 0
+  input.solidity_public_inputs[6] == sprintf("%064x", [input.structured_public_inputs.target_chain_id])
 }}
 
 leaked_private_witness_key if {{
@@ -2821,6 +2873,7 @@ allow_owner_recovery if {{
   floor(input.total_guardians_n) == input.total_guardians_n
   input.threshold_m >= 2
   input.threshold_m <= input.total_guardians_n
+  input.total_guardians_n <= 15
   input.contestation_timelock_s >= min_recovery_timelock_s
   count(input.guardian_approvals) >= input.threshold_m
   unique_valid_guardian_fps := {{ga.guardian_public_key_fingerprint |
@@ -2930,6 +2983,17 @@ allow_mcp_copilot_commit if {{
   crypto_primitives.valid_canonical_signature(input.fido2_hardware_signature)
   input.shift_bound_expires_unix_ms > input.approved_at_unix_ms
   (input.shift_bound_expires_unix_ms - input.approved_at_unix_ms) <= max_shift_ttl_ms
+  valid_optional_webauthn_aal3_flags
+}}
+
+valid_optional_webauthn_aal3_flags if {{
+  not crypto_primitives.has_field(input, "authenticator_data_hex")
+}}
+
+valid_optional_webauthn_aal3_flags if {{
+  count(input.authenticator_data_hex) >= 74
+  regex.match("^[0-9a-f]+$", input.authenticator_data_hex)
+  regex.match("^[02468ace][57]$", substring(input.authenticator_data_hex, 64, 2))
 }}
 
 default allow_edge_ota_install := false
@@ -3175,6 +3239,23 @@ test_zk_guild_and_ecosystem_guards if {{
     "nullifier_hash_fe": "0000000000000000000000000000000000000000000000000000000000000002",
     "solidity_public_inputs": ["0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000002", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001"],
     "prover_signature": canon_low_s_sig,
+  }}
+  not zk_witness_privacy_guard.allow_public_zk_proof with input as {{
+    "proof_id": "zk-chain-mismatch",
+    "target_chain_id": 42161,
+    "scalar_field": "ZK_SCALAR_FIELD_BN254_FR",
+    "zero_gcode_and_cycle_time_leakage_verified": true,
+    "nullifier_hash_fe": "0000000000000000000000000000000000000000000000000000000000000002",
+    "solidity_public_inputs": ["0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000002", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001", "0000000000000000000000000000000000000000000000000000000000000001"],
+    "prover_signature": canon_low_s_sig,
+  }}
+  not safety_hitl_and_ota_guard.allow_mcp_copilot_commit with input as {{
+    "autonomous_unapproved_write_prohibited": true,
+    "fido2_authenticator_key_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "fido2_hardware_signature": canon_low_s_sig,
+    "approved_at_unix_ms": 1000,
+    "shift_bound_expires_unix_ms": 5000,
+    "authenticator_data_hex": "9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a1d00000001",
   }}
   not zk_witness_privacy_guard.allow_public_zk_proof with input as {{
     "proof_id": "zk-nested-leak",

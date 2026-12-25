@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Synthetic K >= 5 Guild Clearing, AS9102 Dual-Qual & Key-Recovery/Carfax Vectors (SPEC-09.1 & SPEC-09.2)",
-  "spec_version": "0.5.3",
+  "spec_version": "0.5.4",
   "guild_clearing_bids": [
     {
       "schema_version": {

@@ -21,15 +21,18 @@
   "properties": {
     "pack_id": {
       "type": "string",
-      "pattern": "^pack:[a-z0-9-]+:v[0-9]+$"
+      "pattern": "^pack:[a-z0-9-]+:v[0-9]+$",
+      "maxLength": 256
     },
     "pack_semver": {
       "type": "string",
-      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$"
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$",
+      "maxLength": 64
     },
     "spec_compat_version": {
       "type": "string",
-      "pattern": "^0\\.(?:[1-9][0-9]*|[0-9]+\\.[0-9]+)(?:-[0-9A-Za-z.-]+)?$"
+      "pattern": "^0\\.(?:[1-9][0-9]*|[0-9]+\\.[0-9]+)(?:-[0-9A-Za-z.-]+)?$",
+      "maxLength": 64
     },
     "title": {
       "type": "string",
@@ -122,7 +125,8 @@
         },
         "entrypoint_package": {
           "type": "string",
-          "pattern": "^sigil\\.packs\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*$"
+          "pattern": "^sigil\\.packs\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*$",
+          "maxLength": 256
         },
         "allow_decision_rule": {
           "type": "string",
@@ -152,7 +156,8 @@
               "OspCustodyVertex",
               "EnergyReconciliationVertex"
             ]
-          }
+          },
+          "maxItems": 64
         },
         "policy_modules": {
           "type": "array",

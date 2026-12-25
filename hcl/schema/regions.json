@@ -13,7 +13,8 @@
   "properties": {
     "schema_version": {
       "type": "string",
-      "pattern": "^0\\.(?:[1-9][0-9]*|[0-9]+\\.[0-9]+)(?:-[0-9A-Za-z.-]+)?$"
+      "pattern": "^0\\.(?:[1-9][0-9]*|[0-9]+\\.[0-9]+)(?:-[0-9A-Za-z.-]+)?$",
+      "maxLength": 64
     },
     "esim_standard": {
       "const": "GSMA_SGP_32_V1_2"
@@ -48,7 +49,8 @@
           },
           "display_name": {
             "type": "string",
-            "minLength": 2
+            "minLength": 2,
+            "maxLength": 256
           },
           "iso3166_countries": {
             "type": "array",
@@ -56,7 +58,8 @@
             "items": {
               "type": "string",
               "pattern": "^[A-Z]{2}$"
-            }
+            },
+            "maxItems": 256
           },
           "nominal_grid_voltages_v": {
             "type": "array",
@@ -65,7 +68,8 @@
               "type": "integer",
               "minimum": 100,
               "maximum": 1000
-            }
+            },
+            "maxItems": 64
           },
           "nominal_grid_frequencies_hz": {
             "type": "array",
@@ -76,7 +80,8 @@
                 50,
                 60
               ]
-            }
+            },
+            "maxItems": 64
           },
           "lte_m_nb_iot_bands": {
             "type": "array",
@@ -84,23 +89,28 @@
             "items": {
               "type": "string",
               "pattern": "^B[0-9]{1,2}$"
-            }
+            },
+            "maxItems": 64
           },
           "mandatory_rf_and_safety_marks": {
             "type": "array",
             "minItems": 1,
             "items": {
               "type": "string",
-              "minLength": 2
-            }
+              "minLength": 2,
+              "maxLength": 256
+            },
+            "maxItems": 64
           },
           "legal_metrology_authorities": {
             "type": "array",
             "minItems": 1,
             "items": {
               "type": "string",
-              "minLength": 2
-            }
+              "minLength": 2,
+              "maxLength": 256
+            },
+            "maxItems": 64
           }
         }
       },

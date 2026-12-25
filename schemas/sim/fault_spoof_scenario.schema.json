@@ -12,11 +12,13 @@
   ],
   "properties": {
     "$comment": {
-      "type": "string"
+      "type": "string",
+      "maxLength": 512
     },
     "schema_version": {
       "type": "string",
-      "pattern": "^0\\.(?:[1-9][0-9]*|[0-9]+\\.[0-9]+)(?:-[0-9A-Za-z.-]+)?$"
+      "pattern": "^0\\.(?:[1-9][0-9]*|[0-9]+\\.[0-9]+)(?:-[0-9A-Za-z.-]+)?$",
+      "maxLength": 64
     },
     "scenarios": {
       "type": "array",
@@ -42,7 +44,8 @@
         "properties": {
           "scenario_id": {
             "type": "string",
-            "pattern": "^sim:[a-z0-9-]+:v[0-9]+$"
+            "pattern": "^sim:[a-z0-9-]+:v[0-9]+$",
+            "maxLength": 256
           },
           "deterministic_prng_seed": {
             "type": "integer",

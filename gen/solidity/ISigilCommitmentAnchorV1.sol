@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// DO NOT EDIT — Deterministically generated from abi/ISigilCommitmentAnchorV1.abi.json (sigil-spec 0.5.3).
+// DO NOT EDIT — Deterministically generated from abi/ISigilCommitmentAnchorV1.abi.json (sigil-spec 0.5.4).
 pragma solidity ^0.8.24;
 
 interface ISigilCommitmentAnchorV1 {
@@ -13,4 +13,5 @@ interface ISigilCommitmentAnchorV1 {
     error BrokenPreviousEpochChain(bytes32 expectedPrevRoot, bytes32 providedPrevRoot);
     error EpochAlreadyAnchored(bytes32 facilityKeyHash, uint64 epochIndex);
     error RevokedOrUnauthorizedDeviceKey(bytes32 facilityKeyHash, bytes32 deviceKeyHash);
+    function domainChainId() external view returns (uint64 chainId);
 }

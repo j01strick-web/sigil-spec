@@ -162,7 +162,13 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
             if g["status"] == "DELEGATED_KEY_STATUS_ACTIVE" and g["device_public_key_fingerprint"] not in revoked_device_fps
         }
 
-        def _assert_active_delegated_device(device_fp: str, at_unix_ms: int | None, label: str, expected_asset_fp: str | None = None) -> None:
+        def _assert_active_delegated_device(
+            device_fp: str,
+            at_unix_ms: int | None,
+            label: str,
+            asset_or_fp: dict | str | None = None,
+        ) -> None:
+            expected_asset_fp = asset_or_fp.get("hardware_key_fingerprint") if isinstance(asset_or_fp, dict) else asset_or_fp
             if expected_asset_fp is not None and device_fp != expected_asset_fp:
                 raise PermissionError(f"{label} signer {device_fp} != asset hardware_key_fingerprint {expected_asset_fp}")
             if device_fp in revoked_device_fps:
@@ -172,6 +178,16 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
                 raise PermissionError(f"{label} signer {device_fp} lacks active DelegatedDeviceKeyGrant")
             if at_unix_ms is not None and not (int(grant["valid_from_unix_ms"]) <= at_unix_ms < int(grant["valid_until_unix_ms"])):
                 raise PermissionError(f"{label} timestamp {at_unix_ms} outside grant window")
+            if isinstance(asset_or_fp, dict):
+                td = grant["target_device"]
+                if asset_or_fp.get("deployment_mode") != td.get("deployment_mode"):
+                    raise PermissionError(
+                        f"{label} deployment_mode `{asset_or_fp.get('deployment_mode')}` escalates grant `{td.get('deployment_mode')}` (RT3-01)"
+                    )
+                if asset_or_fp.get("process_archetype") != td.get("process_archetype"):
+                    raise PermissionError(
+                        f"{label} process_archetype `{asset_or_fp.get('process_archetype')}` mismatches grant `{td.get('process_archetype')}` (RT3-01)"
+                    )
 
         for rev_fp in revoked_device_fps:
             blocked = False
@@ -187,7 +203,7 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
             f01["hardware_signature"]["signer_key_fingerprint"],
             int(f01["header"]["observed_unix_ms"]),
             "TelemetryEnvelope",
-            f01["header"]["source_asset"]["hardware_key_fingerprint"],
+            f01["header"]["source_asset"],
         )
         if "payload_base64" in f01:
             raw_pl = _b64.b64decode(f01["payload_base64"], validate=True)
@@ -205,10 +221,14 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
                 gn["node_signature"]["signer_key_fingerprint"],
                 int(gn["event_time"]["observed_unix_ms"]),
                 "GenealogyDagNode",
-                gn["executing_asset"]["hardware_key_fingerprint"],
+                gn["executing_asset"],
             )
             _verify_sig(DOMAIN_GENEALOGY_NODE, gn, "node_signature", {"node_digest"}, allowed_role_prefixes=DEVICE_ROLES)
         for cm in f04["fixed_cadence_commitment_sequence"]:
+            if cm["facility_owner_key_fingerprint"] != ks["owner_master_key_fingerprint"]:
+                raise PermissionError(
+                    f"FixedCadenceEpochCommitment[{cm['epoch_index']}] cross-tenant facility_owner_key_fingerprint mismatch (RT3-01)"
+                )
             _assert_active_delegated_device(
                 cm["gateway_hardware_signature"]["signer_key_fingerprint"],
                 int(cm["epoch_window_start_unix_ms"]),
@@ -222,7 +242,7 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
                 al["vault_hardware_signature"]["signer_key_fingerprint"],
                 int(al["detected_time"]["observed_unix_ms"]),
                 f"ParamDriftAlert[{al['alert_id']}]",
-                al["vault_ipc_asset"]["hardware_key_fingerprint"],
+                al["vault_ipc_asset"],
             )
             _verify_sig(DOMAIN_PARAM_DRIFT_SIG, al, "vault_hardware_signature", allowed_role_prefixes=DEVICE_ROLES)
 
@@ -285,7 +305,7 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
             mb["gateway_signature"]["signer_key_fingerprint"],
             int(mb["event_time"]["observed_unix_ms"]),
             "MachineStateAndBridgeFrame",
-            mb["asset"]["hardware_key_fingerprint"],
+            mb["asset"],
         )
         _verify_sig(DOMAIN_BRIDGE_FRAME_SIG, mb, "gateway_signature", allowed_role_prefixes=DEVICE_ROLES)
         for rx in fv030["edge_reflex_events"]:
@@ -293,7 +313,7 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
                 rx["hardware_signature"]["signer_key_fingerprint"],
                 int(rx["triggered_time"]["observed_unix_ms"]),
                 f"EdgeReflexInterrupt[{rx['interrupt_id']}]",
-                rx["vault_or_cell_asset"]["hardware_key_fingerprint"],
+                rx["vault_or_cell_asset"],
             )
             _verify_sig(DOMAIN_EDGE_REFLEX_SIG, rx, "hardware_signature", allowed_role_prefixes=DEVICE_ROLES)
         cmm = fv030["dimensional_inspection_summary"]
@@ -301,7 +321,7 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
             cmm["inspector_or_cmm_signature"]["signer_key_fingerprint"],
             int(cmm["inspected_time"]["observed_unix_ms"]),
             "DimensionalInspectionSummary",
-            cmm["metrology_asset"]["hardware_key_fingerprint"],
+            cmm["metrology_asset"],
         )
         _verify_sig(DOMAIN_CMM_INSPECTION_SIG, cmm, "inspector_or_cmm_signature", allowed_role_prefixes=DEVICE_ROLES)
         _verify_sig(DOMAIN_ORACLE_ATTEST_SIG, fv030["vc_and_infra_envelopes"][0]["external_oracle"], "oracle_quorum_signature", allowed_role_prefixes=("cre_don_quorum",))
@@ -406,7 +426,7 @@ def verify_jcs_cryptographic_signatures_and_binary_vectors() -> list[str]:
                 ak_sig["signer_key_fingerprint"],
                 int(snap["captured_time"]["observed_unix_ms"]),
                 f"VaultGoldenImageManifest[{snap['snapshot_id']}]",
-                snap["vault_ipc_asset"]["hardware_key_fingerprint"],
+                snap["vault_ipc_asset"],
             )
             ak_pub = ks_keys[ak_sig["signer_key_fingerprint"]]["public_key"]
             ak_nums = ec.EllipticCurvePublicNumbers(int(ak_pub["p256_qx_hex"], 16), int(ak_pub["p256_qy_hex"], 16), ec.SECP256R1())

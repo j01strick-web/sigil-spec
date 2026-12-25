@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// DO NOT EDIT — Deterministically generated from abi/ISigilZkPomwVerifierV1.abi.json (sigil-spec 0.5.3).
+// DO NOT EDIT — Deterministically generated from abi/ISigilZkPomwVerifierV1.abi.json (sigil-spec 0.5.4).
 pragma solidity ^0.8.24;
 
 interface ISigilZkPomwVerifierV1 {
@@ -12,4 +12,5 @@ interface ISigilZkPomwVerifierV1 {
     error InvalidZkPomwProof(uint8 processArchetype);
     error UnsupportedProcessArchetype(uint8 processArchetype);
     error EmptyPublicInputs();
+    function domainChainId() external view returns (uint64 chainId);
 }

@@ -13,11 +13,13 @@
   ],
   "properties": {
     "$comment": {
-      "type": "string"
+      "type": "string",
+      "maxLength": 512
     },
     "schema_version": {
       "type": "string",
-      "pattern": "^0\\.(?:[1-9][0-9]*|[0-9]+\\.[0-9]+)(?:-[0-9A-Za-z.-]+)?$"
+      "pattern": "^0\\.(?:[1-9][0-9]*|[0-9]+\\.[0-9]+)(?:-[0-9A-Za-z.-]+)?$",
+      "maxLength": 64
     },
     "normative_wire_rule": {
       "const": "WIRE_VALUES_STRICTLY_COHERENT_SI_ONLY"
@@ -45,7 +47,8 @@
           },
           "iso_80000_part": {
             "type": "string",
-            "pattern": "^ISO 80000-[0-9]+$"
+            "pattern": "^ISO 80000-[0-9]+$",
+            "maxLength": 256
           },
           "coherent_si_unit": {
             "type": "string",
@@ -108,7 +111,8 @@
                   "pattern": "^(?:[A-Z0-9]{2,3}|UNASSIGNED)$"
                 }
               }
-            }
+            },
+            "maxItems": 256
           },
           "coherent_ucum_code": {
             "type": "string",

@@ -397,7 +397,8 @@
         },
         "replacement_hcl_profile_id": {
           "type": "string",
-          "pattern": "^hcl:gateway:[a-z0-9-]+:v[0-9]+$"
+          "pattern": "^hcl:gateway:[a-z0-9-]+:v[0-9]+$",
+          "maxLength": 256
         },
         "replacement_tpm_attestation_signature": {
           "$ref": "https://sigilprotocol.org/schemas/v1/common.schema.json#/$defs/CryptographicSignature"

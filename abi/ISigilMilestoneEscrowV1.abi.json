@@ -449,5 +449,136 @@
         "internalType": "uint32"
       }
     ]
+  },
+  {
+    "type": "function",
+    "name": "domainChainId",
+    "stateMutability": "view",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "chainId",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "getMilestoneEscrow",
+    "stateMutability": "view",
+    "inputs": [
+      {
+        "name": "escrowId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "exists",
+        "type": "bool",
+        "internalType": "bool"
+      },
+      {
+        "name": "settled",
+        "type": "bool",
+        "internalType": "bool"
+      },
+      {
+        "name": "disputed",
+        "type": "bool",
+        "internalType": "bool"
+      },
+      {
+        "name": "buyerFacilityKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "supplierFacilityKeyHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "requiredArchetype",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "requiredWorkMagnitudeTier",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "blindedPartSpecCommitment",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "settlementToken",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "principalMinorUnits",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "deadlineTimestamp",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "getCreOracleAttestation",
+    "stateMutability": "view",
+    "inputs": [
+      {
+        "name": "attestationId",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "recorded",
+        "type": "bool",
+        "internalType": "bool"
+      },
+      {
+        "name": "oracleSourceKind",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "externalRecordCommitment",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "observedMetricOrDriftPpm",
+        "type": "uint32",
+        "internalType": "uint32"
+      },
+      {
+        "name": "attestedAtUnixMs",
+        "type": "uint64",
+        "internalType": "uint64"
+      },
+      {
+        "name": "quorumSignersM",
+        "type": "uint8",
+        "internalType": "uint8"
+      },
+      {
+        "name": "totalOracleNodesN",
+        "type": "uint8",
+        "internalType": "uint8"
+      }
+    ]
   }
 ]

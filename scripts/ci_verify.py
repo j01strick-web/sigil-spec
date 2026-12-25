@@ -283,6 +283,24 @@ def check_gate_5_json_schemas_and_abis() -> list[str]:
             inst = json.loads(fp.read_text(encoding="utf-8"))
             validator.validate(inst)
 
+    for rel_s, s_data in sorted(schemas.items()):
+        def _audit_bounds(o, loc="$"):
+            if isinstance(o, dict):
+                t = o.get("type")
+                if t == "array" and "maxItems" not in o:
+                    errs.append(f"[Gate 5 RT3-07] Unbounded array missing maxItems in {rel_s}:{loc}")
+                elif t == "string" and "maxLength" not in o and "enum" not in o and "const" not in o:
+                    pat = o.get("pattern", "")
+                    if not (pat.startswith("^") and pat.endswith("$") and "+" not in pat and "*" not in pat):
+                        errs.append(f"[Gate 5 RT3-07] Unbounded string missing maxLength in {rel_s}:{loc}")
+                for k_s, v_s in o.items():
+                    if k_s not in ("if", "then", "else", "not", "contains"):
+                        _audit_bounds(v_s, f"{loc}.{k_s}")
+            elif isinstance(o, list):
+                for idx_s, it_s in enumerate(o):
+                    _audit_bounds(it_s, f"{loc}[{idx_s}]")
+        _audit_bounds(s_data)
+
     for ap in sorted((REPO_ROOT / "abi").glob("*.abi.json")):
         rel = ap.relative_to(REPO_ROOT).as_posix()
         abi = json.loads(ap.read_text(encoding="utf-8"))
@@ -902,6 +920,8 @@ def check_gate_9_crypto_privacy_and_hcl() -> list[str]:
     commits = s04_doc["fixed_cadence_commitment_sequence"]
     for idx, cm in enumerate(commits):
         com_val.validate(cm)
+        if cm["facility_owner_key_fingerprint"] != ks_doc["owner_master_key_fingerprint"]:
+            errs.append(f"[Gate 9 RT3-01] Cross-tenant facility_owner_key_fingerprint mismatch in epoch {cm['epoch_index']}")
         if cm["fixed_padded_leaf_count"] != (1 << cm["fixed_tree_depth"]):
             errs.append(f"[Gate 9 SPEC-04.2] fixed_padded_leaf_count != 2^fixed_tree_depth in epoch {cm['epoch_index']}")
         if "real_leaf_count" in cm or "chaff_leaf_count" in cm:
@@ -1376,6 +1396,22 @@ def check_gate_11_vault_and_rulepack_spine() -> list[str]:
             errs.append(f"[Gate 11 SPEC-07.2] Alert {aid} baseline_tree_merkle_root does not match {al['baseline_snapshot_id']}")
         if al["vault_hardware_signature"]["signer_key_fingerprint"] != al["vault_ipc_asset"]["hardware_key_fingerprint"]:
             errs.append(f"[Gate 11 SPEC-07.2] Signer key mismatch on alert {aid}")
+        hunk_sum = sum(int(h["changed_byte_length"]) for h in al["diff_hunks"])
+        tot_mut = int(al["total_mutated_bytes"])
+        if al["threat_classification"] == "DRIFT_THREAT_CLASSIFICATION_RANSOMWARE_HIGH_ENTROPY_ENCRYPTION":
+            if tot_mut < hunk_sum:
+                errs.append(f"[Gate 11 RT3-05] Ransomware alert {aid} total_mutated_bytes ({tot_mut}) < sampled hunk sum ({hunk_sum})")
+        elif tot_mut != hunk_sum:
+            errs.append(f"[Gate 11 RT3-05] Alert {aid} total_mutated_bytes ({tot_mut}) != sum(diff_hunks.changed_byte_length) ({hunk_sum})")
+        intervals_by_path: dict[str, list[tuple[int, int]]] = {}
+        for h in al["diff_hunks"]:
+            p_key = h["relative_artifact_path"]
+            b_start = int(h["byte_offset"])
+            b_end = b_start + int(h["changed_byte_length"])
+            for prev_s, prev_e in intervals_by_path.get(p_key, []):
+                if not (b_end <= prev_s or b_start >= prev_e):
+                    errs.append(f"[Gate 11 RT3-05] Overlapping diff_hunks byte range on {p_key} in {aid}")
+            intervals_by_path.setdefault(p_key, []).append((b_start, b_end))
         for h in al["diff_hunks"]:
             if h["baseline_slice_sha256"] == h["observed_slice_sha256"] or h["baseline_preview_bytes_hex"] == h["observed_preview_bytes_hex"]:
                 errs.append(f"[Gate 11 SPEC-07.2] Identical baseline vs observed hunk in {aid}")
@@ -2114,8 +2150,18 @@ def check_gate_14_standards_and_cryptographic_compliance() -> list[str]:
             + bytes.fromhex(fido_v["shift_session_binding_digest"])
         ).digest()
     ).rstrip(b"=").decode("ascii")
-    if cd_obj.get("type") != "webauthn.get" or cd_obj.get("challenge") != exp_chal or not str(cd_obj.get("origin", "")).startswith("https://") or cd_obj.get("crossOrigin") is not False:
-        errs.append("[Gate 14 SEC-04] WebAuthn clientDataJSON challenge, https origin, or crossOrigin check failed")
+    from urllib.parse import urlparse as _g14_urlparse
+    _p_orig = _g14_urlparse(str(cd_obj.get("origin", "")))
+    _orig_host = (_p_orig.hostname or "").lower()
+    _rp_id = str(fido_v["rp_id"]).lower()
+    if (
+        cd_obj.get("type") != "webauthn.get"
+        or cd_obj.get("challenge") != exp_chal
+        or _p_orig.scheme != "https"
+        or not (_orig_host == _rp_id or _orig_host.endswith("." + _rp_id))
+        or cd_obj.get("crossOrigin") is not False
+    ):
+        errs.append("[Gate 14 RT3-05] WebAuthn clientDataJSON challenge, https origin->rp_id match, or crossOrigin check failed")
 
     # Live asymmetric cryptographic signature checks via `cryptography` when installed
     try:

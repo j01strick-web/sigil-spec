@@ -111,6 +111,18 @@ def run_mutations() -> list[str]:
                 ("RT2_04-revoked-device-key-on-param-drift", "tests/vault/param_drift_1byte_and_ransomware_vectors.json",
                  lambda d: d["alerts"][0]["vault_hardware_signature"].__setitem__("signer_key_fingerprint", "9ce840a2ade3b5a3928a2da936440dd3052875de448a7ff6a0bb09c9b20046a6"),
                  lambda: verify_spec.verify_jcs_cryptographic_signatures_and_binary_vectors()),
+                ("RT3_01a-mode-a-to-mode-b-privilege-escalation", "tests/conformance/spec_01_1_envelope_valid.json",
+                 lambda d: d["header"]["source_asset"].__setitem__("deployment_mode", "DEPLOYMENT_MODE_MODE_B_INLINE_VAULT"),
+                 lambda: verify_spec.verify_jcs_cryptographic_signatures_and_binary_vectors()),
+                ("RT3_01b-cross-tenant-epoch-commitment-owner", "tests/conformance/spec_04_crypto_genealogy_and_commitment_vectors.json",
+                 lambda d: d["fixed_cadence_commitment_sequence"][0].__setitem__("facility_owner_key_fingerprint", "99" * 32),
+                 lambda: ci_verify.check_gate_9_crypto_privacy_and_hcl()),
+                ("RT3_05a-gate14-webauthn-origin-rp-mismatch", "tests/conformance/spec_v031_standards_crypto_vectors.json",
+                 lambda d: d["w3c_webauthn_fido2_hitl_vector"].__setitem__("rp_id", "evil-phish.example"),
+                 lambda: ci_verify.check_gate_14_standards_and_cryptographic_compliance()),
+                ("RT3_05b-param-drift-mutated-byte-sum-lie", "tests/vault/param_drift_1byte_and_ransomware_vectors.json",
+                 lambda d: d["alerts"][2].__setitem__("total_mutated_bytes", 999999),
+                 lambda: ci_verify.check_gate_11_vault_and_rulepack_spine()),
             ]
 
             for mid, rel_p, mut_fn, check_fn in cases:
@@ -143,7 +155,7 @@ def main() -> int:
         for e in errs:
             print(f"  - {e}", file=sys.stderr)
         return 1
-    print("[MUTATION TEST PASS] 24/24 targeted security, crypto, physics, and graph mutants killed.")
+    print("[MUTATION TEST PASS] 28/28 targeted security, crypto, physics, and graph mutants killed.")
     return 0
 
 

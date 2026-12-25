@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// DO NOT EDIT — Deterministically generated from abi/ISigilMilestoneEscrowV1.abi.json (sigil-spec 0.5.3).
+// DO NOT EDIT — Deterministically generated from abi/ISigilMilestoneEscrowV1.abi.json (sigil-spec 0.5.4).
 pragma solidity ^0.8.24;
 
 interface ISigilMilestoneEscrowV1 {
@@ -22,4 +22,7 @@ interface ISigilMilestoneEscrowV1 {
     error EscrowDeadlineNotReached(uint64 deadlineTimestamp);
     error NullifierClaimMismatch(bytes32 nullifierHash, bytes32 expectedPartSpecCommitment, uint8 requiredWorkMagnitudeTier);
     error ReserveDriftWithinHealthyBounds(uint32 attestedDriftPpm);
+    function domainChainId() external view returns (uint64 chainId);
+    function getMilestoneEscrow(bytes32 escrowId) external view returns (bool exists, bool settled, bool disputed, bytes32 buyerFacilityKeyHash, bytes32 supplierFacilityKeyHash, uint8 requiredArchetype, uint8 requiredWorkMagnitudeTier, bytes32 blindedPartSpecCommitment, address settlementToken, uint256 principalMinorUnits, uint64 deadlineTimestamp);
+    function getCreOracleAttestation(bytes32 attestationId) external view returns (bool recorded, uint8 oracleSourceKind, bytes32 externalRecordCommitment, uint32 observedMetricOrDriftPpm, uint64 attestedAtUnixMs, uint8 quorumSignersM, uint8 totalOracleNodesN);
 }
