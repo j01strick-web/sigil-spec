@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import json
 import re
@@ -17,6 +18,23 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {".git", ".venv", "node_modules", "target", "__pycache__", ".buf", "buf_remote"}
 SKIP_FILENAMES = {"Cargo.lock", "package-lock.json", ".DS_Store", "Thumbs.db"}
 
+_PROTO_COMMENT_TOKEN_RE = re.compile(
+    r'"(?:\\.|[^"\\])*(?:"|\Z)|\'(?:\\.|[^\'\\])*(?:\'|\Z)|//[^\n]*|/\*[\s\S]*?(?:\*/|\Z)'
+)
+_NAMED_BLOCK_RES: dict[str, re.Pattern[str]] = {
+    "enum": re.compile(r"\benum\s+([A-Za-z0-9_]+)\s*\{"),
+    "message": re.compile(r"\bmessage\s+([A-Za-z0-9_]+)\s*\{"),
+}
+_PKG_RE = re.compile(r"^package\s+([a-zA-Z0-9_.]+)\s*;", flags=re.MULTILINE)
+_IMP_RE = re.compile(r'^import\s+"([^"]+)"\s*;', flags=re.MULTILINE)
+_ENUM_VAL_RE = re.compile(r"^([A-Z0-9_]+)\s*=\s*(\d+)\s*;")
+_NESTED_DECL_RE = re.compile(r"^(?:message|enum)\s+")
+_ONEOF_START_RE = re.compile(r"^oneof\s+([a-z0-9_]+)\s*\{\s*$")
+_FIELD_DECL_RE = re.compile(r"^(repeated\s+)?([A-Za-z0-9_.]+)\s+([a-z0-9_]+)\s*=\s*(\d+)\s*;")
+_PASCAL_S1_RE = re.compile(r"(.)([A-Z][a-z]+)")
+_PASCAL_S2_RE = re.compile(r"([a-z0-9])([A-Z])")
+_UNSUPPORTED_PROTO_SCALARS = frozenset({"float", "sint32", "sint64", "fixed32", "fixed64", "sfixed32", "sfixed64"})
+
 
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -26,83 +44,75 @@ def read_lf(path: Path) -> str:
     return path.read_bytes().decode("utf-8").replace("\r\n", "\n")
 
 
+def _read_lf_cached(root: Path, rel: str, raw_cache: dict[str, bytes] | None) -> str:
+    if raw_cache is not None and rel in raw_cache:
+        raw = raw_cache[rel]
+        s = raw.decode("utf-8")
+        return s.replace("\r\n", "\n") if "\r" in s else s
+    return read_lf(root / rel)
+
+
+def _comment_token_repl(m: re.Match[str]) -> str:
+    tok = m.group(0)
+    c0 = tok[0]
+    if c0 == '"' or c0 == "'":
+        return tok
+    if tok[1] == "/":
+        return ""
+    return "\n" * tok.count("\n")
+
+
 def strip_proto_comments(text: str) -> str:
-    """Single-pass Protobuf lexical comment stripper preserving string literals and line-comment precedence (RT5-02)."""
-    out: list[str] = []
-    i = 0
-    n = len(text)
-    while i < n:
-        ch = text[i]
-        if ch in ('"', "'"):
-            quote = ch
-            out.append(ch)
-            i += 1
-            while i < n:
-                c2 = text[i]
-                out.append(c2)
-                if c2 == "\\" and i + 1 < n:
-                    out.append(text[i + 1])
-                    i += 2
-                    continue
-                i += 1
-                if c2 == quote:
-                    break
-        elif ch == "/" and i + 1 < n and text[i + 1] == "/":
-            i += 2
-            while i < n and text[i] != "\n":
-                i += 1
-        elif ch == "/" and i + 1 < n and text[i + 1] == "*":
-            i += 2
-            while i + 1 < n and not (text[i] == "*" and text[i + 1] == "/"):
-                if text[i] == "\n":
-                    out.append("\n")
-                i += 1
-            i += 2
-        else:
-            out.append(ch)
-            i += 1
-    return "".join(out)
+    """Single-pass C-regex Protobuf lexical comment stripper preserving string literals and line-comment precedence (RT5-02, T2-1)."""
+    return _PROTO_COMMENT_TOKEN_RE.sub(_comment_token_repl, text)
 
 
 def extract_named_blocks(text: str, keyword: str) -> list[tuple[str, str]]:
     results: list[tuple[str, str]] = []
-    pattern = re.compile(rf"\b{keyword}\s+([A-Za-z0-9_]+)\s*\{{")
+    pattern = _NAMED_BLOCK_RES.get(keyword) or re.compile(rf"\b{keyword}\s+([A-Za-z0-9_]+)\s*\{{")
     pos = 0
+    n = len(text)
     while True:
         m = pattern.search(text, pos)
         if not m:
             break
         name = m.group(1)
         bstart = m.end() - 1
-        depth = 0
-        i = bstart
-        while i < len(text):
-            if text[i] == "{":
+        depth = 1
+        cur = bstart + 1
+        while cur < n and depth > 0:
+            nxt_open = text.find("{", cur)
+            nxt_close = text.find("}", cur)
+            if nxt_close == -1:
+                raise ValueError(f"Unclosed {keyword} {name}")
+            if nxt_open != -1 and nxt_open < nxt_close:
                 depth += 1
-            elif text[i] == "}":
+                cur = nxt_open + 1
+            else:
                 depth -= 1
                 if depth == 0:
-                    results.append((name, text[bstart + 1 : i]))
-                    pos = i + 1
+                    results.append((name, text[bstart + 1 : nxt_close]))
+                    pos = nxt_close + 1
                     break
-            i += 1
+                cur = nxt_close + 1
         else:
-            raise ValueError(f"Unclosed {keyword} {name}")
+            if depth != 0:
+                raise ValueError(f"Unclosed {keyword} {name}")
     return results
 
 
 def parse_proto_file(rel_path: str, raw_text: str) -> dict[str, Any]:
     text = strip_proto_comments(raw_text)
-    pkg_m = re.search(r"^package\s+([a-zA-Z0-9_.]+)\s*;", text, flags=re.MULTILINE)
+    pkg_m = _PKG_RE.search(text)
     package = pkg_m.group(1) if pkg_m else "sigil.v1"
-    imports = re.findall(r'^import\s+"([^"]+)"\s*;', text, flags=re.MULTILINE)
+    imports = _IMP_RE.findall(text)
 
     enums: list[dict[str, Any]] = []
     for ename, ebody in extract_named_blocks(text, "enum"):
         values = []
         for line in ebody.splitlines():
             s = line.strip()
-            vm = re.match(r"^([A-Z0-9_]+)\s*=\s*(\d+)\s*;", s)
+            vm = _ENUM_VAL_RE.match(s)
             if vm:
                 values.append({"name": vm.group(1), "number": int(vm.group(2))})
         enums.append({"name": ename, "values": values})
@@ -112,16 +122,15 @@ def parse_proto_file(rel_path: str, raw_text: str) -> dict[str, Any]:
         oneofs: list[dict[str, Any]] = []
         fields: list[dict[str, Any]] = []
         cur_oneof_idx: int | None = None
-        unsupported_scalars = {"float", "sint32", "sint64", "fixed32", "fixed64", "sfixed32", "sfixed64"}
         for line in mbody.splitlines():
             s = line.strip()
             if not s or s.startswith("reserved "):
                 continue
-            if re.match(r"^(?:message|enum)\s+", s):
+            if _NESTED_DECL_RE.match(s):
                 raise ValueError(f"Nested message/enum prohibited in {rel_path}:{mname} (RT10-03): {s}")
             if s.startswith("map<"):
                 raise ValueError(f"Non-deterministic Protobuf map<> field prohibited in {rel_path}:{mname} (RT10-03): {s}")
-            om = re.match(r"^oneof\s+([a-z0-9_]+)\s*\{\s*$", s)
+            om = _ONEOF_START_RE.match(s)
             if om:
                 cur_oneof_idx = len(oneofs)
                 oneofs.append({"name": om.group(1), "fields": []})
@@ -129,10 +138,10 @@ def parse_proto_file(rel_path: str, raw_text: str) -> dict[str, Any]:
             if cur_oneof_idx is not None and s == "}":
                 cur_oneof_idx = None
                 continue
-            fm = re.match(r"^(repeated\s+)?([A-Za-z0-9_.]+)\s+([a-z0-9_]+)\s*=\s*(\d+)\s*;", s)
+            fm = _FIELD_DECL_RE.match(s)
             if fm:
                 ftype = fm.group(2)
-                if ftype in unsupported_scalars:
+                if ftype in _UNSUPPORTED_PROTO_SCALARS:
                     raise ValueError(f"Unsupported Protobuf scalar `{ftype}` in {rel_path}:{mname} (RT10-03)")
                 fld = {
                     "repeated": bool(fm.group(1)),
@@ -157,18 +166,26 @@ def parse_proto_file(rel_path: str, raw_text: str) -> dict[str, Any]:
     }
 
 
+@functools.lru_cache(maxsize=4096)
 def snake_to_pascal(s: str) -> str:
     return "".join(part.capitalize() for part in s.split("_"))
 
 
+@functools.lru_cache(maxsize=4096)
 def snake_to_camel(s: str) -> str:
     parts = s.split("_")
     return parts[0] + "".join(p.capitalize() for p in parts[1:])
 
 
+@functools.lru_cache(maxsize=4096)
+def _enum_upper_prefix(enum_name: str) -> str:
+    s1 = _PASCAL_S1_RE.sub(r"\1_\2", enum_name)
+    return _PASCAL_S2_RE.sub(r"\1_\2", s1).upper() + "_"
+
+
+@functools.lru_cache(maxsize=4096)
 def enum_variant_clean(enum_name: str, val_name: str) -> str:
-    s1 = re.sub("(.)([A-Z][a-z]+)", r"\1_\2", enum_name)
-    prefix = re.sub("([a-z0-9])([A-Z])", r"\1_\2", s1).upper() + "_"
+    prefix = _enum_upper_prefix(enum_name)
     trimmed = val_name[len(prefix):] if val_name.startswith(prefix) else val_name
     cand = snake_to_pascal(trimmed.lower())
     return f"V{cand}" if cand and cand[0].isdigit() else cand
@@ -930,16 +947,53 @@ where
         "    }",
         "}",
         "",
+        "macro_rules! impl_wire_trait {",
+        "    ($ty:ty) => {",
+        "        impl WireMessage for $ty {",
+        "            #[inline] fn encoded_len(&self) -> Result<usize, WireError> { Self::encoded_len(self) }",
+        "            #[inline] fn encode_proto(&self, out: &mut [u8]) -> Result<usize, WireError> { Self::encode_proto(self, out) }",
+        "            #[inline] fn merge_proto(&mut self, input: &[u8]) -> Result<(), WireError> { Self::merge_proto(self, input) }",
+        "        }",
+        "    };",
+        "}",
+        "",
+        "#[cfg(feature = \"alloc\")]",
+        "macro_rules! merge_oneof_arm {",
+        "    ($wtype:expr, $slice:expr, $dst:expr, $enum_ty:ident :: $var_ident:ident, $sub_ty:ident) => {{",
+        "        if $wtype != WIRE_TYPE_LEN {",
+        "            return Err(WireError::InvalidWireType);",
+        "        }",
+        "        let (b, n) = decode_len_slice($slice)?;",
+        "        if let Some($enum_ty::$var_ident(existing)) = &mut $dst {",
+        "            existing.merge_proto(b)?;",
+        "        } else {",
+        "            $dst = Some($enum_ty::$var_ident($sub_ty::decode_proto(b)?));",
+        "        }",
+        "        n",
+        "    }};",
+        "}",
+        "",
         "#[inline]",
         "pub fn encode_submsg_field<T: WireMessage>(field_number: u32, sub: &T, out: &mut [u8]) -> Result<usize, WireError> {",
-        "    let sub_len = sub.encoded_len()?;",
-        "    let mut off = encode_tag(field_number, WIRE_TYPE_LEN, out)?;",
-        "    off += encode_varint(sub_len as u64, &mut out[off..])?;",
-        "    if off + sub_len > out.len() {",
+        "    let tag_off = encode_tag(field_number, WIRE_TYPE_LEN, out)?;",
+        "    if tag_off >= out.len() {",
         "        return Err(WireError::BufferTooSmall);",
         "    }",
-        "    off += sub.encode_proto(&mut out[off..off + sub_len])?;",
-        "    Ok(off)",
+        "    let sub_len = sub.encode_proto(&mut out[tag_off + 1..])?;",
+        "    if sub_len > out.len() - (tag_off + 1) {",
+        "        return Err(WireError::BufferTooSmall);",
+        "    }",
+        "    if sub_len < 0x80 {",
+        "        out[tag_off] = sub_len as u8;",
+        "        return Ok(tag_off + 1 + sub_len);",
+        "    }",
+        "    let vlen = varint_len(sub_len as u64);",
+        "    if out.len() - tag_off - sub_len < vlen {",
+        "        return Err(WireError::BufferTooSmall);",
+        "    }",
+        "    out.copy_within(tag_off + 1..tag_off + 1 + sub_len, tag_off + vlen);",
+        "    let _ = encode_varint(sub_len as u64, &mut out[tag_off..tag_off + vlen])?;",
+        "    Ok(tag_off + vlen + sub_len)",
         "}",
         "",
         "#[inline]",
@@ -1388,17 +1442,8 @@ where
         "    }",
         "}",
         "",
-        "impl WireMessage for Sha256Digest {",
-        "    #[inline] fn encoded_len(&self) -> Result<usize, WireError> { Self::encoded_len(self) }",
-        "    #[inline] fn encode_proto(&self, out: &mut [u8]) -> Result<usize, WireError> { Self::encode_proto(self, out) }",
-        "    #[inline] fn merge_proto(&mut self, input: &[u8]) -> Result<(), WireError> { Self::merge_proto(self, input) }",
-        "}",
-        "",
-        "impl WireMessage for ZkFieldElement {",
-        "    #[inline] fn encoded_len(&self) -> Result<usize, WireError> { Self::encoded_len(self) }",
-        "    #[inline] fn encode_proto(&self, out: &mut [u8]) -> Result<usize, WireError> { Self::encode_proto(self, out) }",
-        "    #[inline] fn merge_proto(&mut self, input: &[u8]) -> Result<(), WireError> { Self::merge_proto(self, input) }",
-        "}",
+        "impl_wire_trait!(Sha256Digest);",
+        "impl_wire_trait!(ZkFieldElement);",
         "",
     ]
 
@@ -1560,16 +1605,9 @@ where
                     o = oneofs[oi]
                     o_enum = f"{mname}{snake_to_pascal(o['name'])}"
                     vp = snake_to_pascal(fn_rs)
-                    wire_lines.append(f"                {num} => {{")
-                    wire_lines.append("                    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }")
-                    wire_lines.append("                    let (b, n) = decode_len_slice(&input[off..])?;")
-                    wire_lines.append("                    off += n;")
-                    wire_lines.append(f"                    if let Some({o_enum}::{vp}(existing)) = &mut self.{o['name']} {{")
-                    wire_lines.append("                        existing.merge_proto(b)?;")
-                    wire_lines.append("                    } else {")
-                    wire_lines.append(f"                        self.{o['name']} = Some({o_enum}::{vp}({ft}::decode_proto(b)?));")
-                    wire_lines.append("                    }")
-                    wire_lines.append("                }")
+                    wire_lines.append(
+                        f"                {num} => off += merge_oneof_arm!(wtype, &input[off..], self.{o['name']}, {o_enum}::{vp}, {ft}),"
+                    )
                 elif f["repeated"]:
                     if ft == "double":
                         wire_lines.append(f"                {num} => off += merge_repeated_f64(wtype, &input[off..], &mut self.{fn_rs})?,")
@@ -1610,11 +1648,7 @@ where
             wire_lines.append("")
             if m_alloc:
                 wire_lines.append('#[cfg(feature = "alloc")]')
-            wire_lines.append(f"impl WireMessage for {mname} {{")
-            wire_lines.append("    #[inline] fn encoded_len(&self) -> Result<usize, WireError> { Self::encoded_len(self) }")
-            wire_lines.append("    #[inline] fn encode_proto(&self, out: &mut [u8]) -> Result<usize, WireError> { Self::encode_proto(self, out) }")
-            wire_lines.append("    #[inline] fn merge_proto(&mut self, input: &[u8]) -> Result<(), WireError> { Self::merge_proto(self, input) }")
-            wire_lines.append("}")
+            wire_lines.append(f"impl_wire_trait!({mname});")
             wire_lines.append("")
 
     wire_lines.append("""#[cfg(test)]
@@ -1705,6 +1739,11 @@ mod tests {
         }
         let mut tiny = [0u8; 12];
         assert_eq!(env_msg.encode_proto(&mut tiny), Err(WireError::BufferTooSmall));
+        let mut exact_349 = [0u8; 349];
+        assert_eq!(env_msg.encode_proto(&mut exact_349), Ok(349));
+        assert_eq!(&exact_349[..], &bin01[..]);
+        let mut short_sub_hdr = [0u8; 175]; // header sub_len=173 requires 1(tag)+2(varint)+173 = 176 bytes
+        assert_eq!(encode_submsg_field(1, env_msg.header.as_ref().expect("hdr"), &mut short_sub_hdr), Err(WireError::BufferTooSmall));
 
         // Vector 2: PomwTelemetryFrame with native `oneof archetype_metrics` (78 bytes)
         let bin02 = hex_to_vec("2001319a9999999999c93f3a2d090000000000c08240290000000000004e4031000000000011d240410000000040add240590000000000e8ac405212093b43d5598ca2a340110000000000802040");
@@ -2091,9 +2130,9 @@ def generate_ts(version: str, protos: list[dict[str, Any]], abis: dict[str, Any]
     for abi_path, abi_obj in sorted(abis.items()):
         stem = Path(abi_path).name.replace(".abi.json", "")
         const_name = f"{stem}_ABI"
-        abi_json = json.dumps(abi_obj, indent=2)
+        abi_json = json.dumps(abi_obj, separators=(",", ":"))
         lines.append(f"// --- ABI Source: {abi_path} ---")
-        lines.append(f"export const {const_name} = {abi_json} as const;")
+        lines.append(f"export const {const_name} = /*#__PURE__*/ {abi_json} as const;")
         lines.append("")
 
     lines.append("""// --- Cryptographic Domain-Separation, EIP-7951 Low-S & RFC 8785 JCS Helpers ---
@@ -2426,10 +2465,60 @@ def generate_python(version: str, protos: list[dict[str, Any]], abis: dict[str, 
             lines.append("")
 
     abis_dict = {Path(k).name.replace(".abi.json", ""): v for k, v in sorted(abis.items())}
+    compact_abis_json = json.dumps(abis_dict, separators=(",", ":"))
+    compact_protos = [
+        [
+            fs["path"],
+            fs["package"],
+            fs["imports"],
+            [[e["name"], [[v["name"], v["number"]] for v in e["values"]]] for e in fs["enums"]],
+            [
+                [
+                    m["name"],
+                    [o["name"] for o in m.get("oneofs", [])],
+                    [
+                        [1 if f["repeated"] else 0, f["type"], f["name"], f["number"], -1 if f["oneof_index"] is None else f["oneof_index"]]
+                        for f in m["fields"]
+                    ],
+                ]
+                for m in fs["messages"]
+            ],
+        ]
+        for fs in protos
+    ]
+    compact_protos_json = json.dumps(compact_protos, separators=(",", ":"))
     lines.extend([
-        f"SOLIDITY_ABIS: dict[str, Any] = {abis_dict!r}",
+        "import hashlib as _hashlib",
+        "import json as _j",
+        "import math as _math",
+        "import re as _re",
         "",
-        f"PROTO_AST_SPECS: list[dict[str, Any]] = {protos!r}",
+        "def _unpack_proto_ast_specs(raw_rows: list[Any]) -> list[dict[str, Any]]:",
+        "    out_specs: list[dict[str, Any]] = []",
+        "    for p_path, pkg, imps, enums, msgs in raw_rows:",
+        "        m_list: list[dict[str, Any]] = []",
+        "        for mname, onames, flds in msgs:",
+        "            f_dicts = [",
+        '                {"repeated": bool(rep), "type": ft, "name": fn, "number": fnum, "oneof_index": None if oi < 0 else oi}',
+        "                for rep, ft, fn, fnum, oi in flds",
+        "            ]",
+        "            o_dicts = [",
+        '                {"name": oname, "fields": [fd for fd in f_dicts if fd["oneof_index"] == oidx]}',
+        "                for oidx, oname in enumerate(onames)",
+        "            ]",
+        '            m_list.append({"name": mname, "fields": f_dicts, "oneofs": o_dicts})',
+        "        out_specs.append({",
+        '            "path": p_path,',
+        '            "package": pkg,',
+        '            "imports": imps,',
+        '            "enums": [{"name": en, "values": [{"name": vn, "number": vnum} for vn, vnum in evals]} for en, evals in enums],',
+        '            "messages": m_list,',
+        "        })",
+        "    return out_specs",
+        "",
+        f"SOLIDITY_ABIS: dict[str, Any] = _j.loads({compact_abis_json!r})",
+        "",
+        f"PROTO_AST_SPECS: list[dict[str, Any]] = _unpack_proto_ast_specs(_j.loads({compact_protos_json!r}))",
         "",
         "_PROTOBUF_CLASSES_CACHE: dict[str, Any] | None = None",
         "",
@@ -2493,11 +2582,6 @@ def generate_python(version: str, protos: list[dict[str, Any]], abis: dict[str, 
     ])
 
     lines.append("""
-import hashlib as _hashlib
-import json as _j
-import math as _math
-import re as _re
-
 DOMAIN_MERKLE_LEAF: bytes = b"SIGIL:V1:MERKLE_LEAF\\x00"
 DOMAIN_MERKLE_CHAFF: bytes = b"SIGIL:V1:MERKLE_CHAFF\\x00"
 DOMAIN_MERKLE_NODE: bytes = b"SIGIL:V1:MERKLE_NODE\\x01"
@@ -2848,22 +2932,36 @@ bn254_modulus_hex := "30644e72e131a029b85045b68181585d2833e84879b9709143e1f593f0
 pallas_modulus_hex := "40000000000000000000000000000000224698fc0994a8dd8c46eb2100000001"
 
 has_field(obj, field_name) if {{
-  some k, _ in obj
-  k == field_name
+  is_object(obj)
+  is_string(field_name)
+  val := obj[field_name]
+  val == val
 }}
 
-valid_canonical_signature(sig) if {{
-  sig.scheme == "SIGNATURE_SCHEME_ECDSA_P256_EIP7951"
-  is_string(sig.signer_key_fingerprint)
-  is_string(sig.signature_hex)
-  regex.match("^[0-9a-f]{{64}}$", sig.signer_key_fingerprint)
-  regex.match("^[0-9a-f]{{128}}$", sig.signature_hex)
-  r_hex := substring(sig.signature_hex, 0, 64)
-  s_hex := substring(sig.signature_hex, 64, 64)
+is_hex64(s) if {{
+  is_string(s)
+  count(s) == 64
+  regex.match("^[0-9a-f]{{64}}$", s)
+}}
+
+is_hex128(s) if {{
+  is_string(s)
+  count(s) == 128
+  regex.match("^[0-9a-f]{{128}}$", s)
+}}
+
+valid_p256_low_s_pair(r_hex, s_hex) if {{
   r_hex > p256_zero_hex
   r_hex < p256_order_hex
   s_hex > p256_zero_hex
   s_hex <= p256_half_order_hex
+}}
+
+valid_canonical_signature(sig) if {{
+  sig.scheme == "SIGNATURE_SCHEME_ECDSA_P256_EIP7951"
+  is_hex64(sig.signer_key_fingerprint)
+  is_hex128(sig.signature_hex)
+  valid_p256_low_s_pair(substring(sig.signature_hex, 0, 64), substring(sig.signature_hex, 64, 64))
 }}
 
 ed25519_l_order_be_hex := "1000000000000000000000000000000014def9dea2f79cd65812631a5cf5d3ed"
@@ -2872,69 +2970,60 @@ reverse_hex32_bytes(h) := concat("", [substring(h, 62 - (i * 2), 2) | is_string(
 
 valid_canonical_signature(sig) if {{
   sig.scheme == "SIGNATURE_SCHEME_ED25519"
-  is_string(sig.signer_key_fingerprint)
-  is_string(sig.signature_hex)
-  regex.match("^[0-9a-f]{{64}}$", sig.signer_key_fingerprint)
-  regex.match("^[0-9a-f]{{128}}$", sig.signature_hex)
+  is_hex64(sig.signer_key_fingerprint)
+  is_hex128(sig.signature_hex)
   s_le_hex := substring(sig.signature_hex, 64, 64)
   reverse_hex32_bytes(s_le_hex) < ed25519_l_order_be_hex
 }}
 
+rsa_pss_hex_lengths := {{512, 768, 1024}}
+
 valid_canonical_signature(sig) if {{
   sig.scheme == "SIGNATURE_SCHEME_TPM2_RSAPSS"
-  is_string(sig.signer_key_fingerprint)
+  is_hex64(sig.signer_key_fingerprint)
   is_string(sig.signature_hex)
-  regex.match("^[0-9a-f]{{64}}$", sig.signer_key_fingerprint)
-  regex.match("^(?:[0-9a-f]{{512}}|[0-9a-f]{{768}}|[0-9a-f]{{1024}})$", sig.signature_hex)
+  count(sig.signature_hex) in rsa_pss_hex_lengths
+  regex.match("^[0-9a-f]+$", sig.signature_hex)
 }}
 
 valid_canonical_signature(sig) if {{
   sig.scheme == "SIGNATURE_SCHEME_ML_DSA_65_FIPS204"
-  is_string(sig.signer_key_fingerprint)
+  is_hex64(sig.signer_key_fingerprint)
   is_string(sig.signature_hex)
-  regex.match("^[0-9a-f]{{64}}$", sig.signer_key_fingerprint)
   count(sig.signature_hex) == 6618
   regex.match("^[0-9a-f]+$", sig.signature_hex)
 }}
 
 valid_canonical_signature(sig) if {{
   sig.scheme == "SIGNATURE_SCHEME_HYBRID_P256_ML_DSA_65"
-  is_string(sig.signer_key_fingerprint)
+  is_hex64(sig.signer_key_fingerprint)
   is_string(sig.signature_hex)
-  regex.match("^[0-9a-f]{{64}}$", sig.signer_key_fingerprint)
   count(sig.signature_hex) == 6746
   regex.match("^[0-9a-f]+$", sig.signature_hex)
-  r_hex := substring(sig.signature_hex, 0, 64)
-  s_hex := substring(sig.signature_hex, 64, 64)
-  r_hex > p256_zero_hex
-  r_hex < p256_order_hex
-  s_hex > p256_zero_hex
-  s_hex <= p256_half_order_hex
+  valid_p256_low_s_pair(substring(sig.signature_hex, 0, 64), substring(sig.signature_hex, 64, 64))
 }}
 
 valid_canonical_signature(sig) if {{
   sig.scheme == "SIGNATURE_SCHEME_SLH_DSA_SHA2_128S_FIPS205"
-  is_string(sig.signer_key_fingerprint)
+  is_hex64(sig.signer_key_fingerprint)
   is_string(sig.signature_hex)
-  regex.match("^[0-9a-f]{{64}}$", sig.signer_key_fingerprint)
   count(sig.signature_hex) == 15712
   regex.match("^[0-9a-f]+$", sig.signature_hex)
 }}
 
 valid_bn254_fe(fe_hex) if {{
-  is_string(fe_hex)
-  regex.match("^[0-9a-f]{{64}}$", fe_hex)
+  is_hex64(fe_hex)
   fe_hex < bn254_modulus_hex
 }}
 
 valid_pallas_fe(fe_hex) if {{
-  is_string(fe_hex)
-  regex.match("^[0-9a-f]{{64}}$", fe_hex)
+  is_hex64(fe_hex)
   fe_hex < pallas_modulus_hex
 }}
 
 valid_babybear_packed_fe(fe_hex) if {{
   is_string(fe_hex)
+  count(fe_hex) == 64
   regex.match("^(?:(?:[0-6][0-9a-f]{{7}}|7[0-7][0-9a-f]{{6}}|78000000)){{8}}$", fe_hex)
 }}
 
@@ -2952,8 +3041,7 @@ ed25519_small_order_torsion_keys := {{
 }}
 
 valid_ed25519_public_key(pk_hex) if {{
-  is_string(pk_hex)
-  regex.match("^[0-9a-f]{{64}}$", pk_hex)
+  is_hex64(pk_hex)
   not regex.match("^(?:e[d-f]|f[0-9a-f])f{{60}}[7f]f$", pk_hex)
   not (pk_hex in ed25519_small_order_torsion_keys)
 }}
@@ -4618,18 +4706,34 @@ test_zk_guild_and_ecosystem_guards if {{
     }
 
 
-def compute_all_artifacts(root: Path) -> tuple[dict[str, str], str]:
-    manifest_path = root / "spec.manifest.json"
-    manifest = json.loads(read_lf(manifest_path))
+def _collect_repo_raw_bytes(root: Path) -> dict[str, bytes]:
+    raw_map: dict[str, bytes] = {}
+    for p in root.rglob("*"):
+        if p.is_symlink():
+            raise ValueError(f"Symlink prohibited inside repository: {p.relative_to(root).as_posix()}")
+        if p.is_dir():
+            continue
+        rel_parts = p.relative_to(root).parts
+        if any(part in SKIP_DIRS for part in rel_parts) or p.name in SKIP_FILENAMES or p.suffix == ".tsbuildinfo":
+            continue
+        raw_map[p.relative_to(root).as_posix()] = p.read_bytes()
+    return raw_map
+
+
+def compute_all_artifacts(root: Path, raw_cache: dict[str, bytes] | None = None) -> tuple[dict[str, str], str]:
+    manifest = json.loads(_read_lf_cached(root, "spec.manifest.json", raw_cache))
     version = manifest["version"]
     if not isinstance(version, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?", version):
         raise ValueError(f"Unsafe or invalid SemVer version in spec.manifest.json: {version!r}")
 
-    proto_rel_paths = sorted(
-        p.relative_to(root).as_posix()
-        for p in (root / "proto" / "sigil").rglob("*.proto")
-    )
-    raw_protos = {rp: parse_proto_file(rp, read_lf(root / rp)) for rp in proto_rel_paths}
+    if raw_cache is not None:
+        proto_rel_paths = sorted(rp for rp in raw_cache if rp.startswith("proto/sigil/") and rp.endswith(".proto"))
+    else:
+        proto_rel_paths = sorted(
+            p.relative_to(root).as_posix()
+            for p in (root / "proto" / "sigil").rglob("*.proto")
+        )
+    raw_protos = {rp: parse_proto_file(rp, _read_lf_cached(root, rp, raw_cache)) for rp in proto_rel_paths}
     visited: set[str] = set()
     protos: list[dict[str, Any]] = []
 
@@ -4646,11 +4750,14 @@ def compute_all_artifacts(root: Path) -> tuple[dict[str, str], str]:
     for rp in proto_rel_paths:
         _visit(rp)
 
-    abi_rel_paths = sorted(
-        p.relative_to(root).as_posix()
-        for p in (root / "abi").rglob("*.abi.json")
-    )
-    abis = {rp: json.loads(read_lf(root / rp)) for rp in abi_rel_paths}
+    if raw_cache is not None:
+        abi_rel_paths = sorted(rp for rp in raw_cache if rp.startswith("abi/") and rp.endswith(".abi.json"))
+    else:
+        abi_rel_paths = sorted(
+            p.relative_to(root).as_posix()
+            for p in (root / "abi").rglob("*.abi.json")
+        )
+    abis = {rp: json.loads(_read_lf_cached(root, rp, raw_cache)) for rp in abi_rel_paths}
 
     generated: dict[str, str] = {}
     generated.update(generate_rust(version, protos))
@@ -4661,16 +4768,29 @@ def compute_all_artifacts(root: Path) -> tuple[dict[str, str], str]:
 
     # BP-38: Deterministic offline air-gapped JSON Schema $id -> path + SHA-256 catalog
     schema_catalog_entries: dict[str, dict[str, Any]] = {}
-    for sp in sorted(
-        list((root / "schemas").rglob("*.schema.json"))
-        + list((root / "schemas" / "zk").glob("*.json"))
-        + list((root / "hcl" / "schema").glob("*.json"))
-    ):
-        raw_sb = read_lf(sp).encode("utf-8")
-        sd = json.loads(raw_sb.decode("utf-8"))
+    if raw_cache is not None:
+        schema_cat_rels = sorted(
+            rp for rp in raw_cache
+            if (rp.startswith("schemas/") and rp.endswith(".schema.json"))
+            or (rp.startswith("schemas/zk/") and rp.endswith(".json") and "/" not in rp[len("schemas/zk/"):])
+            or (rp.startswith("hcl/schema/") and rp.endswith(".json") and "/" not in rp[len("hcl/schema/"):])
+        )
+    else:
+        schema_cat_rels = sorted(
+            sp.relative_to(root).as_posix()
+            for sp in (
+                list((root / "schemas").rglob("*.schema.json"))
+                + list((root / "schemas" / "zk").glob("*.json"))
+                + list((root / "hcl" / "schema").glob("*.json"))
+            )
+        )
+    for s_rel in schema_cat_rels:
+        s_txt = _read_lf_cached(root, s_rel, raw_cache)
+        raw_sb = s_txt.encode("utf-8")
+        sd = json.loads(s_txt)
         if "$id" in sd:
             schema_catalog_entries[sd["$id"]] = {
-                "relative_path": sp.relative_to(root).as_posix(),
+                "relative_path": s_rel,
                 "sha256": sha256_bytes(raw_sb),
                 "bytes": len(raw_sb),
                 "dialect": sd.get("$schema", ""),
@@ -4899,39 +5019,63 @@ def compute_all_artifacts(root: Path) -> tuple[dict[str, str], str]:
         ],
     }, indent=2) + "\n"
 
-    extra_inputs = []
-    if (root / "key_sovereignty.json").exists():
-        extra_inputs.append("key_sovereignty.json")
-    if (root / "proto" / "zk_witness.proto").exists():
-        extra_inputs.append("proto/zk_witness.proto")
-    if (root / "spec").exists():
+    if raw_cache is not None:
+        extra_inputs = []
+        if "key_sovereignty.json" in raw_cache:
+            extra_inputs.append("key_sovereignty.json")
+        if "proto/zk_witness.proto" in raw_cache:
+            extra_inputs.append("proto/zk_witness.proto")
         extra_inputs.extend(
-            p.relative_to(root).as_posix()
-            for p in (root / "spec").rglob("*")
-            if p.is_file() and p.suffix in (".md", ".json") and p.name != "sigil-spec.cbom.json"
+            rp for rp in raw_cache
+            if (rp.startswith("spec/") and rp.endswith((".md", ".json")) and not rp.endswith("/sigil-spec.cbom.json"))
+            or (rp.startswith("hcl/") and rp.endswith((".json", ".yaml", ".yml")))
+            or (rp.startswith("scripts/") and "/" not in rp[len("scripts/"):] and rp.endswith((".py", ".mjs")))
         )
-    if (root / "hcl").exists():
-        extra_inputs.extend(
+        schema_inputs = [
+            rp for rp in raw_cache
+            if rp.startswith("schemas/")
+            and rp.endswith((".json", ".jsonld", ".proto", ".yaml", ".yml"))
+            and not rp.endswith("/schema_catalog.json")
+        ]
+    else:
+        extra_inputs = []
+        if (root / "key_sovereignty.json").exists():
+            extra_inputs.append("key_sovereignty.json")
+        if (root / "proto" / "zk_witness.proto").exists():
+            extra_inputs.append("proto/zk_witness.proto")
+        if (root / "spec").exists():
+            extra_inputs.extend(
+                p.relative_to(root).as_posix()
+                for p in (root / "spec").rglob("*")
+                if p.is_file() and p.suffix in (".md", ".json") and p.name != "sigil-spec.cbom.json"
+            )
+        if (root / "hcl").exists():
+            extra_inputs.extend(
+                p.relative_to(root).as_posix()
+                for p in (root / "hcl").rglob("*")
+                if p.is_file() and p.suffix in (".json", ".yaml", ".yml")
+            )
+        if (root / "scripts").exists():
+            extra_inputs.extend(
+                p.relative_to(root).as_posix()
+                for p in (root / "scripts").glob("*")
+                if p.is_file() and p.suffix in (".py", ".mjs")
+            )
+        schema_inputs = [
             p.relative_to(root).as_posix()
-            for p in (root / "hcl").rglob("*")
-            if p.is_file() and p.suffix in (".json", ".yaml", ".yml")
-        )
-    if (root / "scripts").exists():
-        extra_inputs.extend(
-            p.relative_to(root).as_posix()
-            for p in (root / "scripts").glob("*")
-            if p.is_file() and p.suffix in (".py", ".mjs")
-        )
+            for p in (root / "schemas").rglob("*")
+            if p.is_file() and p.suffix in (".json", ".jsonld", ".proto", ".yaml", ".yml") and p.name != "schema_catalog.json"
+        ]
     input_paths = sorted(
         ["spec.manifest.json", "buf.yaml", "buf.gen.yaml"]
         + extra_inputs
         + proto_rel_paths
         + abi_rel_paths
-        + [p.relative_to(root).as_posix() for p in (root / "schemas").rglob("*") if p.is_file() and p.suffix in (".json", ".jsonld", ".proto", ".yaml", ".yml") and p.name != "schema_catalog.json"]
+        + schema_inputs
     )
     inputs_meta = {}
     for rp in input_paths:
-        raw = read_lf(root / rp).encode("utf-8")
+        raw = _read_lf_cached(root, rp, raw_cache).encode("utf-8")
         inputs_meta[rp] = {"sha256": sha256_bytes(raw), "bytes": len(raw)}
 
     outputs_meta = {}
@@ -4939,7 +5083,7 @@ def compute_all_artifacts(root: Path) -> tuple[dict[str, str], str]:
         raw = generated[rp].encode("utf-8")
         outputs_meta[rp] = {"sha256": sha256_bytes(raw), "bytes": len(raw)}
 
-    generator_raw = read_lf(root / "scripts/codegen.py").encode("utf-8")
+    generator_raw = _read_lf_cached(root, "scripts/codegen.py", raw_cache).encode("utf-8")
     tree_concat = "".join(
         f"{k}:{v['sha256']}\n"
         for k, v in sorted({**inputs_meta, **outputs_meta}.items())
@@ -4958,42 +5102,42 @@ def compute_all_artifacts(root: Path) -> tuple[dict[str, str], str]:
     return generated, version
 
 
-def compute_sha256sums(root: Path, pending_files: dict[str, str] | None = None) -> str:
+def compute_sha256sums(
+    root: Path,
+    pending_files: dict[str, str] | None = None,
+    raw_cache: dict[str, bytes] | None = None,
+) -> str:
     pending = pending_files or {}
+    source_map = raw_cache if raw_cache is not None else _collect_repo_raw_bytes(root)
     tracked: dict[str, bytes] = {}
-    for p in root.rglob("*"):
-        if p.is_symlink():
-            raise ValueError(f"Symlink prohibited inside repository: {p.relative_to(root).as_posix()}")
-        if p.is_dir():
-            continue
-        rel_parts = p.relative_to(root).parts
-        if any(part in SKIP_DIRS for part in rel_parts) or p.name in SKIP_FILENAMES or p.suffix == ".tsbuildinfo":
-            continue
-        rel = p.relative_to(root).as_posix()
+    for rel, raw in source_map.items():
         if rel == "SHA256SUMS":
             continue
-        tracked[rel] = read_lf(p).encode("utf-8")
+        if b"\r\n" in raw:
+            tracked[rel] = raw.decode("utf-8").replace("\r\n", "\n").encode("utf-8")
+        else:
+            raw.decode("utf-8")
+            tracked[rel] = raw
     for rel, content in pending.items():
         if rel != "SHA256SUMS":
             tracked[rel] = content.encode("utf-8")
     return "\n".join(f"{sha256_bytes(tracked[rel])}  {rel}" for rel in sorted(tracked.keys())) + "\n"
 
 
-def check_artifacts(root: Path) -> tuple[list[str], int, str]:
-    """Verify all generated artifacts, codegen.lock.json, and SHA256SUMS in-process with zero subprocess overhead."""
-    generated, version = compute_all_artifacts(root)
+def check_artifacts(root: Path, raw_cache: dict[str, bytes] | None = None) -> tuple[list[str], int, str]:
+    """Verify all generated artifacts, codegen.lock.json, and SHA256SUMS in-process with a single filesystem pass."""
+    raw_map = raw_cache if raw_cache is not None else _collect_repo_raw_bytes(root)
+    generated, version = compute_all_artifacts(root, raw_cache=raw_map)
     drifted: list[str] = []
     for rel, expected in sorted(generated.items()):
-        dest = root / rel
-        if not dest.exists():
+        if rel not in raw_map:
             drifted.append(f"MISSING: {rel}")
-        elif read_lf(dest) != expected:
+        elif _read_lf_cached(root, rel, raw_map) != expected:
             drifted.append(f"DRIFTED: {rel}")
-    sums_path = root / "SHA256SUMS"
-    expected_sums = compute_sha256sums(root)
-    if not sums_path.exists():
+    expected_sums = compute_sha256sums(root, raw_cache=raw_map)
+    if "SHA256SUMS" not in raw_map:
         drifted.append("MISSING: SHA256SUMS")
-    elif read_lf(sums_path) != expected_sums:
+    elif _read_lf_cached(root, "SHA256SUMS", raw_map) != expected_sums:
         drifted.append("DRIFTED: SHA256SUMS")
     return drifted, len(generated), version
 
@@ -5005,32 +5149,22 @@ def main() -> int:
     mode.add_argument("--check", action="store_true", help="Verify gen/*, codegen.lock.json, and SHA256SUMS are up to date")
     args = parser.parse_args()
 
-    generated, version = compute_all_artifacts(REPO_ROOT)
-
     if args.write:
+        raw_map = _collect_repo_raw_bytes(REPO_ROOT)
+        generated, version = compute_all_artifacts(REPO_ROOT, raw_cache=raw_map)
         for rel, content in sorted(generated.items()):
             dest = REPO_ROOT / rel
             dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(content.encode("utf-8"))
-        sums = compute_sha256sums(REPO_ROOT)
+            raw_b = content.encode("utf-8")
+            dest.write_bytes(raw_b)
+            raw_map[rel] = raw_b
+        sums = compute_sha256sums(REPO_ROOT, raw_cache=raw_map)
         (REPO_ROOT / "SHA256SUMS").write_bytes(sums.encode("utf-8"))
         print(f"[OK] Generated {len(generated)} deterministic artifacts + SHA256SUMS for sigil-spec {version}.")
         return 0
 
-    drifted: list[str] = []
-    for rel, expected in sorted(generated.items()):
-        dest = REPO_ROOT / rel
-        if not dest.exists():
-            drifted.append(f"MISSING: {rel}")
-        elif read_lf(dest) != expected:
-            drifted.append(f"DRIFTED: {rel}")
-
-    sums_path = REPO_ROOT / "SHA256SUMS"
-    expected_sums = compute_sha256sums(REPO_ROOT)
-    if not sums_path.exists():
-        drifted.append("MISSING: SHA256SUMS")
-    elif read_lf(sums_path) != expected_sums:
-        drifted.append("DRIFTED: SHA256SUMS")
+    drifted, gen_count, version = check_artifacts(REPO_ROOT)
+    generated = [None] * gen_count
 
     if drifted:
         print("[FAIL] Codegen or SHA256SUMS drift detected:", file=sys.stderr)

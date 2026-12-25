@@ -151,7 +151,7 @@ def collect_static_metrics(repo_root: Path, tracked_files: list[Path]) -> dict[s
     sol_bytes = sum(p.stat().st_size for p in (repo_root / "gen" / "solidity").rglob("*.sol"))
     wire_txt = (repo_root / "gen" / "rust" / "src" / "wire.rs").read_text(encoding="utf-8")
     wire_impls = sum(1 for ln in wire_txt.splitlines() if ln.startswith("impl ") and " for " not in ln)
-    wire_trait_impls = sum(1 for ln in wire_txt.splitlines() if ln.startswith("impl ") and " for " in ln)
+    wire_trait_impls = sum(1 for ln in wire_txt.splitlines() if (ln.startswith("impl ") and " for " in ln) or ln.startswith("impl_wire_trait!("))
 
     return {
         "tracked_file_count": len(tracked_files),

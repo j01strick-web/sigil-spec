@@ -10,6 +10,7 @@ temporary clones (never touching the repo tree) to prove CI verifiers fail close
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -30,9 +31,20 @@ def run_mutations() -> list[str]:
     import ci_verify
     import verify_spec
 
+    def _link_or_copy(src: str, dst: str) -> None:
+        try:
+            os.link(src, dst)
+        except OSError:
+            shutil.copy2(src, dst)
+
     with tempfile.TemporaryDirectory(prefix="sigil_mut_") as td:
         tmp_root = Path(td) / "repo"
-        shutil.copytree(REPO_ROOT, tmp_root, ignore=shutil.ignore_patterns(".git", "__pycache__", "target", "node_modules", ".venv"))
+        shutil.copytree(
+            REPO_ROOT,
+            tmp_root,
+            ignore=shutil.ignore_patterns(".git", "__pycache__", "target", "node_modules", ".venv"),
+            copy_function=_link_or_copy,
+        )
         orig_ci_root, orig_vs_root = ci_verify.REPO_ROOT, verify_spec.REPO_ROOT
         ci_verify.REPO_ROOT = tmp_root
         verify_spec.REPO_ROOT = tmp_root
@@ -173,12 +185,23 @@ def run_mutations() -> list[str]:
                  lambda: ci_verify.check_gate_9_crypto_privacy_and_hcl()),
             ]
 
+            # Detach hardlinks for all mutated target paths upfront so REPO_ROOT inodes are never written
+            orig_bytes_by_rel: dict[str, bytes] = {}
+            for _mid, rel_p, _mfn, _cfn in cases:
+                if rel_p not in orig_bytes_by_rel:
+                    t_path = tmp_root / rel_p
+                    raw_b = (REPO_ROOT / rel_p).read_bytes()
+                    orig_bytes_by_rel[rel_p] = raw_b
+                    t_path.unlink(missing_ok=True)
+                    t_path.write_bytes(raw_b)
+
             for mid, rel_p, mut_fn, check_fn in cases:
                 target = tmp_root / rel_p
-                orig_raw = target.read_bytes()
+                orig_raw = orig_bytes_by_rel[rel_p]
                 try:
                     doc = json.loads(orig_raw.decode("utf-8"))
                     mut_fn(doc)
+                    target.unlink(missing_ok=True)
                     target.write_bytes((json.dumps(doc, indent=2) + "\n").encode("utf-8"))
                     found = []
                     try:
@@ -188,6 +211,7 @@ def run_mutations() -> list[str]:
                     if not found:
                         errs.append(f"[MUTATION SURVIVED] {mid} was NOT caught by verifier!")
                 finally:
+                    target.unlink(missing_ok=True)
                     target.write_bytes(orig_raw)
         finally:
             ci_verify.REPO_ROOT = orig_ci_root

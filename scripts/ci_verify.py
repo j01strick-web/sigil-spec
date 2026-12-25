@@ -562,12 +562,12 @@ def check_gate_5_json_schemas_and_abis() -> list[str]:
     return errs
 
 
-def check_gate_6_codegen_lock() -> list[str]:
+def check_gate_6_codegen_lock(raw_cache: dict[str, bytes] | None = None) -> list[str]:
     scripts_dir = str(REPO_ROOT / "scripts")
     if scripts_dir not in sys.path:
         sys.path.insert(0, scripts_dir)
     import codegen as _g6_codegen
-    drifted, _, _ = _g6_codegen.check_artifacts(REPO_ROOT)
+    drifted, _, _ = _g6_codegen.check_artifacts(REPO_ROOT, raw_cache=raw_cache)
     if drifted:
         return [f"[Gate 6 Codegen] Codegen or SHA256SUMS drift detected: {', '.join(drifted)}"]
     return []
@@ -2842,7 +2842,7 @@ def main() -> int:
     all_errors.extend(check_gate_3_hygiene_and_secrets(files, raw_cache=raw_cache))
     all_errors.extend(check_gate_4_protobuf_lint())
     all_errors.extend(check_gate_5_json_schemas_and_abis())
-    all_errors.extend(check_gate_6_codegen_lock())
+    all_errors.extend(check_gate_6_codegen_lock(raw_cache=raw_cache))
     all_errors.extend(check_gate_7_sha256sums_and_wire_roundtrip(tracked_files=files, raw_cache=raw_cache))
     all_errors.extend(check_gate_8_pomw_fft_and_metrology_time())
     all_errors.extend(check_gate_9_crypto_privacy_and_hcl())

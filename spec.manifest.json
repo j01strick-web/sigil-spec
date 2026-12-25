@@ -1,6 +1,6 @@
 {
   "name": "@sigil-protocol/sigil-spec",
-  "version": "0.6.6",
+  "version": "0.6.7",
   "license": "Apache-2.0",
   "protobuf_package": "sigil.v1",
   "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -165,5 +165,5 @@
     "offline_schema_catalog": "schemas/schema_catalog.json",
     "cryptographic_bill_of_materials": "spec/security/sigil-spec.cbom.json"
   },
-  "phase_gate": "v0.6.6 Phase 1 Engineering Freeze \u2014 Optimization Pass 1 (Tier 1 Verifier Architecture & Hot-Path Kernels; Red-Team Passes 1\u201312 Intact; SPEC-06 Deferred to Phase 2)"
+  "phase_gate": "v0.6.7 Phase 1 Engineering Freeze \u2014 Optimization Pass 2 (Tier 2 Binding Footprint, Single-Pass Codecs & NTFS Mutation I/O; Red-Team Passes 1\u201312 Intact; SPEC-06 Deferred to Phase 2)"
 }
