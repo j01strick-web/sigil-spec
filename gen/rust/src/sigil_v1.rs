@@ -3285,7 +3285,6 @@ pub const P256_HALF_ORDER_BE: [u8; 32] = [
 ];
 
 #[inline]
-#[must_use]
 pub fn canonicalize_f64(val: f64) -> Result<f64, &'static str> {
     if !val.is_finite() {
         return Err("non-finite IEEE-754 float prohibited in sigil.v1");
@@ -3513,7 +3512,6 @@ pub fn is_valid_ed25519_public_key(pk_32: &[u8; 32]) -> bool {
 }
 
 /// Pure `#![no_std]` zero-allocation IETF RFC 6962 Section 2.1 variable-leaf Merkle Tree Hash `MTH(D[n])`.
-#[must_use]
 pub fn rfc6962_merkle_root<F>(
     leaves: &[&[u8]],
     leaf_domain: &[u8],
