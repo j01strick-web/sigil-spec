@@ -9,3 +9,9 @@ you may not use this file except in compliance with the License.
 You may obtain a copy of the License at
 
     http://www.apache.org/licenses/LICENSE-2.0
+
+Build & CI Tooling Note:
+Continuous integration workflows invoke ephemeral syntax and type checkers
+(including Buf, Rust/Cargo, TypeScript, OPA, and solc/solc-js) solely to
+validate Apache-2.0 specification interfaces. No third-party compiler binaries
+or copyleft runtime libraries are linked into or distributed with sigil-spec.

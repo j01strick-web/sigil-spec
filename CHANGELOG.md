@@ -4,7 +4,13 @@
 
 All notable normative and editorial changes to `sigil-spec` are documented in this file. This project adheres to [Semantic Versioning 2.0.0](VERSIONING.md).
 
-## [0.4.4] - 2026-12-24 (Phase 1 Closeout Drop 2 — Verifier Hardening, Crypto Parity, Evidence-Graph, 16/16 Rego & Permanent Mutation/Fuzz Suites)
+## [0.5.0] - 2026-12-24 (Phase 1 Freeze / Stage 2 Pilot Candidate — Drop 3: Full 70-Struct Rust `#![no_std]` Wire Codec & Root Governance Sync)
+
+### Added & Frozen for Phase 1
+- **`FEAT-03` Full 70-Struct & 62-Enum Zero-Dependency `#![no_std]` Rust Protobuf v3 Wire Codec (`scripts/codegen.py`, `gen/rust/src/sigil_v1.rs`, `gen/rust/src/wire.rs`):** Generated `pub const fn from_i32` across all 62 Rust enums and `encoded_len`, `encode_proto` (heapless stack-slice safe), `encode_proto_vec` (`alloc`), and `decode_proto` (with 32-bit-safe `checked_add` length guards and 18-month LTS unknown-field skipping) across all **70 Rust messages** (including all 25 pure stack-only `#![no_std]` structs and all 4 native `oneof` unions). Added `cargo test` cross-language byte-for-byte parity assertions against Python `google.protobuf` `binary_wire_vectors.json` (`TelemetryEnvelope`, `PomwTelemetryFrame`, `FixedCadenceEpochCommitment`), stack `size_of::<T>()` checks, and 349-offset prefix-truncation fuzz tests.
+- **`FEAT-07` & `AUDIT2-07` Root Governance & Documentation Synchronization (`README.md`, `CHARTER.md`, `GOVERNANCE.md`, `HCL_POLICY.md`, `CONTRIBUTING.md`, `NOTICE`):** Synchronized all 10 domain tables and directory mappings with the full `v0.5.0` artifact tree (`telemetry_bridge.proto`, `edge_reflex_safety.proto`, `dimensional_inspection.proto`, `verifiable_credentials_infra.proto`, `hcl/sensors/`, `schemas/units/`, `schemas/sdk/`, `schemas/sim/`, `schemas/credentials/`, `spec/standards/`), documented 200–690 V heavy-industrial metering and Nyquist sensor rules in `HCL_POLICY.md`, added local CLI verification commands to `CONTRIBUTING.md`, and documented ephemeral CI compiler isolation in `NOTICE`.
+- **Phase 1 Freeze Milestone (`spec.manifest.json`):** Freezes all 9 Phase 1 Work Packages (`SPEC-01..05, 07..10`); `SPEC-06.1` (`rfcs/RFC-0001..0008.md` formal open RFC prose for `v1.0.0`) remains parked for Phase 2 (`P2-RFC-CONF`).
+
 
 ### Added & Hardened
 - **`SEC-03` & `SEC-04` TPM 2.0 PCR 0..7 Mask & WebAuthn Hardware-Bound AAL3 Enforcement (`proto/sigil/v1/vault_golden_image.proto`, `scripts/ci_verify.py`, `scripts/verify_spec.py`):** Added `tpm_ak_endorsement_cert_chain_digest` to `TpmAttestationBinding`; enforced SHA-256 (`0x000b`) PCR 0..7 selection masks (`0xff`) and live AK signature verification across all 4 Mode-B Golden-Image snapshots; and enforced hardware-bound non-synced WebAuthn flags `(flags & 0x1D) == 0x05` (`UP=1, UV=1, BE=0, BS=0`), `https://` origin, `crossOrigin === false`, and live P-256 signature verification on `Fido2HumanApprovalAssertion`.

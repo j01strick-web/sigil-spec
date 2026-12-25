@@ -2,32 +2,36 @@
 
 # Global Hardware Compatibility List (`sigil-hcl`) Qualification Policy
 
-`sigil-hcl` provides objective, vendor-neutral hardware profiles allowing factories worldwide to purchase locally certified industrial power meters, vibration/tamper sensors, cellular gateways, and Industrial PCs from regional electrical distributors. Listing is strictly merit-based with zero listing fees.
+`sigil-hcl` provides objective, vendor-neutral hardware profiles across six global homologation zones (`NA_US_CA`, `EU_EEA_UK`, `AU_NZ`, `JP`, `IN`, `BR`), allowing factories worldwide to purchase locally certified industrial power meters, non-invasive shop-floor sensors, cellular gateways, and Industrial PCs from regional electrical distributors. Listing is strictly merit-based with zero listing fees.
 
-## Qualification Modes
+## Qualification Modes & Sensor Profiles
 
-### Mode A — Cellular Sidecar (Default Wedge)
-* **Topology:** External supply-side 3-phase power metering and magnetic vibration/tamper sensors covering up to 8 machines per bay with zero plant LAN or PLC wiring.
-* **Metering:** 50/60 Hz 3-phase support (including 600 V Canadian industrial supply), active/reactive power, power factor, and harmonic telemetry; operational accuracy Class <= 1.0% (IEC 62053-21 / ANSI).
-* **Connectivity:** Multi-band LTE-M / NB-IoT cellular gateway supporting GSMA SGP.32 remote eSIM provisioning with outbound-only encrypted uplink.
-* **Root of Trust:** Hardware secure element or TPM 2.0 supporting P-256 signing with customer key custody.
-* **Evidence:** Valid regional electrical/EMC/RF certs (e.g., UL/CSA, CE, RCM, FCC/ISED/TELEC), pinned SKU/firmware revision, and 72-hour offline replay conformance pass.
+### Mode A — Cellular Sidecar (`hcl/gateways/`, `hcl/meters/`)
+* **Topology:** External supply-side 3-phase power metering and non-invasive sensors covering up to 8 machines per bay (`1:8` RS-485 Modbus RTU fan-out, >= 2,500 Vrms galvanic isolation) with zero plant LAN or PLC wiring.
+* **Metering:** Wide-range **200–690 V (50/60 Hz)** 3-phase support (covering 208/480 V US, **600 V Canadian industrial**, 400/415 V EU/AU, and **690 V heavy-industrial** feeders), active/reactive/distortion power (IEEE 1459), power factor, and harmonic telemetry up to order 25; operational accuracy Class <= 1.0% (IEC 62053-21 / IEC 62053-22 / ANSI C12.20).
+* **Connectivity:** Multi-band LTE-M / NB-IoT cellular gateway supporting GSMA SGP.32 v1.2 remote eSIM provisioning (`eIM` / `eUICC`) with outbound-only TLS 1.3 encrypted uplink.
+* **Root of Trust:** Hardware secure element or discrete ISO/IEC 11889 TPM 2.0 supporting NIST P-256 signing with customer owner-key sovereignty (`key_sovereignty.json`).
+* **Evidence:** Valid regional electrical/EMC/RF certifications (`cULus`/`CSA`, `CE`, `RCM`, `FCC`/`ISED`, `TELEC`/`PSE`, `BIS`/`WPC`, `ANATEL`/`INMETRO`), pinned SKU/firmware SHA-256 digest, and 72-hour offline replay conformance pass.
 
-### Mode B — Inline Vault & Hardware Airlock
-* **Topology:** Fanless dual-homed Industrial PC (isolated OT machine NIC + separate uplink NIC) supporting MTConnect / OPC UA / ROS 2, controller Golden Image backup, and `< 5 ms` equipment-protection holds.
-* **Root of Trust:** Mandatory discrete ISO/IEC 11889 TPM 2.0 chip supporting measured boot and P-256 hardware attestation.
-* **Evidence:** All Mode A certifications plus deterministic real-time jitter benchmark (`< 5 ms` loop budget) and Hardware-in-the-Loop (HIL) fault-injection logs.
+### Mode B — Inline Vault & Hardware Airlock (`hcl/gateways/`)
+* **Topology:** Fanless dual-homed Industrial PC (physically isolated OT machine NIC + separate uplink NIC) supporting read-only MTConnect / OPC UA / ROS 2 / Modbus ingestion, CNC/PLC controller Golden-Image backup, and `< 5 ms` equipment-protection holds.
+* **Root of Trust:** Mandatory discrete ISO/IEC 11889 TPM 2.0 chip supporting measured boot (SHA-256 PCR 0..7) and binary `TPMS_ATTEST` P-256 hardware quote attestation anchored to a verified TPM manufacturer EK root CA.
+* **Evidence:** All Mode A certifications plus deterministic real-time jitter benchmark (`< 5 ms` sense-to-actuate loop budget) and Hardware-in-the-Loop (HIL) fault-injection logs.
+
+### Shop-Floor Sensor Profiles (`hcl/sensors/`, `hcl/schema/sensor.json`)
+* **Covered Modalities:** Tri-axial MEMS vibration & temperature pods, high-frequency (2 MSPS) piezo acoustic-emission sensors, and enclosure/guard-door hall/microswitch tamper sensors.
+* **Sensing & Mounting Invariants:** Non-invasive mounting (magnetic base, stud, DIN clip, or strap), coherent SI engineering units (`Hz`, `m/s^2`, `Pa`, `K`), strict Nyquist anti-aliasing compliance (`bandwidth_max_hz <= sample_rate_max_hz / 2`), and industrial ingress ratings (`IP65` / `IP67` / `IP69K`).
 
 ## SKU Pinning & Lifecycle States
 
-Every `sigil-hcl` entry is pinned to `(Manufacturer, Exact SKU / Hardware Rev, Verified Firmware Version / Digest, Regional Cert IDs, Conformance Suite Tag)`:
+Every `sigil-hcl` entry is pinned to `(Manufacturer, Exact SKU / Hardware Rev, Verified Firmware Version / SHA-256 Digest, Regional Cert IDs, Conformance Suite Tag)`:
 
 * **`PROVISIONAL`:** Submitted with valid certificates and vendor/community test logs; awaiting independent bench reproduction.
 * **`ACTIVE`:** Independently reproduced against the current conformance suite; eligible for Tier 3 `"Listed on sigil-hcl"` reference for the exact pinned SKU and firmware.
-* **`DEPRECATED`:** Manufacturer EOL or superseded; retains existing LTS schema compatibility.
+* **`DEPRECATED`:** Manufacturer EOL or superseded; retains existing 18-month LTS schema compatibility.
 * **`SUSPENDED` / `DELISTED`:** Immediate suspension upon unpatched critical CVE, revoked certification, confirmed spoofing flaw, or breaking firmware drift.
 
 ## Mandatory Legal-Metrology & Functional-Safety Disclaimers
 
-1. **Legal Metrology Non-Substitution:** Operational sub-meters listed on `sigil-hcl` reconcile against—and **NEVER substitute for**—utility-approved revenue billing meters certified under Measurement Canada, Australia NMI M 6, EU MID (2014/32/EU), or ANSI C12.1.
-2. **Functional Human-Safety Non-Substitution:** Mode B equipment-protection triggers operate strictly **behind** certified physical E-stop circuits and human-safety relays engineered to ISO 13849-1, IEC 62061, and ISO 10218:2025. Listing on `sigil-hcl` does not confer a PL/SIL safety rating.
+1. **Legal Metrology Non-Substitution:** Operational sub-meters listed on `sigil-hcl` reconcile against—and **NEVER substitute for**—utility-approved revenue billing meters certified under Measurement Canada, Australia NMI M 6, EU MID (2014/32/EU), OIML R 46, or ANSI C12.1.
+2. **Functional Human-Safety Non-Substitution:** Mode B equipment-protection triggers and `hcl/sensors/` transducers operate strictly **behind** certified physical E-stop circuits and human-safety relays engineered to ISO 13849-1, IEC 62061, ISO 10218:2025, and ISO 25785-1. Listing on `sigil-hcl` does not confer a PL/SIL functional-safety rating.

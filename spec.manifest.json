@@ -1,6 +1,6 @@
 {
   "name": "@sigil-protocol/sigil-spec",
-  "version": "0.4.4",
+  "version": "0.5.0",
   "license": "Apache-2.0",
   "protobuf_package": "sigil.v1",
   "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -140,5 +140,5 @@
     "mutation_test_suite": "scripts/test_mutations.py",
     "property_fuzz_suite": "scripts/test_fuzz_properties.py"
   },
-  "phase_gate": "v0.4.4 Drop 2: Hardware TPM/WebAuthn Hardening, Crypto Parity, Evidence-Graph, 16/16 Rego & Automated Mutation/Fuzz Suites"
+  "phase_gate": "v0.5.0 Phase 1 Freeze (Stage 2 Pilot Candidate \u2014 SPEC-01..05, 07..10 Closed; SPEC-06 Deferred to Phase 2)"
 }
