@@ -1073,6 +1073,15 @@ where
                         wire_lines.append("        }")
                     elif ft in STACK_FIXED_BYTES_MSGS:
                         wire_lines.append(f"        total += self.{fn_rs}.len() * (tag_len({num}) + varint_len(34) + 34);")
+                    elif ft == "string":
+                        wire_lines.append(f"        for elem in &self.{fn_rs} {{")
+                        wire_lines.append("            let b = elem.as_bytes();")
+                        wire_lines.append(f"            total += tag_len({num}) + varint_len(b.len() as u64) + b.len();")
+                        wire_lines.append("        }")
+                    elif ft == "bytes":
+                        wire_lines.append(f"        for elem in &self.{fn_rs} {{")
+                        wire_lines.append(f"            total += tag_len({num}) + varint_len(elem.len() as u64) + elem.len();")
+                        wire_lines.append("        }")
                     else:
                         wire_lines.append(f"        for elem in &self.{fn_rs} {{")
                         wire_lines.append("            let sub_len = elem.encoded_len()?;")
@@ -1159,6 +1168,23 @@ where
                         wire_lines.append("            off += encode_varint(34, &mut out[off..])?;")
                         wire_lines.append("            if off + 34 > out.len() { return Err(WireError::BufferTooSmall); }")
                         wire_lines.append("            off += elem.encode_always_32(&mut out[off..off + 34])?;")
+                        wire_lines.append("        }")
+                    elif ft == "string":
+                        wire_lines.append(f"        for elem in &self.{fn_rs} {{")
+                        wire_lines.append("            let b = elem.as_bytes();")
+                        wire_lines.append(f"            off += encode_tag({num}, WIRE_TYPE_LEN, &mut out[off..])?;")
+                        wire_lines.append("            off += encode_varint(b.len() as u64, &mut out[off..])?;")
+                        wire_lines.append("            if off + b.len() > out.len() { return Err(WireError::BufferTooSmall); }")
+                        wire_lines.append("            out[off..off + b.len()].copy_from_slice(b);")
+                        wire_lines.append("            off += b.len();")
+                        wire_lines.append("        }")
+                    elif ft == "bytes":
+                        wire_lines.append(f"        for elem in &self.{fn_rs} {{")
+                        wire_lines.append(f"            off += encode_tag({num}, WIRE_TYPE_LEN, &mut out[off..])?;")
+                        wire_lines.append("            off += encode_varint(elem.len() as u64, &mut out[off..])?;")
+                        wire_lines.append("            if off + elem.len() > out.len() { return Err(WireError::BufferTooSmall); }")
+                        wire_lines.append("            out[off..off + elem.len()].copy_from_slice(elem);")
+                        wire_lines.append("            off += elem.len();")
                         wire_lines.append("        }")
                     else:
                         wire_lines.append(f"        for elem in &self.{fn_rs} {{")
@@ -1268,6 +1294,23 @@ where
                         wire_lines.append("                    } else {")
                         wire_lines.append("                        return Err(WireError::InvalidWireType);")
                         wire_lines.append("                    }")
+                    elif ft == "string":
+                        wire_lines.append("                    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }")
+                        wire_lines.append(f"                    if self.{fn_rs}.len() >= MAX_REPEATED_ELEMENTS {{")
+                        wire_lines.append("                        return Err(WireError::TooManyRepeatedElements);")
+                        wire_lines.append("                    }")
+                        wire_lines.append("                    let (b, n) = decode_len_slice(&input[off..])?;")
+                        wire_lines.append("                    off += n;")
+                        wire_lines.append("                    let s = core::str::from_utf8(b).map_err(|_| WireError::InvalidUtf8)?;")
+                        wire_lines.append(f"                    self.{fn_rs}.push(String::from(s));")
+                    elif ft == "bytes":
+                        wire_lines.append("                    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }")
+                        wire_lines.append(f"                    if self.{fn_rs}.len() >= MAX_REPEATED_ELEMENTS {{")
+                        wire_lines.append("                        return Err(WireError::TooManyRepeatedElements);")
+                        wire_lines.append("                    }")
+                        wire_lines.append("                    let (b, n) = decode_len_slice(&input[off..])?;")
+                        wire_lines.append("                    off += n;")
+                        wire_lines.append(f"                    self.{fn_rs}.push(b.to_vec());")
                     else:
                         wire_lines.append("                    if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }")
                         wire_lines.append(f"                    if self.{fn_rs}.len() >= MAX_REPEATED_ELEMENTS {{")
@@ -1545,6 +1588,12 @@ mod tests {
         // BP-08: Frames exceeding MAX_WIRE_MESSAGE_BYTES (1 MiB) MUST fail fast before parsing
         let oversized = alloc::vec![0u8; MAX_WIRE_MESSAGE_BYTES + 1];
         assert_eq!(TelemetryEnvelope::decode_proto(&oversized), Err(WireError::InvalidLength));
+
+        // Drop F: `repeated string` wire parity (including empty-string element preservation per Protobuf v3)
+        let rep_str_wire = hex_to_vec("700378018a01064143373130328a01064143373130388a0100");
+        let dq_dec = As9102DualQualificationRecord::decode_proto(&rep_str_wire).expect("decode repeated string");
+        assert_eq!(dq_dec.nadcap_commodity_codes, alloc::vec![String::from("AC7102"), String::from("AC7108"), String::new()]);
+        assert_eq!(dq_dec.encode_proto_vec().expect("re-encode repeated string"), rep_str_wire);
     }
 
     #[test]

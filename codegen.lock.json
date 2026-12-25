@@ -2,8 +2,8 @@
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Deterministic Codegen Lockfile (SPEC-01.2 \u2014 v0.4.0)",
   "spec_version": "0.6.2",
   "generator": "scripts/codegen.py",
-  "generator_sha256": "8d67ebbde2b123b161390830e16eb1a9d0031e451110d1a177b16c31c3dabacb",
-  "bundle_merkle_root_sha256": "92817ca50940e42581a26bcb3bfeed956115fa50887acd3d8971437c45b7d753",
+  "generator_sha256": "abebe6963b596f5f7447fe8fd00e1ec690997fa2345196ca06d1a92980142cc3",
+  "bundle_merkle_root_sha256": "2dac2285c69c4f5dbb338e0b9c83a1ed42aef20f8eb5a45a0a0718a016349996",
   "inputs": {
     "abi/ISigilCommitmentAnchorV1.abi.json": {
       "sha256": "ee016efc0bffb650820a0a3d6756a5a66c7e99580bd4bd161ee45c25a374d858",
@@ -298,8 +298,8 @@
       "bytes": 157905
     },
     "scripts/codegen.py": {
-      "sha256": "8d67ebbde2b123b161390830e16eb1a9d0031e451110d1a177b16c31c3dabacb",
-      "bytes": 198934
+      "sha256": "abebe6963b596f5f7447fe8fd00e1ec690997fa2345196ca06d1a92980142cc3",
+      "bytes": 203345
     },
     "scripts/compile_ts_and_sol.mjs": {
       "sha256": "0ea6bbbb4108df4558be891ce084bc795a71dc575f321c7e454c663c564e510c",
@@ -412,8 +412,8 @@
       "bytes": 121365
     },
     "gen/rust/src/wire.rs": {
-      "sha256": "7925a91cf1eb4dd35cc606182e84a395a6b40fcfa39e219d6a976dba95179348",
-      "bytes": 546529
+      "sha256": "126639368ff446a116410ced248c7b9805abf5d56c71c62507723660d9a556ec",
+      "bytes": 547148
     },
     "gen/solidity/ISigilCommitmentAnchorV1.sol": {
       "sha256": "81847ac656be0c243b70e7b6f06494957c1dd5fa103da0381d19b4b9d420e140",

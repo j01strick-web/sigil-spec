@@ -4880,8 +4880,8 @@ impl As9102DualQualificationRecord {
         total += bool_field_len(15, self.counterfeit_part_prevention_verified);
         total += u64_field_len(16, self.nadcap_accreditation_expiry_unix_ms);
         for elem in &self.nadcap_commodity_codes {
-            let sub_len = elem.encoded_len()?;
-            total += tag_len(17) + varint_len(sub_len as u64) + sub_len;
+            let b = elem.as_bytes();
+            total += tag_len(17) + varint_len(b.len() as u64) + b.len();
         }
         if self.blinded_cyber_scope_sprs_commitment.is_some() {
             total += tag_len(18) + varint_len(34) + 34;
@@ -4940,11 +4940,12 @@ impl As9102DualQualificationRecord {
         off += encode_bool_field(15, self.counterfeit_part_prevention_verified, &mut out[off..])?;
         off += encode_u64_field(16, self.nadcap_accreditation_expiry_unix_ms, &mut out[off..])?;
         for elem in &self.nadcap_commodity_codes {
-            let sub_len = elem.encoded_len()?;
+            let b = elem.as_bytes();
             off += encode_tag(17, WIRE_TYPE_LEN, &mut out[off..])?;
-            off += encode_varint(sub_len as u64, &mut out[off..])?;
-            if off + sub_len > out.len() { return Err(WireError::BufferTooSmall); }
-            off += elem.encode_proto(&mut out[off..off + sub_len])?;
+            off += encode_varint(b.len() as u64, &mut out[off..])?;
+            if off + b.len() > out.len() { return Err(WireError::BufferTooSmall); }
+            out[off..off + b.len()].copy_from_slice(b);
+            off += b.len();
         }
         if let Some(sub) = &self.blinded_cyber_scope_sprs_commitment {
             off += encode_tag(18, WIRE_TYPE_LEN, &mut out[off..])?;
@@ -5076,7 +5077,8 @@ impl As9102DualQualificationRecord {
                     }
                     let (b, n) = decode_len_slice(&input[off..])?;
                     off += n;
-                    self.nadcap_commodity_codes.push(string::decode_proto(b)?);
+                    let s = core::str::from_utf8(b).map_err(|_| WireError::InvalidUtf8)?;
+                    self.nadcap_commodity_codes.push(String::from(s));
                 }
                 18 => {
                     if wtype != WIRE_TYPE_LEN { return Err(WireError::InvalidWireType); }
@@ -11123,6 +11125,12 @@ mod tests {
         // BP-08: Frames exceeding MAX_WIRE_MESSAGE_BYTES (1 MiB) MUST fail fast before parsing
         let oversized = alloc::vec![0u8; MAX_WIRE_MESSAGE_BYTES + 1];
         assert_eq!(TelemetryEnvelope::decode_proto(&oversized), Err(WireError::InvalidLength));
+
+        // Drop F: `repeated string` wire parity (including empty-string element preservation per Protobuf v3)
+        let rep_str_wire = hex_to_vec("700378018a01064143373130328a01064143373130388a0100");
+        let dq_dec = As9102DualQualificationRecord::decode_proto(&rep_str_wire).expect("decode repeated string");
+        assert_eq!(dq_dec.nadcap_commodity_codes, alloc::vec![String::from("AC7102"), String::from("AC7108"), String::new()]);
+        assert_eq!(dq_dec.encode_proto_vec().expect("re-encode repeated string"), rep_str_wire);
     }
 
     #[test]
