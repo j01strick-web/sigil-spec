@@ -41,6 +41,9 @@ def run_fuzz_suite() -> list[str]:
         ("a: True\n", "non-canonical-bool"),
         ("a: null\n", "null-scalar"),
         ("a: 0123\n", "leading-zero-int"),
+        ("x: 1e-6\n", "yaml11-vs-yaml12-ambiguous-dotless-sci"),
+        ("x: 1.0e6\n", "yaml11-vs-yaml12-ambiguous-signless-sci"),
+        ("sub:\na: 1\n", "dangling-empty-mapping-key"),
     ]:
         ok = False
         try:
@@ -51,8 +54,8 @@ def run_fuzz_suite() -> list[str]:
         if ok:
             errs.append(f"[FUZZ YAML] Invalid YAML `{label}` was accepted")
 
-    if ci_verify.parse_strict_hcl_yaml("x: 1e-6\n") != {"x": 1e-6}:
-        errs.append("[FUZZ YAML] Scientific float `1e-6` failed to parse as float")
+    if ci_verify.parse_strict_hcl_yaml("x: 1.0e-6\n") != {"x": 1e-6}:
+        errs.append("[FUZZ YAML] Canonical scientific float `1.0e-6` failed to parse as float")
 
     tokens = ["a: 1", 'b: "x"', "  - item", "  - k: v", "  sub:", "    z: true", "\tbad: 1", ""]
     for _ in range(400):

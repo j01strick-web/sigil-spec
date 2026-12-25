@@ -610,7 +610,9 @@ def parse_strict_hcl_yaml(text: str, require_pyyaml: bool | None = None) -> dict
             raise ValueError(f"Ambiguous leading-zero unquoted integer prohibited: {val_str!r}")
         if re.fullmatch(r"-?(?:0|[1-9]\d*)", val_str):
             return int(val_str)
-        if re.fullmatch(r"-?(?:0|[1-9]\d*)\.\d+(?:[eE][+-]?\d+)?|-?(?:0|[1-9]\d*)[eE][+-]?\d+", val_str):
+        if re.fullmatch(r"-?(?:0|[1-9]\d*)[eE][+-]?\d+|-?(?:0|[1-9]\d*)\.\d+[eE]\d+", val_str):
+            raise ValueError(f"Ambiguous YAML 1.1/1.2 scientific float (use decimal point + explicit exponent sign, e.g. 1.0e-6): {val_str!r}")
+        if re.fullmatch(r"-?(?:0|[1-9]\d*)\.\d+(?:[eE][+-]\d+)?", val_str):
             fval = float(val_str)
             if not math.isfinite(fval):
                 raise ValueError("Non-finite float prohibited in sigil-hcl")
@@ -670,6 +672,8 @@ def parse_strict_hcl_yaml(text: str, require_pyyaml: bool | None = None) -> dict
                     if v_rest:
                         item_dict[k.strip()] = _parse_scalar(v_rest)
                     else:
+                        if idx >= len(clean_lines) or clean_lines[idx][0] != expected_indent + 4:
+                            raise ValueError(f"Empty mapping key without indented block prohibited: {k.strip()!r}")
                         sub_val, idx = _parse_block(idx, expected_indent + 4)
                         item_dict[k.strip()] = sub_val
                     # Read remaining keys of this dict item at indent = expected_indent + 2
@@ -684,6 +688,8 @@ def parse_strict_hcl_yaml(text: str, require_pyyaml: bool | None = None) -> dict
                         if sv_rest:
                             item_dict[sk_clean] = _parse_scalar(sv_rest)
                         else:
+                            if idx >= len(clean_lines) or clean_lines[idx][0] != expected_indent + 4:
+                                raise ValueError(f"Empty mapping key without indented block prohibited: {sk_clean!r}")
                             sub_val, idx = _parse_block(idx, expected_indent + 4)
                             item_dict[sk_clean] = sub_val
                     arr.append(item_dict)
@@ -708,6 +714,8 @@ def parse_strict_hcl_yaml(text: str, require_pyyaml: bool | None = None) -> dict
                 if v_rest:
                     mapping[k_clean] = _parse_scalar(v_rest)
                 else:
+                    if idx >= len(clean_lines) or clean_lines[idx][0] != expected_indent + 2:
+                        raise ValueError(f"Empty mapping key without indented block prohibited: {k_clean!r}")
                     sub_val, idx = _parse_block(idx, expected_indent + 2)
                     mapping[k_clean] = sub_val
             return mapping, idx
@@ -717,7 +725,10 @@ def parse_strict_hcl_yaml(text: str, require_pyyaml: bool | None = None) -> dict
         raise ValueError(f"Incomplete or non-mapping YAML parse at line index {final_idx}")
     try:
         import yaml  # type: ignore
-        pyyaml_loaded = yaml.safe_load(text)
+        try:
+            pyyaml_loaded = yaml.safe_load(text)
+        except yaml.YAMLError as yexc:
+            raise ValueError(f"PyYAML rejected YAML syntax: {yexc}") from yexc
         if pyyaml_loaded != parsed:
             raise ValueError("Parser differential detected between strict HCL parser and PyYAML safe_load")
     except ImportError as exc:
