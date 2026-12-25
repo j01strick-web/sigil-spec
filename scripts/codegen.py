@@ -2639,9 +2639,9 @@ def canonicalize_f64(val: float) -> float:
     return 0.0 if fval == 0.0 else fval
 
 
-_HEX128_LOWER_RE = _re.compile(r"\A[0-9a-f]{128}\Z")
-_HEX64_LOWER_RE = _re.compile(r"\A[0-9a-f]{64}\Z")
-_ED25519_NONCANON_Y_RE = _re.compile(r"\A(?:e[d-f]|f[0-9a-f])f{60}[7f]f\Z")
+_HEX128_LOWER_RE = _re.compile(r"\\A[0-9a-f]{128}\\Z")
+_HEX64_LOWER_RE = _re.compile(r"\\A[0-9a-f]{64}\\Z")
+_ED25519_NONCANON_Y_RE = _re.compile(r"\\A(?:e[d-f]|f[0-9a-f])f{60}[7f]f\\Z")
 
 
 def is_canonical_p256_low_s_hex(sig_hex: str) -> bool:
@@ -2721,7 +2721,7 @@ def format_rfc8785_float(val: float) -> str:
     return sign + body
 
 
-_JCS_SAFE_ASCII_RE = _re.compile(r"\A[\x20-\x21\x23-\x5b\x5d-\x7e]*\Z")
+_JCS_SAFE_ASCII_RE = _re.compile(r"\\A[\\x20-\\x21\\x23-\\x5b\\x5d-\\x7e]*\\Z")
 
 
 def _assert_no_lone_surrogates(s: str) -> None:

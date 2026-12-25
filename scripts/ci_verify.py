@@ -2830,6 +2830,18 @@ def check_gate_15_cross_vendor_verify_spec_and_compiler_hygiene() -> list[str]:
         if re2_lookaround.search(sp.read_text(encoding="utf-8")):
             errs.append(f"[Gate 15 AUDIT2-03] PCRE lookaround in {sp.relative_to(REPO_ROOT).as_posix()}")
 
+    import warnings as _g15_warnings
+    for py_p in sorted(list((REPO_ROOT / "scripts").glob("*.py")) + list((REPO_ROOT / "gen" / "python").rglob("*.py"))):
+        py_rel = py_p.relative_to(REPO_ROOT).as_posix()
+        py_src = py_p.read_text(encoding="utf-8")
+        with _g15_warnings.catch_warnings():
+            _g15_warnings.simplefilter("error", SyntaxWarning)
+            _g15_warnings.simplefilter("error", DeprecationWarning)
+            try:
+                compile(py_src, py_rel, "exec")
+            except Exception as py_exc:
+                errs.append(f"[Gate 15 PySyntax] Warning or syntax error in {py_rel}: {type(py_exc).__name__}: {py_exc}")
+
     return errs
 
 

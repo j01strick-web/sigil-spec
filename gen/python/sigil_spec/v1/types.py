@@ -1705,7 +1705,7 @@ def format_rfc8785_float(val: float) -> str:
     return sign + body
 
 
-_JCS_SAFE_ASCII_RE = _re.compile(r"\A[ -!#-[]-~]*\Z")
+_JCS_SAFE_ASCII_RE = _re.compile(r"\A[\x20-\x21\x23-\x5b\x5d-\x7e]*\Z")
 
 
 def _assert_no_lone_surrogates(s: str) -> None:
