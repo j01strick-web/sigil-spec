@@ -6,7 +6,7 @@
     "component": {
       "type": "specification",
       "name": "sigil-spec",
-      "version": "0.6.9",
+      "version": "0.6.10",
       "licenses": [
         {
           "license": {

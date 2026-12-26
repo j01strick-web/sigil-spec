@@ -1,6 +1,6 @@
 {
   "name": "@sigil-protocol/sigil-spec",
-  "version": "0.6.9",
+  "version": "0.6.10",
   "license": "Apache-2.0",
   "protobuf_package": "sigil.v1",
   "json_schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -165,5 +165,5 @@
     "offline_schema_catalog": "schemas/schema_catalog.json",
     "cryptographic_bill_of_materials": "spec/security/sigil-spec.cbom.json"
   },
-  "phase_gate": "v0.6.9 Phase 1 Engineering Freeze \u2014 Final Optimization Pass 4 (Verify-After-Cache CI, HCL YAML Memoization & Spawn-Safe Parallel Mutation Suite; Red-Team Passes 1\u201312 Intact; SPEC-06 Deferred to Phase 2)"
+  "phase_gate": "v0.6.10 Phase 1 Engineering Freeze — Root Governance & Documentation Parity Sync (Zero Wire/ABI Changes; Red-Team Passes 1–12 & Optimization Passes 1–4 Intact; SPEC-06.1 Deferred to Phase 2)"
 }

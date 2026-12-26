@@ -3,8 +3,8 @@
 
 header:
   schema-version: "2.0.0"
-  last-updated: "2026-12-25"
-  last-reviewed: "2026-12-25"
+  last-updated: "2026-12-26"
+  last-reviewed: "2026-12-26"
   project-url: "https://github.com/sigil-protocol/sigil-spec"
 project:
   name: "sigil-spec"
@@ -32,7 +32,7 @@ repository:
   security:
     assessments:
       self:
-        comment: "15-gate deterministic CI, 45/45 mutation testing, seeded property fuzzing, 5-compiler + 32-bit MCU verification, SLSA v1.2 / SCITT provenance hooks, OpenChain ISO/IEC 18974 alignment, and PQC-aware CycloneDX v1.7 CBOM."
+        comment: "4-job parallel verify-after-cache CI (Ed25519 Minisign / SHA-512), 15-gate deterministic verifier, 45/45 mutation testing, 78+3 adversarial negative vectors, 1,400+ seeded fuzz probes, 5-compiler + 32-bit ARM Cortex-M verification, 66 traced standards, SLSA v1.2 / SCITT provenance hooks, OpenChain ISO/IEC 5230 & 18974 alignment, and 13-OID PQC-aware CycloneDX v1.7 CBOM."
     tools:
       - name: "sigil-ci-verify"
         type: "SAST"

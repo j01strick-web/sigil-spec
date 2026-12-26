@@ -5,6 +5,13 @@
 All notable normative and editorial changes to `sigil-spec` are documented in this file. This project adheres to [Semantic Versioning 2.0.0](VERSIONING.md).
 
 
+## [0.6.10] - 2026-12-26 (Phase 1 Closeout — Root Governance & Documentation Parity Sync)
+
+### Sanitized Documentation & Governance Reconciliation (Zero Wire/ABI/Schema Changes)
+- **Root Architecture & Metrics Parity (`README.md`, `CHARTER.md`):** Reconciled stale v0.4.x–v0.5.x documentation counts to live Phase 1 freeze metrics (`72` Rust `#![no_std]`/`alloc` wire codecs with `27` heapless 32-bit ARM Cortex-M structs, `66` traced international standards, `78` schema + `3` crypto/semantic adversarial vectors, `45/45` parallel mutation tests, `1,400+` seeded fuzz probes, `13`-OID CycloneDX v1.7 CBOM, offline `schemas/schema_catalog.json`, PQC `FIPS 203/204/205` + `HYBRID_P256_ML_DSA_65`, `Plonky3` BabyBear & `Nova IVC`, `OIML D 31:2023`, `IEC 61557-12`, `EN 18031-1:2024`, `ISA/IEC 62443-4-2`, `ISO 10218:2025`, and `Regulation (EU) 2023/1230`), and updated local verification CLI commands to include 32-bit ARM `thumbv7em-none-eabihf`, `cargo clippy -D warnings`, and `ci_verify.py --full-suite`.
+- **Governance, Versioning, RFC Process & HCL Parity (`GOVERNANCE.md`, `VERSIONING.md`, `PROCESS.md`, `HCL_POLICY.md`, `.github/ISSUE_TEMPLATE/hcl_submission.md`):** Documented the 4-job parallel least-privilege verify-after-cache CI pipeline, expanded 10-domain `CODEOWNERS` directory map, offline `schema_catalog.json` air-gapped resolution, additive PQC crypto-agility guarantees, 5-axis RFC threat checklist, `5G NR RedCap` / `EN 18031-1` / `ISA/IEC 62443-4-2` / `SPDM 1.4.1` / `TCG DICE v1.2` / `NIST SP 800-193` / `IEC 61557-12` HCL baselines, exact Phase 1 `hcl/schema/sensor.json` modalities, and updated `OIML D 31:2023` / `Regulation (EU) 2023/1230` statutory non-substitution disclaimers.
+- **IP, License, Trademark & Security Metadata Parity (`CONTRIBUTING.md`, `TRADEMARK.md`, `SECURITY-INSIGHTS.yml`):** Documented CI author/committer DCO v1.1 + `%G? == G` merge verification, OpenChain `ISO/IEC 5230:2020` & `ISO/IEC 18974:2023` alignment, `v0.6.x / v1.0.x` conformance branding tiers and reserved Sigil product marks, and refreshed `SECURITY-INSIGHTS.yml` metadata (`2026-12-26`).
+
 ## [0.6.9] - 2026-12-25 (Optimization Pass 4 — Final: Verify-After-Cache CI, HCL Memoization & Parallel Mutation Suite)
 
 ### Final CI & Local Throughput Optimizations (`T4-1`..`T4-3` — Zero Wire/ABI Changes, Zero Trust in Cache Storage)
