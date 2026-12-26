@@ -942,12 +942,38 @@ _HCL_AMBIG_SCI_RE = re.compile(r"-?(?:0|[1-9]\d*)[eE][+-]?\d+|-?(?:0|[1-9]\d*)\.
 _HCL_FLOAT_RE = re.compile(r"-?(?:0|[1-9]\d*)\.\d+(?:[eE][+-]\d+)?")
 
 
+_HCL_YAML_AST_CACHE: dict[tuple[bool, str, str], dict] = {}
+
+
+def _clone_yaml_ast(obj):
+    if isinstance(obj, dict):
+        return {k: _clone_yaml_ast(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_clone_yaml_ast(v) for v in obj]
+    return obj
+
+
 def parse_strict_hcl_yaml(text: str, require_pyyaml: bool | None = None) -> dict:
     """
     Hardened anti-DoS YAML parser for sigil-hcl profiles:
       1. Rejects YAML anchors, aliases, and custom tags (`&`, `*`, `!!`, `%TAG`) to prevent Billion-Laughs bombs.
       2. Parses via deterministic zero-dependency grammar AND cross-checks exact AST equality against PyYAML when available.
+      3. Caches validated ASTs by exact content + PyYAML policy and returns isolated clones (T4-2).
     """
+    must_have_yaml = require_pyyaml if require_pyyaml is not None else (
+        os.environ.get("CI", "").lower() == "true" or os.environ.get("GITHUB_ACTIONS", "").lower() == "true"
+    )
+    _cache_key: tuple[bool, str, str] | None = None
+    if len(text) <= 65536:
+        _cache_key = (must_have_yaml, hashlib.blake2b(text.encode("utf-8", errors="surrogatepass"), digest_size=16).hexdigest(), text)
+        _cached_ast = _HCL_YAML_AST_CACHE.get(_cache_key)
+        if _cached_ast is not None:
+            return _clone_yaml_ast(_cached_ast)
+        if not must_have_yaml:
+            _strict_cached = _HCL_YAML_AST_CACHE.get((True, _cache_key[1], text))
+            if _strict_cached is not None:
+                return _clone_yaml_ast(_strict_cached)
+
     if text.startswith("\ufeff"):
         raise ValueError("UTF-8 BOM prohibited in strict HCL YAML (RT9-05)")
     for line_no, raw_line in enumerate(text.splitlines(), start=1):
@@ -1108,11 +1134,12 @@ def parse_strict_hcl_yaml(text: str, require_pyyaml: bool | None = None) -> dict
         if pyyaml_loaded != parsed:
             raise ValueError("Parser differential detected between strict HCL parser and PyYAML safe_load")
     except ImportError as exc:
-        must_have_yaml = require_pyyaml if require_pyyaml is not None else (
-            os.environ.get("CI", "").lower() == "true" or os.environ.get("GITHUB_ACTIONS", "").lower() == "true"
-        )
         if must_have_yaml:
             raise RuntimeError("PyYAML is required for strict HCL differential parsing in CI (fail-closed)") from exc
+    if _cache_key is not None:
+        if len(_HCL_YAML_AST_CACHE) >= 64:
+            _HCL_YAML_AST_CACHE.clear()
+        _HCL_YAML_AST_CACHE[_cache_key] = _clone_yaml_ast(parsed)
     return parsed
 
 

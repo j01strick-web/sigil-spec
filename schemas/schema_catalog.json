@@ -1,6 +1,6 @@
 {
   "$comment": "SPDX-License-Identifier: Apache-2.0 | Deterministic Offline Air-Gapped JSON Schema Catalog (BP-38 \u2014 DO NOT EDIT)",
-  "spec_version": "0.6.8",
+  "spec_version": "0.6.9",
   "schema_count": 31,
   "schemas_by_id": {
     "https://sigilprotocol.org/schemas/credentials/w3c_vc_v2_credential.schema.json": {

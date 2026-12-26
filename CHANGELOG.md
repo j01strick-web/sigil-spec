@@ -5,6 +5,13 @@
 All notable normative and editorial changes to `sigil-spec` are documented in this file. This project adheres to [Semantic Versioning 2.0.0](VERSIONING.md).
 
 
+## [0.6.9] - 2026-12-25 (Optimization Pass 4 — Final: Verify-After-Cache CI, HCL Memoization & Parallel Mutation Suite)
+
+### Final CI & Local Throughput Optimizations (`T4-1`..`T4-3` — Zero Wire/ABI Changes, Zero Trust in Cache Storage)
+- **Zero-Trust Verify-After-Cache CI (`T4-1`, `.github/workflows/codegen.yml`):** Added SHA-pinned `actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9` (`v6.1.0`, Node.js 24) strictly for cryptographically verifiable release archives (`buf` + `sha256.txt` + `.minisig`, `typescript-5.7.2.tgz`, `solc-0.8.28.tgz`, and `opa_linux_amd64_static`), mandating full post-restore Ed25519 Minisign (`verify_minisign.py`), `sha512sum -c`, and `sha256sum -c` verification on every run prior to extraction or `chmod +x` (unpinned compiler/wheel caches intentionally excluded).
+- **Content-Keyed HCL YAML AST Memoization (`T4-2`, `scripts/ci_verify.py`):** Added bounded `_HCL_YAML_AST_CACHE` keyed on `(require_pyyaml, blake2b_128, exact_text)` inside `parse_strict_hcl_yaml()` returning isolated recursive `_clone_yaml_ast()` copies on valid hits while leaving all invalid/malicious YAML rejection paths uncached and fail-closed.
+- **Windows-`spawn`-Safe Parallel Multi-Core Mutation Suite (`T4-3`, `scripts/test_mutations.py`):** Refactored the 45-mutant suite onto index-sharded top-level `_run_mutation_shard` workers via `ProcessPoolExecutor(max_workers=min(4, cpu_count))` (with `--workers N` / `SIGIL_MUTATION_WORKERS` override, automatic serial fallback on restricted sandboxes, exact `45/45` execution-count verification, and compact JSON mutation writes).
+
 ## [0.6.8] - 2026-12-25 (Optimization Pass 3 — Tier 3 Pruned Tree Walk, Unified Security Runner & Parallel 4-Job CI)
 
 ### Filesystem Traversal & CI Pipeline Optimizations (`T3-1`..`T3-3` — Zero Wire/ABI Changes, Zero New Third-Party Actions)
